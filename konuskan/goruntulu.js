@@ -173,9 +173,9 @@ ${ipucu ? `Context — the teacher had just said: "${ipucu}"\n` : ''}Return ONLY
         </div>
       </header>
       <div class="vd-mod" role="radiogroup" aria-label="Ders modu">
-        <label><input type="radio" name="vdmod" value="tr"><span>Türkçe konu çalışma</span></label>
+        <label><input type="radio" name="vdmod" value="tr"><span>Türkçe konu<i class="vd-mod-uzun"> çalışma</i></span></label>
         <label><input type="radio" name="vdmod" value="en"><span>İngilizce sohbet</span></label>
-        <label><input type="radio" name="vdmod" value="genel"><span>Türkçe genel sohbet</span></label>
+        <label><input type="radio" name="vdmod" value="genel"><span>Türkçe asistan</span></label>
       </div>
       <section class="vd-lobi">
         <div class="vd-kart">
@@ -229,7 +229,7 @@ ${ipucu ? `Context — the teacher had just said: "${ipucu}"\n` : ''}Return ONLY
       <div class="vd-kelime" hidden></div>
       <div class="vd-ayarlar" hidden>
         <b>Ayarlar</b>
-        <label class="vd-satir vd-mod-ayar">Sohbet modu <select data-a="mod"><option value="tr">Türkçe konu çalışma</option><option value="en">İngilizce sohbet</option><option value="genel">Türkçe genel sohbet</option></select></label>
+        <label class="vd-satir vd-mod-ayar">Sohbet modu <select data-a="mod"><option value="tr">Türkçe konu çalışma</option><option value="en">İngilizce sohbet</option><option value="genel">Türkçe asistan</option></select></label>
         <label class="vd-satir">Cevap uzunluğu <select data-a="uzunluk"><option value="kisa">Kısa · hep özet</option><option value="normal">Normal</option><option value="ayrintili">Ayrıntılı · gerektiğinde uzun</option></select><small class="vd-uzunluk-not"></small></label>
 
         <label class="vd-satir">Yapay zekâ modeli <select data-a="kalite"><option value="oto">Otomatik (önerilen)</option><option value="hizli">Hızlı · hafif model, anında cevap</option><option value="dengeli">Dengeli · güçlü model, biraz düşünür</option><option value="derin">Derin · güçlü model, en dikkatli</option></select><small class="vd-kalite-not"></small></label>
@@ -520,7 +520,7 @@ ${ipucu ? `Context — the teacher had just said: "${ipucu}"\n` : ''}Return ONLY
     }
     qa('[name=vdmod]').forEach(r => r.onchange = () => { if (!r.checked) return; ayar.mod = r.value; ayarKaydet(); modUygula(true);
       if (st.faz === 'ders' && !st.busy && kok.dataset.d === 'bekliyor' && st.son) sor(null, genelMi() ? 'The user just switched to TURKISH GENERAL CHAT mode. In Turkish, say one short friendly line that you are now their general assistant and ask how you can help.' : ayar.mod === 'tr' ? 'The learner just switched to TURKISH topic study mode. In Turkish, briefly say you will now explain in Turkish and ask which topic they want to study (or offer to continue with the current one).' : 'The learner just switched back to ENGLISH conversation mode. In English, say one short friendly line and ask an easy question to continue the conversation.'); });
-    /* derste mod seçimi ayarlar panelinde (üstteki şerit yüzü kapatmasın) */
+    /* mod seçimi derste hem ekrandaki küçük şeritte hem ayarlarda; ikisi birbirine bağlı */
     const modSecim = q('[data-a=mod]');
     modSecim.onchange = () => { const r = q(`[name=vdmod][value="${modSecim.value}"]`); if (r && !r.checked) { r.checked = true; r.onchange(); } };
     q('[data-a=sesDuygu]').checked = ayar.sesDuygu !== false;
@@ -1747,7 +1747,7 @@ Be warm, natural and encouraging, like a real person on a video call. No emojis,
       /* genel asistan: daha önce Google bağlandıysa ve süresi dolduysa, bu tıklamayla sessizce yenile */
       if (genelMi() && window.DHGoogle) { const gd = DHGoogle.durum(); if (gd.istemci && gd.dahaOnce && !gd.bagli) DHGoogle.baglan().catch(() => {}); }
       try { speechSynthesis.cancel(); yuz.isit(); } catch (e) {}   /* sesleri ısıt: ilk cümlede ağız sesin önüne geçmesin */
-      st.faz = 'ders'; st.bas = Date.now(); kok.classList.add('vd-derste');
+      st.faz = 'ders'; st.bas = Date.now(); kok.classList.add('vd-derste'); { const md = q('.vd-mod'); if (md) md.hidden = false; }   /* 28 Kasım: mod şeridi derste de ekranda */
       if (ayar.kendim) setTimeout(() => { if (!st.bitti && !kam.akis) kamAc(true); }, 1200);   /* kendi görüntüm köşede */
       if (genis() && ayar.sohbet !== false) sohbetAc(true, true);
       q('.vd-lobi').remove(); q('.vd-alt-bar').hidden = false; q('.vd-sure').hidden = false;

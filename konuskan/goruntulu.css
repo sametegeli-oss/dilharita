@@ -485,7 +485,12 @@ html.vd-acik .dh-mobile-menu-panel, html.vd-acik .pi-fab, html.vd-acik [class*="
 .vd-ayarlar { max-height: calc(100% - 84px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.25) transparent; }
 .vd-ayarlar > b { flex: none; }
 .vd-ayarlar > * { flex-shrink: 0; }
-.vd-derste .vd-mod { display: none; }
+.vd-derste .vd-mod { top: calc(env(safe-area-inset-top, 0px) + 58px); padding: 2px; gap: 2px; border-radius: 11px; opacity: .9; box-shadow: 0 4px 14px rgba(0,0,0,.3); }
+.vd-derste .vd-mod { flex-wrap: nowrap; max-width: calc(100% - 16px); }
+.vd-derste .vd-mod span { padding: 4px 8px; font-size: .68rem; gap: 4px; border-radius: 9px; }
+.vd-mod-uzun { font-style: normal; }
+.vd-derste .vd-mod-uzun { display: none; }
+.vd-derste .vd-mod span::before { width: 10px; height: 10px; }
 .vd-mod-ayar { display: none; }
 .vd-derste .vd-mod-ayar { display: flex; }
 

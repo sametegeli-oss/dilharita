@@ -13,8 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v666";  /* Piper: "Beklemeden konuşmaya başla" (ayar.beklemeden, varsayılan açık → tampon yok); sayfa açılınca indirilmiş sesler arka planda belleğe yüklenir */
-/* onceki v665: tampon gevşedi */
+var SW_VERSION = "dh-sw-v667";  /* Konuşkan: konuşma modu şeridi derste de ekranda (küçük, üst çubuğun altında); "Türkçe genel sohbet" → "Türkçe asistan" */
+/* onceki v666: beklemeden konuşmaya başla + sesleri önceden yükleme */
 /* onceki v592: 🏠 Ana sayfa Deniz'in planını gösterir; eski koç ikinci AI planı yapmaz (geri dönüş: dh-ana-plan=eski) */
 /* onceki v591: 🧭 Deniz müfredatta ilerletir */
 /* onceki v590: 🧩 Kalan ekranların cevapları Deniz'e: akıllı tekrar, YouTube, İngilizceyi Yaşa, sesli çalış, ders, sınavlar, öbek fiil, telaffuz */
