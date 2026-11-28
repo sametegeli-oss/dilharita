@@ -13,8 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v663";  /* Piper uyumlu ses çifti: varsayılan TR Fahrettin + EN Kuzey (northern_english_male; ölçülen benzerlik 0.82, eski dfki+alan 0.47); bir kez otomatik geçiş (dh-piper-cift-v1), ayarlarda "En uyumlu TR–EN çift" düğmesi */
-/* onceki v662: Piper hızı ayrı (piperHiz) */
+var SW_VERSION = "dh-sw-v664";  /* Konuşkan cross-origin isolated: SW konuskan.html + dh-piper-isci.js yanıtlarına COOP same-origin + COEP credentialless ekler → Piper çok çekirdek (yerel ölçüm 2 çekirdek 1,6x); YouTube iframe credentialless; kapatma ?izole=0 */
+/* onceki v663: Piper uyumlu ses çifti */
 /* onceki v592: 🏠 Ana sayfa Deniz'in planını gösterir; eski koç ikinci AI planı yapmaz (geri dönüş: dh-ana-plan=eski) */
 /* onceki v591: 🧭 Deniz müfredatta ilerletir */
 /* onceki v590: 🧩 Kalan ekranların cevapları Deniz'e: akıllı tekrar, YouTube, İngilizceyi Yaşa, sesli çalış, ders, sınavlar, öbek fiil, telaffuz */
@@ -272,6 +272,20 @@ async function networkFirst(req){
   }
 }
 
+function izoleYol(url){
+  if (url.searchParams.get("izole") === "0") return false;
+  return /\/konuskan\.html$/.test(url.pathname) || /\/konuskan\/dh-piper-isci\.js$/.test(url.pathname);
+}
+function izoleEt(res){
+  try{
+    if (!res || res.type === "opaque" || res.type === "opaqueredirect" || res.status === 0) return res;
+    var h = new Headers(res.headers);
+    h.set("Cross-Origin-Opener-Policy", "same-origin");
+    h.set("Cross-Origin-Embedder-Policy", "credentialless");
+    return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
+  }catch(e){ return res; }
+}
+
 var STATIC_RE = /\.(?:js|mjs|css|json|webp|png|jpe?g|svg|gif|woff2?|ttf|mp3|wav|ico)$/i;
 
 self.addEventListener("fetch", function(event){
@@ -293,8 +307,14 @@ self.addEventListener("fetch", function(event){
               /\.html?$/i.test(url.pathname) ||
               url.pathname.endsWith("/");
 
-  event.respondWith(isDoc ? networkFirst(req)
-                          : (STATIC_RE.test(url.pathname) ? swr(event, req) : networkFirst(req)));
+  var yanit = isDoc ? networkFirst(req)
+                    : (STATIC_RE.test(url.pathname) ? swr(event, req) : networkFirst(req));
+  /* Konuşkan: "cross-origin isolated" sayfa → Deniz'in cihaz sesi (Piper) birden çok çekirdekle üretilir
+     (28 Kasım ölçümü: 2 çekirdekte ~1,6 kat hızlı). GitHub Pages bu başlıkları veremediği için SW ekliyor.
+     credentialless: dış kaynaklar çerezsiz yüklenir (YouTube iframe'i "credentialless" özniteliğiyle).
+     Kapatmak için: konuskan.html?izole=0 */
+  if (izoleYol(url)) yanit = yanit.then(izoleEt);
+  event.respondWith(yanit);
 });
 
 self.addEventListener("notificationclick", function(event){

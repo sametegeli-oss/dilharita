@@ -361,7 +361,7 @@ ${ipucu ? `Context — the teacher had just said: "${ipucu}"\n` : ''}Return ONLY
       const ingilizce = !genelMi();
       const src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.id)}?autoplay=1&playsinline=1&rel=0&modestbranding=1&hl=tr${ingilizce ? '&cc_load_policy=1&cc_lang_pref=en' : ''}`;
       o.innerHTML = `<div class="vd-yt-kutu"><div class="vd-yt-ust"><span>${esc(v.baslik)}</span><button type="button" class="vd-yt-x" aria-label="Kapat">✕</button></div>
-        <div class="vd-yt-cerceve"><iframe src="${src}" title="${esc(v.baslik)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+        <div class="vd-yt-cerceve"><iframe credentialless src="${src}" title="${esc(v.baslik)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
         <div class="vd-yt-alt"><small>${esc(v.kanal)}${v.sure ? ' · ' + esc(v.sure) : ''}</small><button type="button" class="vd-yt-konus">İzledim, konuşalım</button></div></div>`;
       o.querySelector('.vd-yt-x').onclick = () => videoKapat();
       o.querySelector('.vd-yt-konus').onclick = () => { const vv = st.video; videoKapat(true); videoHakkindaKonus(vv); };
@@ -969,7 +969,7 @@ ${ipucu ? `Context — the teacher had just said: "${ipucu}"\n` : ''}Return ONLY
     };
     function piperGunlukHTML() {
       const g = window.DHPiper && DHPiper.gunluk ? DHPiper.gunluk() : []; if (!g.length) return '';
-      return `<p style="margin-top:10px">Cihaz sesi hazırlığı (son ${g.length}; ${g[g.length - 1].isci ? 'ayrı iş parçacığında' : 'sayfada' + (DHPiper.isciHata ? ' — iş parçacığı hatası: ' + esc(DHPiper.isciHata) : '')}): fonem = metnin ses birimlerine çevrilmesi, model = sesin üretilmesi (ms) · ses = sesin süresi (sn)</p><table><tr><th>saat</th><th>dil</th><th>fonem</th><th>model</th><th>toplam</th><th>ses</th><th>metin</th></tr>` +
+      return `<p style="margin-top:10px">Cihaz sesi hazırlığı (son ${g.length}; ${self.crossOriginIsolated ? 'çok çekirdek: ' + Math.min(4, navigator.hardwareConcurrency || 1) : 'tek çekirdek'}; ${g[g.length - 1].isci ? 'ayrı iş parçacığında' : 'sayfada' + (DHPiper.isciHata ? ' — iş parçacığı hatası: ' + esc(DHPiper.isciHata) : '')}): fonem = metnin ses birimlerine çevrilmesi, model = sesin üretilmesi (ms) · ses = sesin süresi (sn)</p><table><tr><th>saat</th><th>dil</th><th>fonem</th><th>model</th><th>toplam</th><th>ses</th><th>metin</th></tr>` +
         g.slice().reverse().map(o => `<tr><td>${esc(o.z)}</td><td>${esc(o.dil)}</td><td>${o.fonemMs ?? '–'}</td><td>${o.modelMs ?? '–'}</td><td>${o.toplamMs}</td><td>${o.sn}</td><td>${esc(o.m)}</td></tr>`).join('') + '</table>';
     }
     q('[data-a=olcumGoster]').onclick = () => { const k = q('.vd-olcum'); k.hidden = !k.hidden; if (!k.hidden) olcumCiz(); };
