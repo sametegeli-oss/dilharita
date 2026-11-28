@@ -38,11 +38,16 @@
     'en_US-ryan-medium': { dil: 'en', ad: 'İngilizce (US) · Ryan (erkek)', yol: 'en/en_US/ryan/medium/en_US-ryan-medium.onnx' },
     'en_US-joe-medium': { dil: 'en', ad: 'İngilizce (US) · Joe (erkek)', yol: 'en/en_US/joe/medium/en_US-joe-medium.onnx' }
   };
-  var VARSAYILAN = { tr: 'tr_TR-dfki-medium', en: 'en_GB-alan-low' };
+  /* 28 Kasım ölçümü (wespeaker benzerliği + perde): en benzer çift Fahrettin ↔ Kuzey (0.82, perde farkı 13 Hz); dfki ↔ Alan 0.47 */
+  var VARSAYILAN = { tr: 'tr_TR-fahrettin-medium', en: 'en_GB-northern_english_male-medium' };
+  var UYUMLU = { tr: 'tr_TR-fahrettin-medium', en: 'en_GB-northern_english_male-medium' };
 
   function secimOku() { try { return JSON.parse(localStorage.getItem(SECIM) || '{}') || {}; } catch (e) { return {}; } }
   function secili(dil) { var s = secimOku()[dil]; return SESLER[s] && SESLER[s].dil === dil ? s : VARSAYILAN[dil]; }
   function sec(dil, id) { if (!SESLER[id] || SESLER[id].dil !== dil) return; var s = secimOku(); s[dil] = id; try { localStorage.setItem(SECIM, JSON.stringify(s)); } catch (e) {} }
+  function uyumluCift() { sec('tr', UYUMLU.tr); sec('en', UYUMLU.en); }
+  /* kullanıcı onayıyla (28 Kasım "Yap") bir kez uyumlu çifte geçilir; sonra kendi seçimi korunur */
+  try { if (!localStorage.getItem('dh-piper-cift-v1')) { uyumluCift(); localStorage.setItem('dh-piper-cift-v1', '1'); } } catch (e) {}
 
   /* ---------- indirme + kasa ---------- */
   async function kasa() { try { return await caches.open(KASA); } catch (e) { return null; } }
@@ -216,5 +221,5 @@
 
   async function sil() { oturumlar = {}; yuklu = {}; try { if (isci) isci.terminate(); } catch (e) {} isci = null; bekleyen = {}; try { await caches.delete(KASA); } catch (e) {} }
 
-  var DHPiper = global.DHPiper = { iptal: iptal, isciHata: null, gunluk: function () { return gunluk.slice(); }, SESLER: SESLER, VARSAYILAN: VARSAYILAN, secili: secili, sec: sec, hazirMi: hazirMi, indirildiMi: indirildiMi, hazirla: hazirla, sentezle: sentezle, sil: sil, son: null };
+  var DHPiper = global.DHPiper = { iptal: iptal, isciHata: null, gunluk: function () { return gunluk.slice(); }, SESLER: SESLER, VARSAYILAN: VARSAYILAN, UYUMLU: UYUMLU, uyumluCift: uyumluCift, secili: secili, sec: sec, hazirMi: hazirMi, indirildiMi: indirildiMi, hazirla: hazirla, sentezle: sentezle, sil: sil, son: null };
 })(window);

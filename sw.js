@@ -13,8 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v662";  /* Deniz cihaz sesi (Piper) kendi hız ayarı, varsayılan 1.25 (eskiden tarayıcı hızı 0.9 kullanılıyordu) */
-/* onceki v661: pencere dışı */
+var SW_VERSION = "dh-sw-v663";  /* Piper uyumlu ses çifti: varsayılan TR Fahrettin + EN Kuzey (northern_english_male; ölçülen benzerlik 0.82, eski dfki+alan 0.47); bir kez otomatik geçiş (dh-piper-cift-v1), ayarlarda "En uyumlu TR–EN çift" düğmesi */
+/* onceki v662: Piper hızı ayrı (piperHiz) */
 /* onceki v592: 🏠 Ana sayfa Deniz'in planını gösterir; eski koç ikinci AI planı yapmaz (geri dönüş: dh-ana-plan=eski) */
 /* onceki v591: 🧭 Deniz müfredatta ilerletir */
 /* onceki v590: 🧩 Kalan ekranların cevapları Deniz'e: akıllı tekrar, YouTube, İngilizceyi Yaşa, sesli çalış, ders, sınavlar, öbek fiil, telaffuz */

@@ -242,6 +242,7 @@ ${ipucu ? `Context — the teacher had just said: "${ipucu}"\n` : ''}Return ONLY
         <div class="vd-piper" hidden>${['tr', 'en'].map(dl => `<div class="vd-satir vd-ses-sec"><span>Cihaz sesi · ${dl === 'tr' ? 'Türkçe' : 'İngilizce'}</span>
           <div class="vd-uyum-c"><select data-piper="${dl}" aria-label="Piper ${dl === 'tr' ? 'Türkçe' : 'İngilizce'} ses"></select><button type="button" class="vd-ikincil" data-piperdene="${dl}">${vi('spk')} Dene</button></div></div>`).join('')}
           <label class="vd-satir">Cihaz sesi konuşma hızı: <b class="vd-piperhiz-d"></b><input type="range" min="0.8" max="1.8" step="0.05" data-a="piperHiz" aria-label="Cihaz sesi konuşma hızı"></label>
+          <button type="button" class="vd-ikincil" data-a="piperCift">En uyumlu TR–EN çift (Fahrettin + Kuzey)</button>
           <button type="button" class="vd-ikincil" data-a="piperSil">İndirilen cihaz seslerini sil</button></div>
         <div class="vd-olcum-k"><div class="vd-uyum-c"><button type="button" class="vd-ikincil" data-a="olcumGoster">Ses ölçümü</button><button type="button" class="vd-ikincil" data-a="olcumSil">Ölçümü sıfırla</button><button type="button" class="vd-ikincil" data-a="hizTest">Ses hız testi</button><button type="button" class="vd-ikincil" data-a="gecisTest">Dil geçişi testi</button></div>
           <div class="vd-olcum" hidden></div></div>
@@ -790,6 +791,7 @@ ${ipucu ? `Context — the teacher had just said: "${ipucu}"\n` : ''}Return ONLY
     { const r = q('[data-a=piperHiz]'), d = q('.vd-piperhiz-d'); const ciz = () => { d.textContent = '×' + piperHizi().toFixed(2); };
       r.value = piperHizi(); ciz(); r.oninput = e => { ayar.piperHiz = +e.target.value; ayarKaydet(); ciz(); }; r.onchange = () => { if (ayar.ses === 'piper') piperDene('tr'); }; }
     qa('[data-piperdene]').forEach(b => b.onclick = () => { if (ayar.ses !== 'piper') return; piperDene(b.dataset.piperdene); });
+    q('[data-a=piperCift]').onclick = () => { if (!window.DHPiper || !DHPiper.uyumluCift) return; DHPiper.uyumluCift(); piperListeCiz(); st.piperHazir = false; toast('Türkçe Fahrettin + İngilizce Kuzey seçildi'); if (ayar.ses === 'piper') piperHazirla(false).then(ok => { if (ok) piperDene('en'); }); };
     q('[data-a=piperSil]').onclick = async () => { if (!window.DHPiper) return; await DHPiper.sil(); st.piperHazir = false; ayar.ses = 'tarayici'; ayarKaydet(); sesSec.value = 'tarayici'; st.piperDurum = ''; sesDurumCiz(); toast('İndirilen cihaz sesleri silindi; tarayıcı sesine dönüldü'); };
     piperListeCiz();
     if (ayar.ses === 'piper') piperHazirla(false);   /* ders açılırken modelleri belleğe al (indirildiyse internetsiz) */
