@@ -57,6 +57,14 @@
   const ayarKaydet = () => { try { localStorage.setItem(AYAR_KEY, JSON.stringify(ayar)); } catch (e) {} };
   /* 28 Kasım, kullanıcı onayıyla: "Göndermeden önce metni göster" bir kez kapatılır (her cevaba ~3,3 sn ekliyordu); sonra ayardan yeniden açılabilir */
   try { if (!localStorage.getItem('dh-onay-kapat-v1')) { ayar.onay = false; ayarKaydet(); localStorage.setItem('dh-onay-kapat-v1', '1'); } } catch (e) {}
+  /* Cihaz sesi seçiliyse modelleri sayfa açılır açılmaz arka planda belleğe al (ders başındaki ~19 sn bekleme kısalır).
+     Yalnız daha önce indirilmiş sesler; ilk indirme yine ders içinde, ilerleme göstergesiyle yapılır. */
+  setTimeout(async () => {
+    try {
+      if (ayar.ses !== 'piper' || !window.DHPiper) return;
+      for (const dl of ['tr', 'en']) { if (await DHPiper.indirildiMi(dl)) await DHPiper.hazirla(dl); }
+    } catch (e) {}
+  }, 1500);
 
   function konular() {
     return [
@@ -243,6 +251,7 @@ ${ipucu ? `Context — the teacher had just said: "${ipucu}"\n` : ''}Return ONLY
           <div class="vd-uyum-c"><select data-sesdil="${dl}" aria-label="${dl === 'en' ? 'İngilizce' : 'Türkçe'} ses"></select><button type="button" class="vd-ikincil" data-uyumdene="${dl}">${vi('spk')} Dene</button></div></div>`).join('')}
         <div class="vd-piper" hidden>${['tr', 'en'].map(dl => `<div class="vd-satir vd-ses-sec"><span>Cihaz sesi · ${dl === 'tr' ? 'Türkçe' : 'İngilizce'}</span>
           <div class="vd-uyum-c"><select data-piper="${dl}" aria-label="Piper ${dl === 'tr' ? 'Türkçe' : 'İngilizce'} ses"></select><button type="button" class="vd-ikincil" data-piperdene="${dl}">${vi('spk')} Dene</button></div></div>`).join('')}
+          <label class="vd-anahtar"><input type="checkbox" data-a="beklemeden"><span></span> Beklemeden konuşmaya başla <small>Deniz ilk cümle hazır olur olmaz konuşur; cümle aralarında kısa duraklamalar olabilir. Kapalıyken cevabın tamamı kesintisiz okunabilecek kadar hazırlanınca başlar.</small></label>
           <label class="vd-satir">Cihaz sesi konuşma hızı: <b class="vd-piperhiz-d"></b><input type="range" min="0.8" max="1.8" step="0.05" data-a="piperHiz" aria-label="Cihaz sesi konuşma hızı"></label>
           <button type="button" class="vd-ikincil" data-a="piperCift">En uyumlu TR–EN çift (Fahrettin + Kuzey)</button>
           <button type="button" class="vd-ikincil" data-a="piperSil">İndirilen cihaz seslerini sil</button></div>
@@ -477,6 +486,8 @@ ${ipucu ? `Context — the teacher had just said: "${ipucu}"\n` : ''}Return ONLY
     if (!gemVar) q('.vd-hassas-not').textContent = 'Bunun için Dil Harita\'da bir Gemini anahtarı kayıtlı olmalı. Şu an tarayıcının kendi tanıması kullanılıyor.';
     q('[data-a=hassas]').onchange = e => { ayar.hassas = e.target.checked; ayarKaydet(); };
     if (ayar.onay === undefined) ayar.onay = true;
+    if (ayar.beklemeden === undefined) ayar.beklemeden = true;   /* 28 Kasım, kullanıcı onayı: tampon varsayılan kapalı */
+    q('[data-a=beklemeden]').checked = ayar.beklemeden; q('[data-a=beklemeden]').onchange = e => { ayar.beklemeden = e.target.checked; ayarKaydet(); };
     q('[data-a=onay]').checked = ayar.onay; q('[data-a=onay]').onchange = e => { ayar.onay = e.target.checked; ayarKaydet(); };
     const sz = q('[data-a=sessizlik]'); sz.value = ayar.sessizlik; q('.vd-sessiz-d').textContent = (+ayar.sessizlik).toFixed(1) + ' sn';
     sz.oninput = () => { ayar.sessizlik = +sz.value; ayarKaydet(); q('.vd-sessiz-d').textContent = (+sz.value).toFixed(1) + ' sn'; };
@@ -1446,7 +1457,7 @@ Be warm, natural and encouraging, like a real person on a video call. No emojis,
       /* ---- cihaz sesi (Piper) tamponu: telefon sesi, süresinin birkaç katında üretiyor. Parçalar geldikçe okunursa
          araya uzun sessizlikler giriyordu. Burada cevabın yazısı hemen gösterilir, kum saati döner; okuma, kalan parçaların
          okunurken yetişeceği anda başlar ve kesilmez (video sitelerindeki tamponlama gibi). ---- */
-      const tamponlu = ayar.ses === 'piper' && !!window.DHPiper && !st.piperHata;
+      const tamponlu = ayar.ses === 'piper' && !!window.DHPiper && !st.piperHata && ayar.beklemeden === false;
       let kapi = !tamponlu, kapandiK = false, kumZ = null, tamponT0 = null;
       const tut = [];
       function kEkle(it) {
