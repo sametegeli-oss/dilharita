@@ -13,8 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v664";  /* Konuşkan cross-origin isolated: SW konuskan.html + dh-piper-isci.js yanıtlarına COOP same-origin + COEP credentialless ekler → Piper çok çekirdek (yerel ölçüm 2 çekirdek 1,6x); YouTube iframe credentialless; kapatma ?izole=0 */
-/* onceki v663: Piper uyumlu ses çifti */
+var SW_VERSION = "dh-sw-v665";  /* Piper tamponu gevşedi: cümle arası ≤1,2 sn duraklama kabul (PIPER_ARA_PAY); "Göndermeden önce metni göster" bir kez kapatıldı (dh-onay-kapat-v1, kullanıcı onayı) */
+/* onceki v664: Konuşkan cross-origin isolated */
 /* onceki v592: 🏠 Ana sayfa Deniz'in planını gösterir; eski koç ikinci AI planı yapmaz (geri dönüş: dh-ana-plan=eski) */
 /* onceki v591: 🧭 Deniz müfredatta ilerletir */
 /* onceki v590: 🧩 Kalan ekranların cevapları Deniz'e: akıllı tekrar, YouTube, İngilizceyi Yaşa, sesli çalış, ders, sınavlar, öbek fiil, telaffuz */

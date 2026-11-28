@@ -55,6 +55,8 @@
   let ayar = { ellerSerbest: true, altyaziTR: false, altyazi: true, hassas: true, sessizlik: 2.0, sohbet: null };
   try { Object.assign(ayar, JSON.parse(localStorage.getItem(AYAR_KEY) || '{}')); } catch (e) {}
   const ayarKaydet = () => { try { localStorage.setItem(AYAR_KEY, JSON.stringify(ayar)); } catch (e) {} };
+  /* 28 Kasım, kullanıcı onayıyla: "Göndermeden önce metni göster" bir kez kapatılır (her cevaba ~3,3 sn ekliyordu); sonra ayardan yeniden açılabilir */
+  try { if (!localStorage.getItem('dh-onay-kapat-v1')) { ayar.onay = false; ayarKaydet(); localStorage.setItem('dh-onay-kapat-v1', '1'); } } catch (e) {}
 
   function konular() {
     return [
@@ -1243,6 +1245,7 @@ Be warm, natural and encouraging, like a real person on a video call. No emojis,
       try { localStorage.setItem(PIPER_HIZ_KEY, JSON.stringify(piperHiz)); } catch (e) {}
     }
     /* okumaya şimdi başlansa hiçbir parçada beklenmesin diye daha kaç ms beklemek gerekir (iş parçacığı parçaları sırayla üretir) */
+    const PIPER_ARA_PAY = 1200;   /* 28 Kasım: tampon gevşetildi (kullanıcı onayı) — cümle aralarında ≤1,2 sn duraklama kabul */
     function piperBekleme(liste) {
       const simdi = performance.now(); let bitis = simdi, once = 0, gerek = -Infinity, kalanTop = 0, oncekiHazir = null, ilkBekleyen = true;
       const modelYuk = {};
@@ -1256,7 +1259,7 @@ Be warm, natural and encouraging, like a real person on a video call. No emojis,
           bitis += uretim; kalanTop += uretim;
           gerek = Math.max(gerek, bitis - once);
         } else oncekiHazir = it._hazirT;
-        once += sn * 1000 + 250;
+        once += sn * 1000 + 250 + PIPER_ARA_PAY;   /* her cümle arası en fazla bu kadar kısa duraklamaya izin ver → okuma daha erken başlar */
       });
       if (gerek === -Infinity) return { bekle: 0 };
       return { bekle: gerek - simdi + kalanTop * 0.12 + 800 };   /* pay: telefon tahminden yavaş kalırsa ses yine kesilmesin */
