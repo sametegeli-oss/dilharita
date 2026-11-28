@@ -13,8 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v661";  /* Ortam: pencerenin dışında kuş sürüsü, yürüyüp geçen biri, sallanan dal, düşen yapraklar */
-/* onceki v660: buhurdan sahnesi */
+var SW_VERSION = "dh-sw-v662";  /* Deniz cihaz sesi (Piper) kendi hız ayarı, varsayılan 1.25 (eskiden tarayıcı hızı 0.9 kullanılıyordu) */
+/* onceki v661: pencere dışı */
 /* onceki v592: 🏠 Ana sayfa Deniz'in planını gösterir; eski koç ikinci AI planı yapmaz (geri dönüş: dh-ana-plan=eski) */
 /* onceki v591: 🧭 Deniz müfredatta ilerletir */
 /* onceki v590: 🧩 Kalan ekranların cevapları Deniz'e: akıllı tekrar, YouTube, İngilizceyi Yaşa, sesli çalış, ders, sınavlar, öbek fiil, telaffuz */

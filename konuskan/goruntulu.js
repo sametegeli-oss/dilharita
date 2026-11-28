@@ -241,6 +241,7 @@ ${ipucu ? `Context — the teacher had just said: "${ipucu}"\n` : ''}Return ONLY
           <div class="vd-uyum-c"><select data-sesdil="${dl}" aria-label="${dl === 'en' ? 'İngilizce' : 'Türkçe'} ses"></select><button type="button" class="vd-ikincil" data-uyumdene="${dl}">${vi('spk')} Dene</button></div></div>`).join('')}
         <div class="vd-piper" hidden>${['tr', 'en'].map(dl => `<div class="vd-satir vd-ses-sec"><span>Cihaz sesi · ${dl === 'tr' ? 'Türkçe' : 'İngilizce'}</span>
           <div class="vd-uyum-c"><select data-piper="${dl}" aria-label="Piper ${dl === 'tr' ? 'Türkçe' : 'İngilizce'} ses"></select><button type="button" class="vd-ikincil" data-piperdene="${dl}">${vi('spk')} Dene</button></div></div>`).join('')}
+          <label class="vd-satir">Cihaz sesi konuşma hızı: <b class="vd-piperhiz-d"></b><input type="range" min="0.8" max="1.8" step="0.05" data-a="piperHiz" aria-label="Cihaz sesi konuşma hızı"></label>
           <button type="button" class="vd-ikincil" data-a="piperSil">İndirilen cihaz seslerini sil</button></div>
         <div class="vd-olcum-k"><div class="vd-uyum-c"><button type="button" class="vd-ikincil" data-a="olcumGoster">Ses ölçümü</button><button type="button" class="vd-ikincil" data-a="olcumSil">Ölçümü sıfırla</button><button type="button" class="vd-ikincil" data-a="hizTest">Ses hız testi</button><button type="button" class="vd-ikincil" data-a="gecisTest">Dil geçişi testi</button></div>
           <div class="vd-olcum" hidden></div></div>
@@ -784,6 +785,10 @@ ${ipucu ? `Context — the teacher had just said: "${ipucu}"\n` : ''}Return ONLY
       k.ekle(piperEkle({ metin: dl === 'tr' ? 'Merhaba, ben Deniz. Bu benim cihazdaki sesim.' : 'Hello, I am Deniz. This is my on-device voice.', dil: dl, duygu: 'mutlu', guc: 0.5 })); k.bitir();
     }
     qa('[data-piper]').forEach(sel => sel.onchange = () => { DHPiper.sec(sel.dataset.piper, sel.value); st.piperHazir = false; piperHazirla(false).then(ok => { if (ok) piperDene(sel.dataset.piper); }); });
+    /* Cihaz sesinin (Piper) kendi hızı: tarayıcı sesinin hızından (S.rate, varsayılan 0.9) ayrı; varsayılan 1.25 (28 Kasım: "çok yavaş") */
+    const piperHizi = () => { const h = +ayar.piperHiz; return h >= 0.8 && h <= 1.8 ? h : 1.25; };
+    { const r = q('[data-a=piperHiz]'), d = q('.vd-piperhiz-d'); const ciz = () => { d.textContent = '×' + piperHizi().toFixed(2); };
+      r.value = piperHizi(); ciz(); r.oninput = e => { ayar.piperHiz = +e.target.value; ayarKaydet(); ciz(); }; r.onchange = () => { if (ayar.ses === 'piper') piperDene('tr'); }; }
     qa('[data-piperdene]').forEach(b => b.onclick = () => { if (ayar.ses !== 'piper') return; piperDene(b.dataset.piperdene); });
     q('[data-a=piperSil]').onclick = async () => { if (!window.DHPiper) return; await DHPiper.sil(); st.piperHazir = false; ayar.ses = 'tarayici'; ayarKaydet(); sesSec.value = 'tarayici'; st.piperDurum = ''; sesDurumCiz(); toast('İndirilen cihaz sesleri silindi; tarayıcı sesine dönüldü'); };
     piperListeCiz();
@@ -1216,7 +1221,7 @@ Be warm, natural and encouraging, like a real person on a video call. No emojis,
       const dl = it.dil === 'tr' ? 'tr' : 'en';
       /* modeller yükleniyorsa da iş hemen gönderilir: iş parçacığı o dilin modeli hazır olur olmaz üretir
          (önceden iki dilin de yüklenmesi beklenirdi: açılışta "Hoş geldin" ~27 sn fazladan bekliyordu) */
-      if (st.piperHazir || st.piperSoz) it._sesP = DHPiper.sentezle(it.metin, dl, S.rate);
+      if (st.piperHazir || st.piperSoz) it._sesP = DHPiper.sentezle(it.metin, dl, piperHizi());
       else return it;
       it._kT0 = performance.now();
       it._sesP.catch(() => { it._sesHata = true; }); it._sesBekleMs = 240000;   /* yalnız Piper: hazır olmayan parçada telefon sesine geçilmez, beklenir (sesler tek olsun) */
