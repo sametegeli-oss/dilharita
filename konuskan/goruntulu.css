@@ -854,3 +854,12 @@ html.vd-acik .dh-mobile-menu-panel, html.vd-acik .pi-fab, html.vd-acik [class*="
 .vd-talimat textarea { width: 100%; box-sizing: border-box; margin: 6px 0; padding: 8px; border-radius: 10px; border: 1px solid var(--vd-cizgi); background: rgba(0,0,0,.25); color: inherit; font: 13px/1.45 system-ui, sans-serif; resize: vertical; }
 .vd-talimat-not { display: block; opacity: .75; margin-bottom: 6px; }
 .vd-talimat-durum { font-size: .8rem; opacity: .8; align-self: center; }
+
+/* telefonda derste fon videosu/resmi Deniz'in alt kenarında biter (29 Kasım: video Deniz'in altına taşıyordu, Deniz ortada asılı duruyordu) */
+@media (max-aspect-ratio: 1/1) and (max-width: 760px) {
+  .vd.vd-derste:not(.vd-ortam-acik):not(.vd-sohbet-acik) .vd-fon-video, .vd.vd-derste:not(.vd-ortam-acik):not(.vd-sohbet-acik) .vd-fon-resim {
+    bottom: auto; height: calc(env(safe-area-inset-top, 0px) + 92px + min(58vh, 58dvh, 125vw));
+    -webkit-mask-image: linear-gradient(to bottom, #000 94%, transparent 100%); mask-image: linear-gradient(to bottom, #000 94%, transparent 100%); }
+  .vd.vd-derste.vd-fon-vid:not(.vd-ortam-acik):not(.vd-sohbet-acik) .vd-sahne { background: #0b0f14; }
+  .vd.vd-derste.vd-fon-vid:not(.vd-ortam-acik):not(.vd-sohbet-acik) .vd-isik { display: none; }
+}
