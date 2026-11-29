@@ -1,7 +1,7 @@
 /* kolay-kullanim.js — 50-80 yaş için "Kolay Kullanım" katmanı
    ------------------------------------------------------------------
    Her sayfanın <head> bölümüne tek satırla eklenir:
-     <link rel="stylesheet" href="./kolay-kullanim.css?v=1">
+     <link rel="stylesheet" href="./kolay-kullanim.css?v=14">
      <script src="./kolay-kullanim.js?v=1"></script>
 
    Yaptıkları:
@@ -194,7 +194,7 @@
       if (el.hasAttribute("data-kk-h") || el.closest(".kk-ui,svg,.yt-timeline")) continue;   /* ilerleme çubuğunun tutamacı büyütülmez */
       var r = el.getBoundingClientRect();
       if (r.width < 1 || r.height < 1) continue;
-      if (r.height >= 48 && r.width >= 48) continue;
+      if (r.height >= 36 && r.width >= 36) continue;
       var cs = getComputedStyle(el);
       if (cs.position === "absolute" && r.width < 4) continue;
       var satirIci = cs.display === "inline" && el.parentElement && yaziTasir(el.parentElement) && el.tagName === "A";
@@ -204,8 +204,8 @@
     for (var j = 0; j < karar.length; j++){
       var e = karar[j][0];
       e.setAttribute("data-kk-h", "");
-      e.style.setProperty("min-height", "48px", "important");
-      e.style.setProperty("min-width", "48px", "important");
+      e.style.setProperty("min-height", "36px", "important");
+      e.style.setProperty("min-width", "36px", "important");
       if (karar[j][1]){
         e.style.setProperty("display", "inline-flex", "important");
         e.style.setProperty("align-items", "center", "important");
@@ -226,13 +226,18 @@
     return l;
   }
 
-  function hedef(base){
+  /* DÜĞMELER (kullanıcı isteği, 29 Kasım): Konuşkan sohbetindeki düğmeler kadar küçük —
+     düğme yazısı büyütülmez, en çok 15 px (özgünü küçükse özgünü, en az 13 px). */
+  var DUGME_SEC = "button,[role=button],input[type=button],input[type=submit],a.btn,a[class*='btn']";
+  function dugmeYazisi(el){ return !!(el && el.closest && el.closest(DUGME_SEC)); }
+  function hedef(base, dugme){
     var b = BOYUTLAR[ayar.boyut];
+    if (dugme) return Math.round(Math.min(Math.max(base, 13), 15) * 10) / 10;
     if (base >= 30) return Math.round(base * Math.min(b.f, 1.08));
     return Math.round(Math.max(base * b.f, b.min) * 10) / 10;
   }
   function uygula(el, base){
-    var t = hedef(base);
+    var t = hedef(base, dugmeYazisi(el));
     /* yalnız simgeli düğmenin gizli yazısı büyütülmesin (yazı görünür hâle geliyordu) */
     if (el.hasAttribute && (el.hasAttribute("data-kk-ikon") || el.hasAttribute("data-kk-gorsel"))) { el.style.setProperty("font-size", "0px", "important"); return; }
     el.style.setProperty("font-size", t + "px", "important");
@@ -243,6 +248,7 @@
         (el.textContent || "").trim().length > 3){
       el.classList.add("kk-yazili");
     }
+    if (el.matches && el.matches(DUGME_SEC) && (el.textContent || "").trim().length > 1) el.classList.add("kk-dugme");
   }
 
   /* İki aşamalı: önce TÜM özgün boyutlar okunur, sonra yazılır. Böylece
@@ -265,7 +271,7 @@
       if (lhPx && /px$/.test(cs.lineHeight)){
         el.setAttribute("data-kk-lh", String(Math.max(1.25, Math.round(lhPx / c * 100) / 100)));
       }
-      okunan.push([el, c, kontrastKarar(el, cs, hedef(c))]);
+      okunan.push([el, c, kontrastKarar(el, cs, hedef(c, dugmeYazisi(el)))]);
     }
     for (var j = 0; j < okunan.length; j++){
       okunan[j][0].setAttribute("data-kk-b", okunan[j][1]);
@@ -300,7 +306,7 @@
     for (var i = 0; i < l.length; i++){
       l[i].style.removeProperty("font-size");
       l[i].style.removeProperty("line-height");
-      l[i].classList.remove("kk-yazili");
+      l[i].classList.remove("kk-yazili"); l[i].classList.remove("kk-dugme");
       l[i].removeAttribute("data-kk-b");
       l[i].removeAttribute("data-kk-lh");
     }
