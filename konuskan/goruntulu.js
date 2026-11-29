@@ -229,6 +229,7 @@ ${ipucu ? `Context — the teacher had just said: "${ipucu}"\n` : ''}Return ONLY
         <div class="vd-liste"><p class="vd-bos">Ders başlayınca konuşma burada yazılı olarak akar.</p></div>
       </aside>
       <div class="vd-kelime" hidden></div>
+      <button type="button" class="vd-ayar-geri" hidden>⚙️ Ayarlara dön</button>
       <div class="vd-ayarlar" hidden>
         <b>Ayarlar</b>
         <label class="vd-satir vd-mod-ayar">Sohbet modu <select data-a="mod"><option value="tr">Türkçe konu çalışma</option><option value="en">İngilizce sohbet</option><option value="genel">Türkçe asistan</option></select></label>
@@ -473,7 +474,7 @@ ${ipucu ? `Context — the teacher had just said: "${ipucu}"\n` : ''}Return ONLY
     }
     kok.addEventListener('pointerdown', e => {
       if (!q('.vd-kelime').hidden && !e.target.closest('.vd-kelime,.vd-k')) q('.vd-kelime').hidden = true;
-      if (!q('.vd-ayarlar').hidden && !e.target.closest('.vd-ayarlar,[data-a=ayar]')) q('.vd-ayarlar').hidden = true;
+      if (!q('.vd-ayarlar').hidden && !e.target.closest('.vd-ayarlar,[data-a=ayar],.vd-ayar-geri')) q('.vd-ayarlar').hidden = true;
     });
 
     /* ---- lobi ---- */
@@ -539,7 +540,7 @@ ${ipucu ? `Context — the teacher had just said: "${ipucu}"\n` : ''}Return ONLY
     /* arka plan (görüntülü görüşmedeki bulanık oda gibi) */
     const FONLAR = ['g-kutuphane', 'g-bogaz', 'ozel', 'koyu', 'sinif', 'kafe', 'ofis', 'kutuphane', 'doga'];
     let fonUygula = () => { kok.dataset.fon = FONLAR.includes(ayar.fon) ? ayar.fon : 'koyu'; q('[data-a=fon]').value = kok.dataset.fon; const oz = q('.vd-ozel-fon'); if (oz) oz.hidden = kok.dataset.fon !== 'ozel'; };
-    q('[data-a=fon]').onchange = e => { ayar.fon = e.target.value; ayarKaydet(); fonUygula(); };
+    q('[data-a=fon]').onchange = e => { ayar.fon = e.target.value; ayarKaydet(); fonUygula(); if (e.target.value !== 'ozel' || ayar.fonTarif) ayarGozat(); };
     /* fondaki küçük hareketler (yalnız CSS: transform/opacity, telefonu yormaz) */
     const tek = (cls, n) => Array.from({ length: n }, (_, k) => `<i class="${cls} ${cls}${k + 1}"></i>`).join('');
     const FON_HAREKET = {
@@ -760,8 +761,8 @@ ${ipucu ? `Context — the teacher had just said: "${ipucu}"\n` : ''}Return ONLY
       zamanla(12, 28, olaylar.marti, 7);
     }
     function ortamKaldir() { disT.forEach(clearTimeout); disT = []; clearInterval(ortamT); ortamT = null; kok.classList.remove('vd-ortam-acik'); delete kok.dataset.ortam; }
-    q('[data-a=fondegis]').onclick = async () => { const fon = kok.dataset.fon, kk = fonKk(fon, fonTur()); const k = await kvAl(kk); kvKoy(kk, Object.assign({}, k || {}, { degis: true })); setTimeout(fonVideo, 150); };
-    q('[data-a=fontur]').onchange = e => { ayar.fonTur = e.target.value; ayarKaydet(); kok.dataset.fontur = fonTur(); fonVideo(); };
+    q('[data-a=fondegis]').onclick = async () => { const fon = kok.dataset.fon, kk = fonKk(fon, fonTur()); const k = await kvAl(kk); kvKoy(kk, Object.assign({}, k || {}, { degis: true })); setTimeout(fonVideo, 150); ayarGozat(); };
+    q('[data-a=fontur]').onchange = e => { ayar.fonTur = e.target.value; ayarKaydet(); kok.dataset.fontur = fonTur(); fonVideo(); ayarGozat(); };
     kok.dataset.fontur = fonTur();
     /* KAYDETTİKLERİM: beğenilen video/resimler kv 'dh-fon-kayitli' listesinde ({tur, fon, url, ad}); seçince o arka plan geri gelir */
     const FON_AD = { sinif: 'Sınıf', kafe: 'Kafe', ofis: 'Ofis', kutuphane: 'Kütüphane', doga: 'Doğa' };
@@ -786,7 +787,7 @@ ${ipucu ? `Context — the teacher had just said: "${ipucu}"\n` : ''}Return ONLY
       q('[data-a=fongaleri]').querySelectorAll('.vd-fon-kart').forEach(x => x.classList.toggle('secili', x === kart));
       if (k.fon === 'ozel' && k.tarif) { ayar.fonTarif = k.tarif; tarifCiz(); }
       kvKoy(fonKk(k.fon, k.tur), { url: k.url, id: k.id, t: Date.now(), sira: 0 });
-      ayar.fon = k.fon; ayar.fonTur = k.tur; ayarKaydet(); kok.dataset.fontur = k.tur; setTimeout(() => fonUygula(), 150);
+      ayar.fon = k.fon; ayar.fonTur = k.tur; ayarKaydet(); kok.dataset.fontur = k.tur; setTimeout(() => fonUygula(), 150); ayarGozat();
     };
     kayitliCiz();
     /* kendi tarifim: yaz → Bul; son tarifler düğme olarak */
@@ -799,7 +800,7 @@ ${ipucu ? `Context — the teacher had just said: "${ipucu}"\n` : ''}Return ONLY
     function tarifBul(t) {
       t = String(t || '').replace(/\s+/g, ' ').trim().slice(0, 80); if (!t) { tarifDurum('Önce nasıl bir arka plan istediğini yaz.'); return; }
       ayar.fonTarif = t; ayar.fonTarifler = [t].concat((ayar.fonTarifler || []).filter(x => x.toLocaleLowerCase('tr') !== t.toLocaleLowerCase('tr'))).slice(0, 6);
-      ayar.fon = 'ozel'; if (fonTur() === 'fon') ayar.fonTur = 'video'; ayarKaydet(); kok.dataset.fontur = fonTur(); tarifCiz(); fonUygula();
+      ayar.fon = 'ozel'; if (fonTur() === 'fon') ayar.fonTur = 'video'; ayarKaydet(); kok.dataset.fontur = fonTur(); tarifCiz(); fonUygula(); ayarGozat();
     }
     q('[data-a=fonTarifBul]').onclick = () => tarifBul(q('[data-a=fonTarif]').value);
     q('[data-a=fonTarif]').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); tarifBul(e.target.value); } });
@@ -1116,6 +1117,10 @@ ${ipucu ? `Context — the teacher had just said: "${ipucu}"\n` : ''}Return ONLY
     };
     const uzK = () => ['kisa', 'normal', 'ayrintili'].includes(ayar.uzunluk) ? ayar.uzunluk : 'normal';
     const uzHatir = () => UZ.hatir[uzK()] ? ' Reply length setting: ' + UZ.hatir[uzK()] : '';
+    /* arka plan değişince ayarlar kenara çekilir ki yeni video/resim görülsün (29 Kasım: ayarlar ekranı kaplıyordu) */
+    function ayarGozat() { const a = q('.vd-ayarlar'), g = q('.vd-ayar-geri'); if (!a || a.hidden) return; a.hidden = true; g.hidden = false; }
+    q('.vd-ayar-geri').onclick = () => { q('.vd-ayar-geri').hidden = true; q('[data-a=ayar]').click(); };
+    q('[data-a=ayar]').addEventListener('click', () => { q('.vd-ayar-geri').hidden = true; });
     q('[data-a=ayar]').onclick = () => { q('.vd-ayarlar').hidden = !q('.vd-ayarlar').hidden; if (!q('.vd-ayarlar').hidden) { kullanimCiz(); sesDurumCiz(); sesListeCiz(); uyumCiz(); sesKaydiricilarCiz(); } };
     /* ---- yapay zekâ kullanımı: sıradaki modeller + bugünkü token/istek ---- */
     function kullanimCiz() {
