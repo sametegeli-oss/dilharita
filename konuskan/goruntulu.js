@@ -2259,8 +2259,18 @@ MOD: İNGİLİZCE SOHBET. İngilizce konuş: 1-3 kısa cümle, genellikle TEK bi
         ${st.konu && st.konu.tasks ? `<p class="vd-gorev">Görevler: ${st.done.size} / ${st.konu.tasks.length}</p>` : ''}
         <div class="vd-yorum"></div>
         ${st.errs.length ? `<h3>Bu dersteki düzeltmeler</h3><div class="vd-oz-liste">${st.errs.map(e => `<div class="vd-duz-k"><div class="vd-fark">${diffHTML(e.wrong, e.right)}</div><div class="vd-dogru">${esc(e.right)}</div><p>${esc(e.why || '')}</p></div>`).join('')}</div><p class="vd-not">Hepsi hata defterine ve Dil Harita'nın ortak hata defterine eklendi.</p>` : (st.turns && !genelMi() ? '<p>Bu derste düzeltilecek bir hata çıkmadı. 👏</p>' : '')}
-        <div class="vd-oz-b"><button type="button" class="vd-basla" data-k="yeni">${vi('video')} ${genelMi() ? 'Yeni sohbet' : 'Yeni ders'}</button><button type="button" class="vd-ikincil" data-k="kapat">Kapat</button></div></div>`;
+        <div class="vd-oz-b"><button type="button" class="vd-basla" data-k="devam">${vi('chat')} ${genelMi() ? 'Sohbete geri dön' : 'Derse geri dön'}</button><button type="button" class="vd-ikincil" data-k="yeni">${vi('video')} ${genelMi() ? 'Yeni sohbet' : 'Yeni ders'}</button><button type="button" class="vd-ikincil" data-k="kapat">Kapat</button></div></div>`;
       o.querySelector('[data-k=kapat]').onclick = () => kapatPanel();
+      /* 29 Kasım: bitirdikten sonra aynı sohbete/derse kaldığı yerden dön */
+      o.querySelector('[data-k=devam]').onclick = () => {
+        st.bitti = false; st.ozetVar = false; o.hidden = true; o.innerHTML = '';
+        kok.classList.add('vd-derste'); q('.vd-alt-bar').hidden = false; { const md = q('.vd-mod'); if (md) md.hidden = false; }
+        clearInterval(st.saat); st.saat = setInterval(() => { const s = Math.floor((Date.now() - st.bas) / 1000); q('.vd-sure').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); lastAct = Date.now(); }, 1000);
+        if (ayar.kendim) setTimeout(() => { if (!st.bitti && !kam.akis) kamAc(true); }, 600);
+        if (rec) delete rec.bitti; vdKaydet(false);
+        durum('bekliyor'); yuz.duygu('mutlu', 0.5);
+        bilgi('Kaldığın yerden devam ediyoruz: mikrofona bas ya da yaz.');
+      };
       o.querySelector('[data-k=yeni]').onclick = () => { kapatPanel(true); startVideo(); };
       saveNow(); vdKaydet(true);
       if (st.turns >= 2 && !aiOff() && !genelMi()) {

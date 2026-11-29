@@ -877,3 +877,8 @@ html.vd-acik .dh-mobile-menu-panel, html.vd-acik .pi-fab, html.vd-acik [class*="
 .vd-ayar-geri { position: absolute; right: 12px; top: calc(env(safe-area-inset-top, 0px) + 96px); z-index: 7;
   padding: 10px 18px; border-radius: 99px; border: 1px solid var(--vd-cizgi); background: rgba(16, 21, 28, .85); color: #fff; font: inherit; font-weight: 700;
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 8px 30px rgba(0,0,0,.4); }
+/* özet: "Sohbete geri dön" tam genişlik, altında Yeni / Kapat */
+.vd-oz-b { flex-wrap: wrap; }
+.vd-oz-b [data-k=devam] { flex: 1 1 100%; }
+.vd-oz-b [data-k=yeni], .vd-oz-b [data-k=kapat] { flex: 1 1 0; }
+.vd-oz-b [data-k=yeni] svg { display: none; }
