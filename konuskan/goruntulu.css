@@ -863,3 +863,12 @@ html.vd-acik .dh-mobile-menu-panel, html.vd-acik .pi-fab, html.vd-acik [class*="
   .vd.vd-derste.vd-fon-vid:not(.vd-ortam-acik):not(.vd-sohbet-acik) .vd-sahne { background: #0b0f14; }
   .vd.vd-derste.vd-fon-vid:not(.vd-ortam-acik):not(.vd-sohbet-acik) .vd-isik { display: none; }
 }
+
+/* kendi tarifim (arka plan) */
+.vd-ozel-fon { margin: 4px 0 8px; }
+.vd-tarif-satir { display: flex; gap: 6px; }
+.vd-tarif-satir input { flex: 1; min-width: 0; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--vd-cizgi); background: rgba(0,0,0,.25); color: inherit; font: inherit; }
+.vd-tarifler { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.vd-tarif-hap { font: inherit; font-size: .8rem; padding: 4px 10px; border-radius: 99px; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.06); color: inherit; }
+.vd-tarif-hap.secili { border-color: var(--vd-vurgu); color: #ffd58a; }
+.vd-tarif-durum { display: block; margin-top: 4px; opacity: .8; }

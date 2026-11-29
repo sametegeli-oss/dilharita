@@ -13,8 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v670";  /* telefonda derste fon videosu/resmi Deniz'in alt kenarında biter, altı koyu */
-/* onceki v669: mod talimatları */
+var SW_VERSION = "dh-sw-v671";  /* Konuşkan: arka plan "Kendi tarifim" (Pexels Türkçe arama, son 6 tarif, Kaydettiklerim tarif adıyla) */
+/* onceki v670: fon videosu Deniz altında biter */
 /* onceki v592: 🏠 Ana sayfa Deniz'in planını gösterir; eski koç ikinci AI planı yapmaz (geri dönüş: dh-ana-plan=eski) */
 /* onceki v591: 🧭 Deniz müfredatta ilerletir */
 /* onceki v590: 🧩 Kalan ekranların cevapları Deniz'e: akıllı tekrar, YouTube, İngilizceyi Yaşa, sesli çalış, ders, sınavlar, öbek fiil, telaffuz */

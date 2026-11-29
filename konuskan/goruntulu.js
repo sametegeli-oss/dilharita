@@ -246,7 +246,8 @@ ${ipucu ? `Context — the teacher had just said: "${ipucu}"\n` : ''}Return ONLY
         <label class="vd-anahtar"><input type="checkbox" data-a="hassas"><span></span> Hassas ses tanıma <small class="vd-hassas-not">Konuşman Gemini ile yazıya dökülür; aksanı ve hızlı konuşmayı çok daha iyi anlar.</small></label>
         <label class="vd-satir">Sustuktan sonra bekleme: <b class="vd-sessiz-d"></b><input type="range" min="1.2" max="4" step="0.2" data-a="sessizlik"></label>
         <label class="vd-anahtar"><input type="checkbox" data-a="trAc"><span></span> Türkçe çeviriler açık</label>
-        <label class="vd-satir">Arka plan <select data-a="fon"><option value="g-kutuphane">✨ Kütüphane (gerçek ortam)</option><option value="g-bogaz">✨ Boğaz (gerçek ortam)</option><option value="koyu">Stüdyo (koyu)</option><option value="sinif">Sınıf</option><option value="kafe">Kafe</option><option value="ofis">Ofis</option><option value="kutuphane">Kütüphane</option><option value="doga">Doğa</option></select> </label>
+        <label class="vd-satir">Arka plan <select data-a="fon"><option value="g-kutuphane">✨ Kütüphane (gerçek ortam)</option><option value="g-bogaz">✨ Boğaz (gerçek ortam)</option><option value="ozel">✍️ Kendi tarifim</option><option value="koyu">Stüdyo (koyu)</option><option value="sinif">Sınıf</option><option value="kafe">Kafe</option><option value="ofis">Ofis</option><option value="kutuphane">Kütüphane</option><option value="doga">Doğa</option></select> </label>
+        <div class="vd-ozel-fon" hidden><div class="vd-tarif-satir"><input data-a="fonTarif" maxlength="80" placeholder="Nasıl bir arka plan istiyorsun? (ör. yağmurlu İstanbul sokağı)" aria-label="Arka plan tarifi"><button type="button" class="vd-fon-degis" data-a="fonTarifBul">Bul</button></div><div class="vd-tarifler"></div><small class="vd-tarif-durum"></small></div>
         <label class="vd-satir">Arka plan türü <select data-a="fontur"><option value="video">Video</option><option value="resim">Resim</option><option value="fon">Fon</option></select><span class="vd-fon-dugmeler"><button type="button" class="vd-fon-degis" data-a="fondegis" title="Bu ortam için başka bir video ya da resim bul">Başka video</button><button type="button" class="vd-fon-degis" data-a="fonkaydet" title="Şu anki arka planı kaydettiklerime ekle">Kaydet</button></span></label>
         <div class="vd-satir vd-fon-kayit-satir">Kaydettiklerim <div class="vd-fon-galeri" data-a="fongaleri"></div></div>
         <label class="vd-anahtar"><input type="checkbox" data-a="canli"><span></span> Canlı görüntü <small>Görüntü, görüntülü görüşmedeki gibi hafifçe kayar; fonda küçük hareketler olur (buhar, yapraklar, ışık). Telefon yavaşlarsa kapat.</small></label>
@@ -536,8 +537,8 @@ ${ipucu ? `Context — the teacher had just said: "${ipucu}"\n` : ''}Return ONLY
     try { localStorage.setItem('dh-ses-duygu', ayar.sesDuygu !== false ? '1' : '0'); } catch (er) {}
     q('[data-a=trAc]').checked = ayar.altyaziTR;
     /* arka plan (görüntülü görüşmedeki bulanık oda gibi) */
-    const FONLAR = ['g-kutuphane', 'g-bogaz', 'koyu', 'sinif', 'kafe', 'ofis', 'kutuphane', 'doga'];
-    let fonUygula = () => { kok.dataset.fon = FONLAR.includes(ayar.fon) ? ayar.fon : 'koyu'; q('[data-a=fon]').value = kok.dataset.fon; };
+    const FONLAR = ['g-kutuphane', 'g-bogaz', 'ozel', 'koyu', 'sinif', 'kafe', 'ofis', 'kutuphane', 'doga'];
+    let fonUygula = () => { kok.dataset.fon = FONLAR.includes(ayar.fon) ? ayar.fon : 'koyu'; q('[data-a=fon]').value = kok.dataset.fon; const oz = q('.vd-ozel-fon'); if (oz) oz.hidden = kok.dataset.fon !== 'ozel'; };
     q('[data-a=fon]').onchange = e => { ayar.fon = e.target.value; ayarKaydet(); fonUygula(); };
     /* fondaki küçük hareketler (yalnız CSS: transform/opacity, telefonu yormaz) */
     const tek = (cls, n) => Array.from({ length: n }, (_, k) => `<i class="${cls} ${cls}${k + 1}"></i>`).join('');
@@ -556,19 +557,25 @@ ${ipucu ? `Context — the teacher had just said: "${ipucu}"\n` : ''}Return ONLY
     /* FON VİDEOSU: seçili arka plan konseptine uygun, Pexels'ten (kullanıcının kendi anahtarı), sessiz döngü; bulanık + karartılmış.
        Bulunan bağlantı kv'de saklanır (dh-fon-video-<fon>), her açılışta aranmaz. Canlı görüntü kapalıysa ya da yoksa resim kalır. */
     const FON_SORGU = { sinif: 'empty classroom', kafe: 'cafe interior bokeh', ofis: 'empty office window light', kutuphane: 'library bookshelves', doga: 'leaves wind sunlight' };
+    /* KENDİ TARİFİM (29 Kasım): kullanıcı arka planı kendi cümlesiyle tarif eder ("yağmurlu İstanbul sokağı"); Pexels'te Türkçe (locale tr-TR) aranır.
+       Her tarifin bulduğu video/resim ayrı saklanır: dh-fon-video-ozel:<tarif>. Son tarifler ayar.fonTarifler (en çok 6). */
+    const fonSorgu = fon => fon === 'ozel' ? String(ayar.fonTarif || '').trim() : FON_SORGU[fon];
+    const fonKk = (fon, tur) => (tur === 'resim' ? 'dh-fon-resim-' : 'dh-fon-video-') + fon + (fon === 'ozel' ? ':' + fonSorgu(fon).toLocaleLowerCase('tr') : '');
+    const tarifDurum = t => { const d = q('.vd-tarif-durum'); if (d) d.textContent = t || ''; };
     const kvAl = (k) => new Promise(res => { try { const r = indexedDB.open('sentence-mode'); r.onupgradeneeded = () => { try { r.transaction.abort(); } catch (e) {} }; r.onerror = () => res(null); r.onsuccess = () => { const db = r.result; if (!db.objectStoreNames.contains('kv')) { db.close(); return res(null); } const g = db.transaction('kv').objectStore('kv').get(k); g.onsuccess = () => { db.close(); res(g.result ?? null); }; g.onerror = () => { db.close(); res(null); }; }; } catch (e) { res(null); } });
     const kvKoy = (k, v) => { try { const r = indexedDB.open('sentence-mode'); r.onupgradeneeded = () => { try { r.transaction.abort(); } catch (e) {} }; r.onsuccess = () => { const db = r.result; if (!db.objectStoreNames.contains('kv')) return db.close(); const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => db.close(); }; } catch (e) {} };
     async function fonVideoBul(fon) {
-      const tur = fonTur(), kk = (tur === 'resim' ? 'dh-fon-resim-' : 'dh-fon-video-') + fon;
+      const tur = fonTur(), kk = fonKk(fon, tur);
       const kayit = await kvAl(kk); if (kayit && kayit.url && !kayit.degis) return kayit.url; const sira0 = kayit && kayit.degis ? (kayit.sira || 0) + 1 : 0;
-      let key = await kvAl('pexels-api-key'); if (key && typeof key === 'object') key = key.key || key.value; if (!key) { try { key = localStorage.getItem('pexels-api-key'); } catch (e) {} } if (!key || !FON_SORGU[fon]) return null;
+      let key = await kvAl('pexels-api-key'); if (key && typeof key === 'object') key = key.key || key.value; if (!key) { try { key = localStorage.getItem('pexels-api-key'); } catch (e) {} } if (!key) { if (fon === 'ozel') tarifDurum('Arka plan bulmak için Pexels anahtarı gerekli (Anahtar sayfasından eklenir).'); return null; } if (!fonSorgu(fon)) return null;
+      const lc = fon === 'ozel' ? '&locale=tr-TR' : '';
       try {
         if (tur === 'resim') {
-          const d = await (await fetch('https://api.pexels.com/v1/search?per_page=15&orientation=landscape&query=' + encodeURIComponent(FON_SORGU[fon]), { headers: { Authorization: key } })).json();
+          const d = await (await fetch('https://api.pexels.com/v1/search?per_page=15&orientation=landscape' + lc + '&query=' + encodeURIComponent(fonSorgu(fon)), { headers: { Authorization: key } })).json();
           const ps = d.photos || []; if (!ps.length) return null; const i = sira0 % ps.length, p = ps[i]; const u = (p.src && (p.src.large2x || p.src.large || p.src.original));
           if (u) { kvKoy(kk, { url: u, id: p.id, poster: p.src && (p.src.medium || p.src.small), t: Date.now(), sira: i }); return u; } return null;
         }
-        const d = await (await fetch('https://api.pexels.com/videos/search?per_page=15&orientation=landscape&size=medium&query=' + encodeURIComponent(FON_SORGU[fon]), { headers: { Authorization: key } })).json();
+        const d = await (await fetch('https://api.pexels.com/videos/search?per_page=15&orientation=landscape&size=medium' + lc + '&query=' + encodeURIComponent(fonSorgu(fon)), { headers: { Authorization: key } })).json();
         const vs0 = (d.videos || []).filter(v => v.duration >= 8), vs = vs0.slice(sira0 % Math.max(1, vs0.length)).concat(vs0.slice(0, sira0 % Math.max(1, vs0.length)));
         for (const v of vs) {
           const f = (v.video_files || []).filter(x => x.file_type === 'video/mp4' && x.link && x.width).sort((a, b) => Math.abs(1280 - a.width) - Math.abs(1280 - b.width))[0];
@@ -586,8 +593,10 @@ ${ipucu ? `Context — the teacher had just said: "${ipucu}"\n` : ''}Return ONLY
       q('[data-a=fontur]').value = tur; q('[data-a=fondegis]').textContent = tur === 'resim' ? 'Başka resim' : 'Başka video';
       if (ORTAM[fon]) { kapat(); return ortamKur(fon); }
       ortamKaldir();
-      if (tur === 'fon' || !FON_SORGU[fon]) return kapat();
+      if (tur === 'fon' || !fonSorgu(fon)) { if (fon === 'ozel' && tur !== 'fon') tarifDurum('Yukarıya nasıl bir arka plan istediğini yaz ve Bul\'a bas.'); return kapat(); }
+      if (fon === 'ozel') tarifDurum('Aranıyor: ' + fonSorgu(fon) + '…');
       const url = await fonVideoBul(fon); if (sira !== fonVideoSira) return;
+      if (fon === 'ozel' && q('.vd-tarif-durum').textContent.startsWith('Aranıyor')) tarifDurum(url ? '' : 'Bu tarife uygun ' + (tur === 'resim' ? 'resim' : 'video') + ' bulunamadı; başka sözcüklerle dene' + (tur === 'resim' ? '.' : ' ya da Arka plan türünü Resim yap.'));
       if (!url) return kapat();
       if (tur === 'resim') { el.hidden = true; try { el.pause(); } catch (e) {} im.onload = () => { if (sira === fonVideoSira) { im.hidden = false; kok.classList.add('vd-fon-vid'); } }; im.onerror = kapat; if (im.src !== url) im.src = url; else im.onload(); return; }
       im.hidden = true;
@@ -751,7 +760,7 @@ ${ipucu ? `Context — the teacher had just said: "${ipucu}"\n` : ''}Return ONLY
       zamanla(12, 28, olaylar.marti, 7);
     }
     function ortamKaldir() { disT.forEach(clearTimeout); disT = []; clearInterval(ortamT); ortamT = null; kok.classList.remove('vd-ortam-acik'); delete kok.dataset.ortam; }
-    q('[data-a=fondegis]').onclick = async () => { const fon = kok.dataset.fon, kk = (fonTur() === 'resim' ? 'dh-fon-resim-' : 'dh-fon-video-') + fon; const k = await kvAl(kk); kvKoy(kk, Object.assign({}, k || {}, { degis: true })); setTimeout(fonVideo, 150); };
+    q('[data-a=fondegis]').onclick = async () => { const fon = kok.dataset.fon, kk = fonKk(fon, fonTur()); const k = await kvAl(kk); kvKoy(kk, Object.assign({}, k || {}, { degis: true })); setTimeout(fonVideo, 150); };
     q('[data-a=fontur]').onchange = e => { ayar.fonTur = e.target.value; ayarKaydet(); kok.dataset.fontur = fonTur(); fonVideo(); };
     kok.dataset.fontur = fonTur();
     /* KAYDETTİKLERİM: beğenilen video/resimler kv 'dh-fon-kayitli' listesinde ({tur, fon, url, ad}); seçince o arka plan geri gelir */
@@ -759,14 +768,14 @@ ${ipucu ? `Context — the teacher had just said: "${ipucu}"\n` : ''}Return ONLY
     async function kayitliCiz() {
       const ls = (await kvAl('dh-fon-kayitli')) || [], g = q('[data-a=fongaleri]');
       if (!ls.length) { g.innerHTML = '<small class="vd-fon-bos">Henüz kayıt yok. Beğendiğin arka planda "Kaydet"e bas.</small>'; return; }
-      g.innerHTML = ls.map((k, i) => `<div class="vd-fon-kart" data-i="${i}" title="${k.ad}"><div class="vd-fon-on">${k.poster ? `<img src="${k.poster}" alt="" loading="lazy">` : (k.tur === 'resim' ? `<img src="${k.url}" alt="" loading="lazy">` : '')}${k.tur === 'video' ? '<span class="vd-fon-oynat">▶</span>' : ''}</div><small>${k.ad}</small><button type="button" class="vd-fon-x" data-sil="${i}" aria-label="Sil">×</button></div>`).join('');
+      g.innerHTML = ls.map((k, i) => `<div class="vd-fon-kart" data-i="${i}" title="${esc(k.ad)}"><div class="vd-fon-on">${k.poster ? `<img src="${k.poster}" alt="" loading="lazy">` : (k.tur === 'resim' ? `<img src="${k.url}" alt="" loading="lazy">` : '')}${k.tur === 'video' ? '<span class="vd-fon-oynat">▶</span>' : ''}</div><small>${esc(k.ad)}</small><button type="button" class="vd-fon-x" data-sil="${i}" aria-label="Sil">×</button></div>`).join('');
     }
     q('[data-a=fonkaydet]').onclick = async () => {
       const b0 = q('[data-a=fonkaydet]'), uyar = m => { b0.textContent = m; setTimeout(() => { b0.textContent = 'Kaydet'; }, 2500); };
-      const tur = fonTur(), fon = kok.dataset.fon; if (tur === 'fon') return uyar('Önce Video ya da Resim seç'); if (!FON_SORGU[fon]) return uyar('Önce bir ortam seç (Stüdyo hariç)');
-      const k = await kvAl((tur === 'resim' ? 'dh-fon-resim-' : 'dh-fon-video-') + fon); if (!k || !k.url) return uyar('Henüz yüklenmedi');
+      const tur = fonTur(), fon = kok.dataset.fon; if (tur === 'fon') return uyar('Önce Video ya da Resim seç'); if (!fonSorgu(fon)) return uyar('Önce bir ortam seç (Stüdyo hariç)');
+      const k = await kvAl(fonKk(fon, tur)); if (!k || !k.url) return uyar('Henüz yüklenmedi');
       const ls = (await kvAl('dh-fon-kayitli')) || [];
-      if (!ls.some(x => x.url === k.url)) { const n = ls.filter(x => x.fon === fon && x.tur === tur).length + 1; ls.push({ tur, fon, url: k.url, id: k.id, poster: k.poster, ad: (FON_AD[fon] || fon) + ' · ' + (tur === 'resim' ? 'resim' : 'video') + ' ' + n }); kvKoy('dh-fon-kayitli', ls); }
+      if (!ls.some(x => x.url === k.url)) { const n = ls.filter(x => x.fon === fon && x.tur === tur).length + 1; ls.push({ tur, fon, tarif: fon === 'ozel' ? fonSorgu(fon) : undefined, url: k.url, id: k.id, poster: k.poster, ad: (fon === 'ozel' ? fonSorgu(fon) : (FON_AD[fon] || fon)) + ' · ' + (tur === 'resim' ? 'resim' : 'video') + ' ' + n }); kvKoy('dh-fon-kayitli', ls); }
       const b = q('[data-a=fonkaydet]'); b.textContent = 'Kaydedildi ✓'; setTimeout(() => { b.textContent = 'Kaydet'; }, 1500); setTimeout(kayitliCiz, 200);
     };
     q('[data-a=fongaleri]').onclick = async e => {
@@ -775,10 +784,27 @@ ${ipucu ? `Context — the teacher had just said: "${ipucu}"\n` : ''}Return ONLY
       if (!kart) return;
       const ls = (await kvAl('dh-fon-kayitli')) || [], k = ls[+kart.dataset.i]; if (!k) return;
       q('[data-a=fongaleri]').querySelectorAll('.vd-fon-kart').forEach(x => x.classList.toggle('secili', x === kart));
-      kvKoy((k.tur === 'resim' ? 'dh-fon-resim-' : 'dh-fon-video-') + k.fon, { url: k.url, id: k.id, t: Date.now(), sira: 0 });
+      if (k.fon === 'ozel' && k.tarif) { ayar.fonTarif = k.tarif; tarifCiz(); }
+      kvKoy(fonKk(k.fon, k.tur), { url: k.url, id: k.id, t: Date.now(), sira: 0 });
       ayar.fon = k.fon; ayar.fonTur = k.tur; ayarKaydet(); kok.dataset.fontur = k.tur; setTimeout(() => fonUygula(), 150);
     };
     kayitliCiz();
+    /* kendi tarifim: yaz → Bul; son tarifler düğme olarak */
+    function tarifCiz() {
+      const inp = q('[data-a=fonTarif]'), box = q('.vd-tarifler'); if (!inp || !box) return;
+      if (document.activeElement !== inp) inp.value = ayar.fonTarif || '';
+      const ls = Array.isArray(ayar.fonTarifler) ? ayar.fonTarifler : [];
+      box.innerHTML = ls.map((t, i) => `<button type="button" class="vd-tarif-hap${t === ayar.fonTarif ? ' secili' : ''}" data-tarif="${i}">${esc(t)}</button>`).join('');
+    }
+    function tarifBul(t) {
+      t = String(t || '').replace(/\s+/g, ' ').trim().slice(0, 80); if (!t) { tarifDurum('Önce nasıl bir arka plan istediğini yaz.'); return; }
+      ayar.fonTarif = t; ayar.fonTarifler = [t].concat((ayar.fonTarifler || []).filter(x => x.toLocaleLowerCase('tr') !== t.toLocaleLowerCase('tr'))).slice(0, 6);
+      ayar.fon = 'ozel'; if (fonTur() === 'fon') ayar.fonTur = 'video'; ayarKaydet(); kok.dataset.fontur = fonTur(); tarifCiz(); fonUygula();
+    }
+    q('[data-a=fonTarifBul]').onclick = () => tarifBul(q('[data-a=fonTarif]').value);
+    q('[data-a=fonTarif]').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); tarifBul(e.target.value); } });
+    q('.vd-tarifler').onclick = e => { const b = e.target.closest('[data-tarif]'); if (b) tarifBul((ayar.fonTarifler || [])[+b.dataset.tarif]); };
+    tarifCiz();
     const canliUygula = () => { kok.classList.toggle('vd-canli', ayar.canli !== false); q('[data-a=canli]').checked = ayar.canli !== false; fonVideo(); };
     q('[data-a=canli]').onchange = e => { ayar.canli = e.target.checked; ayarKaydet(); canliUygula(); };
     canliUygula();
