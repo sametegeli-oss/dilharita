@@ -131,7 +131,12 @@
       ".dhk-serit .e{font-size:11px;letter-spacing:.06em;text-transform:uppercase;background:" + RENK2 + ";border-radius:99px;padding:2px 8px;white-space:nowrap}" +
       ".dhk-serit .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
       ".dhk-serit .r{flex-wrap:wrap}" +
-      "@media (max-width:560px){.dhk-serit .t{order:3;flex-basis:100%;white-space:normal;font-size:14px}.dhk-serit .e{margin-right:auto}}" +
+      ".dhk-serit .dhk-dg{display:flex;gap:6px;flex-wrap:wrap;max-width:760px;margin:4px auto 0}.dhk-serit .dhk-m{display:none}" +
+      /* telefon (29 Kasım): tek satır — rozet + adım yazısı + ⋯; düğmeler ⋯ ile açılır (eskiden şerit ekranın ~%25'ini kaplıyordu) */
+      "@media (max-width:560px){.dhk-serit{padding:5px 8px 4px;font-size:13px}.dhk-serit .r{flex-wrap:nowrap;gap:6px}.dhk-serit .e{font-size:10px;padding:2px 6px}.dhk-serit .t{font-size:13px}" +
+      ".dhk-serit .dhk-m{display:inline-flex;justify-content:center;min-width:36px;min-height:30px!important;padding:0 8px!important;font-size:16px!important;letter-spacing:1px}" +
+      ".dhk-serit .dhk-dg{display:none}.dhk-serit.acik .dhk-dg{display:flex;max-width:760px;margin:6px auto 0}.dhk-serit .dhk-dg button,.dhk-serit .dhk-dg a.b{flex:1;justify-content:center;min-height:34px;font-size:13px}" +
+      ".dhk-cub{margin-top:4px}.dhk-cub i{height:4px}}" +
       ".dhk-serit button,.dhk-serit a.b{min-height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;font:600 13px system-ui;padding:4px 10px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;white-space:nowrap}" +
       ".dhk-cub{display:flex;gap:6px;max-width:760px;margin:6px auto 0}" +
       ".dhk-cub i{flex:1;height:5px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden;display:block}" +
@@ -149,10 +154,11 @@
       "@media (prefers-reduced-motion:no-preference){.dhk-gecis .k{animation:dhkGel .32s cubic-bezier(.2,0,0,1)}@keyframes dhkGel{from{transform:translateY(16px) scale(.97);opacity:0}to{transform:none;opacity:1}}}";
     document.head.appendChild(s);
   }
+  var seritAcik = false;
   function kaldir() { if (serit) { serit.remove(); serit = null; } }
   function seritCiz(d) {
     stilEkle();
-    if (!serit) { serit = document.createElement("div"); serit.className = "dhk-serit"; serit.setAttribute("role", "region"); serit.setAttribute("aria-label", "Koç modu"); document.body.appendChild(serit); }
+    if (!serit) { serit = document.createElement("div"); serit.className = "dhk-serit kk-ui"; serit.setAttribute("data-kk-atla", ""); serit.setAttribute("role", "region"); serit.setAttribute("aria-label", "Koç modu"); document.body.appendChild(serit); }
     var a = d.plan[d.i], burada = a && ekranSayfa(a) === sayfa();
     var cub = d.plan.map(function (x, j) {
       var oran = d.biten.indexOf(j) >= 0 ? 100 : j === d.i ? Math.min(100, Math.round(sureSn(x, d) / (x.dk * 48) * 100)) : 0;
@@ -168,7 +174,9 @@
       metin = "Koç beklemede · sıradaki: " + (a ? ekran(a).ad : "-");
       dugmeler = '<button type="button" data-k="devam">Devam et</button><button type="button" data-k="cik">Koçtan çık</button>';
     }
-    serit.innerHTML = '<div class="r"><span class="e">Koç modu</span><span class="t">' + metin + '</span>' + dugmeler + '</div><div class="dhk-cub" aria-hidden="true">' + cub + '</div>';
+    serit.innerHTML = '<div class="r"><span class="e">Koç modu</span><span class="t">' + metin + '</span><button type="button" class="dhk-m" aria-label="Koç düğmeleri" aria-expanded="' + (seritAcik ? 'true' : 'false') + '">⋯</button></div><div class="dhk-dg">' + dugmeler + '</div><div class="dhk-cub" aria-hidden="true">' + cub + '</div>';
+    serit.classList.toggle("acik", seritAcik);
+    serit.querySelector(".dhk-m").onclick = function () { seritAcik = !seritAcik; serit.classList.toggle("acik", seritAcik); this.setAttribute("aria-expanded", seritAcik ? "true" : "false"); try { document.documentElement.style.setProperty("--dhk-ust", (serit.offsetHeight + 4) + "px"); } catch (e) {} };
     serit.querySelectorAll("[data-k]").forEach(function (b) { b.onclick = function () {
       var k = b.getAttribute("data-k"), dd = oku(); if (!dd) return;
       if (k === "cik") cik();
