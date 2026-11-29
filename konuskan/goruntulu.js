@@ -56,6 +56,8 @@
   try { Object.assign(ayar, JSON.parse(localStorage.getItem(AYAR_KEY) || '{}')); } catch (e) {}
   const ayarKaydet = () => { try { localStorage.setItem(AYAR_KEY, JSON.stringify(ayar)); } catch (e) {} };
   /* 28 Kasım, kullanıcı onayıyla: "Göndermeden önce metni göster" bir kez kapatılır (her cevaba ~3,3 sn ekliyordu); sonra ayardan yeniden açılabilir */
+  /* 29 Kasım: Boğaz sahnesi eklendi; kütüphane (gerçek ortam) kullanan bir kez Boğaz'a geçirilir, sonra seçim kullanıcının */
+  try { if (!localStorage.getItem('dh-bogaz-ilk-v1')) { if (ayar.fon === 'g-kutuphane') { ayar.fon = 'g-bogaz'; ayarKaydet(); } localStorage.setItem('dh-bogaz-ilk-v1', '1'); } } catch (e) {}
   try { if (!localStorage.getItem('dh-onay-kapat-v1')) { ayar.onay = false; ayarKaydet(); localStorage.setItem('dh-onay-kapat-v1', '1'); } } catch (e) {}
   /* Cihaz sesi seçiliyse modelleri sayfa açılır açılmaz arka planda belleğe al (ders başındaki ~19 sn bekleme kısalır).
      Yalnız daha önce indirilmiş sesler; ilk indirme yine ders içinde, ilerleme göstergesiyle yapılır. */
@@ -238,7 +240,7 @@ ${ipucu ? `Context — the teacher had just said: "${ipucu}"\n` : ''}Return ONLY
         <label class="vd-anahtar"><input type="checkbox" data-a="hassas"><span></span> Hassas ses tanıma <small class="vd-hassas-not">Konuşman Gemini ile yazıya dökülür; aksanı ve hızlı konuşmayı çok daha iyi anlar.</small></label>
         <label class="vd-satir">Sustuktan sonra bekleme: <b class="vd-sessiz-d"></b><input type="range" min="1.2" max="4" step="0.2" data-a="sessizlik"></label>
         <label class="vd-anahtar"><input type="checkbox" data-a="trAc"><span></span> Türkçe çeviriler açık</label>
-        <label class="vd-satir">Arka plan <select data-a="fon"><option value="g-kutuphane">✨ Kütüphane (gerçek ortam)</option><option value="koyu">Stüdyo (koyu)</option><option value="sinif">Sınıf</option><option value="kafe">Kafe</option><option value="ofis">Ofis</option><option value="kutuphane">Kütüphane</option><option value="doga">Doğa</option></select> </label>
+        <label class="vd-satir">Arka plan <select data-a="fon"><option value="g-kutuphane">✨ Kütüphane (gerçek ortam)</option><option value="g-bogaz">✨ Boğaz (gerçek ortam)</option><option value="koyu">Stüdyo (koyu)</option><option value="sinif">Sınıf</option><option value="kafe">Kafe</option><option value="ofis">Ofis</option><option value="kutuphane">Kütüphane</option><option value="doga">Doğa</option></select> </label>
         <label class="vd-satir">Arka plan türü <select data-a="fontur"><option value="video">Video</option><option value="resim">Resim</option><option value="fon">Fon</option></select><span class="vd-fon-dugmeler"><button type="button" class="vd-fon-degis" data-a="fondegis" title="Bu ortam için başka bir video ya da resim bul">Başka video</button><button type="button" class="vd-fon-degis" data-a="fonkaydet" title="Şu anki arka planı kaydettiklerime ekle">Kaydet</button></span></label>
         <div class="vd-satir vd-fon-kayit-satir">Kaydettiklerim <div class="vd-fon-galeri" data-a="fongaleri"></div></div>
         <label class="vd-anahtar"><input type="checkbox" data-a="canli"><span></span> Canlı görüntü <small>Görüntü, görüntülü görüşmedeki gibi hafifçe kayar; fonda küçük hareketler olur (buhar, yapraklar, ışık). Telefon yavaşlarsa kapat.</small></label>
@@ -528,7 +530,7 @@ ${ipucu ? `Context — the teacher had just said: "${ipucu}"\n` : ''}Return ONLY
     try { localStorage.setItem('dh-ses-duygu', ayar.sesDuygu !== false ? '1' : '0'); } catch (er) {}
     q('[data-a=trAc]').checked = ayar.altyaziTR;
     /* arka plan (görüntülü görüşmedeki bulanık oda gibi) */
-    const FONLAR = ['g-kutuphane', 'koyu', 'sinif', 'kafe', 'ofis', 'kutuphane', 'doga'];
+    const FONLAR = ['g-kutuphane', 'g-bogaz', 'koyu', 'sinif', 'kafe', 'ofis', 'kutuphane', 'doga'];
     let fonUygula = () => { kok.dataset.fon = FONLAR.includes(ayar.fon) ? ayar.fon : 'koyu'; q('[data-a=fon]').value = kok.dataset.fon; };
     q('[data-a=fon]').onchange = e => { ayar.fon = e.target.value; ayarKaydet(); fonUygula(); };
     /* fondaki küçük hareketler (yalnız CSS: transform/opacity, telefonu yormaz) */
@@ -596,7 +598,11 @@ ${ipucu ? `Context — the teacher had just said: "${ipucu}"\n` : ''}Return ONLY
        Katman kapları canvas'la aynı yerde/boyutta durur ve kamera kıpırtısı (vdKamera) animasyonu canvas'ınkine eşitlenir. */
     const ORTAM = {
       'g-kutuphane': { yol: './assets/ortam/kutuphane/', v: 7, W: 1536, H: 2752, goz: { x: 787.5, y: 1202, d: 205 },
-        lamba: [[249, 1080, 150], [1296, 1155, 170]], pencere: [0, 120, 470, 1330], dis: [0, 150, 280, 1260], video: [2.1, 12.8, 1531.9, 2723.4], buhar: { r: [-5.9, 167.8, 1021.3, 2085], n: 128, kol: 16, w: 180, h: 368, fps: 15 } }
+        lamba: [[249, 1080, 150], [1296, 1155, 170]], pencere: [0, 120, 470, 1330], dis: [0, 150, 280, 1260], video: [2.1, 12.8, 1531.9, 2723.4], buhar: { r: [-5.9, 167.8, 1021.3, 2085], n: 128, kol: 16, w: 180, h: 368, fps: 15 } },
+      /* 29 Kasım: Boğaz'da çay bahçesi (Gemini; kütüphane fotoğrafından aynı kamera). Arkadan vapurlar geçer, martılar uçar,
+         çay bardağından ince buhar. tur:'bogaz' → ortamDis vapur/martı olaylarını kurar; dis = olayların alanı (gökyüzü + su). */
+      'g-bogaz': { yol: './assets/ortam/bogaz/', v: 1, tur: 'bogaz', W: 1536, H: 2752, goz: { x: 789.5, y: 1202, d: 195 },
+        lamba: [], pencere: null, dis: [0, 0, 1536, 2300], video: [0, 1280, 1536, 1120], buhar: { r: [-70, 1480, 390, 790], n: 128, kol: 16, w: 180, h: 368, fps: 15, op: .55 } }
     };
     const TABAN_GOZ = { x: .535, y: .408, d: .2057 };
     let ortamT = null, ortamBuharT = null;
@@ -637,7 +643,7 @@ ${ipucu ? `Context — the teacher had just said: "${ipucu}"\n` : ''}Return ONLY
            kod çözücüsü (yüz klipleriyle birlikte) takılıp buharı donduruyordu. */
         const bv = q('.vd-ortam-buhar-v'); clearInterval(ortamBuharT);
         if (o.buhar && ayar.canli !== false) {
-          const b = o.buhar; Object.assign(bv.style, { left: yuzde(b.r[0], o.W), top: yuzde(b.r[1], o.H), width: yuzde(b.r[2], o.W), height: yuzde(b.r[3], o.H) });
+          const b = o.buhar; Object.assign(bv.style, { left: yuzde(b.r[0], o.W), top: yuzde(b.r[1], o.H), width: yuzde(b.r[2], o.W), height: yuzde(b.r[3], o.H), opacity: b.op || '' });
           const img = new Image(), ctx = bv.getContext('2d'); let k = 0;
           img.onload = () => {
             bv.hidden = false;
@@ -652,21 +658,30 @@ ${ipucu ? `Context — the teacher had just said: "${ipucu}"\n` : ''}Return ONLY
         ark.querySelector('.vd-ortam-govde').src = o.yol + 'govde.webp?v=' + (o.v || 1);
         on.querySelector('.vd-ortam-onplan').src = o.yol + 'onplan.webp?v=' + (o.v || 1);
         const p = o.pencere, pe = ark.querySelector('.vd-ortam-pencere');
-        Object.assign(pe.style, { left: yuzde(p[0], o.W), top: yuzde(p[1], o.H), width: yuzde(p[2] - p[0], o.W), height: yuzde(p[3] - p[1], o.H) });
+        pe.hidden = !p;
+        if (p) Object.assign(pe.style, { left: yuzde(p[0], o.W), top: yuzde(p[1], o.H), width: yuzde(p[2] - p[0], o.W), height: yuzde(p[3] - p[1], o.H) });
         ortamDis(ark.querySelector('.vd-ortam-dis'), o, yuzde);
-        ark.querySelector('.vd-ortam-tozlar').innerHTML = Array.from({ length: 9 }, (_, i) =>
+        ark.querySelector('.vd-ortam-tozlar').innerHTML = !p ? '' : Array.from({ length: 9 }, (_, i) =>
           `<i style="left:${yuzde(p[0] + (p[2] - p[0]) * ((i * 37) % 100) / 100, o.W)};top:${yuzde(p[1] + (p[3] - p[1]) * ((i * 61) % 100) / 100, o.H)};animation-delay:${-i * 2.3}s;animation-duration:${14 + (i % 4) * 3}s"></i>`).join('');
-        ark.querySelector('.vd-ortam-lambalar').innerHTML = o.lamba.map((l, i) =>
+        ark.querySelector('.vd-ortam-lambalar').innerHTML = (o.lamba || []).map((l, i) =>
           `<i style="left:${yuzde(l[0], o.W)};top:${yuzde(l[1], o.H)};width:${yuzde(l[2] * 2, o.W)};animation-delay:${-i * 3.1}s"></i>`).join('');
       }
-      kok.classList.add('vd-ortam-acik');
+      kok.classList.add('vd-ortam-acik'); kok.dataset.ortam = ad;
+      /* telefonda Deniz kutusunun sahnedeki yeri (CSS @media max-aspect-ratio 4/5 bu değişkenleri kullanır) */
+      { const kb = o.goz.d / TABAN_GOZ.d, kx = o.goz.x - TABAN_GOZ.x * kb, ky = o.goz.y - TABAN_GOZ.y * kb;
+        kok.style.setProperty('--o-l', (kx / o.W * 100).toFixed(3) + 'vw'); kok.style.setProperty('--o-t', (ky / o.W * 100).toFixed(3) + 'vw');
+        kok.style.setProperty('--o-g', (kb / o.W * 100).toFixed(3) + 'vw'); kok.style.setProperty('--o-h', (o.H / o.W * 100).toFixed(3) + 'vw'); }
       const yerlestir = () => {
         const bw = cv.offsetWidth; if (!bw) return;
         const tr = getComputedStyle(cv).transform, s = TABAN_GOZ.d * bw / o.goz.d;
         const kaplar = [ark, on, q('.vd-ortam-buhar'), q('.vd-ortam-isikkap')].filter(Boolean);
+        /* kaplar sahnenin tamamını kaplar (taşma yok: Chrome taşan kısmı ayrı/düşük çözünürlükte boyuyor, kutu sınırı
+           açık renkli bir dikdörtgen gibi görünüyordu — 29 Kasım, Boğaz'ın açık gökyüzünde fark edildi). Kamera kıpırtısı
+           aynı kalsın diye dönüşüm merkezi canvas'ın merkezi. */
+        const sh = sahne.clientHeight, sw = sahne.clientWidth, cl = cv.offsetLeft, ct = cv.offsetTop;
         for (const k of kaplar) {
-          Object.assign(k.style, { left: cv.offsetLeft + 'px', top: cv.offsetTop + 'px', width: bw + 'px', height: cv.offsetHeight + 'px', transform: tr === 'none' ? '' : tr });
-          Object.assign(k.firstChild.style, { width: o.W * s + 'px', height: o.H * s + 'px', left: (TABAN_GOZ.x * bw - o.goz.x * s) + 'px', top: (TABAN_GOZ.y * bw - o.goz.y * s) + 'px' });
+          Object.assign(k.style, { left: '0px', top: '0px', width: sw + 'px', height: sh + 'px', transformOrigin: (cl + bw / 2) + 'px ' + (ct + cv.offsetHeight / 2) + 'px', transform: tr === 'none' ? '' : tr });
+          Object.assign(k.firstChild.style, { width: o.W * s + 'px', height: o.H * s + 'px', left: (cl + TABAN_GOZ.x * bw - o.goz.x * s) + 'px', top: (ct + TABAN_GOZ.y * bw - o.goz.y * s) + 'px' });
         }
         /* kamera kıpırtısı yüzle aynı anda: canvas animasyonunun zamanı katmanlara kopyalanır */
         try {
@@ -688,6 +703,8 @@ ${ipucu ? `Context — the teacher had just said: "${ipucu}"\n` : ''}Return ONLY
       disT.forEach(clearTimeout); disT = [];
       const p = o.dis; if (!el || !p) return;
       Object.assign(el.style, { left: yuzde(p[0], o.W), top: yuzde(p[1], o.H), width: yuzde(p[2] - p[0], o.W), height: yuzde(p[3] - p[1], o.H) });
+      el.classList.toggle('acik-hava', o.tur === 'bogaz');
+      if (o.tur === 'bogaz') return bogazOlaylari(el, o);
       el.innerHTML = `<i class="dis-dal">${DAL}</i><img class="dis-on" alt="" src="${o.yol}pencere-on.webp?v=${o.v || 1}">`;
       const rastgele = (a, b) => a + Math.random() * (b - a);
       const zamanla = (ad, a, b, f) => { const t = setTimeout(() => { if (!kok.isConnected || !kok.classList.contains('vd-ortam-acik')) return; if (!document.hidden) f(); zamanla(ad, a, b, f); }, rastgele(a, b) * 1000); disT.push(t); };
@@ -701,7 +718,33 @@ ${ipucu ? `Context — the teacher had just said: "${ipucu}"\n` : ''}Return ONLY
       zamanla('insan', 35, 75, olaylar.insan = () => { const sag = Math.random() < .5; ekle('dis-insan' + (sag ? ' ters' : ''), INSAN, 17, { animationDuration: rastgele(13, 17) + 's' }); });
       zamanla('yaprak', 10, 22, olaylar.yaprak = () => { ekle('dis-yaprak', '<svg viewBox="0 0 20 10"><ellipse cx="10" cy="5" rx="9" ry="4"/></svg>', 9, { left: rastgele(30, 85) + '%', animationDuration: rastgele(6, 9) + 's' }); });
     }
-    function ortamKaldir() { disT.forEach(clearTimeout); disT = []; clearInterval(ortamT); ortamT = null; kok.classList.remove('vd-ortam-acik'); }
+    /* BOĞAZ: arkadan vapurlar geçer (uzak ve yakın şerit, iki yöne; suda yansıma ve köpük izi), martılar uçar.
+       Olay alanı o.dis = plakanın üst kısmı (gökyüzü + su). Şerit su çizgileri plaka pikselinde. */
+    function bogazOlaylari(el, o) {
+      const p = o.dis, gH = p[3] - p[1], gW = p[2] - p[0];
+      el.innerHTML = '';
+      const rastgele = (a, b) => a + Math.random() * (b - a);
+      const zamanla = (a, b, f, ilk) => { const t = setTimeout(() => { if (!kok.isConnected || !kok.classList.contains('vd-ortam-acik') || kok.dataset.ortam !== 'g-bogaz') return; if (!document.hidden) f(); zamanla(a, b, f); }, (ilk != null ? ilk : rastgele(a, b)) * 1000); disT.push(t); };
+      const olaylar = {}; el.__olay = olaylar;
+      const SERIT = [{ su: 1360, g: 380, sure: [70, 95] }, { su: 1490, g: 560, sure: [50, 65] }, { su: 1650, g: 760, sure: [40, 50] }];
+      olaylar.vapur = (k) => {
+        const s = SERIT[k != null ? k : Math.floor(Math.random() * SERIT.length)], sag = Math.random() < .5, h = s.g * 190 / 700;
+        const v = document.createElement('i'); v.className = 'dis-vapur' + (sag ? ' saga' : '');
+        v.style.setProperty('--g', (s.g / gW * 100) + '%'); Object.assign(v.style, { width: (s.g / gW * 100) + '%', height: (h * 1.9 / gH * 100) + '%', top: ((s.su - h - p[1]) / gH * 100) + '%', animationDuration: rastgele(s.sure[0], s.sure[1]) + 's' });
+        v.innerHTML = `<b class="gemi"><img alt="" src="${o.yol}vapur.webp?v=${o.v || 1}"></b><b class="yansima"><img alt="" src="${o.yol}vapur.webp?v=${o.v || 1}"></b><b class="kopuk"></b>`;
+        el.appendChild(v); setTimeout(() => v.remove(), (parseFloat(v.style.animationDuration) + 1) * 1000);
+      };
+      olaylar.marti = () => {
+        const y = rastgele(8, 40), sag = Math.random() < .5, n = 1 + Math.floor(Math.random() * 3), b = rastgele(2.2, 3.6);
+        const i = document.createElement('i'); i.className = 'dis-marti' + (sag ? ' ters' : '');
+        Object.assign(i.style, { top: y + '%', width: (b * 4) + '%', height: (b * 1.6) + '%', animationDuration: rastgele(9, 15) + 's' });
+        i.innerHTML = Array.from({ length: n }, (_, k) => `<b style="left:${k * 28 + Math.random() * 10}%;top:${Math.random() * 40}%;animation-delay:${-Math.random()}s;animation-duration:${rastgele(.45, .7)}s">${KUS}</b>`).join('');
+        el.appendChild(i); setTimeout(() => i.remove(), 16000);
+      };
+      zamanla(28, 60, () => olaylar.vapur(), 4);
+      zamanla(12, 28, olaylar.marti, 7);
+    }
+    function ortamKaldir() { disT.forEach(clearTimeout); disT = []; clearInterval(ortamT); ortamT = null; kok.classList.remove('vd-ortam-acik'); delete kok.dataset.ortam; }
     q('[data-a=fondegis]').onclick = async () => { const fon = kok.dataset.fon, kk = (fonTur() === 'resim' ? 'dh-fon-resim-' : 'dh-fon-video-') + fon; const k = await kvAl(kk); kvKoy(kk, Object.assign({}, k || {}, { degis: true })); setTimeout(fonVideo, 150); };
     q('[data-a=fontur]').onchange = e => { ayar.fonTur = e.target.value; ayarKaydet(); kok.dataset.fontur = fonTur(); fonVideo(); };
     kok.dataset.fontur = fonTur();
