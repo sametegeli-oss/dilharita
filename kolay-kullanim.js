@@ -1,7 +1,7 @@
 /* kolay-kullanim.js — 50-80 yaş için "Kolay Kullanım" katmanı
    ------------------------------------------------------------------
    Her sayfanın <head> bölümüne tek satırla eklenir:
-     <link rel="stylesheet" href="./kolay-kullanim.css?v=14">
+     <link rel="stylesheet" href="./kolay-kullanim.css?v=15">
      <script src="./kolay-kullanim.js?v=1"></script>
 
    Yaptıkları:
@@ -288,6 +288,43 @@
     olcekle(liste);
     for (var m = 0; m < liste.length; m++) liste[m].removeAttribute("data-kk-yeni-degil");
     hedefleriBuyut(etkilesimler(doc.body));
+    yanYana();
+  }
+
+  /* DÜĞMELER YAN YANA (kullanıcı isteği, 29 Kasım): aynı kutuda alt alta dizilmiş düğmeler
+     yan yana akar, sığmayan alt satıra geçer. Kutu yalnız düğmelerden oluşmalı; uzun yazılı
+     (32+ harf, ör. çoktan seçmeli cümle seçenekleri) düğmeler alt alta kalır. Kutunun
+     display'ine dokunulmaz (sayfa gizleyip gösterebilsin): blok kutuda düğmeler satır içi olur,
+     flex kutuda yön satıra, ızgarada sütunlar otomatik olur. */
+  function yanYana(){
+    if (!ayar.acik || !doc.body) return;
+    var dg = doc.querySelectorAll(DUGME_SEC), kutular = new Set();
+    for (var i = 0; i < dg.length; i++){
+      var p = dg[i].parentElement;
+      if (p && p !== doc.body && !p.hasAttribute("data-kk-yan") && !p.closest(".kk-ui,[data-kk-atla],nav,[role=menu],[role=tablist]")) kutular.add(p);
+    }
+    kutular.forEach(function(k){
+      var cs = getComputedStyle(k); if (cs.display === "none") return;
+      var c = k.children, gor = [];
+      for (var j = 0; j < c.length; j++){
+        var e = c[j]; if (!e.getClientRects().length) continue;
+        if (!e.matches(DUGME_SEC)) return;              /* düğme dışında öğe var: dokunma */
+        if ((e.textContent || "").trim().length > 32) return;
+        gor.push(e);
+      }
+      for (var n = 0; n < k.childNodes.length; n++){
+        var t = k.childNodes[n]; if (t.nodeType === 3 && t.textContent.trim()) return;
+      }
+      if (gor.length < 2) return;
+      var alt = false;
+      for (var m = 1; m < gor.length; m++){
+        var a = gor[m - 1].getBoundingClientRect(), b = gor[m].getBoundingClientRect();
+        if (b.top >= a.bottom - 2 && Math.abs(b.left - a.left) < 8) { alt = true; break; }
+      }
+      if (!alt) return;
+      var d = cs.display;
+      k.setAttribute("data-kk-yan", /flex/.test(d) ? "f" : (/grid/.test(d) ? "g" : "b"));
+    });
   }
   /* CSS'in de kullanabilmesi için seçili yazı boyutu: --kk-fs */
   function fsDegiskeni(){ root.style.setProperty("--kk-fs", BOYUTLAR[ayar.boyut].min + "px"); }
@@ -357,6 +394,7 @@
     bekleyen = [];
     if (set.length) olcekle(set);
     if (hedefler.length) hedefleriBuyut(hedefler);
+    yanYana();
     ikonYazilari();
     kaydir();
   }
@@ -1078,7 +1116,7 @@
       perdeKontrol(tamTarama % 2 === 0);
       /* Sonradan görünür olan (başta gizli) düğmeleri de büyüt */
       simgeEtiketleri();
-      if (ayar.acik){ hedefleriBuyut(doc.querySelectorAll(ETKILESIM)); }
+      if (ayar.acik){ hedefleriBuyut(doc.querySelectorAll(ETKILESIM)); yanYana(); }
     }, 1500);
     addEventListener("resize", function(){ kaydir(true); boslukAyarla(); }, { passive: true });
     addEventListener("scroll", function(){

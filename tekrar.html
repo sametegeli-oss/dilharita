@@ -62,8 +62,8 @@ button{border:0;border-radius:12px;padding:12px 15px;font:800 14px system-ui;cur
 </style><script src="./sentences-loader.js?v=1"></script><script src="./profile.js?v=2"></script>
 <link rel="stylesheet" href="./atlas-theme.css?v=1">
   <link rel="stylesheet" href="product-improvements.css">
-<link rel="stylesheet" href="./kolay-kullanim.css?v=14">
-<script src="./kolay-kullanim.js?v=31"></script>
+<link rel="stylesheet" href="./kolay-kullanim.css?v=15">
+<script src="./kolay-kullanim.js?v=32"></script>
 </head><body>
 <div class="top"><a href="./index.html" id="btnHome">←</a><h1>🔁 Tekrar</h1><div class="cnt" id="cnt"></div></div>
 <div class="mode">Çalışma şekli:
@@ -676,6 +676,7 @@ try{
     }catch(e){}
   }
   function render(){
+    try{ var __gr=document.getElementById("btnGeminiRef"); if(__gr&&__gr.parentElement&&__gr.parentElement.id!=="score") __gr.remove(); }catch(_e){}
     stopMicIfActive();
     try{ window.dhCoachHide && window.dhCoachHide(); }catch(e){}
     if(i>=session.length){
@@ -1062,11 +1063,13 @@ try{
         var available=window.DHProviders&&DHProviders.chat&&DHProviders.hasAnyKey&&DHProviders.hasAnyKey();
         if(available){
           var webMode=DHProviders.mode&&DHProviders.mode()==="gemini";
-          var btnGem=document.createElement("button");btnGem.id="btnGeminiRef";btnGem.className="b-sem-chk";
+          var btnGem=document.createElement("button");btnGem.id="btnGeminiRef";btnGem.className="b-sem-chk";btnGem.style.marginTop="0";
           btnGem.style.background=webMode?"#8b5cf6":"#2563eb";
           btnGem.innerHTML=webMode?"💎 Gemini ile kontrol et":"🤖 AI ile kontrol et";
           btnGem.onclick=function(){btnGem.disabled=true;window.triggerAiSemanticCheck(evalInput,curT.en);};
-          $("score").appendChild(btnGem);
+          /* Düğmeler yan yana: AI kontrol düğmesi Dinle'nin yanına (kullanıcı isteği, 29 Kasım) */
+          var __eskiG=document.querySelectorAll("#btnGeminiRef"); for(var __g=0;__g<__eskiG.length;__g++) __eskiG[__g].remove();
+          var __say=$("bSay"); if(__say&&__say.parentElement) __say.parentElement.insertBefore(btnGem,__say); else $("score").appendChild(btnGem);
         }
       }
     }

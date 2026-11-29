@@ -13,8 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v677";  /* Kolay görünümde düğmeler Konuşkan sohbetindeki gibi küçük */
-/* onceki v676: sohbet cümleleri tekrar kartı olmaz */
+var SW_VERSION = "dh-sw-v678";  /* Alt alta düğmeler yan yana; tekrarda AI kontrol Dinle yanında */
+/* onceki v677: düğmeler küçük */
 /* onceki v592: 🏠 Ana sayfa Deniz'in planını gösterir; eski koç ikinci AI planı yapmaz (geri dönüş: dh-ana-plan=eski) */
 /* onceki v591: 🧭 Deniz müfredatta ilerletir */
 /* onceki v590: 🧩 Kalan ekranların cevapları Deniz'e: akıllı tekrar, YouTube, İngilizceyi Yaşa, sesli çalış, ders, sınavlar, öbek fiil, telaffuz */
