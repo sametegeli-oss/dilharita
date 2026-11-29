@@ -137,7 +137,7 @@ try{
 
 <script src="./auth-guard.js?v=21"></script>
 <script src="./progress-engine.js?v=2"></script>
-<script src="./coach-bubble.js?v=t44"></script>
+<script src="./coach-bubble.js?v=t45"></script>
 <!-- Karma gün sonu pratiği: o gün çalışılan cümle + kalıp + kelimeleri
      harmanlayıp öğretmen sohbetine devreder (Günü Kapat paneline eklenir). -->
 <script src="./dh-gun-sonu.js?v=2"></script>
@@ -356,6 +356,12 @@ try{
 
   var mirror={}; try{ mirror=JSON.parse(localStorage.getItem("dh-progress-mirror-v1")||"{}")||{}; }catch(e){}
   var errs=[]; try{ if(window.LearningErrorDB&&LearningErrorDB.all) errs=await LearningErrorDB.all(); }catch(e){}
+  /* SOHBET CÜMLELERİ ÇALIŞMA CÜMLESİ DEĞİL (kullanıcı isteği, 29 Kasım): Konuşkan/Deniz
+     sohbetlerinde ve chat ekranlarında kullanıcının KENDİ kurduğu cümlelerin düzeltmeleri
+     hata defterinde kalır ama tekrar kartı olarak gösterilmez. Cümle modu ve sınav hariç. */
+  function sohbetHatasi(r){ var s=String(r&&r.source||""); if(s==="chat") return true;
+    if(s==="konuskan") return ["sentence","exam"].indexOf(String(r.mode||""))<0; return false; }
+  var sohbetId={}; errs=errs.filter(function(r){ if(sohbetHatasi(r)){ var k=r&&(r.sentenceId||r.id); if(k) sohbetId[k]=1; return false; } return true; });
   var items=[], seen={};
   /* ══ "BUNU TEKRAR SORMA" LISTESI ══════════════════════════════════
      Kullanicinin bir daha gormek istemedigi kalemler. Kalici ve
@@ -566,7 +572,7 @@ try{
   };
   
   async function initApp() {
-    for(var sid in srs){ if(srs.hasOwnProperty(sid)){ var r0=srs[sid]||{}; if((r0.due||0)<=now) push("s",sid,r0.due,(r0.lapses||0)>=3?"leech":""); } }
+    for(var sid in srs){ if(srs.hasOwnProperty(sid)&&!sohbetId[sid]){ var r0=srs[sid]||{}; if((r0.due||0)<=now) push("s",sid,r0.due,(r0.lapses||0)>=3?"leech":""); } }
     for(var mid in mirror){ if(!mirror.hasOwnProperty(mid)) continue;
       if(mirror[mid]&&mirror[mid][0]===1){
         if(mid.indexOf("sentence:")===0){ var s1=mid.slice(9); if(!srs[s1]) push("s",s1,0,"yeni"); }

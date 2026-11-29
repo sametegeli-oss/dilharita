@@ -477,7 +477,7 @@
         if(!(window.LearningErrorDB && window.LearningErrorDB.all)) return done(out);
         Promise.resolve(window.LearningErrorDB.all()).then(function(all){
           try{
-            all=(all||[]).filter(function(r){ return r && r.target; });
+            all=(all||[]).filter(function(r){ return r && r.target && !(r.source==="chat" || (r.source==="konuskan" && ["sentence","exam"].indexOf(String(r.mode||""))<0)); }); /* sohbet cümleleri çalışma cümlesi değil */
             var t0=new Date(); t0.setHours(0,0,0,0);
             var real = focus && !JUNK_FOCUS.test(focus) ? String(focus) : "";
             /* 1) istenen türdeki hatalar 2) bugünküler 3) öncelik sırasına göre defter */
@@ -565,7 +565,7 @@
   function dhLoadDrill(cb){
     if(window.dhErrorDrill) return cb();
     var sc=document.createElement("script");
-    sc.src="./error-drill.js"; sc.onload=cb;
+    sc.src="./error-drill.js?v=3"; sc.onload=cb;
     sc.onerror=function(){ alert("Antrenman modülü yüklenemedi."); };
     document.head.appendChild(sc);
   }

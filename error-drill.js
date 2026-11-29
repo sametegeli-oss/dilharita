@@ -131,6 +131,7 @@
     if(Array.isArray(errs)&&errs.length){ boot(errs); return; }
     if(!(window.LearningErrorDB&&LearningErrorDB.all)){ alert("Hata defteri modülü yüklü değil."); return; }
     LearningErrorDB.all().then(function(all){
+      all=(all||[]).filter(function(r){ return !(r&&(r.source==="chat" || (r.source==="konuskan" && ["sentence","exam"].indexOf(String(r.mode||""))<0))); }); /* sohbet cümleleri çalışma cümlesi değil */
       var t0=new Date(); t0.setHours(0,0,0,0);
       var today=all.filter(function(r){return new Date(r.createdAt||0)>=t0;});
       boot(today.length?today:all.sort(function(a,b){return (b.reviewPriority||0)-(a.reviewPriority||0);}));
