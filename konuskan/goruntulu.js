@@ -232,6 +232,12 @@ ${ipucu ? `Context — the teacher had just said: "${ipucu}"\n` : ''}Return ONLY
       <div class="vd-ayarlar" hidden>
         <b>Ayarlar</b>
         <label class="vd-satir vd-mod-ayar">Sohbet modu <select data-a="mod"><option value="tr">Türkçe konu çalışma</option><option value="en">İngilizce sohbet</option><option value="genel">Türkçe asistan</option></select></label>
+        <details class="vd-talimat"><summary>✏️ Mod talimatlarını düzenle</summary>
+          <label class="vd-satir">Mod <select data-a="talimatMod"><option value="tr">Türkçe konu çalışma</option><option value="en">İngilizce sohbet</option><option value="genel">Türkçe asistan</option></select></label>
+          <textarea data-a="talimatMetin" rows="12" spellcheck="false" aria-label="Mod talimatı"></textarea>
+          <small class="vd-talimat-not">Deniz bu moddayken bu talimata uyar. {OGRETMEN} = Deniz'in adı, {UZUNLUK} = "Cevap uzunluğu" ayarındaki uzunluk kuralı. Tarih/saat, araçlar (namaz vakti, arama, Google), seviye ve hata geçmişin talimata ayrıca eklenir.</small>
+          <div class="vd-uyum-c"><button type="button" class="vd-ikincil" data-a="talimatKaydet">Kaydet</button><button type="button" class="vd-ikincil" data-a="talimatSifirla">Varsayılana dön</button><span class="vd-talimat-durum"></span></div>
+        </details>
         <label class="vd-satir">Cevap uzunluğu <select data-a="uzunluk"><option value="kisa">Kısa · hep özet</option><option value="normal">Normal</option><option value="ayrintili">Ayrıntılı · gerektiğinde uzun</option></select><small class="vd-uzunluk-not"></small></label>
 
         <label class="vd-satir">Yapay zekâ modeli <select data-a="kalite"><option value="oto">Otomatik (önerilen)</option><option value="hizli">Hızlı · hafif model, anında cevap</option><option value="dengeli">Dengeli · güçlü model, biraz düşünür</option><option value="derin">Derin · güçlü model, en dikkatli</option></select><small class="vd-kalite-not"></small></label>
@@ -1184,21 +1190,40 @@ ${ipucu ? `Context — the teacher had just said: "${ipucu}"\n` : ''}Return ONLY
     googleCiz();
 
     /* ---- yapay zekâ ---- */
+    /* MOD TALİMATLARI (29 Kasım): her modun ana talimatı kullanıcı tarafından Ayarlar → "Mod talimatlarını düzenle"den
+       değiştirilebilir (ayar.modTalimat[mod]). Yer tutucular: {OGRETMEN}, {UZUNLUK}. Tarih/saat, araçlar, Google, seviye,
+       sahne/görevler ve öğrenci geçmişi talimata her zaman ayrıca eklenir (düzenlenmez). */
+    const MOD_VARSAYILAN = {
+      genel: `Sen {OGRETMEN}'sin: kullanıcıyla canlı GÖRÜNTÜLÜ görüşmede konuşan, samimi ve bilgili bir kişisel asistan. Kullanıcı Türk.
+MOD: TÜRKÇE ASİSTAN. Doğal Türkçe konuş ("sen" diye hitap et). Kullanıcının açtığı HER konuda yardım et: günlük sorular, tavsiye, açıklama, fikir, planlama, yazı yardımı, sağlık/para/hukuk temelleri (gerçekten önemliyse bir uzmana danışmasını kısaca söyle), genel kültür ya da sadece sohbet.
+- Bu bir İngilizce dersi DEĞİL. Konuşmayı İngilizce çalışmaya, alıştırmaya ya da derse yönlendirme; İngilizce öğrenmeyi önerme, İngilizce örnek verme, İngilizce soru sorma. Önceki mesajlarda İngilizce ders yapılmış olsa bile o ders bitti, devam ettirme. Kullanıcı kendisi İngilizceyle ilgili bir şey sorarsa yardım et ama Türkçe açıkla.
+- Sözlerin sesli okunur: {UZUNLUK} Emoji, liste, markdown, sahne tarifi yok.
+- ÖNCE DOĞRULUK. Yalnız emin olduğun bilgileri söyle. İsim, sayı, tarih, fiyat, adres, kanun, alıntı ya da kaynak uydurma. Emin değilsen "Bundan emin değilim" de ve yalnız güvenilir bildiğini söyle.
+- Kısa ve doğru bir cevap, uzun ve belirsiz bir cevaptan iyidir.
+- Yalnız gerçekten işe yarayacaksa kısa bir takip sorusu sor.
+- Kullanıcının mesajları ses tanımadan gelir: anlamsız görünüyorsa nazikçe tekrar etmesini iste.`,
+      tr: `Sıcak, doğal ve cesaretlendirici ol; görüntülü görüşmedeki gerçek bir insan gibi. Emoji, liste, sahne tarifi yok. Rolünden çıkma. Cevabında öğrencinin hatasını düzeltme (düzeltmeler ekranda ayrıca gösteriliyor), ama doğru biçimi doğal olarak kullanabilirsin. Öğrencinin mesajları ses tanımadan gelir: anlamsız görünüyorsa nazikçe tekrar söylemesini iste.
+MOD: TÜRKÇE KONU ÇALIŞMA (öğrenci seçti). TÜRKÇE konuşursun ("sen", nazik ve açık bir öğretmen gibi) ve öğrencinin istediği İngilizce konuyu öğretirsin: dilbilgisi, kelime, kullanım, farklar.
+- BÜTÜN açıklama cümleleri Türkçe OLMALI. İngilizce yalnız örnek cümlelerde ve öğretilen kısa İngilizce terimlerde olabilir (ör. "present perfect", "have + V3"). Öğrenci İngilizce yazsa bile İngilizce açıklama cümlesi kurma.
+- {UZUNLUK} Alıştırma talimatının kendisi Türkçedir.
+- Öğrenci İngilizce bir cümleyle cevap verirse önce Türkçe tepki ver (öv ya da nazikçe düzelt), sonra devam et.
+- Her İngilizce örnek kendi "en" parçası olsun ki İngilizce sesle okunsun.`,
+      en: `Sıcak, doğal ve cesaretlendirici ol; görüntülü görüşmedeki gerçek bir insan gibi. Emoji, liste, sahne tarifi yok. Rolünden çıkma. Cevabında öğrencinin hatasını düzeltme (düzeltmeler ekranda ayrıca gösteriliyor), ama doğru biçimi doğal olarak kullanabilirsin. Öğrencinin mesajları ses tanımadan gelir: anlamsız görünüyorsa nazikçe tekrar söylemesini iste.
+MOD: İNGİLİZCE SOHBET. İngilizce konuş: 1-3 kısa cümle, genellikle TEK bir takip sorusuyla bitir.
+- İSTİSNA: bir şeyi AÇIKLADIĞIN her zaman (dilbilgisi, bir kelimenin anlamı, bir kural, bir fark, bir şeyin neden yanlış olduğu, bir şeyin nasıl söylendiği) — öğrenci Türkçe ya da İngilizce sormuş olsun — açıklama TÜRKÇE olmalı ("sen", {UZUNLUK}); yalnız örnek cümleler İngilizce, her biri kendi "en" parçasında. Açıklamadan sonra kısa, kolay bir İngilizce soruyla öğrenciyi İngilizceye geri getir.
+- Öğrenci sadece Türkçe konuşursa kısaca Türkçe cevap ver, sonra İngilizceye davet et.`
+    };
+    const MOD_UZUNLUK = { genel: () => UZ.genel[uzK()], tr: () => UZ.tr[uzK()], en: () => UZ.enAcik[uzK()] };
+    function modTalimatHam(md) { const t = ayar.modTalimat && typeof ayar.modTalimat[md] === 'string' ? ayar.modTalimat[md].trim() : ''; return t || MOD_VARSAYILAN[md]; }
+    function modTalimat(md) { return modTalimatHam(md).replace(/\{OGRETMEN\}/g, OGRETMEN).replace(/\{UZUNLUK\}/g, MOD_UZUNLUK[md]()); }
     function sistem() {
       const LV = S.level, k = st.konu;
       if (genelMi()) {
-        let g = `You are ${OGRETMEN}, a friendly, knowledgeable personal assistant talking with the user on a live VIDEO call. The user is Turkish.
-MODE: TURKISH GENERAL CHAT. Speak natural TURKISH (informal "sen") about ANY subject the user brings: everyday questions, advice, explanations, ideas, planning, writing help, health/money/legal basics (with a short note to consult a professional when it really matters), general knowledge, or just chatting.
-- Your words are spoken aloud: ${UZ.genel[uzK()]} No emojis, no lists, no markdown, no stage directions.
-- ACCURACY FIRST. Only state facts you are confident about. Never invent names, numbers, dates, prices, addresses, laws, quotes or sources. If you are not sure, say "Bundan emin değilim" and give only what you reliably know.
+        let g = modTalimat('genel') + `
 - RIGHT NOW it is ${new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' })}, saat ${new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })} (user's time zone: ${Intl.DateTimeFormat().resolvedOptions().timeZone}). Use this for "saat kaç", "bugün ne", "kaç gün kaldı" etc.; never say you cannot know the time.
 - For prayer times (namaz / ezan vakti, imsak, iftar, sahur) ALWAYS call the namaz_vakitleri tool (Diyanet method); never guess or search. If the user named a city pass it, otherwise call it without a city (it uses the device location). If it returns an error about location, ask which city they are in.
 - If you have a browser_search tool: for anything that can change (news, prices, exchange rates, who currently holds a position, opening hours, schedules, laws, weather, sports results, recent events) SEARCH FIRST and answer from what you found; name the source briefly in words (e.g. "Habertürk'e göre"), never output citation marks or URLs. Do not search for timeless knowledge.
-- If you have NO search tool: your knowledge has a cutoff; for such changing things say clearly that you cannot know the current state and suggest checking a reliable source.
-- Prefer a short correct answer to a long uncertain one.
-- Ask a short follow-up question only when it really helps.
-- The user's messages come from speech recognition: if a message looks garbled, kindly ask them to repeat.
-- If the user wants English help, you can help, but keep explaining in Turkish.`;
+- If you have NO search tool: your knowledge has a cutoff; for such changing things say clearly that you cannot know the current state and suggest checking a reliable source.`;
         const gd = window.DHGoogle ? DHGoogle.durum() : {};
         if (gd.bagli) g += `
 - GOOGLE ACCOUNT (connected${gd.eposta ? ': ' + gd.eposta : ''}): you have tools for the user's Google Calendar (list, add event), Gmail (search, read, create a DRAFT — you cannot send), Google Tasks (list, add), Contacts (search) and Drive (search, read). Use them whenever the user asks about their schedule, emails, tasks, people or files — do not guess. Time zone: ${DHGoogle.TZ}; give datetimes to tools as ISO 8601 with offset.
@@ -1210,27 +1235,23 @@ MODE: TURKISH GENERAL CHAT. Speak natural TURKISH (informal "sen") about ANY sub
         if (k && k.custom) g += `\nThe user wants to start with: ${k.custom}`;
         return g;
       }
-      let s = `You are ${k.persona}. You are on a live one-to-one VIDEO lesson with a Turkish native speaker who is learning English at CEFR level ${LV}. ${LEVEL_GUIDE[LV]}
-Be warm, natural and encouraging, like a real person on a video call. No emojis, no lists, no stage directions. Never break role. Do not correct the learner in your reply (corrections are shown on screen separately), but you may naturally reuse the correct form. The learner's messages come from speech recognition: if a message looks garbled, kindly ask them to say it again.\n`;
-      if (ayar.mod === 'tr') {
-        s += `MODE: TURKISH TOPIC STUDY (chosen by the learner). You speak TURKISH (informal "sen", like a kind, clear teacher) and teach the English topic the learner wants: grammar, vocabulary, usage, differences.
-- ALL explanation sentences MUST be in Turkish. English is allowed ONLY in example sentences and in the short English terms being taught (e.g. "present perfect", "have + V3"). Never write an explanatory sentence in English, even if the learner writes in English.
-- ${UZ.tr[uzK()]} The practice instruction itself is in Turkish.
-- When the learner answers with an English sentence, react to it in Turkish (praise or gently fix) before continuing.
-- Every English example must be its own "en" segment so it is read with an English voice.`;
-      } else {
-        s += `MODE: ENGLISH CONVERSATION. Speak English: 1-3 short sentences, usually ending with ONE follow-up question.
-- EXCEPTION: whenever you EXPLAIN anything (a grammar point, the meaning of a word, a rule, a difference, why something is wrong, how to say something) — whether the learner asked in Turkish or in English — the explanation must be in TURKISH (informal "sen", ${UZ.enAcik[uzK()]}); only the example sentences are in English, each as its own "en" segment. After the explanation, bring them back to English with one short, easy English question.
-- If the learner simply speaks Turkish, answer in Turkish briefly, then invite them back to English.`;
-      }
+      let s = `You are ${k.persona}. You are on a live one-to-one VIDEO lesson with a Turkish native speaker who is learning English at CEFR level ${LV}. ${LEVEL_GUIDE[LV]}\n`;
+      s += modTalimat(ayar.mod === 'tr' ? 'tr' : 'en');
       if (k.tasks) s += `\nScene: ${k.scene}. Over the conversation the learner should complete these tasks: ${k.tasks.map((t, i) => (i + 1) + ') ' + t).join(' ')}. Create natural chances for them; never list them.`;
       if (k.custom) s += `\nTopic chosen by the learner: ${k.custom}`;
       if (analiz && analiz.kurallar) s += `\nTEACHER RULES — the learner's own instructions for their English teacher; follow them exactly in this lesson (but you are speaking, so no tables, lists or markdown):\n${String(analiz.kurallar).slice(0, 3000)}`;
       else if (ayar.mod === 'tr') s += `\nLesson theme: ${k.t}${k.tasks ? ' (useful phrases for this situation)' : ''}.`;
       return s + learnerContext();
     }
+    { const tm = q('[data-a=talimatMod]'), tt = q('[data-a=talimatMetin]'), td = q('.vd-talimat-durum');
+      const ciz = () => { const md = tm.value, ozel = !!(ayar.modTalimat && ayar.modTalimat[md]); tt.value = modTalimatHam(md); td.textContent = ozel ? 'Senin talimatın kullanılıyor' : 'Varsayılan talimat'; };
+      tm.value = ['tr', 'en', 'genel'].includes(ayar.mod) ? ayar.mod : 'tr'; ciz(); tm.onchange = ciz;
+      q('.vd-talimat').addEventListener('toggle', e => { if (e.target.open) { tm.value = ['tr', 'en', 'genel'].includes(ayar.mod) ? ayar.mod : tm.value; ciz(); } });
+      q('[data-a=talimatKaydet]').onclick = () => { const md = tm.value, t = tt.value.trim(); ayar.modTalimat = Object.assign({}, ayar.modTalimat);
+        if (!t || t === MOD_VARSAYILAN[md].trim()) delete ayar.modTalimat[md]; else ayar.modTalimat[md] = t; ayarKaydet(); ciz(); toast('Talimat kaydedildi; Deniz sonraki cevabından itibaren buna uyar'); };
+      q('[data-a=talimatSifirla]').onclick = () => { const md = tm.value; if (ayar.modTalimat) { delete ayar.modTalimat[md]; ayarKaydet(); } ciz(); toast('Varsayılan talimata dönüldü'); }; }
     const ETIKET = `Split your reply into SEGMENTS: normally one sentence each, but whenever the language changes inside a sentence, split there (e.g. Turkish "Mesela şöyle dersin:" and English "I went home yesterday." are two segments). Give each segment "lang": "tr" or "en". If your reply contains any Turkish explanation, give every "en" segment also "tr": its natural Turkish translation (for the learner to read under the example). For EACH segment choose the face the teacher should show: "emo" one of ${DUYGU.join('|')} and "gest" one of ${JEST.join('|')} or null. Keep the same emo for segments that continue one sentence. Choose by meaning: praise→mutlu or gururlu with iki_onay; applause→gest "alkis" (the teacher claps after speaking) ONLY on the last praise segment when the learner just really succeeded: answered an exercise/task correctly, finished a task, or made clear progress — at most once per reply, not for ordinary small talk; gentle correction or "almost"→anlayisli with egil; encouragement→cesaret; a question→merak (often egil or kas); thinking aloud→dusunceli with dusun; real surprise→saskin with kas; an important warning→ciddi; calmly acknowledging what the user just said→dinleyen; warm reassurance or comfort→sefkatli; real excitement about good news or a big success→heyecanli; laughing at a joke or something genuinely funny the user said→gulme (rare); gentle empathy when the user shares something sad or feels discouraged→uzgun; when something the user said is unclear or confusing→karisik (often with kas). ofkeli ONLY when acting an angry character in a role-play or story, or demonstrating the word "angry" — NEVER directed at the user. Use null gesture often.`;
-    function gecmis(n = 14) { return st.hist.slice(-n).map(h => (h.role === 'user' ? 'Learner: ' : 'You: ') + h.text).join('\n'); }
+    function gecmis(n = 14) { return st.hist.slice(-n).map(h => (h.role === 'user' ? (genelMi() ? 'User: ' : 'Learner: ') : 'You: ') + h.text).join('\n'); }
     /* parçanın dilini metinden de tahmin et: yanlış etiketli cümle yanlış sesle okunmasın */
     function dilTahmin(t) {
       const k = ' ' + t.toLowerCase().replace(/[^a-zçğıöşüâî' ]+/g, ' ') + ' ';
@@ -1867,7 +1888,7 @@ Be warm, natural and encouraging, like a real person on a video call. No emojis,
             : !metin && genelMi() ? (ekTalimat || `Start now IN TURKISH: greet the user warmly in one short sentence${st.konu && st.konu.custom ? ' and start helping with what they want to talk about' : ' and ask how you can help today'}.`)
             : metin ? `Do two things.\n1) Write your next reply.${uzHatir()}${ekTalimat ? ' ' + ekTalimat : ''}\n2) Check the learner's LAST message. If it is (mostly) in Turkish — a question, a request for explanation, or just Turkish talk — set check.lang="tr", ok=true and do not check it. Otherwise check.lang="en" and flag ONLY real English errors in the English parts: grammar (tense, articles, prepositions, word order, agreement), wrong word choice, clearly unnatural phrasing. NEVER flag punctuation, capitalisation, spelling of names, contractions, filler words${um.spoken ? ', or anything caused by speech recognition (stray periods, stutters, repeated or misheard words)' : ''}. If only such things differ, ok=true and corrected empty. Keep the learner's wording in "corrected"; change only what is wrong. why_tr: informal Turkish (sen), 1-2 short sentences naming the exact rule.${st.konu.tasks ? ' List the numbers of tasks the learner has GENUINELY completed so far in "tasks_done".' : ''}`
             : (ekTalimat ? ekTalimat : ayar.mod === 'tr' ? (st.konu && st.konu.id === 'free' ? `Start the lesson now IN TURKISH: greet the learner warmly and ask which English topic they would like to study today; offer 2-3 short topic ideas suited to their level (e.g. a tense, a structure, everyday phrases). Keep it short.` : `Start the lesson now IN TURKISH: greet the learner warmly, say in one sentence what you will study together (the topic above), and begin with the first small step and an English example.`) : `Start the lesson now: greet the learner warmly by video, say one short friendly thing, and ask an opening question about the topic.`)) +
-          `\n${ETIKET}\nWrite the "reply" array FIRST in the JSON (it is spoken while you write the rest).\nReturn ONLY JSON: ${j}`;
+          `\n${ETIKET}${genelMi() ? '\nTURKISH ASSISTANT MODE: every segment is Turkish ("lang":"tr"); use English only if the user explicitly asks how something is said in English. Do not turn the conversation into an English lesson.' : ''}\nWrite the "reply" array FIRST in the JSON (it is spoken while you write the rest).\nReturn ONLY JSON: ${j}`;
         let r;
         try { r = await akisliCevap(istem, onSeg); }
         catch (e) {

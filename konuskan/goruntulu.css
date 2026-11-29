@@ -847,3 +847,10 @@ html.vd-acik .dh-mobile-menu-panel, html.vd-acik .pi-fab, html.vd-acik [class*="
 .dis-marti.ters { animation-name: vdMartiT; }
 @keyframes vdMarti { 0% { translate: -120% 0; opacity: 0; } 8% { opacity: .95; } 50% { translate: 900% 25%; } 92% { opacity: .95; } 100% { translate: 2600% -10%; opacity: 0; } }
 @keyframes vdMartiT { 0% { translate: 2600% 0; opacity: 0; } 8% { opacity: .95; } 50% { translate: 900% 25%; } 92% { opacity: .95; } 100% { translate: -120% -10%; opacity: 0; } }
+
+/* mod talimatları (ayarlar) */
+.vd-talimat { margin: 8px 0; padding: 8px 10px; border: 1px solid var(--vd-cizgi); border-radius: 12px; }
+.vd-talimat summary { cursor: pointer; font-weight: 700; }
+.vd-talimat textarea { width: 100%; box-sizing: border-box; margin: 6px 0; padding: 8px; border-radius: 10px; border: 1px solid var(--vd-cizgi); background: rgba(0,0,0,.25); color: inherit; font: 13px/1.45 system-ui, sans-serif; resize: vertical; }
+.vd-talimat-not { display: block; opacity: .75; margin-bottom: 6px; }
+.vd-talimat-durum { font-size: .8rem; opacity: .8; align-self: center; }

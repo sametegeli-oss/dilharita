@@ -13,8 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v668";  /* Konuşkan: BOĞAZ gerçek ortamı (assets/ortam/bogaz: plaka + dalga videosu + gövde + ön plan dizüstü/çay/simit + vapur.webp; vapurlar 3 şeritte iki yöne geçer, martılar, çay buharı); ortam kapları artık sahnenin tamamını kaplar; gerçek ortamda .vd-yuz drop-shadow yok (kutu açık renkli görünüyordu) */
-/* onceki v667: mod şeridi derste ekranda */
+var SW_VERSION = "dh-sw-v669";  /* Konuşkan: mod talimatları düzenlenebilir (Ayarlar → Mod talimatlarını düzenle; ayar.modTalimat); varsayılan talimatlar Türkçe; Türkçe asistan artık İngilizce çalışmaya yönlendirmiyor */
+/* onceki v668: Boğaz ortamı */
 /* onceki v592: 🏠 Ana sayfa Deniz'in planını gösterir; eski koç ikinci AI planı yapmaz (geri dönüş: dh-ana-plan=eski) */
 /* onceki v591: 🧭 Deniz müfredatta ilerletir */
 /* onceki v590: 🧩 Kalan ekranların cevapları Deniz'e: akıllı tekrar, YouTube, İngilizceyi Yaşa, sesli çalış, ders, sınavlar, öbek fiil, telaffuz */
