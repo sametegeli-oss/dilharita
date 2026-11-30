@@ -1,7 +1,7 @@
 /* kolay-kullanim.js — 50-80 yaş için "Kolay Kullanım" katmanı
    ------------------------------------------------------------------
    Her sayfanın <head> bölümüne tek satırla eklenir:
-     <link rel="stylesheet" href="./kolay-kullanim.css?v=15">
+     <link rel="stylesheet" href="./kolay-kullanim.css?v=1">
      <script src="./kolay-kullanim.js?v=1"></script>
 
    Yaptıkları:
@@ -50,8 +50,6 @@
 
   /* Giriş, ilk kurulum ve bakım ekranları: gezinme düğmesi gösterilmez
      (kullanıcı adımları bitirmeden yolunu kaybetmesin). Yazı yine büyür. */
-  /* ODAK MODU (dh-odak.js): alt çubuk gizli, öğeler çubuğun üstüne kaydırılmaz */
-  var ODAK = (function(){ try { return localStorage.getItem("dh-odak-v1") === "1"; } catch (e) { return false; } })();
   var NAVSIZ = /^(login|basla|pwa-reset|pwa-hard-reset)\.html?$/.test(sayfa);
 
   /* ================================================================
@@ -194,7 +192,7 @@
       if (el.hasAttribute("data-kk-h") || el.closest(".kk-ui,svg,.yt-timeline")) continue;   /* ilerleme çubuğunun tutamacı büyütülmez */
       var r = el.getBoundingClientRect();
       if (r.width < 1 || r.height < 1) continue;
-      if (r.height >= 36 && r.width >= 36) continue;
+      if (r.height >= 48 && r.width >= 48) continue;
       var cs = getComputedStyle(el);
       if (cs.position === "absolute" && r.width < 4) continue;
       var satirIci = cs.display === "inline" && el.parentElement && yaziTasir(el.parentElement) && el.tagName === "A";
@@ -204,8 +202,8 @@
     for (var j = 0; j < karar.length; j++){
       var e = karar[j][0];
       e.setAttribute("data-kk-h", "");
-      e.style.setProperty("min-height", "36px", "important");
-      e.style.setProperty("min-width", "36px", "important");
+      e.style.setProperty("min-height", "48px", "important");
+      e.style.setProperty("min-width", "48px", "important");
       if (karar[j][1]){
         e.style.setProperty("display", "inline-flex", "important");
         e.style.setProperty("align-items", "center", "important");
@@ -226,18 +224,13 @@
     return l;
   }
 
-  /* DÜĞMELER (kullanıcı isteği, 29 Kasım): Konuşkan sohbetindeki düğmeler kadar küçük —
-     düğme yazısı büyütülmez, en çok 15 px (özgünü küçükse özgünü, en az 13 px). */
-  var DUGME_SEC = "button,[role=button],input[type=button],input[type=submit],a.btn,a[class*='btn']";
-  function dugmeYazisi(el){ return !!(el && el.closest && el.closest(DUGME_SEC)); }
-  function hedef(base, dugme){
+  function hedef(base){
     var b = BOYUTLAR[ayar.boyut];
-    if (dugme) return Math.round(Math.min(Math.max(base, 13), 15) * 10) / 10;
     if (base >= 30) return Math.round(base * Math.min(b.f, 1.08));
     return Math.round(Math.max(base * b.f, b.min) * 10) / 10;
   }
   function uygula(el, base){
-    var t = hedef(base, dugmeYazisi(el));
+    var t = hedef(base);
     /* yalnız simgeli düğmenin gizli yazısı büyütülmesin (yazı görünür hâle geliyordu) */
     if (el.hasAttribute && (el.hasAttribute("data-kk-ikon") || el.hasAttribute("data-kk-gorsel"))) { el.style.setProperty("font-size", "0px", "important"); return; }
     el.style.setProperty("font-size", t + "px", "important");
@@ -248,7 +241,6 @@
         (el.textContent || "").trim().length > 3){
       el.classList.add("kk-yazili");
     }
-    if (el.matches && el.matches(DUGME_SEC) && (el.textContent || "").trim().length > 1) el.classList.add("kk-dugme");
   }
 
   /* İki aşamalı: önce TÜM özgün boyutlar okunur, sonra yazılır. Böylece
@@ -271,7 +263,7 @@
       if (lhPx && /px$/.test(cs.lineHeight)){
         el.setAttribute("data-kk-lh", String(Math.max(1.25, Math.round(lhPx / c * 100) / 100)));
       }
-      okunan.push([el, c, kontrastKarar(el, cs, hedef(c, dugmeYazisi(el)))]);
+      okunan.push([el, c, kontrastKarar(el, cs, hedef(c))]);
     }
     for (var j = 0; j < okunan.length; j++){
       okunan[j][0].setAttribute("data-kk-b", okunan[j][1]);
@@ -288,43 +280,6 @@
     olcekle(liste);
     for (var m = 0; m < liste.length; m++) liste[m].removeAttribute("data-kk-yeni-degil");
     hedefleriBuyut(etkilesimler(doc.body));
-    yanYana();
-  }
-
-  /* DÜĞMELER YAN YANA (kullanıcı isteği, 29 Kasım): aynı kutuda alt alta dizilmiş düğmeler
-     yan yana akar, sığmayan alt satıra geçer. Kutu yalnız düğmelerden oluşmalı; uzun yazılı
-     (32+ harf, ör. çoktan seçmeli cümle seçenekleri) düğmeler alt alta kalır. Kutunun
-     display'ine dokunulmaz (sayfa gizleyip gösterebilsin): blok kutuda düğmeler satır içi olur,
-     flex kutuda yön satıra, ızgarada sütunlar otomatik olur. */
-  function yanYana(){
-    if (!ayar.acik || !doc.body) return;
-    var dg = doc.querySelectorAll(DUGME_SEC), kutular = new Set();
-    for (var i = 0; i < dg.length; i++){
-      var p = dg[i].parentElement;
-      if (p && p !== doc.body && !p.hasAttribute("data-kk-yan") && !p.closest(".kk-ui,[data-kk-atla],nav,[role=menu],[role=tablist]")) kutular.add(p);
-    }
-    kutular.forEach(function(k){
-      var cs = getComputedStyle(k); if (cs.display === "none") return;
-      var c = k.children, gor = [];
-      for (var j = 0; j < c.length; j++){
-        var e = c[j]; if (!e.getClientRects().length) continue;
-        if (!e.matches(DUGME_SEC)) return;              /* düğme dışında öğe var: dokunma */
-        if ((e.textContent || "").trim().length > 32) return;
-        gor.push(e);
-      }
-      for (var n = 0; n < k.childNodes.length; n++){
-        var t = k.childNodes[n]; if (t.nodeType === 3 && t.textContent.trim()) return;
-      }
-      if (gor.length < 2) return;
-      var alt = false;
-      for (var m = 1; m < gor.length; m++){
-        var a = gor[m - 1].getBoundingClientRect(), b = gor[m].getBoundingClientRect();
-        if (b.top >= a.bottom - 2 && Math.abs(b.left - a.left) < 8) { alt = true; break; }
-      }
-      if (!alt) return;
-      var d = cs.display;
-      k.setAttribute("data-kk-yan", /flex/.test(d) ? "f" : (/grid/.test(d) ? "g" : "b"));
-    });
   }
   /* CSS'in de kullanabilmesi için seçili yazı boyutu: --kk-fs */
   function fsDegiskeni(){ root.style.setProperty("--kk-fs", BOYUTLAR[ayar.boyut].min + "px"); }
@@ -343,7 +298,7 @@
     for (var i = 0; i < l.length; i++){
       l[i].style.removeProperty("font-size");
       l[i].style.removeProperty("line-height");
-      l[i].classList.remove("kk-yazili"); l[i].classList.remove("kk-dugme");
+      l[i].classList.remove("kk-yazili");
       l[i].removeAttribute("data-kk-b");
       l[i].removeAttribute("data-kk-lh");
     }
@@ -394,7 +349,6 @@
     bekleyen = [];
     if (set.length) olcekle(set);
     if (hedefler.length) hedefleriBuyut(hedefler);
-    yanYana();
     ikonYazilari();
     kaydir();
   }
@@ -423,7 +377,7 @@
   /* "Puan" ile "Puanla" yan yana neyin ne olduğu anlaşılmıyordu. */
   var KIMLIK = { errSaveBtn: "Hatalarım", autoBtn: "Eller serbest", finishBtn: "Özetle", gemBtn: "Gemini'de sürdür",
                  suggestBtn: "Öneri", micBtn: "Konuş", sendBtn: "Gönder", levelBtn: "Seviye",
-                 dhPuanBtn: "Değerlendir", dhGemRaporBtn: "Gemini raporu", dhGeminiLessonBtn: "Gemini ders", bMic: "Sesle cevapla", bStudio: "Telaffuz", yeniBtn: "Yeni", dhDahaBtn: "Daha fazla", finishBtn2: "Bitir",
+                 dhPuanBtn: "Değerlendir", dhGemRaporBtn: "Gemini raporu", dhDahaBtn: "Daha fazla", finishBtn2: "Bitir",
                  playToggle: "Oynat", fullscreenToggle: "Tam ekran", fsActionExit: "Küçült", practiceActionsToggle: "Cümle düğmeleri",
                  controlMoreToggle: "Diğer", soundToggle: "Ses",
                  headToggle: "Bilgiler", toggleTranscriptPanel: "Transkript", translateTranscript: "Çevir",
@@ -532,9 +486,6 @@
   if (DOKUNMATIK) root.classList.add("kk-dokunmatik");
   /* Dokunmatik ekranda yalnız simgeli düğmeye kısa ad (1-2 kelime) */
   function kisaAdVer(b){
-    /* Kendi açıklama yazısı olan büyük yuvarlak mikrofon (Video sayfası):
-       etiketlenince 54px kareye dönüp açıklaması kayboluyordu. */
-    if (b.classList && b.classList.contains("mic-main")) { if (b.hasAttribute("data-kk-etiket")) b.removeAttribute("data-kk-etiket"); return; }
     if (b.closest(".kk-alt,.kk-ui,svg,.dh-net-status,#dhSyncBadge")) return;
     var tum = (b.textContent || "").replace(/\s+/g, "");
     /* Ekranda görünen yazı: sayfa düğmenin yazısını (<b>Kontroller</b> gibi) telefonda
@@ -564,9 +515,6 @@
     if (b.hasAttribute("data-kk-etiket")) { var eski = b.getAttribute("data-kk-etiket"); b.removeAttribute("data-kk-etiket"); if (getComputedStyle(b).display === "none") return; b.setAttribute("data-kk-etiket", eski); }
     else if (getComputedStyle(b).display === "none") return;
     var ad = KIMLIK[b.id] || gizliAd || SIMGE[t] || SIMGE[t.replace(/\uFE0F/g, "")];
-    /* ✕ simgesi "Kapat" sayılıyordu; ama aria-label "… sil" diyorsa düğme SİLER
-       (ör. kayıtlı video listesi). Yaşlı kullanıcı "kapat" sanıp kaydını silmesin. */
-    if (ad === "Kapat" && /\bsil\b|\bsilin|delete|remove|kaldır/i.test(b.getAttribute("aria-label") || b.title || "")) ad = "Sil";
     if (!ad) {
       var uzun = b.getAttribute("aria-label") || b.getAttribute("data-tooltip") || b.getAttribute("data-ipucu") || "";
       ad = uzun.replace(/[^\p{L}\p{N}\s]/gu, "").trim().split(/\s+/).slice(0, 2).join(" ");
@@ -607,13 +555,10 @@
       if (!ad) continue;
       var sec = null;
       for (var k = 0; k < KISA.length; k++) if (KISA[k][0].test(ad)) { sec = KISA[k]; break; }
-      /* Aç/kapa ses düğmesi: durumu yazıyla göster (yalnız simge soluklaşınca anlaşılmıyordu). */
-      if (sec && sec[2] === "Ses" && b.hasAttribute("aria-pressed"))
-        sec = b.getAttribute("aria-pressed") === "true" ? [sec[0], "🔊", "Ses açık"] : [sec[0], "🔇", "Ses kapalı"];
       /* yalnız simge; ne işe yaradığı üzerine gelince ipucu olarak çıkar */
       var s = doc.createElement("span");
       s.className = "kk-ikon-yazi"; s.setAttribute("data-kk-atla", ""); s.setAttribute("aria-hidden", "true");
-      s.innerHTML = '<i>' + (sec ? sec[1] : (kendiYazi || "•")) + '</i>' + (DOKUNMATIK ? (KIMLIK[b.id] || (sec ? sec[2] : ad.split(/\s+/).slice(0, 2).join(" "))) : "");
+      s.innerHTML = '<i>' + (sec ? sec[1] : (kendiYazi || "•")) + '</i>' + (DOKUNMATIK ? (sec ? sec[2] : ad.split(/\s+/).slice(0, 2).join(" ")) : "");
       b.appendChild(s);
     }
   }
@@ -669,7 +614,7 @@
      ================================================================ */
   function cubukYuksekligi(){
     var c = doc.querySelector(".kk-alt");
-    if (!c || !ayar.acik || TAM_EKRAN || NAVSIZ || ODAK) return 0;
+    if (!c || !ayar.acik || TAM_EKRAN || NAVSIZ) return 0;
     var r = c.getBoundingClientRect();
     /* Çubuk gizliyken (perde açık) r.top=0 olur ve bütün ekran yüksekliği kadar
        kaydırıyordu: Öğretmen paneli ekranın dışına (yukarı) kaçıyordu. */
@@ -788,14 +733,9 @@
       ["🃏", "Kelime Öğren", "En sık kullanılan kelimeler", "kelime-ogren.html"],
       ["✍️", "Cümle Yazma", "Türkçesini gör, İngilizcesini yaz", "practice.html"],
       ["🎙️", "Konuşma Pratiği", "Sesli sohbet et", "chat.html"],
-      ["✨", "Bana Özel Ders", "Amacına göre hazırlanan cümleler", "ozel-ders.html"],
-      ["🎧", "Sesli Çalış", "Ekrana bakmadan, dinleyip söyleyerek", "sesli-calis.html"],
-      ["🧑‍🏫", "Öğretmenle Çalış", "Konuşan öğretmenle dinle ve söyle", "sesli-calis.html?yuz=1"],
-      ["💬", "Nasıl Derim?", "Türkçesini söyle, İngilizcesini öğren", "nasil-derim.html"],
       ["🧑‍🏫", "Öğretmene Sor", "Türkçe anlatımlı öğretmen", "teacher.html"]
     ]],
     ["Takip", [
-      ["🧭", "Koçluk Paneli", "Deniz'in planı, nerede olduğun, nereye gittiğin", "koc-paneli.html"],
       ["📈", "İlerlemem", "Ne kadar çalıştığını gör", "rapor.html"],
       ["📕", "Hata Defterim", "Yanlış yaptığın cümleler", "hata-defteri.html"]
     ]],
@@ -834,7 +774,7 @@
   function menuKur(){
     var html = '<div class="kk-pencere" role="dialog" aria-modal="true" aria-labelledby="kkMenuBaslik">'
       + '<header><h2 id="kkMenuBaslik">Menü</h2><button type="button" class="kk-kapat" data-kk-kapat>✕ Kapat</button></header>'
-      + '<div class="kk-kaydir"><div id="kkBugun"></div>';
+      + '<div class="kk-kaydir">';
     MENU.forEach(function(g){
       html += '<h3 class="kk-grup">' + g[0] + '</h3><ul class="kk-liste">';
       g[1].forEach(function(x){
@@ -847,10 +787,6 @@
       html += '</ul>';
     });
     html += '<h3 class="kk-grup">Görünüm</h3><ul class="kk-liste">'
-      + '<li><button type="button" class="kk-oge kk-oge-btn" data-kk-odak>'
-      + '<span class="kk-i" aria-hidden="true">⛶</span>'
-      + (ODAK ? '<span><b>Odak modundan çık</b><small>Alt çubuk ve menüler geri gelir</small></span>' : '<span><b>Odak modu (tam ekran)</b><small>Alt çubuk ve menüler gizlenir, çalışma ekranı büyür</small></span>')
-      + '<span class="kk-ok" aria-hidden="true">›</span></button></li>'
       + '<li><button type="button" class="kk-oge kk-oge-btn" data-kk-yazi-ac>'
       + '<span class="kk-i" aria-hidden="true">🔠</span>'
       + '<span><b>Yazı Boyutu</b><small>Yazıları büyüt veya küçült</small></span>'
@@ -859,29 +795,6 @@
     menuPerde = el("div", "kk-ui kk-perde", html);
     menuPerde.hidden = true;
     doc.body.appendChild(menuPerde);
-  }
-
-  /* "Bugün" bölümü: plan ve koç, ekranda kayan düğme yerine burada (coach-bubble.js
-     dhCoachMenuBilgi / dhCoachPlanAc / dhCoachGoster). Menü her açılışta tazelenir. */
-  function bugunCiz(){
-    var kap = doc.getElementById("kkBugun"); if (!kap) return;
-    if (!g.dhCoachMenuBilgi){ kap.innerHTML = ""; return; }
-    var b = {}; try{ b = g.dhCoachMenuBilgi() || {}; }catch(e){}
-    var p = b.plan, html = '<h3 class="kk-grup">Bugün</h3><ul class="kk-liste">';
-    if (p){
-      var bitti = p.toplam > 0 && p.yapilan >= p.toplam;
-      var alt = bitti ? "Hepsi tamam — gün bitti 🎉" : (p.yapilan + "/" + p.toplam + " yapıldı" + (p.sirada ? " · Sıradaki: " + p.sirada : ""));
-      html += '<li><button type="button" class="kk-oge kk-oge-btn" data-kk-plan>'
-        + '<span class="kk-i" aria-hidden="true">📋</span>'
-        + '<span><b>Bugünkü planım</b><small></small></span>'
-        + '<span class="kk-ok" aria-hidden="true">›</span></button></li>';
-    }
-    html += '<li><button type="button" class="kk-oge kk-oge-btn" data-kk-koc>'
-      + '<span class="kk-i" aria-hidden="true">🧑‍🏫</span>'
-      + '<span><b>Koçum</b><small>Son yorumunu ve ipucunu göster</small></span>'
-      + '<span class="kk-ok" aria-hidden="true">›</span></button></li></ul>';
-    kap.innerHTML = html;
-    if (p){ var sm = kap.querySelector("[data-kk-plan] small"); if (sm) sm.textContent = alt; }
   }
 
   function yaziKur(){
@@ -932,14 +845,6 @@
       b.type = "button"; b.setAttribute("data-kk-menu", ""); b.setAttribute("aria-expanded", "false");
       b.setAttribute("aria-haspopup", "dialog");
       doc.body.appendChild(b);
-      /* Araç düğmeleri tanımlı tam ekran sayfalarda Menü'nün altında "🧰" */
-      if (/^(ogren|videopractice)\.html?$/.test(sayfa)){
-        var b2 = el("button", "kk-ui kk-ust-menu kk-ust-dugme", '<span class="kk-i" aria-hidden="true">🧰</span><span>Düğme</span>');
-        b2.type = "button"; b2.setAttribute("data-kk-dugmeler", ""); b2.setAttribute("aria-haspopup", "dialog");
-        b2.setAttribute("aria-label", "Düğmeler");
-        b2.style.setProperty("top", "calc(max(8px, env(safe-area-inset-top)) + 68px)", "important");
-        doc.body.appendChild(b2);
-      }
       return;
     }
     var nav = el("nav", "kk-ui kk-alt" + (EV ? " kk-ev" : ""));
@@ -948,27 +853,9 @@
         (EV ? "" : '<button type="button" data-kk-geri><span class="kk-i" aria-hidden="true">◀</span>Geri</button>')
       + '<button type="button" class="kk-ana-btn" data-kk-ev' + (EV ? ' aria-current="page"' : "") + '><span class="kk-i" aria-hidden="true">🏠</span>Ana Sayfa</button>'
       + '<button type="button" data-kk-menu aria-haspopup="dialog" aria-expanded="false"><span class="kk-i" aria-hidden="true">☰</span>Menü</button>'
-      /* "Aa" Menü'ye alındı; yerinde ekranın araç düğmeleri (dh-dugmeler.js) */
-      + '<button type="button" data-kk-dugmeler aria-haspopup="dialog" aria-expanded="false"><span class="kk-i" aria-hidden="true">🧰</span>Düğmeler</button>';
+      + '<button type="button" data-kk-yazi-ac aria-haspopup="dialog" aria-expanded="false"><span class="kk-i" aria-hidden="true">Aa</span>Yazı</button>';
     doc.body.appendChild(nav);
     doc.body.classList.add("kk-alt-var");
-    /* Sağ altta yüzen "Öğretmene sor" düğmesi seçenekleri ve açıklamaları
-       örtüyordu: alt çubuk varken onu çubuğa beşinci düğme olarak al. Düğme
-       teacher-bubble.js ile sonradan geldiği için gelene kadar bekle. */
-    function ogretmeniCubugaAl(){
-      var fab = doc.querySelector(".dh-tb-fab");
-      if (!fab || nav.querySelector("[data-kk-ogretmen]")) return !!fab;
-      var ob = el("button", "", '<span class="kk-i" aria-hidden="true">🎓</span>Öğretmen');
-      ob.type = "button"; ob.setAttribute("data-kk-ogretmen", ""); ob.title = "Öğretmene sor";
-      ob.addEventListener("click", function(e){ e.preventDefault(); e.stopPropagation(); var f = doc.querySelector(".dh-tb-fab"); if (f) f.click(); });
-      nav.appendChild(ob);
-      nav.classList.add("kk-ogretmenli");
-      doc.body.classList.add("kk-ogretmen-cubukta");
-      return true;
-    }
-    if (!ogretmeniCubugaAl()){
-      var ogDeneme = 0, ogT = setInterval(function(){ if (ogretmeniCubugaAl() || ++ogDeneme > 30) clearInterval(ogT); }, 500);
-    }
     /* Sayfanın en sonuna, alt çubuk kadar boşluk: son düğme çubuğun altında
        kalmasın. (Gövdesi sabit yükseklikli sayfalarda iç boşluk işe yaramıyor.) */
     var bosluk = el("div", "kk-ui kk-bosluk");
@@ -1007,15 +894,7 @@
       var t = e.target && e.target.closest ? e.target : null;
       if (!t) return;
       var x;
-      if ((x = t.closest("[data-kk-dugmeler]"))){
-        e.preventDefault(); pencereKapat(menuPerde); pencereKapat(yaziPerde);
-        if (g.DHDugmeler) g.DHDugmeler.ac(x); else pencereAc(yaziPerde, x);
-        return;
-      }
-      if ((x = t.closest("[data-kk-menu]"))){ e.preventDefault(); pencereKapat(yaziPerde); bugunCiz(); pencereAc(menuPerde, x); return; }
-      if (t.closest("[data-kk-plan]")){ e.preventDefault(); pencereKapat(menuPerde); setTimeout(function(){ try{ g.dhCoachPlanAc && g.dhCoachPlanAc(); }catch(err){} }, 60); return; }
-      if (t.closest("[data-kk-koc]")){ e.preventDefault(); pencereKapat(menuPerde); setTimeout(function(){ try{ g.dhCoachGoster && g.dhCoachGoster(); }catch(err){} }, 60); return; }
-      if ((x = t.closest("[data-kk-odak]"))){ if (g.DHOdak) g.DHOdak.degistir(); else { try { localStorage.setItem("dh-odak-v1", "1"); } catch (e2) {} location.reload(); } return; }
+      if ((x = t.closest("[data-kk-menu]"))){ e.preventDefault(); pencereKapat(yaziPerde); pencereAc(menuPerde, x); return; }
       if ((x = t.closest("[data-kk-yazi-ac]"))){
         e.preventDefault(); pencereKapat(menuPerde);
         pencereAc(yaziPerde, doc.querySelector(".kk-alt [data-kk-yazi-ac]") || x); return;
@@ -1029,13 +908,7 @@
         if (!ayar.acik) modDegistir(true); else { yaz(ayar); olcegiYenile(); yaziBoya(); }
         return;
       }
-      if (t.closest("[data-kk-mod]")){
-        e.preventDefault();
-        /* Yanlışlıkla tek dokunuşla kapanıyordu; kapanınca alt çubuk ve "Yazı"
-           düğmesi de kaybolduğu için geri açmak zordu. Kapatmadan önce sor. */
-        if (ayar.acik && !confirm("Kolay görünüm kapatılsın mı?\n\nBüyük düğmeler ve alttaki Geri / Ana Sayfa / Menü / Yazı çubuğu kaybolur. Geri açmak için sağ üstteki Menü → \"Kolay görünümü aç\" kullanılır.")) return;
-        modDegistir(!ayar.acik); return;
-      }
+      if (t.closest("[data-kk-mod]")){ e.preventDefault(); modDegistir(!ayar.acik); return; }
       if (t.closest("[data-kk-geri-ac]")){ e.preventDefault(); ayar.acik = true; yaz(ayar); location.reload(); return; }
       /* Perdenin boş yerine dokununca kapat */
       if (t.classList && t.classList.contains("kk-perde")){ pencereKapat(t); }
@@ -1095,10 +968,6 @@
     if (!doc.body || doc.querySelector(".kk-alt,.kk-ust-menu")) return;
     gozlemciKur();
     cubukKur(); menuKur(); yaziKur(); olaylar();
-    /* "🧰 Düğmeler" altyapısı */
-    if (!g.DHDugmeler && !doc.querySelector('script[src*="dh-dugmeler.js"]')){
-      var sc = doc.createElement("script"); sc.src = "./dh-dugmeler.js?v=13"; doc.head.appendChild(sc);
-    }
     ipucuKur(); simgeEtiketleri();
     if (ayar.acik){ tumunuOlcekle(); ikonYazilari(); }
     klasikMenuyeEkle();
@@ -1116,7 +985,7 @@
       perdeKontrol(tamTarama % 2 === 0);
       /* Sonradan görünür olan (başta gizli) düğmeleri de büyüt */
       simgeEtiketleri();
-      if (ayar.acik){ hedefleriBuyut(doc.querySelectorAll(ETKILESIM)); yanYana(); }
+      if (ayar.acik){ hedefleriBuyut(doc.querySelectorAll(ETKILESIM)); }
     }, 1500);
     addEventListener("resize", function(){ kaydir(true); boslukAyarla(); }, { passive: true });
     addEventListener("scroll", function(){
@@ -1130,7 +999,7 @@
     boyut: function(k){ if (BOYUTLAR[k]){ ayar.boyut = k; yaz(ayar); olcegiYenile(); yaziBoya(); } },
     ac: function(){ modDegistir(true); },
     kapat: function(){ modDegistir(false); },
-    menu: function(){ bugunCiz(); pencereAc(menuPerde); },
+    menu: function(){ pencereAc(menuPerde); },
     yazi: function(){ pencereAc(yaziPerde); },
     /* Tanılama: bir öğe için kontrast kararını ve zemini döndürür */
     _tani: function(e){ var z = zemin(e); return { zemin: z && z.renk, sahip: z && z.sahip && z.sahip.tagName, karar: kontrastKarar(e, getComputedStyle(e), 18) }; }
