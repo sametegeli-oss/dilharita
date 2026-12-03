@@ -166,6 +166,9 @@
     .avatar-box.match-ok { border-color: var(--status-perfect) !important; box-shadow: 0 0 8px rgba(16, 185, 129, 0.5); }
     .avatar-box.match-fail { border-color: var(--error-color) !important; box-shadow: 0 0 8px rgba(244, 63, 94, 0.5); }
     .av-img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+    /* Ağız kareleri üst üste duran katmanlar; yalnız görünen değişir (resim yeniden yüklenmez) */
+    .av-katman { opacity:0; pointer-events:none; }
+    .av-katman.on { opacity:1; }
     
     .eyes { display: flex; gap: 4px; margin-bottom: 2px; }
     .eye { width: 2.5px; height: 2.5px; background: #fff; border-radius: 50%; }
@@ -194,6 +197,21 @@
       overflow: hidden;
     }
     .timeline-meta { display: flex; justify-content: space-between; align-items: center; font-size: 8px; font-weight: 800; flex: 0 0 auto; }
+    .dur-badge { white-space:nowrap; }
+    .grafik-baslik { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+    .lej { display:inline-flex; align-items:center; gap:3px; font-weight:700; color:#cbd5e1; }
+    .lej i { display:inline-block; width:10px; height:3px; border-radius:2px; }
+    .fark-lejant { width:100%; text-align:center; font-size:.8em; color:var(--muted); font-weight:600; margin-top:2px; }
+    .fark-lejant b { font-weight:800; }
+    .zayif { display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; }
+    .zayif-kel { display:inline-flex; align-items:center; gap:3px; background:#0f172a; border:1px solid #4338ca; border-radius:999px; padding:2px 4px 2px 8px; font-weight:700; }
+    .zayif-kel button { border:0; border-radius:999px; padding:2px 7px; cursor:pointer; font-weight:800; color:#fff; font-size:.85em; }
+    .zayif-kel .zk-o { background:#0369a1; } .zayif-kel .zk-s { background:#15803d; }
+    .zayif-kel button::before { content:"▶ "; }   /* simge yazıda değil: kolay görünüm düğmeyi simgeye çevirmesin */
+    /* Telefonda uzun öneriler düğmeleri ekranın dışına itmesin: kutu kendi içinde kayar */
+    @media (max-width:700px){ .trainer-feedback-card{ max-height:min(34vh,260px); } }
+    .ses-secim { font-size:8px; color:var(--muted); text-align:center; margin-top:2px; }
+    .ses-secim button { background:none; border:0; color:#93c5fd; text-decoration:underline; cursor:pointer; font:inherit; padding:0 2px; }
     .dur-badge { background: #1e293b; padding: 1px 3px; border-radius: 2px; color: #cbd5e1; font-family: monospace; }
     
     .studio-frame {
@@ -352,6 +370,10 @@
       gap: 2px;
     }
     .btn-trainer:active { transform: scale(0.99); }
+    /* simge yazıyla aynı satırda kalsın (flex'te ayrı sütun oluyordu) */
+    .btn-trainer[data-ikon] { display: block; text-align: center; }
+    .btn-trainer.duet-btn[data-ikon], .btn-trainer.solo-btn[data-ikon] { display: none; }
+    .btn-trainer[data-ikon]::before { content: attr(data-ikon); margin-right: 4px; font-size: 1.15em; }
     .btn-trainer.recording { background: #dc2626; }
     .btn-trainer.hoca { background: #047857; }
     .btn-trainer.compare { grid-column: span 2; background: #6d28d9; }
@@ -415,7 +437,11 @@
 
     <div class="timeline-container">
       <div class="timeline-meta">
-        <div>📊 Ses çizgileri: öğretmen ve sen</div>
+        <div class="grafik-baslik">📊 Ses çizgileri
+          <span class="lej"><i style="background:#38bdf8"></i>Öğretmen</span>
+          <span class="lej"><i style="background:#4ade80"></i>Sen</span>
+          <span class="lej"><i style="background:rgba(244,63,94,.55)"></i>Fark</span>
+        </div>
         <div style="display: flex; gap: 4px;">
           <span class="dur-badge">H: <span id="ttsDuration">0s</span></span>
           <span class="dur-badge">S: <span id="userDuration">0s</span></span>
@@ -459,15 +485,18 @@
     </div>
 
     <div class="control-buttons">
-      <button class="btn-trainer hoca" id="analyzeTtsBtn">🎓 1. Öğretmeni dinle</button>
-      <button class="btn-trainer" id="recordBtn" disabled>🎙️ 2. Mikrofonla Oku</button>
-      <button class="btn-trainer compare" id="analyzeGraphsBtn" disabled>🔍 3. Karşılaştır</button>
-      <button class="btn-trainer duet-btn" id="duetBtn">▶ Düet Oynat</button>
-      <button class="btn-trainer solo-btn" id="playBtn" style="background:#1e293b;">▶ Sadece Sesim</button>
-      <button class="btn-trainer" id="origVoiceBtn" style="background:#0e7490;">🔊 Orijinal Sesi Dinle</button>
+      <!-- Simgeler CSS ile (data-ikon) çiziliyor: yazının içinde simge olunca kolay görünüm
+           masaüstünde düğmeyi yalnız simgeye çeviriyordu; adım numaraları kayboluyordu. -->
+      <button class="btn-trainer hoca" id="analyzeTtsBtn" data-ikon="🎓">1. Öğretmeni dinle</button>
+      <button class="btn-trainer" id="recordBtn" data-ikon="🎙️" disabled>2. Mikrofonla oku</button>
+      <button class="btn-trainer compare" id="analyzeGraphsBtn" data-ikon="🔍" disabled>3. Karşılaştır</button>
+      <button class="btn-trainer duet-btn" id="duetBtn" data-ikon="👥">Düet oynat</button>
+      <button class="btn-trainer solo-btn" id="playBtn" data-ikon="🎧" style="background:#1e293b;">Sadece sesim</button>
+      <button class="btn-trainer" id="origVoiceBtn" data-ikon="🔊" style="background:#0e7490;">Cümleyi dinle</button>
     </div>
 
-    <div class="status-bar" id="statusField">Trainer modülü hazır.</div>
+    <div class="status-bar" id="statusField">Hazır.</div>
+    <div class="ses-secim" id="sesSecim" hidden></div>
   </div>
 </div>
 
@@ -693,7 +722,9 @@
     const haveCoach = ttsTimelineData.length > 0 && (cEnd - cStart) > 0.1 &&
                       wordsArray.every(w => wordTimestamps[w.id]);
 
-    if (haveCoach) {
+    if (haveCoach && dtwKullaniciHizala(cT, uT)) {
+      /* DTW eşlemesi kullanıldı */
+    } else if (haveCoach) {
       const scale = (uEnd - uStart) / (cEnd - cStart);
       wordsArray.forEach(w => {
         const b = wordTimestamps[w.id];
@@ -982,6 +1013,7 @@
   let finalUserData = [];
 
   let ttsSpectrums = [];
+  let ttsAgiz = [], userAgiz = [];     // ağız için hızlı ölçüm: {vol, spec[4]} (40 ms)
   let userSpectrums = [];
   let finalTtsSpectrums = [];
   let finalUserSpectrums = [];
@@ -1042,77 +1074,168 @@
     return "mouth rest";
   }
 
-  // Gerçek avatar kareleri
-  var AV_HOCA = { idle:"assets/avatars_v3/teacher/idle.webp", small:"assets/avatars_v3/teacher/mouth-small.webp", medium:"assets/avatars_v3/teacher/mouth-medium.webp", open:"assets/avatars_v3/teacher/mouth-open.webp" };
-  var AV_USER = { idle:"assets/avatars_v3/doctor/idle.webp",  small:"assets/avatars_v3/doctor/mouth-small.webp",  medium:"assets/avatars_v3/doctor/mouth-medium.webp",  open:"assets/avatars_v3/doctor/mouth-open.webp" };
-  [AV_HOCA, AV_USER].forEach(function(set){ Object.keys(set).forEach(function(k){ var im=new Image(); im.src=set[k]; }); });
-  function frameForVol(set, vol){ if(vol<6) return set.idle; if(vol<22) return set.small; if(vol<50) return set.medium; return set.open; }
+  // ================= AVATAR (v2) =================
+  /* Eskiden her 40 ms img.src değiştiriliyordu: kare aynı olsa bile tarayıcı resmi yeniden
+     yükleyip çözüyordu (telefonda takılma, kısa beyaz/boş kare). Ağız açıklığı ham ses
+     şiddetinden eşiklerle seçiliyordu (eşik çevresinde 40 ms'de bir açılıp kapanma).
+     Şimdi: bütün kareler baştan çözülüp üst üste katman olarak duruyor, yalnız görünen
+     katman değişiyor; ses şiddeti yumuşatılıyor, eşiklerde tampon var ve her kare en az
+     KARE_EN_AZ ms ekranda kalıyor. Kullanıcı avatarı da öğretmen gibi ses karelerini kullanıyor. */
+  function avKume(klasor){
+    var k = "assets/avatars_v3/" + klasor + "/";
+    return { idle:k+"idle.webp", small:k+"mouth-small.webp", medium:k+"mouth-medium.webp", open:k+"mouth-open.webp",
+             a:k+"mouth-a.webp", e:k+"mouth-e.webp", i:k+"mouth-i.webp", o:k+"mouth-o.webp", u:k+"mouth-u.webp",
+             mbp:k+"mouth-mbp.webp", fv:k+"mouth-fv.webp", l:k+"mouth-l.webp", th:k+"mouth-th.webp" };
+  }
+  var AV_HOCA = avKume("teacher"), AV_USER = avKume("doctor");
+  /* DHViseme.timeline için ses kareleri tablosu */
+  var VIS_HOCA = { a:AV_HOCA.a, e:AV_HOCA.e, i:AV_HOCA.i, o:AV_HOCA.o, u:AV_HOCA.u, mbp:AV_HOCA.mbp,
+                   fv:AV_HOCA.fv, l:AV_HOCA.l, th:AV_HOCA.th, idle:AV_HOCA.idle };
+  var KARE_EN_AZ = 80;   // ms — bir ağız karesi en az bu kadar görünür
 
-  /* Sesbirim kareleri — dosyalar zaten repoda duruyordu, bu sayfa kullanmıyordu.
-     Hoca konuşurken ağız artık ses şiddetine değil, söylenen SESE göre şekilleniyor. */
-  var VIS_HOCA = { a:"assets/avatars_v3/teacher/mouth-a.webp", e:"assets/avatars_v3/teacher/mouth-e.webp",
-                   i:"assets/avatars_v3/teacher/mouth-i.webp", o:"assets/avatars_v3/teacher/mouth-o.webp",
-                   u:"assets/avatars_v3/teacher/mouth-u.webp", mbp:"assets/avatars_v3/teacher/mouth-mbp.webp",
-                   fv:"assets/avatars_v3/teacher/mouth-fv.webp", l:"assets/avatars_v3/teacher/mouth-l.webp",
-                   th:"assets/avatars_v3/teacher/mouth-th.webp", idle:AV_HOCA.idle };
-  Object.keys(VIS_HOCA).forEach(function(k){ var im=new Image(); im.src=VIS_HOCA[k]; });
-
-  // Hoca ağzı animasyon mantığı
-  var __hocaTalk = null;
-  /* AĞIZ SENKRONU — chat-core.js ve index.html ile aynı mantık.
-   Eskiden: sabit 4 kare, sabit 110 ms, sonsuz döngü, metinden bağımsız.
-   Ses bittiğinde ağız devam ediyor, noktalamada susan sese rağmen oynuyordu.
-   Şimdi: kareler METİNDEN üretiliyor (noktalamada duraklama kareleriyle),
-   kare süresi konuşmanın süresine bölünüyor, dizi bitince başa dönmüyor,
-   ve onboundary ile sesin gerçek konumuna hizalanıyor. */
-var __hocaSeq=null, __hocaCharAt=null, __hocaIdx=0, __hocaStart=0, __hocaStep=110;
-function hocaTalkStart(text, durMs){
-  var img=document.getElementById("imgHoca"); if(!img) return;
-  img.dataset.lock="1"; clearInterval(__hocaTalk);
-  __hocaSeq=null; __hocaCharAt=null; __hocaIdx=0; __hocaStart=Date.now();
-  var t=String(text||"");
-  try{
-    if(window.DHViseme && window.DHViseme.timeline && t){
-      var tl=window.DHViseme.timeline(t, VIS_HOCA, "en");   // hedef cümle İngilizce
-      if(tl && tl.frames.length){ __hocaSeq=tl.frames; __hocaCharAt=tl.charAt; }
+  function avatarKur(boxId, imgId, kume){
+    var box = document.getElementById(boxId), taban = document.getElementById(imgId);
+    var katman = {}, simdi = null;
+    if (!box || !taban) return { goster:function(){}, simdi:function(){ return null; } };
+    taban.src = kume.idle;                       // taban (boşta) her zaman altta görünür
+    Object.keys(kume).forEach(function(ad){
+      var url = kume[ad];
+      if (ad === "idle" || katman[url]) return;
+      var im = document.createElement("img");
+      im.className = "av-img av-katman"; im.alt = ""; im.decoding = "sync"; im.src = url;
+      try { if (im.decode) im.decode().catch(function(){}); } catch(e){}
+      box.insertBefore(im, taban.nextSibling);
+      katman[url] = im;
+    });
+    function goster(url){
+      if (!url || url === simdi) return;
+      if (simdi && katman[simdi]) katman[simdi].classList.remove("on");
+      if (katman[url]) katman[url].classList.add("on");      // idle ise katman yok: taban görünür
+      simdi = url;
+      box.dataset.kare = url.replace(/^.*\/(mouth-)?/, "").replace(/\.webp$/, "");
     }
-  }catch(e){}
-  if(!__hocaSeq){ __hocaSeq=[AV_HOCA.small,AV_HOCA.medium,AV_HOCA.open,AV_HOCA.medium]; __hocaCharAt=null; }
-  var total=Math.max(800, durMs || (t.length*82));
-  __hocaStep=Math.max(40, Math.min(170, Math.round(total/Math.max(1,__hocaSeq.length))));
-  __hocaTalk=setInterval(function(){
-    if(__hocaIdx>=__hocaSeq.length){
-      if(__hocaCharAt){ img.src=AV_HOCA.idle; return; }   // metin biletli: başa dönme
-      __hocaIdx=0;                                        // yedek döngü (metin yoksa)
-    }
-    img.src=__hocaSeq[__hocaIdx++];
-  }, __hocaStep);
-}
-/* onboundary'den gelen harf konumuyla hizala */
-function hocaTalkAlign(charIndex){
-  if(!__hocaSeq || !__hocaCharAt || typeof charIndex!=="number") return;
-  if(!window.DHViseme || !window.DHViseme.indexForChar) return;
-  var h=window.DHViseme.indexForChar(__hocaCharAt, charIndex);
-  if(Math.abs(h-__hocaIdx)>2) __hocaIdx=h;
-}
-  function hocaTalkStop(){ clearInterval(__hocaTalk); __hocaTalk=null;
-  __hocaSeq=null; __hocaCharAt=null; __hocaIdx=0;
-  var img=document.getElementById("imgHoca"); if(img){ img.dataset.lock=""; img.src=AV_HOCA.idle; } }
+    goster(kume.idle);
+    return { goster:goster, simdi:function(){ return simdi; } };
+  }
+  var avHoca = avatarKur("avatarBoxHoca", "imgHoca", AV_HOCA);
+  var avUser = avatarKur("avatarBoxUser", "imgUser", AV_USER);
 
+  /* Ağız için ayrı, hızlı ölçer. Grafik çözümleyicisi (fftSize 64, yumuşatma 0.8) heceleri
+     yutuyordu: ses şiddeti hece aralarında hiç düşmüyor, ağız açık kalıp donuyordu.
+     Bu ölçer gerçek RMS (dB) ve 4 frekans bandı verir; grafik ve puanlar eski veriyle aynı kalır. */
+  function agizOlcerKur(ctx, kaynak){
+    const an = ctx.createAnalyser(); an.fftSize = 1024; an.smoothingTimeConstant = 0.2;
+    kaynak.connect(an);
+    const zaman = new Float32Array(an.fftSize), frek = new Uint8Array(an.frequencyBinCount);
+    const hz = ctx.sampleRate / an.fftSize;
+    const bant = (a, b) => { let t = 0, n = 0; for (let i = Math.max(1, Math.round(a / hz)); i <= Math.round(b / hz) && i < frek.length; i++){ t += frek[i]; n++; } return n ? Math.round(t / n) : 0; };
+    return {
+      oku(){
+        an.getFloatTimeDomainData(zaman);
+        let t = 0; for (let i = 0; i < zaman.length; i++) t += zaman[i] * zaman[i];
+        const db = 20 * Math.log10(Math.sqrt(t / zaman.length) + 1e-6);
+        an.getByteFrequencyData(frek);
+        return { vol: Math.max(0, Math.min(100, Math.round((db + 62) * 1.6))), spec: [bant(90, 500), bant(500, 1000), bant(1400, 3000), bant(4000, 8000)] };
+      },
+      kopar(){ try { kaynak.disconnect(an); } catch(e){} }
+    };
+  }
+  /* Kaba ünlü biçimi (bantlar: alt 90–500 Hz, F1 500–1000, F2 1,4–3 kHz, üst 4–8 kHz).
+     surtunme: s/f/th · genis: i/e (F2 güçlü) · yuvarlak: o/u (enerji altta) */
+  function sesBicimi(b){
+    if (!b || b.length !== 4) return "notr";
+    const lo = b[0], f1 = b[1], f2 = b[2], hi = b[3];
+    /* eşikler yerel ölçümle ayarlandı (konuşmada ~%10 sürtünme, %20 geniş, %17 yuvarlak) */
+    if (hi > f1 - 15 && hi > 60) return "surtunme";
+    if (f2 > f1 - 25) return "genis";
+    if (f2 < lo - 120 && lo - f1 > 45) return "yuvarlak";
+    return "notr";
+  }
+  function kareSec(kume, kademe, bicim){
+    if (kademe <= 0) return kume.idle;
+    if (kademe === 1) return bicim === "surtunme" ? kume.fv : bicim === "yuvarlak" ? kume.u : bicim === "genis" ? kume.i : kume.small;
+    if (kademe === 2) return bicim === "surtunme" ? kume.th : bicim === "yuvarlak" ? kume.o : bicim === "genis" ? kume.e : kume.medium;
+    return bicim === "yuvarlak" ? kume.o : kume.a;
+  }
+
+  /* Ağız sürücüsü: besle(sesSiddeti, spektrum) her örnekte çağrılır. */
+  function agizSurucu(av, kume){
+    var seviye = 0, tepe = 45, kademe = 0, sonKare = kume.idle, sonDegisim = 0, sonZaman = 0, aday = null, adayZaman = 0;
+    /* eşikler göreli: kişinin kendi en yüksek sesine göre (telefon mikrofonlarının kazancı çok farklı) */
+    var YUKARI = [0.30, 0.55, 0.80], ASAGI = [0.20, 0.43, 0.68];
+    var ACIL_MS = 25, KAPAN_MS = 60, ADAY_MS = 30, SESSIZ = 14;
+    function besle(vol, spec, simdi){
+      simdi = simdi || performance.now();
+      vol = +vol || 0;
+      var dt = sonZaman ? Math.min(200, Math.max(1, simdi - sonZaman)) : 40;
+      sonZaman = simdi;
+      seviye += (vol - seviye) * (1 - Math.exp(-dt / (vol > seviye ? ACIL_MS : KAPAN_MS)));   // hızlı açıl, yavaş kapan
+      tepe = Math.max(45, seviye, tepe - dt * 0.006);            // tepe saniyede ~6 birim iner
+      var taban = tepe - 38;
+      var oran = seviye < SESSIZ ? 0 : Math.max(0, Math.min(1, (seviye - taban) / (tepe - taban)));
+      var k = kademe;
+      while (k < 3 && oran > YUKARI[k]) k++;
+      while (k > 0 && oran < ASAGI[k - 1]) k--;
+      kademe = k;
+      var kare = kareSec(kume, k, sesBicimi(spec));
+      if (kare === sonKare){ aday = null; return; }
+      /* yeni kare kısa bir süre (ADAY_MS) aynı kalmalı; kapanma beklemez */
+      if (kare !== aday){ aday = kare; adayZaman = simdi; if (k > 0) return; }
+      if (k > 0 && simdi - adayZaman < ADAY_MS) return;
+      if (simdi - sonDegisim < KARE_EN_AZ) return;
+      sonKare = kare; sonDegisim = simdi; aday = null;
+      av.goster(kare);
+    }
+    function dur(){ seviye = 0; kademe = 0; sonZaman = 0; sonKare = kume.idle; aday = null; av.goster(kume.idle); }
+    return { besle:besle, dur:dur, kademe:function(){ return kademe; } };
+  }
+  var agizHoca = agizSurucu(avHoca, AV_HOCA);
+  var agizUser = agizSurucu(avUser, AV_USER);
+
+  /* Öğretmen ağzı metinden üretilen kare dizisiyle (DHViseme) oynar.
+     Kare süresi konuşma süresine bölünür, onboundary ile sesin gerçek konumuna hizalanır. */
+  var __hocaTalk = null, __hocaSeq = null, __hocaCharAt = null, __hocaIdx = 0, __hocaStep = 110, __hocaKilit = false;
+  function hocaTalkStart(text, durMs){
+    __hocaKilit = true; clearInterval(__hocaTalk);
+    __hocaSeq = null; __hocaCharAt = null; __hocaIdx = 0;
+    var t = String(text || "");
+    try{
+      if (window.DHViseme && window.DHViseme.timeline && t){
+        var tl = window.DHViseme.timeline(t, VIS_HOCA, "en");   // hedef cümle İngilizce
+        if (tl && tl.frames.length){ __hocaSeq = tl.frames; __hocaCharAt = tl.charAt; }
+      }
+    }catch(e){}
+    if (!__hocaSeq){ __hocaSeq = [AV_HOCA.small, AV_HOCA.medium, AV_HOCA.open, AV_HOCA.medium]; __hocaCharAt = null; }
+    var total = Math.max(800, durMs || (t.length * 82));
+    __hocaStep = Math.max(KARE_EN_AZ, Math.min(170, Math.round(total / Math.max(1, __hocaSeq.length))));
+    __hocaTalk = setInterval(function(){
+      if (__hocaIdx >= __hocaSeq.length){
+        if (__hocaCharAt){ avHoca.goster(AV_HOCA.idle); return; }   // metne bağlı: başa dönme
+        __hocaIdx = 0;                                              // yedek döngü (metin yoksa)
+      }
+      avHoca.goster(__hocaSeq[__hocaIdx++]);
+    }, __hocaStep);
+  }
+  function hocaTalkAlign(charIndex){
+    if (!__hocaSeq || !__hocaCharAt || typeof charIndex !== "number") return;
+    if (!window.DHViseme || !window.DHViseme.indexForChar) return;
+    var h = window.DHViseme.indexForChar(__hocaCharAt, charIndex);
+    if (Math.abs(h - __hocaIdx) > 2) __hocaIdx = h;
+  }
+  function hocaTalkStop(){
+    clearInterval(__hocaTalk); __hocaTalk = null; __hocaKilit = false;
+    __hocaSeq = null; __hocaCharAt = null; __hocaIdx = 0;
+    agizHoca.dur();
+  }
+
+  /* Eski çağrı yolu korunuyor: CSS ağız sınıfını (eşleşme rengi için) döndürür, avatarı sürücüyle oynatır */
   function updateSingleAvatarViseme(mouthElement, freqData, volume) {
     if (!mouthElement) return "mouth rest";
     const className = getVisemeClassName(freqData, volume);
     mouthElement.className = className;
-    try {
-      var img = (mouthElement.id === "mouthHoca") ? document.getElementById("imgHoca")
-              : (mouthElement.id === "mouthUser") ? document.getElementById("imgUser") : null;
-      if (img && img.dataset.lock !== "1") {
-        var set = (mouthElement.id === "mouthHoca") ? AV_HOCA : AV_USER;
-        img.src = frameForVol(set, volume);
-      }
-    } catch(e){}
     return className;
   }
+  function agizlariSustur(){ try{ agizUser.dur(); if (!__hocaKilit) agizHoca.dur(); }catch(e){} }
 
   function resizeCanvasIfNeeded(canvas) {
     const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -1187,11 +1310,12 @@ function hocaTalkAlign(charIndex){
   }
 
   analyzeTtsBtn.onclick = async function() {
-    ttsTimelineData = []; ttsSpectrums = []; finalTtsData = []; finalUserData = []; 
+    oynatmaDurdur();
+    ttsTimelineData = []; ttsSpectrums = []; ttsAgiz = []; finalTtsData = []; finalUserData = []; 
     finalTtsSpectrums = []; finalUserSpectrums = []; playheadProgress = -1;
     stopActiveSegment();
     if (wtOpen) closeWordTuner();
-    teacherAudioUrl = null; teacherAudioBuffer = null; ttsAudioOffset = 0;
+    teacherAudioUrl = null; teacherAudioBuffer = null; ttsAudioOffset = 0; grafikBasIdx = 0;
     feedbackText.innerHTML = "Hoca modeli oluşturuluyor...";
     avatarBoxHoca.className = "avatar-box speaking";
     avatarBoxUser.className = "avatar-box";
@@ -1199,7 +1323,19 @@ function hocaTalkAlign(charIndex){
     selectedWordIndex = null;
     wordsArray.forEach(w => w.dom.classList.remove("selected-word"));
 
-    let capStream=null, capAnalyser=null, capData=null, capCtx=null, capRec=null;
+    if (sesTercihi() !== "tarayici" && await piperHazirMi()) {
+      analyzeTtsBtn.disabled = true;
+      try { await piperOgretmen(); analyzeTtsBtn.disabled = false; return; }
+      catch(e) {
+        console.warn("Cihaz sesi çalışmadı:", e);
+        if (samplingIntervalId) { clearInterval(samplingIntervalId); samplingIntervalId = null; }
+        ttsTimelineData = []; ttsSpectrums = []; ttsAgiz = []; teacherAudioUrl = null; teacherAudioBuffer = null;
+        feedbackText.innerHTML = "Cihaz sesi çalışmadı, tarayıcı sesiyle devam ediliyor…";
+      }
+      analyzeTtsBtn.disabled = false;
+    }
+
+    let capStream=null, capAnalyser=null, capData=null, capCtx=null, capRec=null, capAgiz=null;
     let recStartWall = 0;
     const teacherChunks=[];
     try{
@@ -1207,7 +1343,9 @@ function hocaTalkAlign(charIndex){
       capCtx=new(window.AudioContext||window.webkitAudioContext)();
       capAnalyser=capCtx.createAnalyser(); capAnalyser.fftSize=64;
       capData=new Uint8Array(capAnalyser.frequencyBinCount);
-      capCtx.createMediaStreamSource(capStream).connect(capAnalyser);
+      const capKaynak = capCtx.createMediaStreamSource(capStream);
+      capKaynak.connect(capAnalyser);
+      capAgiz = agizOlcerKur(capCtx, capKaynak);
       capRec=new MediaRecorder(capStream);
       capRec.ondataavailable=e=>{ if(e.data.size>0) teacherChunks.push(e.data); };
       capRec.onstop=()=>{ if(teacherChunks.length) teacherAudioUrl=URL.createObjectURL(new Blob(teacherChunks,{type:"audio/webm"})); };
@@ -1249,6 +1387,7 @@ function hocaTalkAlign(charIndex){
         vol = total/capData.length;
         updateSingleAvatarViseme(mouthHoca, capData, vol);
       }
+      ttsAgiz.push(capAgiz ? capAgiz.oku() : { vol: 0, spec: null });
       
       ttsTimelineData.push(vol);
       ttsSpectrums.push(snapFrame);
@@ -1271,6 +1410,7 @@ function hocaTalkAlign(charIndex){
           calculateDefaultAlignment();
         }
         if (userTimelineData.length) buildUserAlignment();
+        hocaVurgusunuIsaretle(); drawStudioGraphs();
 
         avatarBoxHoca.className = "avatar-box"; mouthHoca.className = "mouth rest";
         try{ if(capRec) capRec.stop(); if(capStream) capStream.getTracks().forEach(tr=>tr.stop()); }catch(e){}
@@ -1286,18 +1426,20 @@ function hocaTalkAlign(charIndex){
 
   function stopRecording() {
     isRecording = false;
-    recordBtn.textContent = "🎙️ 2. Mikrofonla Oku";
+    recordBtn.textContent = "2. Mikrofonla oku"; recordBtn.dataset.ikon = "🎙️";
     recordBtn.classList.remove("recording");
-    avatarBoxUser.className = "avatar-box"; mouthUser.className = "mouth rest";
+    avatarBoxUser.className = "avatar-box"; mouthUser.className = "mouth rest"; agizUser.dur();
     clearInterval(samplingIntervalId);
     if (recognition) { try{ recognition.stop(); }catch(e){} }
     if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
     if (mediaStream) mediaStream.getTracks().forEach(t => t.stop());
   }
 
+  let kayitKaynagi = null, kayitAgiz = null;
   recordBtn.onclick = async function() {
     if (!isRecording) {
-      recordedChunks = []; userTimelineData = []; userSpectrums = []; finalUserData = []; 
+      oynatmaDurdur();
+      recordedChunks = []; userTimelineData = []; userSpectrums = []; userAgiz = []; finalUserData = []; 
       finalUserSpectrums = []; playheadProgress = -1; heardText = "";
       window._sttAccumulated = "";
       avatarBoxUser.className = "avatar-box speaking";
@@ -1312,7 +1454,12 @@ function hocaTalkAlign(charIndex){
           analyser = audioCtx.createAnalyser(); analyser.fftSize = 64;
           dataArray = new Uint8Array(analyser.frequencyBinCount);
         }
-        audioCtx.createMediaStreamSource(mediaStream).connect(analyser);
+        /* önceki kaydın kaynağı çözümleyiciye bağlı kalmasın */
+        if (kayitKaynagi) { try { kayitKaynagi.disconnect(); } catch(e){} }
+        kayitKaynagi = audioCtx.createMediaStreamSource(mediaStream);
+        kayitKaynagi.connect(analyser);
+        if (kayitAgiz) kayitAgiz.kopar();
+        kayitAgiz = agizOlcerKur(audioCtx, kayitKaynagi);
 
         mediaRecorder = new MediaRecorder(mediaStream);
         mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
@@ -1392,7 +1539,7 @@ function hocaTalkAlign(charIndex){
         }
 
         isRecording = true;
-        recordBtn.textContent = "■ Kaydı Durdur";
+        recordBtn.textContent = "Kaydı durdur"; recordBtn.dataset.ikon = "⏹";
         recordBtn.classList.add("recording");
         statusField.textContent = "Kaydediliyor...";
 
@@ -1413,6 +1560,9 @@ function hocaTalkAlign(charIndex){
           
           drawStudioGraphs();
           updateSingleAvatarViseme(mouthUser, dataArray, avg);
+          const oa = kayitAgiz ? kayitAgiz.oku() : { vol: avg, spec: null };
+          userAgiz.push(oa);
+          agizUser.besle(oa.vol, oa.spec);
           
           let dur = (Date.now() - userStartTime) / 1000;
           document.getElementById("userDuration").textContent = `${dur.toFixed(1)}s`;
@@ -1434,6 +1584,7 @@ function hocaTalkAlign(charIndex){
     /* Deniz'e: telaffuz stüdyosunda söylenen cümle (%70 ve üstü doğru) */
     try{ window.dhCevapYay && dhCevapYay(result.score >= 70, "konusma", { konular: result.score >= 70 ? [] : ["pronunciation"], kaynak: "telaffuz-studyosu" }); }catch(e){}
 
+    sonFark = result;
     diffLine.innerHTML = "";
     result.parts.forEach(p => {
       let span = document.createElement("span");
@@ -1442,7 +1593,304 @@ function hocaTalkAlign(charIndex){
       span.textContent = p.word + " ";
       diffLine.appendChild(span);
     });
+    /* renklerin anlamı yazmıyordu */
+    if (result.parts.some(p => p.type !== "ok")) {
+      const l = document.createElement("div"); l.className = "fark-lejant";
+      l.innerHTML = '<b style="color:var(--user-color)">yeşil</b> doğru · <b style="color:#fbbf24">sarı</b> söylenmedi · <b style="color:#f87171">kırmızı çizili</b> fazladan duyuldu';
+      diffLine.appendChild(l);
+    }
   }
+  let sonFark = null;
+
+  /* ================= KARŞILAŞTIRMA YARDIMCILARI (v2) ================= */
+  function dhNormRange(arr){
+    let mn = Infinity, mx = -Infinity;
+    for (let i = 0; i < arr.length; i++){ let v = arr[i]; if (v < mn) mn = v; if (v > mx) mx = v; }
+    let rng = (mx - mn) || 1;
+    let o = new Array(arr.length);
+    for (let i = 0; i < arr.length; i++) o[i] = (arr[i] - mn) / rng;
+    return o;
+  }
+
+  /* Kelime hizalaması: öğretmen ve senin ses dizini DTW ile eşlenir; öğretmenin kelime
+     sınırları senin kaydına bu eşlemeyle taşınır. Eskiden süre oranıyla düz ölçekleniyordu:
+     bir kelimede duraksayınca sonraki bütün kelimelerin sınırı kayıyordu. */
+  function ozellikDizisi(agiz, a, b){
+    const X = [];
+    for (let i = a; i <= b; i++){ const o = agiz[i] || { vol: 0, spec: null }; const sp = o.spec || [0, 0, 0, 0]; X.push([o.vol, sp[0], sp[1], sp[2], sp[3]]); }
+    for (let k = 0; k < 5; k++){
+      let m = 0; X.forEach(x => m += x[k]); m /= X.length || 1;
+      let v = 0; X.forEach(x => v += (x[k] - m) * (x[k] - m));
+      const sd = Math.sqrt(v / (X.length || 1)) || 1;
+      X.forEach(x => x[k] = (x[k] - m) / sd * (k === 0 ? 1.5 : 1));
+    }
+    return X;
+  }
+  function dtwEsle(A, B){
+    const n = A.length, m = B.length;
+    if (n < 3 || m < 3) return null;
+    const M = m + 1, D = new Float32Array((n + 1) * M).fill(Infinity); D[0] = 0;
+    const genis = Math.max(10, Math.round(Math.max(n, m) * 0.25));
+    for (let i = 1; i <= n; i++){
+      const mer = i * m / n, j0 = Math.max(1, Math.floor(mer - genis)), j1 = Math.min(m, Math.ceil(mer + genis));
+      for (let j = j0; j <= j1; j++){
+        const a = A[i - 1], b = B[j - 1];
+        let c = 0; for (let k = 0; k < 5; k++){ const d = a[k] - b[k]; c += d * d; }
+        c = Math.sqrt(c);
+        D[i * M + j] = c + Math.min(D[(i - 1) * M + j], D[i * M + j - 1], D[(i - 1) * M + j - 1]);
+      }
+    }
+    if (!isFinite(D[n * M + m])) return null;
+    const top = new Float64Array(n), say = new Uint16Array(n);
+    let i = n, j = m;
+    while (i > 0 && j > 0){
+      top[i - 1] += j - 1; say[i - 1]++;
+      const k = D[(i - 1) * M + j - 1], u = D[(i - 1) * M + j], l = D[i * M + j - 1];
+      if (k <= u && k <= l){ i--; j--; } else if (u <= l) i--; else j--;
+    }
+    const es = new Float64Array(n);
+    for (let t = 0; t < n; t++) es[t] = say[t] ? top[t] / say[t] : (t ? es[t - 1] : 0);
+    return es;
+  }
+  function dtwKullaniciHizala(cT, uT){
+    if (!ttsAgiz.length || !userAgiz.length) return false;
+    const A = ozellikDizisi(ttsAgiz, cT.start, cT.end), B = ozellikDizisi(userAgiz, uT.start, uT.end);
+    const es = dtwEsle(A, B);
+    if (!es) return false;
+    const n = es.length;
+    const esle = (t) => {                                   // öğretmen saniyesi → kullanıcı saniyesi
+      const x = Math.max(0, Math.min(n - 1, t / ORNEK_SN - cT.start));
+      const a = Math.floor(x), b = Math.min(n - 1, a + 1), f = x - a;
+      return (uT.start + es[a] * (1 - f) + es[b] * f) * ORNEK_SN;
+    };
+    userWordTimestamps = {};
+    wordsArray.forEach(w => {
+      const b = wordTimestamps[w.id]; if (!b) return;
+      let s = esle(b.start), e = esle(b.end);
+      s = Math.max(0, Math.min(s, userTotalDuration));
+      e = Math.max(s + 0.05, Math.min(e, userTotalDuration));
+      userWordTimestamps[w.id] = { start: s, end: e };
+    });
+    return true;
+  }
+
+  /* Kelime vurgusu: her kelimenin en yüksek seslerinin (%80'lik dilim) cümle ortalamasından farkı */
+  function kelimeYuksekligi(agiz, sinir){
+    const a = Math.max(0, Math.floor(sinir.start / ORNEK_SN)), b = Math.min(agiz.length - 1, Math.ceil(sinir.end / ORNEK_SN));
+    const v = []; for (let i = a; i <= b; i++) if (agiz[i]) v.push(agiz[i].vol);
+    if (v.length < 2) return null;
+    v.sort((x, y) => x - y); return v[Math.floor(v.length * 0.8)];
+  }
+  /* Cümle boyunca ses doğal olarak alçalır (ilk kelimeler hep daha yüksek); bu eğilim çıkarılır */
+  function egilimCikar(l, k){
+    const n = l.length; if (n < 3) return;
+    let sx = 0, sy = 0, sxx = 0, sxy = 0;
+    l.forEach((x, i) => { sx += i; sy += x[k]; sxx += i * i; sxy += i * x[k]; });
+    const b = (n * sxy - sx * sy) / Math.max(1e-6, n * sxx - sx * sx), a = (sy - b * sx) / n;
+    l.forEach((x, i) => { x[k] = x[k] - (a + b * i); });
+  }
+  const ISLEV = new Set("a an the of to in on at for from by with and or but so as is am are was were be been being it its they them their he him his she her we us our you your i me my this that these those there here do does did has have had will would can could shall should may might must".split(" "));
+  function kelimeVurgusu(){
+    if (!ttsAgiz.length || !userAgiz.length || wordsArray.length < 3) return null;
+    const satir = [];
+    wordsArray.forEach(w => {
+      const bh = wordTimestamps[w.id], bs = userWordTimestamps[w.id]; if (!bh || !bs) return;
+      const h = kelimeYuksekligi(ttsAgiz, bh), u = kelimeYuksekligi(userAgiz, bs);
+      if (h == null || u == null) return;
+      satir.push({ w, h, u });
+    });
+    if (satir.length < 3) return null;
+    const ort = k => satir.reduce((t, x) => t + x[k], 0) / satir.length;
+    if (ort("h") < 15 || ort("u") < 15) return null;         // biri neredeyse sessizse ölçülemez
+    satir.forEach(x => { x.zh = x.h; x.zu = x.u; });
+    egilimCikar(satir, "zh"); egilimCikar(satir, "zu");
+    let c = 0, sh = 0, su = 0;
+    satir.forEach(x => { x.fark = x.zu - x.zh; c += x.zh * x.zu; sh += x.zh * x.zh; su += x.zu * x.zu; });
+    const r = (sh && su) ? c / Math.sqrt(sh * su) : 0;
+    const icerik = satir.filter(x => !ISLEV.has(x.w.clean));
+    const tepe = k => (icerik.length ? icerik : satir).reduce((a, x) => x[k] > a[k] ? x : a);
+    return { skor: Math.max(0, Math.min(100, Math.round(50 + 50 * r))), r, satir, hocaTepe: tepe("zh").w, senTepe: tepe("zu").w };
+  }
+  /* Öğretmenin gerçekten öne çıkardığı kelime(ler) sarı işaretlenir (eskiden yalnız shirt/spon/bank sabit yazılıydı) */
+  function hocaVurgusunuIsaretle(){
+    if (!ttsAgiz.length || !wordsArray.length) return;
+    const l = [];
+    wordsArray.forEach(w => { const b = wordTimestamps[w.id]; if (!b) return; const h = kelimeYuksekligi(ttsAgiz, b); if (h != null) l.push({ w, h }); });
+    if (l.length < 3 || Math.max(...l.map(x => x.h)) < 20) return;
+    egilimCikar(l, "h");
+    const ic = l.filter(x => !ISLEV.has(x.w.clean));        // "the", "had" gibi işlev sözcükleri vurgu sayılmaz
+    if (!ic.length) return;
+    const enY = Math.max(...ic.map(x => x.h)), ort = l.reduce((t, x) => t + x.h, 0) / l.length;
+    if (enY - ort < 2) return;                               // belirgin vurgu yok
+    wordsArray.forEach(w => w.dom.classList.remove("stress"));
+    ic.filter(x => x.h >= enY - 1.5).slice(0, 2).forEach(x => { x.w.dom.classList.add("stress"); x.w.dom.title = "Öğretmenin vurguladığı kelime"; });
+  }
+
+  /* Çalışılacak kelimeler: duyulmayanlar + vurgusu en farklı olanlar; her biri dinlenebilir */
+  function zayifKelimeleriGoster(kv){
+    const secilen = [], kul = new Set();
+    const ekle = (w, neden) => { if (!w || kul.has(w.id) || secilen.length >= 4) return; kul.add(w.id); secilen.push({ w, neden }); };
+    if (sonFark){
+      const gorulen = {};
+      sonFark.parts.filter(p => p.type === "missing").forEach(p => {
+        const c = p.word.toLowerCase(); gorulen[c] = (gorulen[c] || 0);
+        const adaylar = wordsArray.filter(w => w.clean === c);
+        ekle(adaylar[gorulen[c]++] || adaylar[0], "duyulmadı");
+      });
+    }
+    if (kv) kv.satir.filter(x => Math.abs(x.fark) >= 6 && !ISLEV.has(x.w.clean)).sort((a, b) => Math.abs(b.fark) - Math.abs(a.fark)).slice(0, 2)
+      .forEach(x => ekle(x.w, x.fark < 0 ? "öğretmen daha vurgulu söyledi" : "sen daha vurgulu söyledin"));
+    if (!secilen.length) return;
+    const kutu = document.createElement("div");
+    kutu.innerHTML = '<div class="feedback-title" style="margin-top:6px">🔁 Çalışılacak kelimeler</div><div class="zayif"></div>';
+    const z = kutu.querySelector(".zayif");
+    secilen.forEach(({ w, neden }) => {
+      const c = document.createElement("span"); c.className = "zayif-kel"; c.title = neden;
+      const ad = document.createElement("span"); ad.textContent = w.raw; ad.style.cursor = "pointer";
+      ad.onclick = () => onWordSelected(w.id);
+      const bo = document.createElement("button"); bo.className = "zk-o"; bo.textContent = "Öğretmen"; bo.setAttribute("aria-label", w.raw + " — öğretmen");
+      bo.onclick = () => { const b = wordTimestamps[w.id]; if (b) playRealWordSegment(b.start, b.end); };
+      const bs = document.createElement("button"); bs.className = "zk-s"; bs.textContent = "Sen"; bs.setAttribute("aria-label", w.raw + " — sen");
+      bs.onclick = () => { const b = userWordTimestamps[w.id]; if (b) playUserWordSegment(b.start, b.end); };
+      c.append(ad, bo, bs); z.appendChild(c);
+    });
+    feedbackText.appendChild(kutu);
+  }
+
+  /* ================= ÖĞRETMEN SESİ: CİHAZ SESİ (PIPER) =================
+     Konuşkan'da İngilizce ses modeli indirildiyse öğretmen sesi doğrudan üretilir:
+     mikrofon gerekmez, kulaklıkla da çalışır, dalga ve ağız sesin kendisinden çizilir.
+     Yoksa (ya da kullanıcı tarayıcı sesini seçtiyse) eski yol: tarayıcı sesi + mikrofonla kayıt. */
+  const SES_TERCIH = "dh-sesdalga-ogretmen-sesi";
+  const PIPER_HIZ = 0.9;
+  function sesTercihi(){ try { return localStorage.getItem(SES_TERCIH) || "piper"; } catch(e){ return "piper"; } }
+  async function piperHazirMi(){
+    try { return !!(window.DHPiper && window.DHPiper.indirildiMi && await window.DHPiper.indirildiMi("en")); } catch(e){ return false; }
+  }
+  async function sesSecimiGoster(){
+    const el = document.getElementById("sesSecim"); if (!el) return;
+    const hazir = await piperHazirMi();
+    if (!hazir){
+      el.innerHTML = "Öğretmen sesi: tarayıcı sesi (mikrofonla çiziliyor). İpucu: Konuşkan ayarlarından İngilizce ses modelini indirirsen mikrofonsuz ve daha kesin çizilir.";
+    } else if (sesTercihi() === "tarayici"){
+      el.innerHTML = 'Öğretmen sesi: tarayıcı sesi · <button type="button" data-ses="piper">Cihaz sesine geç</button>';
+    } else {
+      el.innerHTML = 'Öğretmen sesi: cihaz sesi (Piper) · <button type="button" data-ses="tarayici">Tarayıcı sesine geç</button>';
+    }
+    el.hidden = false;
+    const b = el.querySelector("button[data-ses]");
+    if (b) b.onclick = () => { try { localStorage.setItem(SES_TERCIH, b.dataset.ses); } catch(e){} sesSecimiGoster(); };
+  }
+  function wavBlob(buf){
+    const d = buf.getChannelData(0), n = d.length, sr = buf.sampleRate;
+    const ab = new ArrayBuffer(44 + n * 2), v = new DataView(ab);
+    const yaz = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    yaz(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); yaz(8, "WAVE"); yaz(12, "fmt ");
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true);
+    v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); yaz(36, "data"); v.setUint32(40, n * 2, true);
+    for (let i = 0; i < n; i++){ const x = Math.max(-1, Math.min(1, d[i])); v.setInt16(44 + i * 2, x < 0 ? x * 0x8000 : x * 0x7fff, true); }
+    return new Blob([ab], { type: "audio/wav" });
+  }
+  /* Cihaz sesinde kelime sınırı olayı yok: kelimeler hece sayısına göre konuşmaya dağıtılır,
+     her sınır ±120 ms içindeki en sessiz noktaya çekilir. */
+  function heceSay(k){ const m = String(k).toLowerCase().replace(/e\b/, "").match(/[aeiouy]+/g); return Math.max(1, m ? m.length : 1); }
+  function kelimeSinirlariTahmin(){
+    if (!ttsAgiz.length || !wordsArray.length) return false;
+    const SES = 22;
+    let a = 0, b = ttsAgiz.length - 1;
+    while (a < b && ttsAgiz[a].vol < SES) a++;
+    while (b > a && ttsAgiz[b].vol < SES) b--;
+    if (b - a < 5) return false;
+    const met = TARGET_TEXT;
+    const agir = wordsArray.map((w, i) => {
+      const sonra = met.slice(w.charEnd, (wordsArray[i + 1] || { charStart: met.length }).charStart);
+      return heceSay(w.raw) + (/[,;:]/.test(sonra) ? 1.2 : /[.!?]/.test(sonra) && i < wordsArray.length - 1 ? 1.8 : 0) + 0.35;
+    });
+    const top = agir.reduce((x, y) => x + y, 0);
+    const sinir = [a]; let birik = 0;
+    for (let i = 0; i < wordsArray.length - 1; i++){
+      birik += agir[i];
+      let idx = Math.round(a + (b - a) * birik / top);
+      let enI = idx, enV = Infinity;
+      for (let j = Math.max(a + 1, idx - 3); j <= Math.min(b - 1, idx + 3); j++) if (ttsAgiz[j].vol < enV){ enV = ttsAgiz[j].vol; enI = j; }
+      sinir.push(Math.max(enI, sinir[sinir.length - 1] + 1));
+    }
+    sinir.push(b + 1);
+    wordTimestamps = {};
+    wordsArray.forEach((w, i) => { wordTimestamps[w.id] = { start: sinir[i] * ORNEK_SN, end: Math.max(sinir[i] + 1, sinir[i + 1]) * ORNEK_SN }; });
+    return true;
+  }
+  async function piperOgretmen(){
+    feedbackText.innerHTML = "🎓 Öğretmen sesi hazırlanıyor (cihaz sesi)…";
+    statusField.textContent = "Öğretmen sesi üretiliyor…";
+    const buf = await window.DHPiper.sentezle(TARGET_TEXT, "en", PIPER_HIZ);
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") { try { await audioCtx.resume(); } catch(e){} }
+    teacherAudioBuffer = buf; teacherAudioUrl = URL.createObjectURL(wavBlob(buf)); ttsAudioOffset = 0;
+    const src = audioCtx.createBufferSource(); src.buffer = buf;
+    /* çizim için mikrofon düzeyine yakın bir kopya (tam ölçekli ses çözümleyicide tavana vuruyordu) */
+    const kazanc = audioCtx.createGain(); kazanc.gain.value = 0.12;
+    const an = audioCtx.createAnalyser(); an.fftSize = 64;
+    const veri = new Uint8Array(an.frequencyBinCount);
+    src.connect(audioCtx.destination); src.connect(kazanc); kazanc.connect(an);
+    const olcer = agizOlcerKur(audioCtx, src);
+    avatarBoxHoca.className = "avatar-box speaking";
+    const bitti = new Promise(r => { src.onended = r; });
+    const basla = performance.now();
+    src.start();
+    samplingIntervalId = setInterval(() => {
+      an.getByteFrequencyData(veri);
+      let t = 0; for (let i = 0; i < veri.length; i++) t += veri[i];
+      ttsTimelineData.push(t / veri.length);
+      ttsSpectrums.push(new Uint8Array(veri));
+      const o = olcer.oku(); ttsAgiz.push(o); agizHoca.besle(o.vol, o.spec);
+      finalTtsData = ttsTimelineData; finalTtsSpectrums = ttsSpectrums;
+      drawStudioGraphs();
+      document.getElementById("ttsDuration").textContent = `${((performance.now() - basla) / 1000).toFixed(1)}s`;
+    }, 40);
+    await bitti;
+    clearInterval(samplingIntervalId); samplingIntervalId = null;
+    olcer.kopar();
+    agizHoca.dur(); avatarBoxHoca.className = "avatar-box";
+    totalTtsDuration = ttsTimelineData.length * ORNEK_SN;
+    if (!kelimeSinirlariTahmin()) calculateDefaultAlignment();
+    if (userTimelineData.length) buildUserAlignment();
+    hocaVurgusunuIsaretle();
+    drawStudioGraphs();
+    statusField.textContent = "Öğretmen hazır (cihaz sesi). Kelimelere dokunup dinleyebilirsin.";
+    feedbackText.innerHTML = "🎓 <b>Öğretmen hazır:</b> Kelimelere dokunup tek tek dinleyebilir ya da <b>2. Mikrofonla oku</b> ile cümleyi okuyabilirsin.";
+    recordBtn.disabled = false;
+  }
+
+  /* Sabit duran düğmeler (sağ üstte tema/Aa/ağ/Menü, sağ altta koç resmi) yazının üstüne
+     biniyordu. Gerçek yerleri ölçülüp başlığa ve öneri kutusuna o kadar boşluk bırakılır. */
+  function yerlesimAyarla(){
+    try{
+      const baslik = document.querySelector(".header-panel"), kart = document.querySelector(".trainer-feedback-card");
+      if (!baslik) return;
+      const hb = baslik.getBoundingClientRect();
+      let sol = Infinity, alt = 0;
+      document.querySelectorAll(".atlas-controls,.dh-net-status,.dh-mobile-menu-button,.kk-ust-menu").forEach(e => {
+        const c = getComputedStyle(e); if (c.display === "none" || c.visibility === "hidden" || c.position !== "fixed") return;
+        const r = e.getBoundingClientRect(); if (!r.width || r.top > hb.bottom + 40 || r.left < hb.left + hb.width * 0.4) return;
+        sol = Math.min(sol, r.left); alt = Math.max(alt, r.bottom);
+      });
+      baslik.style.paddingRight = isFinite(sol) ? Math.max(8, Math.round(hb.right - sol + 8)) + "px" : "";
+      baslik.style.minHeight = (alt > hb.top) ? Math.round(alt - hb.top + 4) + "px" : "";
+      if (kart){
+        kart.style.paddingRight = ""; kart.style.paddingBottom = "";
+        const av = document.querySelector(".dh-avatar");
+        if (av && getComputedStyle(av).display !== "none"){
+          const a = av.getBoundingClientRect(), k = kart.getBoundingClientRect();
+          const ust = a.left < k.right && a.right > k.left && a.top < k.bottom && a.bottom > k.top;
+          if (ust) kart.style.paddingRight = Math.round(k.right - a.left + 6) + "px";
+        }
+      }
+    }catch(e){}
+  }
+  window.addEventListener("resize", () => { clearTimeout(yerlesimAyarla._z); yerlesimAyarla._z = setTimeout(yerlesimAyarla, 150); });
+  [300, 1500, 4000].forEach(ms => setTimeout(yerlesimAyarla, ms));
+  setTimeout(sesSecimiGoster, 600);
 
   analyzeGraphsBtn.onclick = function() {
     if (!ttsTimelineData.length || !userTimelineData.length) return;
@@ -1472,76 +1920,100 @@ function hocaTalkAlign(charIndex){
 
     finalTtsSpectrums = specTts;
     finalUserSpectrums = resampleSpectrums(specUser, finalTtsData.length);
+    grafikBasIdx = cachedTtsBounds.start;
 
     resizeCanvasIfNeeded(studioCanvas);
     drawStudioGraphs();
     
-    document.getElementById("duetBtn").style.display = "flex";
-    document.getElementById("playBtn").style.display = "flex";
+    document.getElementById("duetBtn").style.display = "block";
+    document.getElementById("playBtn").style.display = "block";
 
     document.getElementById("ttsDuration").textContent = `${ttsDur.toFixed(1)}s Net`;
     document.getElementById("userDuration").textContent = `${userDur.toFixed(1)}s Net`;
 
     let sözSkor = parseInt(document.getElementById("mSöz").textContent) || 0;
 
-    const segmentLength = Math.floor(finalTtsData.length / 3);
-    let segment1Diff = 0, segment2Diff = 0, segment3Diff = 0;
-    
-    for(let i=0; i<finalTtsData.length; i++) {
-      let diff = Math.abs(finalTtsData[i] - finalUserData[i]);
-      if(i < segmentLength) segment1Diff += diff;
-      else if(i < segmentLength * 2) segment2Diff += diff;
-      else segment3Diff += diff;
-    }
-
-    let tempoSkor = Math.round(Math.min(ttsDur, userDur) / Math.max(ttsDur, userDur, 0.001) * 100);
+    /* HIZ: öğretmenin süresinden ±%15 sapma tam puan; eskiden en küçük fark bile puan düşürüyordu */
+    const hizOran = userDur / Math.max(ttsDur, 0.001);           // >1: daha yavaş
+    const yakinlik = Math.min(ttsDur, userDur) / Math.max(ttsDur, userDur, 0.001);
+    let tempoSkor = yakinlik >= 0.85 ? 100 : Math.round(yakinlik / 0.85 * 100);
     document.getElementById("mTempo").textContent = tempoSkor + "%";
 
-    function dhNormRange(arr){
-      let mn = Infinity, mx = -Infinity;
-      for(let i=0;i<arr.length;i++){ let v=arr[i]; if(v<mn)mn=v; if(v>mx)mx=v; }
-      let rng = (mx - mn) || 1;
-      let o = new Array(arr.length);
-      for(let i=0;i<arr.length;i++) o[i] = (arr[i]-mn)/rng;
-      return o;
+    /* VURGU: kelime kelime. Her kelimenin ses yüksekliği cümlenin ortalamasına göre;
+       öğretmeninkiyle senin desenin ne kadar benziyor (korelasyon). Eskiden iki ses eğrisi
+       zaman hizası olmadan sıra sıra karşılaştırılıyordu; vurguyu ölçmüyordu. */
+    const kv = kelimeVurgusu();
+    let vurguSkor;
+    if (kv) vurguSkor = kv.skor;
+    else {
+      let __nT = dhNormRange(finalTtsData), __nU = dhNormRange(finalUserData);
+      let __sap = 0, __N = Math.min(__nT.length, __nU.length);
+      for (let i = 0; i < __N; i++) __sap += Math.abs(__nT[i] - __nU[i]);
+      vurguSkor = Math.max(0, Math.round(100 * (1 - (__N ? __sap / __N : 1))));
     }
-    let __nT = dhNormRange(finalTtsData), __nU = dhNormRange(finalUserData);
-    let __sap = 0, __N = Math.min(__nT.length, __nU.length);
-    for(let i=0;i<__N;i++) __sap += Math.abs(__nT[i] - __nU[i]);
-    let __ortSapma = __N ? (__sap / __N) : 1;
-    let vurguSkor = Math.max(0, Math.round(100 * (1 - __ortSapma)));
     document.getElementById("mVurgu").textContent = vurguSkor + "%";
 
-    let genelOrtalama = Math.round((sözSkor * 0.3) + (tempoSkor * 0.4) + (vurguSkor * 0.3));
+    /* Genel: doğru kelimeler en önemlisi. Eskiden hız %40 ağırlıktaydı; yavaş ama doğru okuyan,
+       yanlış kelime söyleyenden çok ceza alıyordu. */
+    let genelOrtalama = Math.round((sözSkor * 0.5) + (tempoSkor * 0.25) + (vurguSkor * 0.25));
     let badge = document.getElementById("scoreBadge");
-    
     if(genelOrtalama >= 85) { badge.textContent = "Kusursuz 🌟"; badge.style.background = "var(--status-perfect)"; }
     else if (genelOrtalama >= 65) { badge.textContent = "İyi 👍"; badge.style.background = "var(--status-good)"; }
     else { badge.textContent = "Gelişmeli 🎯"; badge.style.background = "var(--status-try)"; }
 
-    let advice = "🟢 <b>Güçlü Taraf:</b> Kelimeleri eksiksiz tamamladınız.<br>";
-    advice += "🧭 <b>Aynalama Analizi:</b> ";
-    if (segment2Diff > segment1Diff && segment2Diff > segment3Diff) {
-      advice += `Vurgu yaptığınız orta segmentte hocanın spektrumundan sapma var. Düet butonuna basarak ağız hareketlerinin senkronizasyonunu ve renk değişimlerini (Yeşil/Kırmızı) takip edin. `;
-    } else {
-      advice += `Genel artikülasyon ve senkronizasyon uyumunuz oldukça kararlı. `;
+    const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+    let advice = "";
+    /* Kelimeler (sabit "eksiksiz tamamladınız" yazısı kaldırıldı: eksik olsa da çıkıyordu) */
+    if (!heardText) {
+      advice += "🎙️ <b>Kelimeler:</b> Konuşma tanıma seni anlayamadı; mikrofona yakın ve net oku.<br>";
+    } else if (sonFark) {
+      const eksik = sonFark.parts.filter(p => p.type === "missing").map(p => p.word);
+      const fazla = sonFark.parts.filter(p => p.type === "extra").map(p => p.word);
+      if (!eksik.length && !fazla.length) advice += "🟢 <b>Kelimeler:</b> hepsi doğru.<br>";
+      else {
+        advice += "🟡 <b>Kelimeler:</b> ";
+        if (eksik.length) advice += "Duyulmayan: <b>" + esc(eksik.join(", ")) + "</b>. ";
+        if (fazla.length) advice += "Fazladan duyulan: <b>" + esc(fazla.join(", ")) + "</b>.";
+        advice += "<br>";
+      }
+    }
+    /* Hız */
+    if (hizOran > 1.15) advice += `🐢 <b>Hız:</b> öğretmenden %${Math.round((hizOran - 1) * 100)} yavaş. Düet'te birlikte oku.<br>`;
+    else if (hizOran < 0.87) advice += `🐇 <b>Hız:</b> öğretmenden %${Math.round((1 - hizOran) * 100)} hızlı. Kelimeleri daha açık söyle.<br>`;
+    else advice += "🟢 <b>Hız:</b> öğretmenle aynı.<br>";
+    /* Vurgu */
+    if (kv) {
+      if (kv.hocaTepe && kv.senTepe && kv.hocaTepe.id !== kv.senTepe.id)
+        advice += `⚡ <b>Vurgu:</b> öğretmen <b>${esc(kv.hocaTepe.raw)}</b>, sen <b>${esc(kv.senTepe.raw)}</b> kelimesini öne çıkardın.<br>`;
+      else if (vurguSkor >= 75) advice += "🟢 <b>Vurgu:</b> öğretmeninkine benziyor.<br>";
+      else advice += "⚡ <b>Vurgu:</b> bazı kelimeler farklı; aşağıdan dinleyip karşılaştır.<br>";
     }
     feedbackText.innerHTML = advice;
-    statusField.textContent = "Analiz tamamlandı!";
+    zayifKelimeleriGoster(kv);
+    statusField.textContent = "Analiz tamamlandı. Düet ile ağız uyumunu izleyebilirsin.";
   };
+
+  /* Grafiğin zaman ekseni: öğretmen kaydının [grafikBasIdx .. +finalTtsData.length] örnekleri.
+     Karşılaştırmadan sonra baştaki sessizlik atılıyor; kelime sınırları da aynı eksene çevrilir
+     (eskiden toplam süreye bölünüyordu, kırpmadan sonra seçili kelime yanlış yerde boyanıyordu). */
+  let grafikBasIdx = 0;
+  function grafikX(t, W){
+    const n = Math.max(finalTtsData.length - 1, 1);
+    return ((t / ORNEK_SN) - grafikBasIdx) / n * W;
+  }
+  const ORNEK_SN = 0.04;
 
   function drawStudioGraphs() {
     const W = studioCanvas.width, H = studioCanvas.height;
     studioCtx.clearRect(0, 0, W, H);
+    const yDe = v => H - (v / 100) * (H * 0.8) - 2;
 
-    if (selectedWordIndex !== null && totalTtsDuration > 0) {
+    if (selectedWordIndex !== null && finalTtsData.length) {
       const bounds = wordTimestamps[selectedWordIndex];
       if (bounds) {
-        let startX = (bounds.start / totalTtsDuration) * W;
-        let endX = (bounds.end / totalTtsDuration) * W;
+        let startX = grafikX(bounds.start, W), endX = grafikX(bounds.end, W);
         studioCtx.fillStyle = "rgba(56, 189, 248, 0.15)";
         studioCtx.fillRect(startX, 0, endX - startX, H);
-        
         studioCtx.lineWidth = 1;
         studioCtx.strokeStyle = "rgba(56, 189, 248, 0.5)";
         studioCtx.beginPath();
@@ -1551,17 +2023,15 @@ function hocaTalkAlign(charIndex){
       }
     }
 
+    /* Fark alanı: öğretmen çizgisi ile senin çizgin arasındaki bant.
+       Eskiden çokgen tek yönde çizilip kapanıyordu; grafiğin altında anlamsız bir üçgen oluşuyordu. */
     if (finalTtsData.length && finalUserData.length) {
-      studioCtx.fillStyle = "rgba(244, 63, 94, 0.12)";
+      const n = finalTtsData.length, step = W / Math.max(n - 1, 1);
+      studioCtx.fillStyle = "rgba(244, 63, 94, 0.18)";
       studioCtx.beginPath();
-      const step = W / Math.max(finalTtsData.length - 1, 1);
-      for (let i = 0; i < finalTtsData.length; i++) {
-        let yTts = H - (finalTtsData[i] / 100) * (H * 0.85) - 2;
-        let yUser = H - ((finalUserData[i] || 0) / 100) * (H * 0.85) - 2;
-        let x = i * step;
-        if (i === 0) studioCtx.moveTo(x, yTts); else studioCtx.lineTo(x, yTts);
-        studioCtx.lineTo(x, yUser);
-      }
+      for (let i = 0; i < n; i++) { const x = i * step, y = yDe(finalTtsData[i]); if (i === 0) studioCtx.moveTo(x, y); else studioCtx.lineTo(x, y); }
+      for (let i = n - 1; i >= 0; i--) studioCtx.lineTo(i * step, yDe(finalUserData[i] || 0));
+      studioCtx.closePath();
       studioCtx.fill();
     }
 
@@ -1572,164 +2042,177 @@ function hocaTalkAlign(charIndex){
       studioCtx.beginPath();
       const step = W / Math.max(data.length - 1, 1);
       for (let i = 0; i < data.length; i++) {
-        let y = H - (data[i] / 100) * (H * 0.85) - 2;
-        let x = i * step;
+        let x = i * step, y = yDe(data[i]);
         if (i === 0) studioCtx.moveTo(x, y); else studioCtx.lineTo(x, y);
       }
       studioCtx.stroke();
     };
-
     drawWave(finalTtsData, "#38bdf8", false);
     drawWave(finalUserData, "#4ade80", true);
 
+    /* Kelime işaretleri (öğretmenin kelime başları), sığdığı kadar etiketli */
+    if (finalTtsData.length && wordsArray.length && wordTimestamps[wordsArray[0].id]) {
+      const fs = Math.round(Math.max(9, Math.min(12, studioCanvas.clientWidth / 60)));
+      studioCtx.font = `600 ${fs}px system-ui, sans-serif`;
+      studioCtx.textBaseline = "top";
+      let bos = -1;
+      wordsArray.forEach(w => {
+        const b = wordTimestamps[w.id]; if (!b) return;
+        const x = grafikX(b.start, W);
+        if (x < -2 || x > W) return;
+        studioCtx.strokeStyle = "rgba(148,163,184,0.22)"; studioCtx.lineWidth = 1;
+        studioCtx.beginPath(); studioCtx.moveTo(x, fs + 4); studioCtx.lineTo(x, H); studioCtx.stroke();
+        const g = studioCtx.measureText(w.raw).width;
+        const lx = Math.max(0, x + 2);
+        if (lx >= bos && lx + g <= W) {
+          studioCtx.fillStyle = w.dom.classList.contains("stress") ? "#fbbf24" : "rgba(203,213,225,0.85)";
+          studioCtx.fillText(w.raw, lx, 2);
+          bos = lx + g + 6;
+        }
+      });
+    }
+
     if (playheadProgress >= 0 && playheadProgress <= 100) {
       let lx = (playheadProgress / 100) * W;
-      studioCtx.lineWidth = 1; studioCtx.strokeStyle = "#f43f5e";
+      studioCtx.lineWidth = 1.5; studioCtx.strokeStyle = "#f43f5e";
       studioCtx.beginPath(); studioCtx.moveTo(lx, 0); studioCtx.lineTo(lx, H); studioCtx.stroke();
     }
   }
 
+  /* ---- Oynatma (Düet / Sadece Sesim) ----
+     Her ağız KENDİ sesinin zamanıyla, ham kayıt verisinden (40 ms'lik örnekler) sürülür.
+     Eskiden iki ağız da öğretmen süresine yeniden örneklenmiş diziden, geçen süreyle okunuyordu:
+     kullanıcı öğretmenden yavaş ya da hızlı okuduysa ağzı sesinden önde/geride kalıyor, ses
+     bitmeden duruyordu; baştaki sessizlik atlandığı halde dizi baştan okunuyordu.
+     Döngü requestAnimationFrame ile ekranın kendi hızında döner. */
+  const ORNEK = 0.04, ONDEN = 0.06;   // yumuşatma gecikmesini karşılamak için 60 ms ileriden okunur
+  let aktifOynatma = null;
+  function oynatmaDurdur(){ if (aktifOynatma){ const o = aktifOynatma; aktifOynatma = null; try{ o.dur(); }catch(e){} } }
+  function ornekAl(agiz, saniye){
+    const i = Math.floor(Math.max(0, saniye) / ORNEK);
+    if (i < 0 || i >= agiz.length) return null;
+    return agiz[i];
+  }
+  function eslesmeRengi(oran){
+    if (!finalTtsData.length || !finalUserData.length || oran < 0) { avatarBoxUser.className = "avatar-box speaking"; return; }
+    const i = Math.min(finalTtsData.length - 1, Math.max(0, Math.floor(oran * finalTtsData.length)));
+    const vh = finalTtsData[i] || 0, vu = finalUserData[i] || 0;
+    const sh = getVisemeClassName(finalTtsSpectrums[i] || new Uint8Array(32), vh);
+    const su = getVisemeClassName(finalUserSpectrums[i] || new Uint8Array(32), vu);
+    if (sh === su && Math.abs(vh - vu) < 20) avatarBoxUser.className = "avatar-box match-ok";
+    else if (vh > 5 && vu > 5) avatarBoxUser.className = "avatar-box match-fail";
+    else avatarBoxUser.className = "avatar-box speaking";
+  }
+
   duetBtn.onclick = function() {
     if (!voiceUrl || !finalUserData.length) return;
+    oynatmaDurdur();
     statusField.textContent = "Düet çalınıyor...";
     stopActiveSegment();
     try { window.speechSynthesis.cancel(); } catch(e){}
+    if (samplingIntervalId) { clearInterval(samplingIntervalId); samplingIntervalId = null; }
 
     const tAudio = teacherAudioUrl ? new Audio(teacherAudioUrl) : null;
     const tUtter = tAudio ? null : (function(){
       const x = new SpeechSynthesisUtterance(TARGET_TEXT); dhApplyVoice(x); x.rate = 0.82; return x;
     })();
-
     const uAudio = new Audio(voiceUrl);
-    let totalSamples = Math.max(finalTtsData.length, finalUserData.length);
-    let currentSample = 0;
 
-    /* KIRMIZI ÇUBUK ARTIK GERÇEK ZAMANA BAĞLI.
-       Eskiden çubuk 40 ms'lik bir SAYAÇLA ilerliyordu ve toplam örnek sayısı
-       KAYDEDİLMİŞ veriden geliyordu. Hoca ise canlı seslendirmeyle okuyor;
-       süresi kayıtla hiç ilgili değil. Uzun cümlelerde sayaç bitip çubuk sona
-       varıyor, konuşma devam ediyordu.
-       Şimdi: geçen gerçek süre ölçülüyor, hocanın onboundary olayıyla toplam
-       süre kalibre ediliyor, ve oynatma gerçekten bitmeden çubuk %98'i geçmiyor. */
-    let t0 = 0, beklenenSure = Math.max(0.4, totalSamples * 0.04), bittiSayisi = 0;
-    const parcaSayisi = (tAudio ? 2 : 2);          // hoca + kullanıcı
+    const tBasIdx = cachedTtsBounds.start || 0, uBasIdx = cachedUserBounds.start || 0;
+    const tStart = tBasIdx * ORNEK, uStart = uBasIdx * ORNEK;
+    const tSure = Math.max(0.2, ((cachedTtsBounds.end || 0) - tBasIdx + 1) * ORNEK);
+    const uSure = Math.max(0.2, ((cachedUserBounds.end || 0) - uBasIdx + 1) * ORNEK);
 
-    if (tUtter){
-      tUtter.onboundary = (ev) => {
-        try{
-          if (ev && ev.name && ev.name !== "word") return;
-          const ci = (typeof ev.charIndex === "number") ? ev.charIndex : 0;
-          const oran = ci / Math.max(1, TARGET_TEXT.length);
-          if (oran > 0.15 && t0){
-            const gecen = (performance.now() - t0) / 1000;
-            beklenenSure = Math.max(beklenenSure, gecen / oran);   // kendini ayarla
-          }
-        }catch(e){}
-      };
+    let raf = 0, bitti = 0, kapandi = false, tKonusmaBasi = 0, tBitti = false, uBitti = false;
+    /* öğretmenin o anki konumu (saniye, öğretmen kaydının zaman ekseninde) */
+    function hocaZamani(){
+      if (tBitti) return -1;
+      if (tAudio) return tAudio.currentTime - ttsAudioOffset;
+      if (!tKonusmaBasi) return -1;
+      return tStart + (performance.now() - tKonusmaBasi) / 1000;
     }
-
-    const startSync = () => {
-      if (samplingIntervalId) clearInterval(samplingIntervalId);
-      t0 = performance.now();
-      samplingIntervalId = setInterval(() => {
-        const gecen = (performance.now() - t0) / 1000;
-        /* Örnek indeksi gerçek zamandan türüyor; veri bitse de son karede bekler */
-        currentSample = Math.min(totalSamples - 1, Math.max(0, Math.floor(gecen / 0.04)));
-        const oran = Math.min(1, gecen / beklenenSure);
-        /* Oynatma bitmeden çubuk sona dayanmasın */
-        playheadProgress = Math.min(98, oran * 100);
-        drawStudioGraphs();
-        
-        let volHoca = finalTtsData[currentSample] || 0;
-        let volUser = finalUserData[currentSample] || 0;
-        
-        let specHoca = finalTtsSpectrums[currentSample] || new Uint8Array(32);
-        let specUser = finalUserSpectrums[currentSample] || new Uint8Array(32);
-        
-        let hMouthClass = updateSingleAvatarViseme(mouthHoca, specHoca, volHoca);
-        let uMouthClass = updateSingleAvatarViseme(mouthUser, specUser, volUser);
-        
-        let energyDiff = Math.abs(volHoca - volUser);
-        
-        avatarBoxHoca.className = "avatar-box speaking";
-        
-        if (hMouthClass === uMouthClass && energyDiff < 20) {
-          avatarBoxUser.className = "avatar-box match-ok";
-        } else if (volHoca > 5 && volUser > 5) {
-          avatarBoxUser.className = "avatar-box match-fail";
-        } else {
-          avatarBoxUser.className = "avatar-box";
-        }
-
-      }, 40);
-    };
-
-    const endDuet = () => {
-      clearInterval(samplingIntervalId);
-      playheadProgress = 100; drawStudioGraphs();   // gerçek bitişte sona gelsin
-      try { window.speechSynthesis.cancel(); uAudio.pause(); if(tAudio) tAudio.pause(); } catch(e){}
+    function dongu(){
+      if (kapandi) return;
+      const th = hocaZamani();
+      const tu = uBitti ? -1 : uAudio.currentTime;
+      const oh = th >= 0 ? ornekAl(ttsAgiz, th + ONDEN) : null;
+      const ou = tu >= 0 ? ornekAl(userAgiz, tu + ONDEN) : null;
+      if (oh) agizHoca.besle(oh.vol, oh.spec); else agizHoca.dur();
+      if (ou) agizUser.besle(ou.vol, ou.spec); else agizUser.dur();
+      const ph = th >= 0 ? (th - tStart) / tSure : 0;
+      const pu = tu >= 0 ? (tu - uStart) / uSure : 0;
+      const oran = Math.min(0.98, Math.max(0, ph, pu));        // gerçekten bitmeden sona dayanmasın
+      playheadProgress = oran * 100;
+      avatarBoxHoca.className = th >= 0 ? "avatar-box speaking" : "avatar-box";
+      if (tu >= 0) eslesmeRengi(oran); else avatarBoxUser.className = "avatar-box";
+      drawStudioGraphs();
+      raf = requestAnimationFrame(dongu);
+    }
+    function kapat(){
+      if (kapandi) return; kapandi = true;
+      cancelAnimationFrame(raf);
+      try { window.speechSynthesis.cancel(); uAudio.pause(); if (tAudio) tAudio.pause(); } catch(e){}
       avatarBoxHoca.className = "avatar-box"; avatarBoxUser.className = "avatar-box";
       mouthHoca.className = "mouth rest"; mouthUser.className = "mouth rest";
+      agizlariSustur(); agizHoca.dur();
       playheadProgress = -1; drawStudioGraphs();
       statusField.textContent = "Düet bitti.";
-    };
+    }
+    aktifOynatma = { dur: kapat };
+    /* ikisi de bitince kapanır (kısa olan bitince öteki kesilmesin) */
+    const hocaBitti = () => { if (tBitti) return; tBitti = true; agizHoca.dur(); if (++bitti >= 2) kapat(); };
+    const userBitti = () => { if (uBitti) return; uBitti = true; agizUser.dur(); if (++bitti >= 2) kapat(); };
+    uAudio.onended = userBitti; uAudio.onerror = userBitti;
+    if (tUtter){ tUtter.onend = hocaBitti; tUtter.onerror = hocaBitti; }
+    if (tAudio){ tAudio.onended = hocaBitti; tAudio.onerror = hocaBitti; }
+    /* takılırsa güvenlik: iki sürenin uzunu + 4 sn */
+    setTimeout(() => { if (!kapandi && aktifOynatma && aktifOynatma.dur === kapat) kapat(); }, (Math.max(tSure, uSure) + 4) * 1000);
 
-    /* Eskiden HANGİSİ ÖNCE biterse düet kapanıyordu: kısa parça bitince
-       hocanın konuşması kesiliyor ya da çubuk erken sonlanıyordu.
-       Artık ikisi de bitince kapanıyor; takılırsa güvenlik zamanlayıcısı var. */
-    const parcaBitti = () => {
-      bittiSayisi++;
-      if (bittiSayisi >= parcaSayisi) endDuet();
-    };
-    uAudio.onended = parcaBitti;
-    uAudio.onerror  = parcaBitti;
-    if (tUtter){ tUtter.onend = parcaBitti; tUtter.onerror = parcaBitti; }
-    if (tAudio){ tAudio.onended = parcaBitti; tAudio.onerror = parcaBitti; }
-
-    let tStart = (cachedTtsBounds && typeof cachedTtsBounds.start === 'number') ? cachedTtsBounds.start * 0.04 : 0;
-    let uStart = (cachedUserBounds && typeof cachedUserBounds.start === 'number') ? cachedUserBounds.start * 0.04 : 0;
-
-    if(tAudio) {
-      tAudio.currentTime = tStart; tAudio.play().catch(e=>{});
+    if (tAudio) {
+      tAudio.currentTime = tStart + ttsAudioOffset; tAudio.play().catch(e=>{});
       uAudio.currentTime = uStart; uAudio.play().catch(e=>{});
-      startSync();
+      raf = requestAnimationFrame(dongu);
     } else {
-      tUtter.onstart = () => { uAudio.currentTime = uStart; uAudio.play().catch(e=>{}); startSync(); };
+      tUtter.onstart = () => {
+        tKonusmaBasi = performance.now();
+        uAudio.currentTime = uStart; uAudio.play().catch(e=>{});
+        raf = requestAnimationFrame(dongu);
+      };
       window.speechSynthesis.speak(tUtter);
     }
   };
 
   playBtn.onclick = function() {
-    if (!voiceUrl || !finalUserData.length) return;
+    if (!voiceUrl || !userTimelineData.length) return;
+    oynatmaDurdur();
+    stopActiveSegment();
+    if (samplingIntervalId) { clearInterval(samplingIntervalId); samplingIntervalId = null; }
     const audio = new Audio(voiceUrl);
-    audio.currentTime = (cachedUserBounds && typeof cachedUserBounds.start === 'number') ? cachedUserBounds.start * 0.04 : 0;
-    let total = finalUserData.length, cur = 0;
-
-    audio.onplay = () => {
-      avatarBoxUser.className = "avatar-box speaking";
-      if (samplingIntervalId) clearInterval(samplingIntervalId);
-      /* Burada çalınan ses kullanıcının KENDİ kaydı, yani sesin kendi zamanı
-         en kesin ölçüm. Eskiden 40 ms'lik sayaç kullanılıyordu; sayaç ile
-         gerçek ses arasındaki kayma çubuğu erken ya da geç bitiriyordu. */
-      samplingIntervalId = setInterval(() => {
-        let oran;
-        if (isFinite(audio.duration) && audio.duration > 0){
-          oran = audio.currentTime / audio.duration;
-        } else {
-          oran = total ? (cur / total) : 0;          // süre henüz bilinmiyorsa
-          cur++;
-        }
-        oran = Math.min(1, Math.max(0, oran));
-        playheadProgress = oran * 100;
-        drawStudioGraphs();
-        let idx = Math.min(total - 1, Math.max(0, Math.floor(oran * total)));
-        let vol = finalUserData[idx] || 0;
-        let spec = finalUserSpectrums[idx] || new Uint8Array(32);
-        updateSingleAvatarViseme(mouthUser, spec, vol);
-      }, 40);
-    };
-    audio.onended = () => { clearInterval(samplingIntervalId); avatarBoxUser.className = "avatar-box"; mouthUser.className = "mouth rest"; playheadProgress = -1; drawStudioGraphs(); };
-    audio.play().catch(e=>{});
+    const uBasIdx = cachedUserBounds.start || 0;
+    const uStart = uBasIdx * ORNEK;
+    const uSure = Math.max(0.2, ((cachedUserBounds.end || (userTimelineData.length - 1)) - uBasIdx + 1) * ORNEK);
+    audio.currentTime = uStart;
+    let raf = 0, kapandi = false;
+    /* Chrome'un kaydettiği webm'de audio.duration çoğu zaman Infinity; currentTime ise her zaman doğru */
+    function dongu(){
+      if (kapandi) return;
+      const tu = audio.currentTime;
+      const o = ornekAl(userAgiz, tu + ONDEN);
+      if (o) agizUser.besle(o.vol, o.spec); else agizUser.dur();
+      playheadProgress = Math.min(100, Math.max(0, (tu - uStart) / uSure * 100));
+      drawStudioGraphs();
+      raf = requestAnimationFrame(dongu);
+    }
+    function kapat(){
+      if (kapandi) return; kapandi = true;
+      cancelAnimationFrame(raf); try{ audio.pause(); }catch(e){}
+      avatarBoxUser.className = "avatar-box"; mouthUser.className = "mouth rest"; agizUser.dur();
+      playheadProgress = -1; drawStudioGraphs();
+    }
+    aktifOynatma = { dur: kapat };
+    audio.onplay = () => { avatarBoxUser.className = "avatar-box speaking"; cancelAnimationFrame(raf); raf = requestAnimationFrame(dongu); };
+    audio.onended = kapat; audio.onerror = kapat;
+    audio.play().catch(e=>{ kapat(); });
   };
 
   // ================= TAM EKRAN KELİME AYAR PANELİ VE AI KARŞILAŞTIRMA MOTORU =================
@@ -2043,6 +2526,7 @@ function hocaTalkAlign(charIndex){
 <script src="./ai-providers.js?v=t41"></script>
 <script src="./word-popup.js?v=tm3"></script>
 <script src="./viseme-lang.js?v=3"></script>
+<script src="./konuskan/dh-piper.js?v=7"></script>
   <script src="./coach-bubble.js?v=t45" defer></script>
 <script src="./ux-boost.js?v=1"></script>
 <script src="./atlas-effects.js?v=2"></script>
