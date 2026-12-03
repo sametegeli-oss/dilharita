@@ -13,8 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v680";  /* sesdalga: kelime sınırları sesten (hassas ayar doğru kelimeyi bulur) */
-/* onceki v679: sesdalga v2 avatar/düet/vurgu/Piper */
+var SW_VERSION = "dh-sw-v681";  /* sesdalga: sessiz baş/son atılır, kayıt kayması sesten ölçülür (kesit doğru kelimeyi çalar) */
+/* onceki v680: kelime sınırları sesten */
 /* onceki v592: 🏠 Ana sayfa Deniz'in planını gösterir; eski koç ikinci AI planı yapmaz (geri dönüş: dh-ana-plan=eski) */
 /* onceki v591: 🧭 Deniz müfredatta ilerletir */
 /* onceki v590: 🧩 Kalan ekranların cevapları Deniz'e: akıllı tekrar, YouTube, İngilizceyi Yaşa, sesli çalış, ders, sınavlar, öbek fiil, telaffuz */

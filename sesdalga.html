@@ -604,7 +604,10 @@
 
   let userWordTimestamps = {};   
   let userTotalDuration = 0;     
-  let userAudioBuffer = null;    
+  let userAudioBuffer = null;
+  /* kayıt dosyasının grafiğe göre kayması (sn): ses_zamanı = grafik_zamanı + kayma.
+     Baştaki sessizlik atıldığında ve MediaRecorder geç başladığında bu değer büyür. */
+  let userAudioOffset = 0, olculenHocaKayma = null;    
   let wtOpen = false;            
   let wtZoom = { coach: { min: 0, max: 1 }, user: { min: 0, max: 1 } };
 
@@ -770,10 +773,54 @@
     }
   }
 
+  /* Konuşma olmayan baş ve son kısmı atar (mikrofon açık ama kimse konuşmuyor).
+     Diziler yerinde kısaltılır; atılan baş süresi (sn) döner, kayma hesabına eklenir. */
+  function sessizligiAt(diziler, agiz){
+    const PAY = 4;                                              // konuşmanın iki yanında 160 ms
+    const ar = (agiz && agiz.length) ? sesAraligi(agiz) : null;
+    if (!ar || ar.b <= ar.a) return 0;
+    const bas = Math.max(0, ar.a - PAY), son = Math.min(agiz.length - 1, ar.b + PAY);
+    if (bas === 0 && son === agiz.length - 1) return 0;
+    diziler.forEach(d => { const k = d.slice(bas, son + 1); d.length = 0; for (let i = 0; i < k.length; i++) d.push(k[i]); });
+    return bas * ORNEK_SN;
+  }
+  /* Kayıt dosyasının grafiğe göre kaymasını sesten ölçer: dosyanın ses zarfı ile grafikteki hızlı
+     ses düzeyi en iyi hangi kaydırmada örtüşüyorsa o. Eskiden duvar saatinden hesaplanıyordu;
+     MediaRecorder geç başlayınca kesitler sonraki kelimeleri çalıyordu (3 Aralık: "English"te
+     "is not good" çaldı). */
+  function kaymaBul(buf, agiz){
+    try{
+      if (!buf || !agiz || agiz.length < 8) return null;
+      const x = buf.getChannelData(0), sr = buf.sampleRate, ad = Math.round(sr * 0.01), pen = Math.round(sr * 0.023);
+      const env = [];
+      for (let i = 0; i + pen <= x.length; i += ad){ let t = 0, n = 0; for (let j = i; j < i + pen; j += 2){ t += x[j] * x[j]; n++; } env.push(20 * Math.log10(Math.sqrt(t / n) + 1e-6)); }
+      const a = agiz.map(o => o ? o.vol : 0);
+      const ma = a.reduce((p, q) => p + q, 0) / a.length;
+      const sa = Math.sqrt(a.reduce((p, q) => p + (q - ma) * (q - ma), 0) / a.length) || 1;
+      const az = a.map(v => (v - ma) / sa);
+      let en = { L: null, r: -2 };
+      /* grafik örneği i, sesin (i*0.04 - 0.023) .. i*0.04 aralığını ölçer: pencere başı = i*4 - 2 (10 ms adım) */
+      for (let L = -100; L <= 900; L++){
+        let n = 0, sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0;
+        for (let i = 0; i < az.length; i++){
+          const k = i * 4 - 2 + L; if (k < 0 || k >= env.length) continue;
+          const y = env[k], xx = az[i]; n++; sx += xx; sy += y; sxx += xx * xx; syy += y * y; sxy += xx * y;
+        }
+        if (n < az.length * 0.85) continue;
+        const c = (sxy - sx * sy / n), vx = sxx - sx * sx / n, vy = syy - sy * sy / n;
+        const r = (vx > 0 && vy > 0) ? c / Math.sqrt(vx * vy) : 0;
+        if (r > en.r){ en = { L, r }; }
+      }
+      return (en.L !== null && en.r >= 0.4) ? en.L * 0.01 : null;
+    }catch(e){ return null; }
+  }
+
   async function getTeacherAudioBuffer() {
     if (teacherAudioBuffer) return teacherAudioBuffer;
     if (!teacherAudioUrl) return null;
     teacherAudioBuffer = await decodeUrlToBuffer(teacherAudioUrl);
+    const k = kaymaBul(teacherAudioBuffer, ttsAgiz);
+    if (k !== null){ olculenHocaKayma = k; ttsAudioOffset = k; }
     return teacherAudioBuffer;
   }
 
@@ -781,6 +828,8 @@
     if (userAudioBuffer) return userAudioBuffer;
     if (!voiceUrl) return null;
     userAudioBuffer = await decodeUrlToBuffer(voiceUrl);
+    const k = kaymaBul(userAudioBuffer, userAgiz);
+    if (k !== null) userAudioOffset = k;
     return userAudioBuffer;
   }
 
@@ -912,10 +961,10 @@
     try { window.speechSynthesis.cancel(); } catch(e){}
     stopActiveSegment();
 
+    const buffer = await getTeacherAudioBuffer();            // kayma burada ölçülür
     const aStart = Math.max(0, startTime + ttsAudioOffset);
     const aEnd = Math.max(aStart + 0.05, endTime + ttsAudioOffset);
 
-    const buffer = await getTeacherAudioBuffer();
     if (buffer) {
       if (startBufferSegment(buffer, aStart, aEnd, onComplete)) {
         segStatus("Hoca kesiti oynatılıyor...");
@@ -934,10 +983,10 @@
     try { window.speechSynthesis.cancel(); } catch(e){}
     stopActiveSegment();
 
-    const aStart = Math.max(0, startTime);
-    const aEnd = Math.max(aStart + 0.05, endTime);
+    const buffer = await getUserAudioBuffer();               // kayma burada ölçülür
+    const aStart = Math.max(0, startTime + userAudioOffset);
+    const aEnd = Math.max(aStart + 0.05, endTime + userAudioOffset);
 
-    const buffer = await getUserAudioBuffer();
     if (buffer) {
       if (startBufferSegment(buffer, aStart, aEnd, onComplete)) {
         segStatus("Sizin kesitiniz oynatılıyor...");
@@ -1322,7 +1371,7 @@
     finalTtsSpectrums = []; finalUserSpectrums = []; playheadProgress = -1;
     stopActiveSegment();
     if (wtOpen) closeWordTuner();
-    teacherAudioUrl = null; teacherAudioBuffer = null; ttsAudioOffset = 0; grafikBasIdx = 0;
+    teacherAudioUrl = null; teacherAudioBuffer = null; ttsAudioOffset = 0; olculenHocaKayma = null; grafikBasIdx = 0;
     feedbackText.innerHTML = "Hoca modeli oluşturuluyor...";
     avatarBoxHoca.className = "avatar-box speaking";
     avatarBoxUser.className = "avatar-box";
@@ -1355,7 +1404,7 @@
       capAgiz = agizOlcerKur(capCtx, capKaynak);
       capRec=new MediaRecorder(capStream);
       capRec.ondataavailable=e=>{ if(e.data.size>0) teacherChunks.push(e.data); };
-      capRec.onstop=()=>{ if(teacherChunks.length) teacherAudioUrl=URL.createObjectURL(new Blob(teacherChunks,{type:"audio/webm"})); };
+      capRec.onstop=()=>{ if(teacherChunks.length){ teacherAudioUrl=URL.createObjectURL(new Blob(teacherChunks,{type:"audio/webm"})); getTeacherAudioBuffer().catch(()=>{}); } };
       capRec.start();
       recStartWall = Date.now();
     }catch(e){}
@@ -1410,8 +1459,13 @@
       hocaTalkStop();
       setTimeout(()=>{
         clearInterval(samplingIntervalId);
-        totalTtsDuration = (Date.now() - startTime) / 1000;
-        ttsAudioOffset = recStartWall ? Math.max(0, (startTime - recStartWall) / 1000) : 0;
+        /* sessiz baş/son atılır; atılan süre kaymaya eklenir (ses dosyasıyla ölçülünce düzeltilir) */
+        const atilan = sessizligiAt([ttsTimelineData, ttsSpectrums, ttsAgiz], ttsAgiz);
+        Object.keys(boundaryStarts).forEach(k => { boundaryStarts[k] -= atilan; });
+        totalTtsDuration = ttsTimelineData.length * ORNEK_SN;
+        ttsAudioOffset = (recStartWall ? Math.max(0, (startTime - recStartWall) / 1000) : 0) + atilan;
+        if (olculenHocaKayma !== null) ttsAudioOffset = olculenHocaKayma;
+        finalTtsData = ttsTimelineData; finalTtsSpectrums = ttsSpectrums;
 
         /* sınırlar sesten; tarayıcının kelime olayları (varsa) yalnız ipucu */
         const olaylar = wordsArray.map(w => boundaryStarts[w.id]);
@@ -1475,7 +1529,11 @@
         mediaRecorder.onstop = () => {
           voiceUrl = URL.createObjectURL(new Blob(recordedChunks, { type: 'audio/webm' }));
           userAudioBuffer = null;
+          /* sessiz baş/son atılır; kayma ses dosyasıyla ölçülür */
+          userAudioOffset = sessizligiAt([userTimelineData, userSpectrums, userAgiz], userAgiz);
+          finalUserData = userTimelineData;
           buildUserAlignment();
+          getUserAudioBuffer().catch(()=>{});
           analyzeGraphsBtn.disabled = false;
         };
         mediaRecorder.start();
@@ -1944,6 +2002,8 @@
     clearInterval(samplingIntervalId); samplingIntervalId = null;
     olcer.kopar();
     agizHoca.dur(); avatarBoxHoca.className = "avatar-box";
+    ttsAudioOffset = sessizligiAt([ttsTimelineData, ttsSpectrums, ttsAgiz], ttsAgiz);   // ses doğrudan üretildi: kayma = atılan süre
+    finalTtsData = ttsTimelineData; finalTtsSpectrums = ttsSpectrums;
     totalTtsDuration = ttsTimelineData.length * ORNEK_SN;
     if (!kelimeSinirlariniBul(null)) calculateDefaultAlignment();
     if (userTimelineData.length) buildUserAlignment();
@@ -2226,7 +2286,7 @@
     function dongu(){
       if (kapandi) return;
       const th = hocaZamani();
-      const tu = uBitti ? -1 : uAudio.currentTime;
+      const tu = uBitti ? -1 : uAudio.currentTime - userAudioOffset;
       const oh = th >= 0 ? ornekAl(ttsAgiz, th + ONDEN) : null;
       const ou = tu >= 0 ? ornekAl(userAgiz, tu + ONDEN) : null;
       if (oh) agizHoca.besle(oh.vol, oh.spec); else agizHoca.dur();
@@ -2262,12 +2322,12 @@
 
     if (tAudio) {
       tAudio.currentTime = tStart + ttsAudioOffset; tAudio.play().catch(e=>{});
-      uAudio.currentTime = uStart; uAudio.play().catch(e=>{});
+      uAudio.currentTime = uStart + userAudioOffset; uAudio.play().catch(e=>{});
       raf = requestAnimationFrame(dongu);
     } else {
       tUtter.onstart = () => {
         tKonusmaBasi = performance.now();
-        uAudio.currentTime = uStart; uAudio.play().catch(e=>{});
+        uAudio.currentTime = uStart + userAudioOffset; uAudio.play().catch(e=>{});
         raf = requestAnimationFrame(dongu);
       };
       window.speechSynthesis.speak(tUtter);
@@ -2283,12 +2343,12 @@
     const uBasIdx = cachedUserBounds.start || 0;
     const uStart = uBasIdx * ORNEK;
     const uSure = Math.max(0.2, ((cachedUserBounds.end || (userTimelineData.length - 1)) - uBasIdx + 1) * ORNEK);
-    audio.currentTime = uStart;
+    audio.currentTime = uStart + userAudioOffset;
     let raf = 0, kapandi = false;
     /* Chrome'un kaydettiği webm'de audio.duration çoğu zaman Infinity; currentTime ise her zaman doğru */
     function dongu(){
       if (kapandi) return;
-      const tu = audio.currentTime;
+      const tu = audio.currentTime - userAudioOffset;
       const o = ornekAl(userAgiz, tu + ONDEN);
       if (o) agizUser.besle(o.vol, o.spec); else agizUser.dur();
       playheadProgress = Math.min(100, Math.max(0, (tu - uStart) / uSure * 100));
@@ -2392,7 +2452,11 @@
     if (tumSinirlar) {
       const fs = Math.max(10, Math.min(14, Math.round(h * 0.11)));
       ctx.font = `600 ${fs}px system-ui, sans-serif`; ctx.textBaseline = "top";
-      wordsArray.forEach(w => {
+      /* dar kelimelerin adları üst üste binmesin: seçili kelime önce yer alır, sığmayan ad yazılmaz */
+      const dolu = [];
+      const sigar = (x, g) => dolu.every(([p, q]) => x + g + 4 <= p || x >= q + 4);
+      const sirali = wordsArray.slice().sort((p, q) => (q.id === selectedWordIndex) - (p.id === selectedWordIndex));
+      sirali.forEach(w => {
         const b = tumSinirlar[w.id]; if (!b) return;
         const x1 = ((b.start - zoom.min) / span) * W, x2 = ((b.end - zoom.min) / span) * W;
         if (x2 < 0 || x1 > W) return;
@@ -2400,8 +2464,11 @@
         ctx.strokeStyle = "rgba(148,163,184,0.25)"; ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(x1, y0); ctx.lineTo(x1, y0 + h); ctx.stroke();
         const g = ctx.measureText(w.raw).width, orta = (Math.max(0, x1) + Math.min(W, x2)) / 2;
+        const lx = Math.max(2, Math.min(W - g - 2, orta - g / 2));
+        if (!sigar(lx, g)) return;
+        dolu.push([lx, lx + g]);
         ctx.fillStyle = secili ? "#fbbf24" : "rgba(203,213,225,0.7)";
-        ctx.fillText(w.raw, Math.max(2, Math.min(W - g - 2, orta - g / 2)), y0 + 3);
+        ctx.fillText(w.raw, lx, y0 + 3);
       });
     }
 
@@ -2548,8 +2615,8 @@
           const tempoRatio = Math.min(coachDur, userDur) / Math.max(coachDur, userDur);
           let wordTempoScore = Math.round(tempoRatio * 100);
           
-          let coachIdxStart = Math.floor((cb.start + ttsAudioOffset) / 0.04);
-          let coachIdxEnd = Math.floor((cb.end + ttsAudioOffset) / 0.04);
+          let coachIdxStart = Math.floor(cb.start / 0.04);       // grafik dizisi: ses kayması eklenmez
+          let coachIdxEnd = Math.floor(cb.end / 0.04);
           let userIdxStart = Math.floor(ub.start / 0.04);
           let userIdxEnd = Math.floor(ub.end / 0.04);
           
