@@ -13,8 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v682";  /* tekrar: tek sayaç, iki satırlı fark, 🚫 geri al, birikme önerisi; plan kutusu bulunduğun adımı gösterir */
-/* onceki v681: sesdalga kayma + sessizlik */
+var SW_VERSION = "dh-sw-v683";  /* hakem kararı ilk kelimeden; karar/açıklama ve iki kontrol çelişince Bildim'e hazır denmez */
+/* onceki v682: tekrar geliştirme */
 /* onceki v592: 🏠 Ana sayfa Deniz'in planını gösterir; eski koç ikinci AI planı yapmaz (geri dönüş: dh-ana-plan=eski) */
 /* onceki v591: 🧭 Deniz müfredatta ilerletir */
 /* onceki v590: 🧩 Kalan ekranların cevapları Deniz'e: akıllı tekrar, YouTube, İngilizceyi Yaşa, sesli çalış, ders, sınavlar, öbek fiil, telaffuz */

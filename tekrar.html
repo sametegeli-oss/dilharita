@@ -156,7 +156,7 @@ try{
 <script src="./sentence-analyzer.js?v=1"></script>
 <script src="./cloud-sync.js?v=56"></script>
 <script src="./ai-providers.js?v=t41"></script>
-<script src="./gemini-bridge.js?v=t23"></script>
+<script src="./gemini-bridge.js?v=t24"></script>
 <script src="./gemini-quality-tools.js?v=4"></script>
 <script src="./word-popup.js?v=tm3"></script>
 <script src="./image-addon.js?v=restore1"></script>
@@ -787,7 +787,7 @@ try{
     // Not: eskiden buraya cümledeki kelimelerden rastgele stok fotoğraf (loremflickr) çekiliyordu —
     // anahtar kelime eşleşmesi çok gevşek olduğundan tamamen alakasız görseller geliyordu (kaldırıldı).
     $("prodBox").style.display=prod?"block":"none";
-    $("inp").value=""; $("score").textContent="";
+    $("inp").value=""; $("score").textContent=""; __kararlar=[];
     $("bShow").style.display=prod?"none":"";
     $("bChk").style.display=prod?"":"none";
     /* Gemini hakemi yazılan cevabı değerlendirir; yazı kutusu olmayan modlarda gizli. */
@@ -801,6 +801,20 @@ try{
     $("bSay").onclick=function(){ speak(curT.en); };
     $("bStudio").onclick=function(){ location.href='./sesdalga.html?en='+encodeURIComponent(curT.en)+'&tr='+encodeURIComponent(curT.tr||''); };
     if(prod) setTimeout(function(){ try{$("inp").focus();}catch(e){} },50);
+  }
+
+  /* İKİ KONTROL ÇELİŞİRSE (3 Aralık): "Anlam doğru mu?" ile ✨ hakem aynı kartta farklı karar
+     verirse son gelen sessizce kazanıyordu. Artık ikisi de görünür, "Bildim'e hazır" denmez,
+     karar kullanıcıda kalır. */
+  var __kararlar=[];
+  function kararEkle(kabul){
+    __kararlar.push(kabul ? "kabul" : "red");
+    return __kararlar.indexOf(kabul ? "red" : "kabul") >= 0;   // öncekiyle çelişiyor mu
+  }
+  function catismaYaz(el){
+    lastSemanticOk = false;
+    el.style.color = "#fbbf24";
+    el.textContent = "⚖️ İki kontrol farklı karar verdi. Açıklamaları okuyup kendin karar ver: emin değilsen Zor, eminsen Bildim.";
   }
 
   /* ---- YAPAY ZEKA KULLANICI PROMPTU DENETLEME MOTORU ---- */
@@ -843,6 +857,7 @@ try{
         var ok = /geçerli|gecerli|\bevet\b|\byes\b|\bvalid\b/.test(lo) && !/geçersiz|gecersiz/.test(lo.slice(0,12));
         var bad = /geçersiz|gecersiz|\bhay[ıi]r\b|\bno\b|invalid/.test(lo);
         if(ok && !bad){
+          if(kararEkle(true)){ catismaYaz(waitEl); return; }
           lastSemanticOk = true;
           waitEl.style.color = "#4ade80";
           waitEl.textContent = "🤖 ✓ Anlamca doğru (farklı ama geçerli bir ifade) — Bildim'e hazır";
@@ -858,9 +873,12 @@ try{
           } catch(e){}
           try{ window.dhCoachSay && window.dhCoachSay("Farklı ama GEÇERLİ bir yapı kurmuşsun ✓ Yapay zekâ hakem onayladı — Bildim'e hazır.","praise"); }catch(e){}
         } else if(bad){
-          semanticNo = true;
+          semanticNo = true; lastSemanticOk = false;
+          var __cat = kararEkle(false);
           waitEl.style.color = "#f87171";
           waitEl.textContent = "🤖 Belirttiğin kriterlere göre anlam veya yapı farklı çıktı — açıklamalara bak.";
+          /* önce ✨ hakem "kabul" demişse onun yeşil "Bildim'e hazır" yazısı kalmasın */
+          if(__cat){ var __w2=document.getElementById("semWait"); if(__w2){ var __k=__w2.querySelector("div"); catismaYaz(__w2); if(__k) __w2.appendChild(__k); } }
           showExplain(curT, false);
           try{ window.dhCoachSay && window.dhCoachSay("Yapay zekâ hakem farkı gerçek buldu — anlam/yapı değişmiş. Doğrusu: "+curT.en,"warn"); }catch(e){}
         } else if(!isRetry){
@@ -907,6 +925,31 @@ try{
       onResult: function(res){
         var note = String(res.note||"").replace(/^\s*(evet|yaz[ıi]m|hay[ıi]r|yes|no|typo)\s*[.,:!—-]*\s*/i,"").trim();
         var btnG = document.getElementById("btnGeminiRef"); if(btnG) btnG.style.display="none";
+        var aciklamaKutusu = function(renk, zemin, kenar){
+          if(!note) return;
+          var d=document.createElement("div");
+          d.style.cssText="margin-top:8px;font-size:13.5px;font-weight:500;line-height:1.55;color:"+renk+";white-space:normal;background:"+zemin+";border:1px solid "+kenar+";border-radius:10px;padding:10px 12px";
+          d.innerHTML="<b>ℹ️ Gemini açıklaması</b>";
+          var sn=note.slice(0,2000);
+          if(window.DHGemini&&DHGemini.markdown)d.insertAdjacentHTML("beforeend",DHGemini.markdown(sn));else d.appendChild(document.createTextNode(sn));
+          waitEl.appendChild(d);
+        };
+        /* Model kendisiyle çelişiyor: karar EVET/YAZIM ama açıklama gerçek bir hata anlatıyor */
+        if(res.celiski){
+          lastSemanticOk = false; semanticNo = false;
+          waitEl.style.color = "#fbbf24";
+          waitEl.textContent = "⚖️ Karar ile açıklama çelişiyor: yapay zekâ \""+(res.karar==="typo"?"sadece yazım hatası":"doğru")+"\" dedi ama açıklamada gerçek bir hata anlatıyor. Açıklamayı oku, sen karar ver.";
+          aciklamaKutusu("#fde68a","#2a1d06","#7c5a0a");
+          kararEkle(false);
+          showExplain(curT,false);
+          return;
+        }
+        if(res.ok && kararEkle(true)){
+          catismaYaz(waitEl);
+          aciklamaKutusu("#cbd5e1","#0f1f3a","#1e3a5f");
+          return;
+        }
+        if(!res.ok) kararEkle(false);
         if(res.ok){
           lastSemanticOk = true; semanticNo = false;
           waitEl.style.color = res.typo ? "#fbbf24" : "#4ade80";

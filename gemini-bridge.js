@@ -488,6 +488,22 @@ function formatExplanation(input){
 }
 
 /* ---------- hazır ayrıştırıcılar ---------- */
+  /* Açıklama gerçek bir anlam/dilbilgisi hatası anlatıyor mu? (yazım düzeltmesi değil)
+     "yapı hatası yok", "anlam bozulmamış" gibi olumsuzlar sayılmaz. */
+  function DHGeminiCeliski(text){
+    var t=String(text||"").toLocaleLowerCase("tr").replace(/\s+/g," ");
+    var desen=[
+      /anlam[ıi]?(n[ıi])?(\s+olarak)?\s+(bozul(?!ma)|bozuyor|de[ğg]i[şs](?!me)|de[ğg]i[şs]tir(?!me)|farkl[ıi](?!\s+de[ğg]il)|yanl[ıi][şs](?!\s+de[ğg]il)|mant[ıi]ks[ıi]z(?!\s+de[ğg]il))/,
+      /mant[ıi]ks[ıi]z(d[ıi]r)?(?!\s+de[ğg]il)/,
+      /yanl[ıi][şs]\s+(kullan[ıi]lm[ıi][şs]|kullan[ıi]l[ıi]yor|ba[ğg]la[çc]|zaman|yap[ıi]|fiil|edat|kip)/,
+      /(dilbilgisi|gramer|yap[ıi])\s+hatas[ıi](?!\s+(yok|de[ğg]il|bulunmuyor|i[çc]ermiyor))/,
+      /anlamca\s+(yanl[ıi][şs]|farkl[ıi]|hatal[ıi])/,
+      /(ba[ğg]la[çc]|zaman|edat)\w*\s+yanl[ıi][şs]/
+    ];
+    for(var k=0;k<desen.length;k++) if(desen[k].test(t)) return true;
+    return false;
+  }
+
 var parsers={
   /* EVET/HAYIR + gerekçe → {ok:true|false, note:"..."} */
   yesNo: function(text){
@@ -505,20 +521,34 @@ var parsers={
   },
   /* EVET / YAZIM / HAYIR + gerekçe → {ok, typo, note}
      YAZIM = anlam doğru ama yazım hatası var → kabul edilir ama uyarılır. */
+  /* EVET / YAZIM / HAYIR kararı.
+     3 Aralık: eskiden ilk 400 karakterde "yazım" geçmesi yetiyordu ("HAYIR. Bu bir yazım hatası
+     değil…" → KABUL). Artık karar İLK KELİMEDİR; ilk kelime karar değilse eski aramaya düşülür
+     ama "yazım" yalnız tek başına karar olarak sayılır. Karar kabul olduğu halde açıklama gerçek
+     bir anlam/dilbilgisi hatası anlatıyorsa (model kendisiyle çelişiyorsa) kabul EDİLMEZ:
+     { ok:false, celiski:true } döner, ekran kararı kullanıcıya bırakır. */
   yesNoTypo: function(text){
     var t=String(text||"").trim();
-    var head=t.slice(0,400).toLowerCase();
-    var typo=/\b(yaz[ıi]m|typo)\b/.test(head);
-    var yes =/\b(evet|yes|do[ğg]ru|kabul|ge[çc]erli)\b/.test(head);
-    var no  =/\b(hay[ıi]r|no|yanl[ıi][şs]|kabul edilemez|ge[çc]ersiz)\b/.test(head);
-    if(typo) return { ok:true, typo:true, note:t };   // yazım hatası: geçerli say, uyar
-    if(yes&&no){
-      var iy=head.search(/\b(evet|yes|do[ğg]ru|kabul|ge[çc]erli)\b/);
-      var inn=head.search(/\b(hay[ıi]r|no|yanl[ıi][şs]|kabul edilemez|ge[çc]ersiz)\b/);
-      yes = iy<inn; no = !yes;
+    var tr=function(x){ return String(x).toLocaleLowerCase("tr"); };
+    var bas=t.replace(/^[\s*_#>`"'“”‘’\-–—:•]+/,"");
+    bas=bas.replace(/^(karar|cevap|sonu[çc]|verdict)\s*[:：-]\s*[*_]*/i,"");
+    var ilk=tr(bas.split(/[\s.,:;!?()\[\]*_—–\-]+/)[0]||"");
+    var karar=null;
+    if(/^(yaz[ıi]m|typo)$/.test(ilk)) karar="typo";
+    else if(/^(evet|yes|ge[çc]erli)$/.test(ilk)) karar="yes";
+    else if(/^(hay[ıi]r|no|ge[çc]ersiz)$/.test(ilk)) karar="no";
+    if(!karar){
+      /* ilk kelime karar değil: ilk 200 karakterde ilk geçen karar kelimesi (eski davranışın sıkılaştırılmışı) */
+      var head=tr(t.slice(0,200));
+      var aday=[["typo",/(^|[^a-zçğıöşü])(yaz[ıi]m|typo)(?![a-zçğıöşü])(?!\s+(hatas[ıi]|sorunu|yanl[ıi][şs][ıi])\s+(de[ğg]il|yok))/],
+                ["yes",/(^|[^a-zçğıöşü])(evet|yes|ge[çc]erli)(?![a-zçğıöşü])/],
+                ["no",/(^|[^a-zçğıöşü])(hay[ıi]r|ge[çc]ersiz|kabul edilemez)(?![a-zçğıöşü])/]];
+      var en=1e9;
+      aday.forEach(function(a){ var m=head.search(a[1]); if(m>=0 && m<en){ en=m; karar=a[0]; } });
     }
-    if(!yes && !no) throw new Error("Cevapta EVET/YAZIM/HAYIR bulunamadı. Gemini'nin tüm cevabını yapıştır.");
-    return { ok: yes, typo:false, note: t };
+    if(!karar) throw new Error("Cevapta EVET/YAZIM/HAYIR bulunamadı. Gemini'nin tüm cevabını yapıştır.");
+    var celiski = (karar!=="no") && DHGeminiCeliski(t);
+    return { ok: karar!=="no" && !celiski, typo: karar==="typo" && !celiski, celiski: celiski, karar: karar, note: t };
   },
   /* JSON (```json bloğu olsa da) → nesne */
   json: function(text){
