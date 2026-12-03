@@ -58,6 +58,17 @@ button{border:0;border-radius:12px;padding:12px 15px;font:800 14px system-ui;cur
 .diff-match{color:#4ade80;font-weight:bold;}
 .diff-typo{color:#f59e0b;font-weight:bold;border-bottom:2px dashed #f59e0b;}
 .diff-wrong{color:#f87171;text-decoration:line-through;}
+/* Fark iki satır: üstte senin cevabın (yanlış kelimeler kırmızı), altta doğrusu (eksik kelimeler sarı) */
+.fark-satir{display:block;margin:2px 0;line-height:1.7}
+.fark-satir+.fark-satir{border-top:1px dashed #1e3a5f;padding-top:4px;margin-top:4px}
+.fark-etiket{display:inline-block;min-width:92px;color:#9fb3d9;font-size:11.5px;font-weight:800;margin-right:6px}
+@media(max-width:600px){.fark-etiket{display:block;min-width:0;margin-bottom:2px}}
+.diff-yanlis{color:#f87171;font-weight:bold;text-decoration:underline wavy #f87171;text-underline-offset:3px}
+.diff-eksik{color:#fbbf24;font-weight:bold;border-bottom:2px solid #fbbf24}
+.birikme{width:100%;text-align:center;color:#9fb3d9;font-size:12px;margin-top:4px}
+.birikme button{margin-left:6px;background:#1e3a5f;color:#e8eef7;border:1px solid #24487a;border-radius:999px;padding:3px 10px;font-weight:800;cursor:pointer}
+.never-geri{margin-left:8px;background:#f59e0b;color:#111;border:0;border-radius:999px;padding:3px 10px;font-weight:800;cursor:pointer}
+#bNever{order:99;margin-left:18px}
 .diff-missing{color:#6b7280;border-bottom:1px dashed #6b7280;}
 </style><script src="./sentences-loader.js?v=1"></script><script src="./profile.js?v=2"></script>
 <link rel="stylesheet" href="./atlas-theme.css?v=1">
@@ -137,7 +148,7 @@ try{
 
 <script src="./auth-guard.js?v=21"></script>
 <script src="./progress-engine.js?v=2"></script>
-<script src="./coach-bubble.js?v=t45"></script>
+<script src="./coach-bubble.js?v=t46"></script>
 <!-- Karma gün sonu pratiği: o gün çalışılan cümle + kalıp + kelimeleri
      harmanlayıp öğretmen sohbetine devreder (Günü Kapat paneline eklenir). -->
 <script src="./dh-gun-sonu.js?v=2"></script>
@@ -184,9 +195,28 @@ try{
       var h=__gun.hedef|0, y=Math.min(__gun.yapilan|0, h), kalan=Math.max(0,h-y), html="";
       for(var b=0;b<h;b++){
         var on=b<kalan;
-        html+='<span style="width:32px;height:20px;border-radius:5px;display:inline-block;transition:background .25s,border-color .25s;background:'+(on?"#f59e0b":"#0d1f3a")+';border:1px solid '+(on?"#f59e0b":"#1e3a5f")+'"></span>';
+        /* yanan (turuncu) = kalan; biten tuğla artık koyu değil soluk yeşil: "yapıldı" olduğu görünsün */
+        html+='<span style="width:32px;height:20px;border-radius:5px;display:inline-block;transition:background .25s,border-color .25s;background:'+(on?"#f59e0b":"#14532d")+';border:1px solid '+(on?"#f59e0b":"#166534")+'"></span>';
       }
-      box.innerHTML=html+'<div style="width:100%;text-align:center;color:#9fb3d9;font-size:12.5px;font-weight:800;margin-top:5px">'+kalan+' kaldı · '+y+'/'+h+' yapıldı</div>';
+      html+='<div style="width:100%;text-align:center;color:#9fb3d9;font-size:12.5px;font-weight:800;margin-top:5px">'+y+'/'+h+' yapıldı · '+kalan+' kaldı</div>';
+      /* BİRİKME: bugünün dışında bekleyen çoksa ne kadar sürede biteceği + istersen bugüne ekle */
+      var bek = (typeof remaining==="number") ? remaining : 0;
+      if (bek > 100 && h > 0) {
+        var gun = Math.ceil(bek / Math.max(1, h));
+        html+='<div class="birikme">Bekleyen '+bek+' · günde '+h+' ile yaklaşık '+gun+' günde biter'
+            +'<button type="button" id="bEkle10">Bugüne +10 ekle</button></div>';
+      }
+      box.innerHTML=html;
+      var be=document.getElementById("bEkle10"); if(be) be.onclick=function(){ try{ window.__tekrarEkle && window.__tekrarEkle(10); }catch(e){} };
+    }catch(e){}
+  }
+
+  /* Üst sayaç da her notta güncellenir (eskiden yalnız açılışta ve bitişte yazılıyordu:
+     tuğlalar 11/15 derken üstte 0/15 kalıyordu). */
+  function sayacGuncelle(){
+    paintBricks();
+    try{
+      if(__gun) $("cnt").innerHTML="bugünkü tekrar: <b style='color:#e8eef7'>"+Math.min(__gun.yapilan|0,__gun.hedef)+"/"+__gun.hedef+"</b>"+(remaining?(" · bekleyen "+remaining+" 💛"):"");
     }catch(e){}
   }
 
@@ -470,27 +500,33 @@ try{
         }
       }
     }
-    var htmlArr = [];
+    /* İKİ SATIR: eskiden yanlış yazılan (kırmızı çizili) ve eksik kalan (gri) kelimeler tek satırda
+       iç içe yazılıyordu; ne yazdığın da doğrusu da okunmuyordu. Artık hizalama aynı, gösterim iki satır. */
+    var sen = [], dogru = [];
+    var tik = function(w){ return ' onclick="handleWordClick(\'' + w + '\')"'; };
     var i = m, j = n;
     while (i > 0 || j > 0) {
       if (i > 0 && j > 0 && uArr[i - 1].k === cArr[j - 1].k) {
-        htmlArr.unshift('<span class="diff-match" onclick="handleWordClick(\''+cArr[j - 1].d+'\')">' + cArr[j - 1].d + '</span>');
+        sen.unshift('<span class="diff-match"' + tik(uArr[i - 1].d) + '>' + uArr[i - 1].d + '</span>');
+        dogru.unshift('<span class="diff-match"' + tik(cArr[j - 1].d) + '>' + cArr[j - 1].d + '</span>');
         i--; j--;
       } else if (i > 0 && j > 0
                  && getLevenshteinSimilarity(norm(uArr[i - 1].d), norm(cArr[j - 1].d)) >= 75) {
-        /* Yazım sürçmesi (bak→back): missing/wrong'a bölünmeden ÖNCE yakala —
-           eski sırada bu dala hiç girilemiyordu. */
-        htmlArr.unshift('<span class="diff-typo" title="Yazım Hatası! (Doğrusu: ' + cArr[j - 1].d + ')" onclick="handleWordClick(\''+cArr[j - 1].d+'\')">' + uArr[i - 1].d + '</span>');
+        /* Yazım sürçmesi (bak→back): missing/wrong'a bölünmeden ÖNCE yakala */
+        sen.unshift('<span class="diff-typo" title="Yazım Hatası! (Doğrusu: ' + cArr[j - 1].d + ')"' + tik(cArr[j - 1].d) + '>' + uArr[i - 1].d + '</span>');
+        dogru.unshift('<span class="diff-typo"' + tik(cArr[j - 1].d) + '>' + cArr[j - 1].d + '</span>');
         i--; j--;
       } else if (j > 0 && (i === 0 || dp[i][j - 1] >= dp[i - 1][j])) {
-        htmlArr.unshift('<span class="diff-missing" onclick="handleWordClick(\''+cArr[j - 1].d+'\')">' + cArr[j - 1].d + '</span>');
+        dogru.unshift('<span class="diff-eksik" title="Senin cevabında yok"' + tik(cArr[j - 1].d) + '>' + cArr[j - 1].d + '</span>');
         j--;
       } else {
-        htmlArr.unshift('<span class="diff-wrong" onclick="handleWordClick(\''+uArr[i - 1].d+'\')">' + uArr[i - 1].d + '</span>');
+        sen.unshift('<span class="diff-yanlis" title="Doğru cümlede yok"' + tik(uArr[i - 1].d) + '>' + uArr[i - 1].d + '</span>');
         i--;
       }
     }
-    return htmlArr.join("") || "<span style='color:var(--mut)'>[Boş Giriş]</span>";
+    if (!sen.length) sen.push("<span style='color:var(--mut)'>[Boş Giriş]</span>");
+    return '<span class="fark-satir"><b class="fark-etiket">Senin cevabın</b>' + sen.join("") + '</span>'
+         + '<span class="fark-satir"><b class="fark-etiket">Doğrusu</b>' + dogru.join("") + '</span>';
   }
 
   function makeTextClickable(text) {
@@ -545,7 +581,7 @@ try{
 
   $("btnHome").onclick = function() { triggerCloudSync(); };
 
-  var total = 0, session = [], remaining = 0;
+  var total = 0, session = [], remaining = 0, __sonrakiIdx = 0;
   var errText={};
   var srs={}, wsrs={};
 
@@ -598,6 +634,20 @@ try{
     if(!__gun){ __gun={ hedef: Math.max(1, Math.min(total, SESSION)), yapilan:0 }; saveGun(); }
     var __kalanHedef=Math.max(0, __gun.hedef - __gun.yapilan);
     session=items.slice(0, __kalanHedef); remaining=Math.max(0, total-session.length);
+    __sonrakiIdx = session.length;
+    /* Birikme önerisi: bugüne N öğe daha ekle (sayfa yenilenmeden) */
+    window.__tekrarEkle = function(nEk){
+      var ek = items.slice(__sonrakiIdx, __sonrakiIdx + nEk);
+      if(!ek.length || !__gun) return;
+      __sonrakiIdx += ek.length;
+      var bitmisti = (i >= session.length);
+      Array.prototype.push.apply(session, ek);
+      __gun.hedef = (__gun.hedef|0) + ek.length; saveGun(); syncGunPlan();
+      remaining = Math.max(0, remaining - ek.length);
+      sayacGuncelle();
+      if(bitmisti){ $("done").style.display="none"; render(); }
+      else { try{ render._etiket && render._etiket(); }catch(e){} }
+    };
     paintBricks();
     $("cnt").innerHTML = "bugünkü tekrar: <b style='color:#e8eef7'>"+Math.min(__gun.yapilan,__gun.hedef)+"/"+__gun.hedef+"</b>"+(remaining?(" · bekleyen "+remaining+" 💛"):"");
     if(__kalanHedef<=0){
@@ -703,7 +753,14 @@ try{
     if(cur.kind==="s" && !looksLikeSentence(curT.en)){ i++; return render(); } 
     if(cur.kind==="s" && curT.tr && similarity(curT.tr, curT.en)>=70){ i++; return render(); } 
     var prod=(mode==="prod");
-    var lbl=(cur.kind==="s"?"Cümle":"Kelime")+" "+(i+1)+"/"+session.length;
+    /* Etiket günün sayacından: eskiden oturum dizisinin sırası yazılıyordu ("12/13"),
+       üstteki ve tuğlalardaki sayıyla tutmuyordu. "Zor" denip yeniden gelenler ayrıca belirtilir. */
+    var __ad=(cur.kind==="s"?"Cümle":"Kelime");
+    var lbl = __gun
+      ? (((__gun.yapilan|0) < __gun.hedef) ? __ad+" "+((__gun.yapilan|0)+1)+" / "+__gun.hedef : __ad+" · ek tekrar")
+      : __ad+" "+(i+1)+"/"+session.length;
+    if(cur.tries) lbl += " · ikinci deneme";
+    render._etiket = function(){ try{ var k=$("kind"); if(k && k.firstChild && k.firstChild.nodeType===3 && __gun && (__gun.yapilan|0) < __gun.hedef) k.firstChild.nodeValue=__ad+" "+((__gun.yapilan|0)+1)+" / "+__gun.hedef+(cur.tries?" · ikinci deneme":""); }catch(e){} };
     $("kind").innerHTML=lbl
       +(cur.tag==="hata"?' <span class="err">⚠ hata defterinden</span>':"")
       +(cur.tag==="leech"?' <span class="leech">🧲 inatçı</span>':"")
@@ -1065,7 +1122,10 @@ try{
           var webMode=DHProviders.mode&&DHProviders.mode()==="gemini";
           var btnGem=document.createElement("button");btnGem.id="btnGeminiRef";btnGem.className="b-sem-chk";btnGem.style.marginTop="0";
           btnGem.style.background=webMode?"#8b5cf6":"#2563eb";
-          btnGem.innerHTML=webMode?"💎 Gemini ile kontrol et":"🤖 AI ile kontrol et";
+          /* Yalnız kullanıcı basınca çalışır (kota). Yazısı ne yaptığını söylesin; kolay görünüm
+             simgeye çevirmesin diye simge yazının sonunda değil başında da değil: CSS ile. */
+          btnGem.textContent = "Anlam doğru mu? Yapay zekâya sor";
+          btnGem.title = webMode ? "Gemini ile anlam kontrolü" : "Yapay zekâ ile anlam kontrolü (anahtar kotası harcar)";
           btnGem.onclick=function(){btnGem.disabled=true;window.triggerAiSemanticCheck(evalInput,curT.en);};
           /* Düğmeler yan yana: AI kontrol düğmesi Dinle'nin yanına (kullanıcı isteği, 29 Kasım) */
           var __eskiG=document.querySelectorAll("#btnGeminiRef"); for(var __g=0;__g<__eskiG.length;__g++) __eskiG[__g].remove();
@@ -1352,7 +1412,7 @@ try{
       function doneOrNext(){ i++; render(); } return;
     }
     doneCount++;
-    if(__gun){ __gun.yapilan=(__gun.yapilan|0)+1; saveGun(); syncGunPlan(); paintBricks(); }
+    if(__gun){ __gun.yapilan=(__gun.yapilan|0)+1; saveGun(); syncGunPlan(); sayacGuncelle(); }
     try{ localStorage.setItem("dh-son-bekleyen",String(Math.max(0,remaining+session.length-i-1))); }catch(e){}
     i++; render();
   }
@@ -1379,6 +1439,35 @@ try{
      Gunun hedefi dondurulmus oldugu icin hedef de kucultulmez; kalem
      yalnizca kuyruktan dusurulur, yerine sirada bekleyen gelir.
      ══════════════════════════════════════════════════════════════════ */
+  /* GERİ AL (3 Aralık): 🚫 tek dokunuşla kaydı kalıcı siliyordu ve 🔄'nun hemen yanındaydı.
+     Artık 5 sn bekler; "Geri al" denirse hiçbir şey silinmez. Düğme de satırın sonuna alındı. */
+  var __silBekle=null;
+  function tekrarSormaIste(){
+    var it=cur, not=document.getElementById("neverNote");
+    if(!it || __silBekle) return;
+    stopActiveAudio(); stopMicIfActive();
+    var kalan=5;
+    try{ $("grade").style.pointerEvents="none"; $("grade").style.opacity=".45"; }catch(e){}
+    function yaz(){
+      if(!not) return;
+      not.innerHTML="Bu kayıt "+kalan+" sn sonra çıkarılacak ve bir daha sorulmayacak.";
+      var g=document.createElement("button"); g.type="button"; g.className="never-geri"; g.textContent="Geri al";
+      g.onclick=function(){
+        clearInterval(__silBekle.z); __silBekle=null;
+        not.textContent="Vazgeçildi, kayıt duruyor."; 
+        try{ $("grade").style.pointerEvents=""; $("grade").style.opacity=""; }catch(e){}
+        setTimeout(function(){ if(!__silBekle){ not.style.display="none"; not.textContent=""; } }, 1800);
+      };
+      not.appendChild(g); not.style.display="block";
+    }
+    __silBekle={ it:it, z:setInterval(function(){
+      kalan--; if(kalan>0){ yaz(); return; }
+      clearInterval(__silBekle.z); __silBekle=null;
+      try{ $("grade").style.pointerEvents=""; $("grade").style.opacity=""; }catch(e){}
+      if(cur===it) tekrarSorma();
+    },1000) };
+    yaz();
+  }
   async function tekrarSorma(){
     var it=cur, not=document.getElementById("neverNote");
     if(!it) return;
@@ -1404,7 +1493,7 @@ try{
     }
     setTimeout(function(){ i++; render(); }, 550);
   }
-  $("bNever").onclick=tekrarSorma;
+  $("bNever").onclick=tekrarSormaIste;
 
 
 

@@ -225,6 +225,7 @@
     var bitti = pr.doneCount>=pr.total;
     var box=document.createElement("div"); box.id="dhPlanPanel";
     box.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:56px;z-index:2147482801;width:min(92vw,380px);background:#0b172d;border:1px solid #24487a;border-radius:14px;padding:12px;box-shadow:0 18px 50px rgba(0,0,0,.6);color:#e8eef7;font:700 13px system-ui";
+    if(window.innerWidth>=1000){ box.style.left="16px"; box.style.transform="none"; }   /* kutuyla aynı yerde açılsın */
     var rows=pr.steps.map(function(s,i){
       var mark=s.ok?'<span style="color:#22c55e">✓</span>':'<span style="color:#64748b">○</span>';
       var cnt=s.need?('<span style="color:#9fb3d9;font-weight:700">'+s.got+'/'+s.need+(s.dk?' dk':'')+'</span>'):'';
@@ -275,6 +276,12 @@
     var pr=dhPlanProgress(); if(!pr) return;
     var pill=document.createElement("button"); pill.id="dhPlanPill";
     var bitti = pr.doneCount>=pr.total, c=pr.current;
+    /* Bulunduğun sayfanın adımı bitmediyse onu göster (3 Aralık: Tekrar'dayken "Kelime 0/5 dk" yazıyordu) */
+    try{
+      var __bu=(location.pathname.split("/").pop()||"index.html");
+      var __burada=pr.steps.filter(function(x){ return !x.ok && x.page===__bu; })[0];
+      if(__burada) c=__burada;
+    }catch(e){}
     var base="position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:2147482800;max-width:min(90vw,380px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:999px;padding:9px 15px;font:800 12.5px system-ui;box-shadow:0 8px 22px rgba(0,0,0,.4);cursor:pointer;color:#fff;border:1px solid ";
     if(bitti){ pill.style.cssText=base+"#34d399;background:linear-gradient(135deg,#059669,#0d9488)"; pill.textContent="🎉 Gün bitti — planın tamam!"; }
     else { pill.style.cssText=base+"#24487a;background:linear-gradient(135deg,#0f2540,#13294d);color:#e8eef7"; pill.textContent="📋 Plan "+pr.doneCount+"/"+pr.total+(c?(" · ▸ "+dhShortLabel(c.label)+(c.need?(" "+c.got+"/"+c.need+(c.dk?" dk":"")):"")):""); }
@@ -282,6 +289,8 @@
     /* Kolay görünüm yazıyı büyütüp kutuyu 3 satıra çıkarıyordu: tek satır kalsın */
     pill.setAttribute("data-kk-atla","");
     pill.style.fontSize="15px";
+    /* Geniş ekranda ortada değil sol altta dursun: ortadaki kartın düğmelerini örtüyordu */
+    if(window.innerWidth>=1000){ pill.style.left="16px"; pill.style.transform="none"; }
     document.body.appendChild(pill);
     /* Kayan sayfada son düğmeler kutunun altında kalmasın: sayfa sonuna
        kutu boyu kadar boşluk; kullanıcı kaydırınca hepsi kutunun üstüne çıkar */
