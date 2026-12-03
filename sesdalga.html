@@ -250,12 +250,18 @@
     .btn-fs-mini { background: #334155; color: #fff; border: none; border-radius: 3px; font-size: 8px; padding: 3px 6px; cursor: pointer; font-weight: bold; flex: 0 0 auto; }
 
     #wordTunerOverlay {
-      position: fixed; inset: 0; z-index: 2000;
+      position: fixed; inset: 0; z-index: 99990;
       background: var(--bg);
       display: none; flex-direction: column;
       padding: 10px 14px; gap: 8px;
       overflow-y: auto;
     }
+    /* Panel açıkken sağ üstteki tema/Aa/ağ/Menü düğmeleri ve koç resmi panelin Kapat düğmesini
+       ve süre kutularını örtüyordu */
+    html.wt-acik .atlas-controls, html.wt-acik .dh-net-status, html.wt-acik .dh-mobile-menu-button,
+    html.wt-acik .kk-ust-menu, html.wt-acik .kk-alt, html.wt-acik .dh-avatar, html.wt-acik .dh-coach,
+    html.wt-acik .dh-connection, html.wt-acik .dh-odak-tut { display: none !important; }
+    .wt-btn[data-ikon]::before { content: attr(data-ikon); margin-right: 4px; }
     .wt-header { display: flex; justify-content: space-between; align-items: center; flex: 0 0 auto; }
     .wt-title { font-size: 17px; font-weight: 900; color: var(--accent); }
     .wt-header-btns { display: flex; gap: 8px; }
@@ -278,7 +284,7 @@
     .wt-row { display: flex; align-items: center; gap: 6px; margin-top: 5px; }
     .wt-lab { font-size: 9px; color: var(--muted); width: 32px; flex: 0 0 auto; }
     .wt-slider { flex: 1; height: 30px; accent-color: var(--accent); cursor: pointer; min-width: 0; }
-    .wt-val { font-size: 10px; font-family: monospace; background: #1e293b; padding: 2px 5px; border-radius: 3px; width: 52px; text-align: center; flex: 0 0 auto; }
+    .wt-val { font-size: 10px; font-family: monospace; background: #1e293b; padding: 2px 5px; border-radius: 3px; width: 52px; color: #e2e8f0; text-align: center; flex: 0 0 auto; }
     .wt-footer { flex: 0 0 auto; display: flex; flex-direction: column; gap: 6px; background: #0b0f19; padding: 8px; border-radius: 6px; border: 1px solid var(--border); }
     .wt-status { font-size: 11px; color: #cbd5e1; text-align: center; min-height: 16px; line-height: 1.4; }
     .tuner-val-badge { font-size: 7.5px; background: #1e293b; padding: 1px 3px; border-radius: 2px; font-family: monospace; }
@@ -504,8 +510,8 @@
   <div class="wt-header">
     <div class="wt-title" id="wtTitle">KELİME</div>
     <div class="wt-header-btns">
-      <button class="wt-btn" id="wtFsBtn">⛶ Tam Ekran</button>
-      <button class="wt-btn wt-close" id="wtCloseBtn">✕ Kapat</button>
+      <button class="wt-btn" id="wtFsBtn" data-ikon="⛶">Tam ekran</button>
+      <button class="wt-btn wt-close" id="wtCloseBtn" data-ikon="✕">Kapat</button>
     </div>
   </div>
 
@@ -515,7 +521,7 @@
     <div class="wt-track" id="wtCoachTrack">
       <div class="wt-track-head">
         <span class="wt-track-label" style="color:var(--accent)">🎓 HOCA</span>
-        <button class="wt-btn wt-play" id="wtPlayCoach">▶ Dinle</button>
+        <button class="wt-btn wt-play" id="wtPlayCoach" data-ikon="▶">Dinle</button>
       </div>
       <div class="wt-row">
         <span class="wt-lab">Başla</span>
@@ -536,7 +542,7 @@
     <div class="wt-track" id="wtUserTrack">
       <div class="wt-track-head">
         <span class="wt-track-label" style="color:var(--user-color)">🎙️ SEN</span>
-        <button class="wt-btn wt-play" id="wtPlayUser">▶ Dinle</button>
+        <button class="wt-btn wt-play" id="wtPlayUser" data-ikon="▶">Dinle</button>
       </div>
       <div class="wt-row">
         <span class="wt-lab">Başla</span>
@@ -556,7 +562,7 @@
   </div>
 
   <div class="wt-footer">
-    <button class="wt-btn wt-compare" id="wtCompareBtn">🔁 Karşılaştır: Hoca → Sen</button>
+    <button class="wt-btn wt-compare" id="wtCompareBtn" data-ikon="🔁">Karşılaştır: Hoca → Sen</button>
     <div class="wt-status" id="wtStatus">Ayar sınırlarını düzenleyin ve karşılaştırma motorunu çalıştırın.</div>
   </div>
 </div>
@@ -734,6 +740,7 @@
         e = Math.max(s + 0.05, Math.min(e, userTotalDuration));
         userWordTimestamps[w.id] = { start: s, end: e };
       });
+      kullaniciSinirlariniOtur();
     } else {
       const seg = (uEnd - uStart) / wordsArray.length;
       wordsArray.forEach((w, i) => {
@@ -1406,7 +1413,9 @@
         totalTtsDuration = (Date.now() - startTime) / 1000;
         ttsAudioOffset = recStartWall ? Math.max(0, (startTime - recStartWall) / 1000) : 0;
 
-        if (!buildAlignmentFromBoundaries(boundaryStarts)) {
+        /* sınırlar sesten; tarayıcının kelime olayları (varsa) yalnız ipucu */
+        const olaylar = wordsArray.map(w => boundaryStarts[w.id]);
+        if (!kelimeSinirlariniBul(olaylar) && !buildAlignmentFromBoundaries(boundaryStarts)) {
           calculateDefaultAlignment();
         }
         if (userTimelineData.length) buildUserAlignment();
@@ -1671,7 +1680,20 @@
       e = Math.max(s + 0.05, Math.min(e, userTotalDuration));
       userWordTimestamps[w.id] = { start: s, end: e };
     });
+    kullaniciSinirlariniOtur();
     return true;
+  }
+
+  /* Kullanıcı sınırları: eşlemenin verdiği yer "beklenen", sınır yakındaki ses çukuruna oturtulur */
+  function kullaniciSinirlariniOtur(){
+    const N = wordsArray.length;
+    if (!userAgiz.length || N < 2 || wordsArray.some(w => !userWordTimestamps[w.id])) return;
+    const ar = sesAraligi(userAgiz); if (!ar || ar.b + 1 - ar.a < N * 2) return;
+    const bek = [], sig = [];
+    for (let k = 1; k < N; k++){ bek.push(userWordTimestamps[wordsArray[k].id].start / ORNEK_SN); sig.push(4); }
+    const yer = sinirDP(ar.en, ar.a, ar.b, N, bek, sig);
+    if (!yer) return;
+    wordsArray.forEach((w, i) => { userWordTimestamps[w.id] = { start: yer[i] * ORNEK_SN, end: yer[i + 1] * ORNEK_SN }; });
   }
 
   /* Kelime vurgusu: her kelimenin en yüksek seslerinin (%80'lik dilim) cümle ortalamasından farkı */
@@ -1791,33 +1813,103 @@
     for (let i = 0; i < n; i++){ const x = Math.max(-1, Math.min(1, d[i])); v.setInt16(44 + i * 2, x < 0 ? x * 0x8000 : x * 0x7fff, true); }
     return new Blob([ab], { type: "audio/wav" });
   }
-  /* Cihaz sesinde kelime sınırı olayı yok: kelimeler hece sayısına göre konuşmaya dağıtılır,
-     her sınır ±120 ms içindeki en sessiz noktaya çekilir. */
-  function heceSay(k){ const m = String(k).toLowerCase().replace(/e\b/, "").match(/[aeiouy]+/g); return Math.max(1, m ? m.length : 1); }
-  function kelimeSinirlariTahmin(){
+  /* ÖĞRETMENİN KELİME SINIRLARI SESİN KENDİSİNDEN.
+     Eskiden tarayıcının "kelime başladı" olaylarına güveniliyordu. Masaüstü Chrome'un Google
+     seslerinde bu olay hiç gelmiyor: süre (baştaki sessizlik dahil) kelimelere EŞİT bölünüyordu;
+     olay gelse de mikrofonla kaydedilen sese göre kayıktı. 3 Aralık ölçümü: 13 kelimenin yalnız 3'ü
+     doğru yerdeydi, ortalama hata 0,5–0,7 sn.
+     Şimdi: konuşmanın başı/sonu sesten bulunur; her sınır için bir "beklenen yer" (hece sayısından
+     ya da varsa tarayıcı olayından) alınır ve sınırlar birlikte, beklenen yere yakın ve sesin en
+     alçak olduğu noktalara dinamik programlamayla yerleştirilir. */
+  function heceSay(k){
+    const r = String(k);
+    if (/^[A-Z]{2,5}$/.test(r)) return r.length;                 // HR, BBC: harf harf okunur
+    let w = r.toLowerCase().replace(/[^a-z]/g, "");
+    if (w.length > 2) w = w.replace(/(?:[^laeiouy]es|[^laeiouy]e)$/, "").replace(/([^td])ed$/, "$1");
+    const m = w.match(/[aeiouy]+/g);
+    return Math.max(1, m ? m.length : 1);
+  }
+  /* Konuşma aralığı ve 0–1 ses düzeyi (düşük = kelime arası olabilir) */
+  function sesAraligi(agiz){
+    const v = agiz.map(o => o ? o.vol : 0), n = v.length;
+    const tepe = Math.max(0, ...v); if (tepe < 20) return null;
+    const SES = Math.max(14, tepe - 30);
+    let a = 0, b = n - 1;
+    while (a < b && v[a] < SES) a++;
+    while (b > a && v[b] < SES) b--;
+    const sm = v.map((x, i) => (v[Math.max(0, i - 1)] + 2 * x + v[Math.min(n - 1, i + 1)]) / 4);
+    let mn = Infinity, mx = -Infinity; for (let i = a; i <= b; i++){ mn = Math.min(mn, sm[i]); mx = Math.max(mx, sm[i]); }
+    return { a, b, en: sm.map(x => (x - mn) / Math.max(1, mx - mn)) };
+  }
+  /* N-1 sınırı birlikte yerleştir: beklenen yere yakın (bek ± sig) ve sesin alçak olduğu yer */
+  function sinirDP(en, a, b, N, bek, sig){
+    const EN_AZ = 2, WV = 2.2;
+    const T0 = a + 1, T1 = b, W = T1 - T0 + 1;
+    if (W < N) return null;
+    let onceki = new Float64Array(W).fill(Infinity); const izler = [];
+    for (let k = 1; k < N; k++){
+      const simdi = new Float64Array(W).fill(Infinity), iz = new Int32Array(W).fill(-1);
+      let enI = -1, enM = Infinity;                               // önceki satırın önek en küçüğü
+      for (let ti = 0; ti < W; ti++){
+        const t = T0 + ti;
+        if (k > 1 && ti - EN_AZ >= 0 && onceki[ti - EN_AZ] < enM){ enM = onceki[ti - EN_AZ]; enI = ti - EN_AZ; }
+        if (t - a < EN_AZ * k || b + 1 - t < EN_AZ * (N - k)) continue;
+        const d = (t - bek[k - 1]) / sig[k - 1];
+        const maliyet = WV * Math.min(en[t], en[t - 1]) + 0.5 * d * d;
+        if (k === 1){ simdi[ti] = maliyet; continue; }
+        if (enI >= 0){ simdi[ti] = enM + maliyet; iz[ti] = enI; }
+      }
+      izler.push(iz); onceki = simdi;
+    }
+    let ti = -1, enM = Infinity;
+    for (let i = 0; i < W; i++) if (onceki[i] < enM){ enM = onceki[i]; ti = i; }
+    if (ti < 0 && N > 1) return null;
+    const yer = new Array(N + 1); yer[0] = a; yer[N] = b + 1;
+    for (let k = N - 1; k >= 1; k--){ yer[k] = T0 + ti; ti = izler[k - 1][ti]; }
+    return yer;
+  }
+  function kelimeSinirlariniBul(olaylar){
     if (!ttsAgiz.length || !wordsArray.length) return false;
-    const SES = 22;
-    let a = 0, b = ttsAgiz.length - 1;
-    while (a < b && ttsAgiz[a].vol < SES) a++;
-    while (b > a && ttsAgiz[b].vol < SES) b--;
-    if (b - a < 5) return false;
+    const N = wordsArray.length, ar = sesAraligi(ttsAgiz);
+    if (!ar) return false;
+    const a = ar.a, b = ar.b, en = ar.en, L = b + 1 - a;
+    if (L < N * 2) return false;
+    /* beklenen sınır yerleri */
     const met = TARGET_TEXT;
     const agir = wordsArray.map((w, i) => {
       const sonra = met.slice(w.charEnd, (wordsArray[i + 1] || { charStart: met.length }).charStart);
-      return heceSay(w.raw) + (/[,;:]/.test(sonra) ? 1.2 : /[.!?]/.test(sonra) && i < wordsArray.length - 1 ? 1.8 : 0) + 0.35;
+      return heceSay(w.raw) + w.clean.length * 0.08 + (/[,;:]/.test(sonra) ? 1.0 : /[.!?]/.test(sonra) && i < N - 1 ? 1.5 : 0);
     });
     const top = agir.reduce((x, y) => x + y, 0);
-    const sinir = [a]; let birik = 0;
-    for (let i = 0; i < wordsArray.length - 1; i++){
-      birik += agir[i];
-      let idx = Math.round(a + (b - a) * birik / top);
-      let enI = idx, enV = Infinity;
-      for (let j = Math.max(a + 1, idx - 3); j <= Math.min(b - 1, idx + 3); j++) if (ttsAgiz[j].vol < enV){ enV = ttsAgiz[j].vol; enI = j; }
-      sinir.push(Math.max(enI, sinir[sinir.length - 1] + 1));
+    const bek = [], sig = [];
+    let olayVar = false;
+    const sayili = (olaylar || []).map((x, i) => typeof x === "number" ? i : -1).filter(i => i >= 0);
+    if (sayili.length >= Math.max(3, N * 0.6) && sayili[0] === 0){
+      /* Olaylar sesle tutarlıysa kullanılır: ilk ve son olay arasındaki süre, hece hesabının o kelimeler
+         için verdiği süreyle %25 içinde olmalı. Tutarlıysa olaylar konuşmanın başına kaydırılıp
+         ölçeklenir (mikrofon/hoparlör gecikmesi); değilse yok sayılır. */
+      const iS = sayili[sayili.length - 1];
+      const hecePay = agir.slice(0, iS).reduce((x, y) => x + y, 0) / top;
+      const sesSure = L * ORNEK_SN * hecePay, olaySure = olaylar[iS] - olaylar[0];
+      const oran = olaySure / Math.max(0.05, sesSure);
+      if (oran > 0.8 && oran < 1.25){
+        for (let k = 1; k < N; k++){
+          if (typeof olaylar[k] === "number"){ bek.push(a + (olaylar[k] - olaylar[0]) / oran / ORNEK_SN); sig.push(5); }
+          else { bek.push(null); sig.push(null); }
+        }
+        olayVar = true;
+      }
     }
-    sinir.push(b + 1);
+    let birik = 0;
+    for (let k = 1; k < N; k++){
+      birik += agir[k - 1];
+      const hece = a + L * birik / top;
+      if (!olayVar || bek[k - 1] === null){ bek[k - 1] = hece; sig[k - 1] = Math.max(3, 0.35 * L * agir[k - 1] / top); }
+    }
+    const yer = sinirDP(en, a, b, N, bek, sig);
+    if (!yer) return false;
     wordTimestamps = {};
-    wordsArray.forEach((w, i) => { wordTimestamps[w.id] = { start: sinir[i] * ORNEK_SN, end: Math.max(sinir[i] + 1, sinir[i + 1]) * ORNEK_SN }; });
+    wordsArray.forEach((w, i) => { wordTimestamps[w.id] = { start: yer[i] * ORNEK_SN, end: yer[i + 1] * ORNEK_SN }; });
     return true;
   }
   async function piperOgretmen(){
@@ -1853,7 +1945,7 @@
     olcer.kopar();
     agizHoca.dur(); avatarBoxHoca.className = "avatar-box";
     totalTtsDuration = ttsTimelineData.length * ORNEK_SN;
-    if (!kelimeSinirlariTahmin()) calculateDefaultAlignment();
+    if (!kelimeSinirlariniBul(null)) calculateDefaultAlignment();
     if (userTimelineData.length) buildUserAlignment();
     hocaVurgusunuIsaretle();
     drawStudioGraphs();
@@ -2279,21 +2371,39 @@
     ctx.clearRect(0, 0, W, H);
     const half = H / 2;
 
+    /* Hecelerin görünmesi için ağız ölçerinin hızlı ses düzeyi çizilir (grafik verisi çok yumuşaktı) */
+    const hizli = (agiz, yedek) => agiz.length ? agiz.map(o => o ? o.vol : 0) : yedek;
     const cb = wtGetBounds("coach");
     if (cb && ttsTimelineData.length) {
-      drawZoomTrack(ctx, ttsTimelineData, wtZoom.coach, cb, 0, half - 2, "#38bdf8", W);
+      drawZoomTrack(ctx, hizli(ttsAgiz, ttsTimelineData), wtZoom.coach, cb, 0, half - 2, "#38bdf8", W, wordTimestamps);
     }
     const ub = wtGetBounds("user");
     if (ub && userTimelineData.length) {
-      drawZoomTrack(ctx, userTimelineData, wtZoom.user, ub, half + 2, half - 2, "#4ade80", W);
+      drawZoomTrack(ctx, hizli(userAgiz, userTimelineData), wtZoom.user, ub, half + 2, half - 2, "#4ade80", W, userWordTimestamps);
     }
 
     ctx.strokeStyle = "rgba(255,255,255,0.08)";
     ctx.beginPath(); ctx.moveTo(0, half); ctx.lineTo(W, half); ctx.stroke();
   }
 
-  function drawZoomTrack(ctx, data, zoom, region, y0, h, color, W) {
+  function drawZoomTrack(ctx, data, zoom, region, y0, h, color, W, tumSinirlar) {
     const span = Math.max(zoom.max - zoom.min, 0.05);
+    /* komşu kelimeler: ince çizgi + adı (seçili kelimenin nerede olduğu anlaşılsın) */
+    if (tumSinirlar) {
+      const fs = Math.max(10, Math.min(14, Math.round(h * 0.11)));
+      ctx.font = `600 ${fs}px system-ui, sans-serif`; ctx.textBaseline = "top";
+      wordsArray.forEach(w => {
+        const b = tumSinirlar[w.id]; if (!b) return;
+        const x1 = ((b.start - zoom.min) / span) * W, x2 = ((b.end - zoom.min) / span) * W;
+        if (x2 < 0 || x1 > W) return;
+        const secili = w.id === selectedWordIndex;
+        ctx.strokeStyle = "rgba(148,163,184,0.25)"; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x1, y0); ctx.lineTo(x1, y0 + h); ctx.stroke();
+        const g = ctx.measureText(w.raw).width, orta = (Math.max(0, x1) + Math.min(W, x2)) / 2;
+        ctx.fillStyle = secili ? "#fbbf24" : "rgba(203,213,225,0.7)";
+        ctx.fillText(w.raw, Math.max(2, Math.min(W - g - 2, orta - g / 2)), y0 + 3);
+      });
+    }
 
     const rx1 = ((region.start - zoom.min) / span) * W;
     const rx2 = ((region.end - zoom.min) / span) * W;
@@ -2337,6 +2447,7 @@
     document.getElementById("wtTitle").textContent = '"' + w.raw.toUpperCase() + '"';
     wtOpen = true;
     wtOverlay.style.display = "flex";
+    document.documentElement.classList.add("wt-acik");
 
     const ub = userWordTimestamps[wordId];
     document.getElementById("wtStatus").innerHTML = ub
@@ -2361,6 +2472,7 @@
       }
     } catch(e){}
     wtOverlay.style.display = "none";
+    document.documentElement.classList.remove("wt-acik");
     syncMiniPanel();
     drawStudioGraphs();
   }
