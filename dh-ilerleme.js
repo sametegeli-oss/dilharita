@@ -259,7 +259,7 @@
     isle: isle, toplu: toplu, turler: turler, modulTurleri: modulTurleri,
     ozet: ozet, yuzde: yuzde, modulOzet: modulOzet,
     aktif: aktif, aktifYap: aktifYap,
-    _oku: oku, _hesapla: hesapla
+    _oku: oku, _hesapla: hesapla, _dizin: dizin
   };
   try { otomatik(); } catch (e) {}
 

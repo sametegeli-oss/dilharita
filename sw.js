@@ -13,7 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v690";  /* Dil Yolu: Modüllerim (konulu modül kendi biriminde, diğerleri Modüllerim), YouTube modülleri katlanır Videolarım bölümünde */
+var SW_VERSION = "dh-sw-v691";  /* Her ekranda Dil Harita · Dil Yolu · Konuşkan düğmeleri (dh-gecis.js): karşılık ekrana, aynı birimle geçer; ders sırasında gizli */
+/* onceki v690: Dil Yolu Modüllerim / Videolarım */
 /* onceki v689: Konuşkan seviye kursları ortak müfredattan, ?birim= adresi, ortak ilerleme */
 /* onceki v688: Ortak ilerleme defteri (dh-ilerleme.js) */
 /* onceki v687: Dil Yolu konuşma: Tekrar dene + telaffuz kelime renkleri */
@@ -60,6 +61,7 @@ var SHELL = [
   "./dilyolu.html",
   "./dilyolu/dilyolu.css",
   "./dh-ilerleme.js",
+  "./dh-gecis.js",
   "./dilyolu/veri.js",
   "./dilyolu/oynatici.js",
   "./dilyolu/ekranlar.js",

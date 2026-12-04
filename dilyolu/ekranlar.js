@@ -50,7 +50,8 @@
     birimler.concat(mf.moduller || [], mf.videolar || []).forEach(function (b) { if (acikBirim[b.ad]) birimIcerik(b); });
     var vd = $("dyVideolar"); if (vd) vd.addEventListener("toggle", function () { try { localStorage.setItem("dh-dilyolu-videolar-acik", vd.open ? "1" : ""); } catch (e) {} });
     $("dyAna").querySelectorAll("[data-birim-ac]").forEach(function (h) {
-      h.onclick = function () { var ad = h.getAttribute("data-birim-ac"), b = mf.birimler[ad]; acikBirim[ad] = !acikBirim[ad]; var k = h.closest(".dy-birim"); k.classList.toggle("acik", !!acikBirim[ad]); if (acikBirim[ad]) birimIcerik(b); };
+      h.onclick = function () { var ad = h.getAttribute("data-birim-ac"), b = mf.birimler[ad]; acikBirim[ad] = !acikBirim[ad];
+        if (acikBirim[ad]) try { if (global.DHIlerleme) { if (b.kullanici) global.DHIlerleme.aktifYap("", { modul: b.kullanici, kaynak: "dilyolu" }); else global.DHIlerleme.aktifYap(b.ad, { kaynak: "dilyolu" }); } } catch (e) {} var k = h.closest(".dy-birim"); k.classList.toggle("acik", !!acikBirim[ad]); if (acikBirim[ad]) birimIcerik(b); };
     });
     if (hedefDers) {
       var hd = hedefDers; hedefDers = null;
@@ -542,6 +543,7 @@
   function basla() {
     var q = new URLSearchParams(location.search);
     urlMod = q.get("mod");
+    var urlModul = q.get("modul"), urlTur = q.get("tur");
     $("dyHalkaBtn").onclick = function (e) { e.stopPropagation(); panelAc(); };
     document.addEventListener("click", function (e) { var p = $("dyPanel"); if (!p.hidden && !p.contains(e.target) && !e.target.closest("#dyHalkaBtn")) p.hidden = true; });
     window.addEventListener("hashchange", rota);
@@ -549,16 +551,22 @@
     DY.mufredat().then(function (m) {
       mf = m;
       var hedefBirim = birimBul(urlMod);
+      /* üç uygulama düğmesi: ?modul=<Modüllerim id> → o modülün kartı ya da bağlı olduğu birim */
+      if (!hedefBirim && urlModul) { hedefBirim = mf.birimler["M:" + urlModul] || null; if (!hedefBirim) mf.sira.some(function (b) { if ((b.kullanicilar || []).indexOf(urlModul) >= 0) { hedefBirim = b; return true; } return false; }); }
       var kayitli = null; try { kayitli = localStorage.getItem("dh-dilyolu-seviye"); } catch (e) {}
       var lvP = global.DHProfile && global.DHProfile.level ? global.DHProfile.level() : null;
       var sonra = function (nm) {
         var nb = hedefBirim || birimBul(nm);
-        secSeviye = nb ? nb.seviye : (kayitli || lvP || "A1");
+        secSeviye = nb && !nb.kullanici ? nb.seviye : (kayitli || lvP || "A1");
         if (DY.SEVIYELER.indexOf(secSeviye) < 0) secSeviye = "B1";
         if (nb) {
           acikBirim[nb.ad] = true;
           var parcaMod = urlMod || nm;
-          var hd = nb.dersler.filter(function (x) { return x.tur === "kalip" && x.mod === parcaMod && !dersBittiMi(x); })[0] || siradakiDers(nb);
+          var hd = (urlTur ? nb.dersler.filter(function (x) { return x.tur === urlTur && !dersBittiMi(x); })[0] || nb.dersler.filter(function (x) { return x.tur === urlTur; })[0] : null) ||
+            nb.dersler.filter(function (x) { return x.tur === "kalip" && x.mod === parcaMod && !dersBittiMi(x); })[0] || siradakiDers(nb);
+          if (urlModul && !nb.kullanici) hd = nb.dersler.filter(function (x) { return x.kullanici === urlModul; })[0] || hd;
+          if (nb.kullanici) { try { if (nb.tip === "video") localStorage.setItem("dh-dilyolu-videolar-acik", "1"); } catch (e) {} }
+          if (urlMod || urlModul) try { if (global.DHIlerleme) { if (nb.kullanici) global.DHIlerleme.aktifYap("", { modul: nb.kullanici, kaynak: "dilyolu" }); else global.DHIlerleme.aktifYap(nb.ad, { kaynak: "dilyolu", tur: urlTur || "" }); } } catch (e) {}
           if (hd && hd.tur === "kalip") hd = { id: hd.id, birim: hd.birim, tur: hd.tur, mod: hd.mod };
           if (hd) hedefDers = hd;
         } else ilkAc();
