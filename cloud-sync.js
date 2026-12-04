@@ -33,7 +33,7 @@
     "dh-model-nvidia", "dh-model-groq", "dh-model-cerebras", "dh-model-gemini",
     "selectedTeacherAvatar", "dh-teacher-mem", "dh-activity-log-v1", "dh-gun-ozet-v1",
     "dh-gemini-report-v1", "dh-gemini-daily-archive-v1", "dh-word-study-list-v1",
-    "dh-error-tombstones-v1", "dh-konuskan-v1"
+    "dh-error-tombstones-v1", "dh-konuskan-v1", "dh-dilyolu-v1"
   ];
   /* "dh-koc-" → günlük koç planı, tamamlanan adımlar, gün epoch'u ve hedef.
      Bunlar cihaza özeldi; telefonda yapılan çalışma bilgisayarda görünmüyordu.
@@ -99,6 +99,34 @@
        • days → gün başına BÜYÜK süre; xp ve sayaçlar → büyük olan
        • done, ach, srs, fb → birleşim (srs'te kutusu/tarihi ileri olan)
        • errors → birleşim; delErr mezar taşındakiler geri gelmez     */
+  /* ── DİL YOLU ("dh-dilyolu-v1") ─────────────────────────────
+     Dil Yolu'na özgü kayıt (tekrar kartları srs: olarak ayrıca senkronlanır).
+       • ders, sohbet, konusma → ders başına en yeni t kazanır, en iyi skor korunur
+       • kontrol → bölüm başına; geçildiyse geçildi kalır, en iyi puan korunur
+       • yazma → birleşim (t ile tekil, son 60)
+       • yerimi → birleşim
+       • hedef, ayar → setAt yeni olan kazanır                       */
+  function mergeDilYolu(localStr, remoteStr){
+    var L=null,R=null;
+    try{ L=JSON.parse(localStr||"null"); }catch(e){}
+    try{ R=JSON.parse(remoteStr||"null"); }catch(e){}
+    if(!L||typeof L!=="object") return remoteStr;
+    if(!R||typeof R!=="object") return localStr;
+    var out={v:1}, k;
+    function haritaT(a,b){ var o={},x; a=a||{}; b=b||{};
+      for(x in a) if(a.hasOwnProperty(x)) o[x]=a[x];
+      for(x in b) if(b.hasOwnProperty(x)){ var p=o[x], q=b[x]; if(!p){ o[x]=q; continue; } var n=(+q.t||0)>(+p.t||0)?Object.assign({},p,q):Object.assign({},q,p); if(p.skor!=null||q.skor!=null) n.skor=Math.max(+p.skor||0,+q.skor||0); if(p.n!=null||q.n!=null) n.n=Math.max(+p.n||0,+q.n||0); o[x]=n; }
+      return o; }
+    out.ders=haritaT(L.ders,R.ders); out.sohbet=haritaT(L.sohbet,R.sohbet); out.konusma=haritaT(L.konusma,R.konusma);
+    out.kontrol=haritaT(L.kontrol,R.kontrol);
+    for(k in out.kontrol) if(out.kontrol.hasOwnProperty(k)){ var a=(L.kontrol||{})[k]||{}, b=(R.kontrol||{})[k]||{}; out.kontrol[k].gecti=!!(a.gecti||b.gecti); out.kontrol[k].best=Math.max(+a.best||0,+b.best||0); }
+    var y={}, ys=[]; (L.yazma||[]).concat(R.yazma||[]).forEach(function(e){ if(!e) return; var id=(e.t||0)+"|"+(e.birim||""); if(y[id]) return; y[id]=1; ys.push(e); });
+    ys.sort(function(p,q){ return (+p.t||0)-(+q.t||0); }); out.yazma=ys.slice(-60);
+    out.yerimi=Object.assign({}, L.yerimi||{}, R.yerimi||{});
+    var yeni=(+R.setAt||0)>(+L.setAt||0)?R:L; out.hedef=yeni.hedef||L.hedef||R.hedef; out.ayar=yeni.ayar||L.ayar||R.ayar; out.setAt=Math.max(+L.setAt||0,+R.setAt||0);
+    out.updatedAt=Math.max(+L.updatedAt||0,+R.updatedAt||0);
+    return JSON.stringify(out);
+  }
   function mergeKonuskan(localStr, remoteStr){
     var L=null,R=null;
     try{ L=JSON.parse(localStr||"null"); }catch(e){}
@@ -927,6 +955,7 @@
           else if(rk==="dh-gemini-report-v1"){ localStorage.setItem(rk, mergeGeminiReport(localStorage.getItem(rk),rv)); pulled++; }
           else if(rk==="dh-gemini-daily-archive-v1"){ localStorage.setItem(rk, mergeGeminiArchive(localStorage.getItem(rk),rv)); pulled++; }
           else if(rk==="dh-konuskan-v1"){ localStorage.setItem(rk, mergeKonuskan(localStorage.getItem(rk), rv)); pulled++; }
+          else if(rk==="dh-dilyolu-v1"){ localStorage.setItem(rk, mergeDilYolu(localStorage.getItem(rk), rv)); pulled++; }
           else if(rk==="dh-error-tombstones-v1"){ localStorage.setItem(rk,mergeErrorTombstones(localStorage.getItem(rk),rv)); pulled++; }
           else if(rk.indexOf("dh-gemini-gunluk-")===0){ localStorage.setItem(rk, mergeGeminiDaily(localStorage.getItem(rk),rv)); pulled++; }
           else if(rk===MIRROR){ localStorage.setItem(rk, mergeMirror(localStorage.getItem(rk), rv)); pulled++; }
@@ -1856,7 +1885,7 @@
     keys: function(){ return { list: LS_KEYS.slice(), prefixes: LS_PREFIXES.slice() }; },
     keyVault: keyVault,
     _mergeProfile: mergeProfile,
-    _mergeKonuskan: mergeKonuskan,
+    _mergeKonuskan: mergeKonuskan, _mergeDilYolu: mergeDilYolu,
     get ready(){ return ready; }, get user(){ return user; }
   };
 })();

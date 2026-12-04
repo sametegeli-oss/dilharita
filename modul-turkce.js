@@ -52,6 +52,8 @@
     var b = String(metin || "").replace(/^[A-C][12]-M\d+[\s-]*/, "").replace(/\s*·\s*P\d+\s*$/, "").trim();
     return TR[b] || "";
   }
+  /* Dil Yolu da aynı adları kullanır (tek kaynak) */
+  window.DHModulTurkce = { ad: ad, TR: TR };
   var st = document.createElement("style");
   st.textContent = ".module-tile[data-tr]::after{content:attr(data-tr);display:block;margin-top:4px;color:#93c5fd;font-weight:700;font-size:.85em;line-height:1.3}";
   (document.head || document.documentElement).appendChild(st);

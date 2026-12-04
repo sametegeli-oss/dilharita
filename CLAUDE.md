@@ -24,7 +24,10 @@ CLAUDE.md'de yalnız kısa özet. **Bu dosyayı kısa tut** (her mesajda okunuyo
 - **Bulguyu söylemeden önce gerçek kodla doğrula.** 3 Aralık'ta test taklidinin yan etkisini (Proxy bilinmeyen işleve Promise
   döndürüyordu) "sitede hata" diye bildirdim, yanlıştı. Taklitler bilinmeyen işlevde gerçeğe düşmeli; şüphede gerçek işlevi ayrıca çağır.
 
-## Yeni sohbette önce oku — son oturum (3 Aralık 2026) özeti
+## Yeni sohbette önce oku — son oturumlar
+- **4 Aralık: Dil Yolu (`dilyolu.html`, v684)** Busuu (kullanıcının Chrome'unda kendi hesabı) incelenip iki ders yapıldı; Busuu düzeninde,
+  Dil Harita müfredatıyla yeni ayrı sayfa kuruldu (mimari özetinde). Gerçek cihazda, gerçek YZ/resimle denenmedi; geri bildirim bekleniyor.
+  Yedek: dal `claude/yedek-dilyolu-2026-12-04`. Testler `qtest/test/dilyolu*.mjs`.
 - **sesdalga.html (Telaffuz Çalışması)** baştan elden geçti (v679–v681): avatar takılması, düet senkronu, kelime vurgusu,
   Piper öğretmen sesi, kelime sınırları sesten, kayıt kayması sesten, sessiz baş/son atılıyor. Kullanıcı gerçek cihazda
   "English'te is not good çalıyor" dedi → v681 düzeltti; **v681 sonrası gerçek cihaz geri bildirimi henüz gelmedi.**
@@ -65,7 +68,11 @@ CLAUDE.md'de yalnız kısa özet. **Bu dosyayı kısa tut** (her mesajda okunuyo
 - Giriş: Firebase Auth (`login.html`, `auth-guard.js`). Bulut: Firestore (`cloud-sync.js`), proje `sentencemode`, ücretsiz plan.
 - Yapay zekâ: `ai-providers.js` (Groq/Cerebras/Gemini), anahtarlar kullanıcıda.
 - Konuşkan (Deniz): `konuskan.html` + `konuskan/` (görüntülü ders `goruntulu.js`, Piper sesi `dh-piper*.js`).
-  Konuşkan'ın durumu (`dh-konuskan-v1`) programın geri kalanından ayrı tutuluyor.
+  Dil Harita'ya bağlı: auth, cloud-sync, koç beyni/plan/koç modu, hata defteri, dh-olay (`dhKonuskanCevap`), modüller (DHModul).
+  Ayrı olan: kendi durumu `dh-konuskan-v1` (senkronlu) ve Kartlar bölümünün kutu sistemi (`S.srs`, FSRS'e bağlı değil).
+- **Dil Yolu (4 Aralık):** `dilyolu.html` + `dilyolu/` (veri.js=DY, oynatici.js, ekranlar.js, css). Busuu düzeni, Dil Harita müfredatı;
+  ilerleme ortak (srs:/DHFSRS, dhCevapYay, LearningErrorDB, dh-ekran-bitti), kendi kaydı yalnız `dh-dilyolu-v1` (mergeDilYolu).
+  Koçun yeni/telafi adımları `dilyolu.html?mod=` açar (geri: localStorage `dh-yeni-ekran`=`index-app`). Ayrıntı SURUMLER.md v684.
 - **Koç (Deniz merkez koç):** `dh-koc-kilavuz.js` (kılavuz + sınırlar), `dh-koc-beyin.js` (hesaplanan + notlar/tercihler/hedef,
   Firestore `users/{uid}/koc/beyin`, `koc/hesap`, `koc_haftalik`), `dh-koc-deniz.js` (günlük plan; model cevabı olgu denetiminden
   geçmezse sıradaki model, en son kural planı), `koc-paneli.html`, `dh-koc-modu.js` (koç modu: auth-guard her sayfaya ekler, durum `dh-koc-modu-v1`). `DHProviders.chat` `opts.prefer/only` ile modele yönlendirilir.
@@ -112,9 +119,9 @@ CLAUDE.md'de yalnız kısa özet. **Bu dosyayı kısa tut** (her mesajda okunuyo
 - Android'de tarayıcı sesi perde/hız 1 değilse dil geçişlerinde 2–6 sn bekliyor; perde ve hız 1'de sabit.
 
 ## Şu anki sürümler (4 Aralık 2026)
-- **sw `dh-sw-v683`.** Ayrıntılı sürüm notları, her özelliğin nasıl çalıştığı, testleri ve bütün dosya sürümleri: **`SURUMLER.md`**
+- **sw `dh-sw-v684`.** Ayrıntılı sürüm notları, her özelliğin nasıl çalıştığı, testleri ve bütün dosya sürümleri: **`SURUMLER.md`**
   (her oturumda okunmaz; gerekince aç). Yeni sürüm çıkınca notu SURUMLER.md'nin en üstüne yaz, burada yalnız numarayı güncelle.
-- Sık değişenler: coach-bubble.js t46 · gemini-bridge.js t24 · kolay-kullanim.js 32 (css 15) · auth-guard.js 21 · cloud-sync.js 56 ·
-  ai-providers.js t41 · dh-olay.js 4 · dh-fsrs.js 1 · learning-error-system.js 12 · konuskan/goruntulu.js 122 (css 57) ·
+- Sık değişenler: coach-bubble.js t46 · gemini-bridge.js t24 · kolay-kullanim.js 32 (css 15) · auth-guard.js 22 · cloud-sync.js 57 ·
+  ai-providers.js t41 · dh-olay.js 5 · dh-koc-modu.js 7 · dh-koc-deniz.js 9 · dilyolu/* 1 · dh-fsrs.js 1 · learning-error-system.js 12 · konuskan/goruntulu.js 122 (css 57) ·
   konuskan/dh-piper.js 7 · sesdalga.html ve tekrar.html satır içi (sürüm numarası yok; sw ile yenilenir).
-- Son işler: 3 Aralık sesdalga (v679–v681) ve tekrar (v682–v683) — özet yukarıda "Yeni sohbette önce oku" bölümünde.
+- Son işler: 4 Aralık Dil Yolu (v684, gerçek cihaz geri bildirimi bekleniyor); 3 Aralık sesdalga (v679–v681) ve tekrar (v682–v683).

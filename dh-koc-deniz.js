@@ -21,6 +21,8 @@
   "use strict";
   if (global.DHKocDeniz) return;
 
+  /* Müfredat adımları (yeni/telafi) Dil Yolu'nda açılır. Geri dönüş: localStorage "dh-yeni-ekran" = "index-app" */
+  var YENI_URL = (function () { try { return localStorage.getItem("dh-yeni-ekran") === "index-app" ? "index-app.html" : "dilyolu.html"; } catch (e) { return "dilyolu.html"; } })();
   var EKRANLAR = {
     tekrar:  { ad: "Cümle tekrarı",       url: "tekrar.html?plan=1",   beceri: "yazma" },
     kelime:  { ad: "Kelime",              url: "kelime-ogren.html",    beceri: "kelime" },
@@ -30,8 +32,8 @@
     okuma:   { ad: "Okuma",               url: "library.html",         beceri: "okuma" },
     hata:    { ad: "Hata defteri",        url: "hata-defteri.html",    beceri: "yazma" },
     /* müfredat adımları (eski koc.js planından): modülü kod ekler (a.mod) */
-    yeni:    { ad: "Yeni cümleler",       url: "index-app.html",       beceri: "yazma", modul: true },
-    telafi:  { ad: "Eksik kapat",         url: "index-app.html",       beceri: "yazma", modul: true }
+    yeni:    { ad: "Yeni cümleler",       url: YENI_URL,               beceri: "yazma", modul: true },
+    telafi:  { ad: "Eksik kapat",         url: YENI_URL,               beceri: "yazma", modul: true }
   };
   /* Adımın açılacağı adres: modül adımlarında ?mod= eklenir */
   function adimUrl(a) {

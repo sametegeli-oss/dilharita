@@ -34,7 +34,7 @@
 
   /* TEK AKTİVİTE KAYDI (koç planı): her korumalı sayfada etkin süre ve cevaplar dh-olay.js ile kaydedilir. */
   if(!document.querySelector('script[src*="dh-olay.js"]')){
-    var ol=document.createElement("script"); ol.src="./dh-olay.js?v=4"; document.head.appendChild(ol);
+    var ol=document.createElement("script"); ol.src="./dh-olay.js?v=5"; document.head.appendChild(ol);
   }
   /* ODAK MODU (tam ekran mantığı): açıksa çubuklar ilk çizimden itibaren gizli (titreme olmasın); ayrıntı dh-odak.js */
   try{
@@ -50,7 +50,7 @@
   }
   /* KOÇ MODU (koç planı 3. aşama): açıkken her sayfada şerit + adım geçişleri; kapalıyken hiçbir şey çizmez. */
   if(!document.querySelector('script[src*="dh-koc-modu.js"]')){
-    var km=document.createElement("script"); km.src="./dh-koc-modu.js?v=6"; document.head.appendChild(km);
+    var km=document.createElement("script"); km.src="./dh-koc-modu.js?v=7"; document.head.appendChild(km);
   }
   /* DENİZ TELEGRAM: bağlıysa saatte bir kısa durum özeti (bağlı değilse hiçbir şey göndermez). */
   if(!document.querySelector('script[src*="dh-deniz-telegram.js"]')){

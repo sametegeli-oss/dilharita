@@ -110,6 +110,10 @@ Sesli mesaj henüz yok.
   - sesdalga: Piper öğretmen sesi yalnız Konuşkan'da İngilizce model indirildiyse devreye giriyor; kullanıcı hiç denemedi.
   - tekrar: masaüstünde kolay görünüm düğmeleri yalnız simge yapıyor (Bildim ✓ → ✓); kullanıcı "düğme yazılarını düzeltme" dedi, dokunma.
   - tekrar: hakem düzeltmesi (v683) gerçek Gemini cevabıyla doğrulanmadı.
+- **4 Aralık Dil Yolu — kullanıcı telefonda deneyecek:** ilk açılış, bir kalıp dersi, resimlerin gelip gelmediği (NVIDIA anahtarı/Worker
+  kayıtlı mı?), konuşma pratiğinde mikrofon, sohbet/yazma (gerçek YZ). Geri bildirime göre: Busuu'daki "ısınma" ve seri kalkanı
+  istenirse eklenebilir; lig/yıldız/topluluk bilerek yapılmadı. Eski cümle modu (index-app) ve ders.html şimdilik duruyor; Dil Yolu
+  yerleşince hangisinin kalkacağını kullanıcı söyleyecek (24 Kasım "yenisi eklenmez" ilkesi).
 - **Daha önceden bekleyen:** Konuşkan OKUL sahnesi taslağı — kullanıcı tahtayı yukarı + harita + dizüstü istedi, okul-deniz3 önizlemesi
   gönderildi, cevap bekleniyor (ayrıntı SURUMLER.md v668 notunda; çalışma dosyaları qtest/ortam/okul silinmiş olabilir, kullanıcıda
   Downloads/dh-avatar/ortam/okul).
@@ -136,6 +140,10 @@ Sesli mesaj henüz yok.
 - (Gemini 11:02'de ölçüldü: gerçek veride 10 sn'de denetimi geçti, ikinci denemede 15 sn'yi aştı; Groq 1,1 sn ve iki denemede de geçti → Groq önce kalıyor.)
 
 ## Yapıldı
+- 4 Aralık: 🧭 **Dil Yolu** (`dilyolu.html`, sw v684) — Busuu incelemesi (iki ders yapıldı) + önceki öneriler birleşti: bölüm bölüm kısa
+  dersler (kalıp / dilbilgisi önce örnek / konuşma / Deniz ile sohbet / yazma / kontrol noktası), dil bilgisi haritası, cümle bilgisi
+  (3 kova), haftalık hedef halkası + hedef tarih, resim zinciri (NVIDIA → Pollinations → Openverse). İlerleme Dil Harita ile ortak
+  (srs/FSRS, dh-olay, hata defteri, koç). Deniz'in "Yeni cümleler"/"Eksik kapat" adımları artık Dil Yolu'nu açıyor. Ayrıntı SURUMLER.md v684.
 - 3 Aralık: tekrar hakemi — karar ilk kelimeden; karar ile açıklama ya da iki kontrol çelişince kabul edilmiyor, karar kullanıcıda (sw v683, gemini-bridge t24).
 - 3 Aralık: tekrar.html — tek sayaç, iki satırlı fark, 🚫 için 5 sn geri al, birikme önerisi (+10), yazılı anlam düğmesi, plan kutusu bulunduğun adımı gösterir (sw v682, coach-bubble t46).
 - 3 Aralık: sesdalga — kayıt kayması sesten ölçülüyor, sessiz baş/son atılıyor (sw v681); kelime sınırları sesten, hassas ayar paneli (sw v680);

@@ -52,7 +52,8 @@
     "chatteacher1.html": "konusma", "teacher.html": "konusma", "teacher1.html": "konusma", "teacher-chat.html": "konusma",
     "ozel-ders.html": "konusma", "library.html": "okuma",
     "ders.html": "dilbilgisi", "nasil-derim.html": "dilbilgisi", "modul-testi.html": "dilbilgisi",
-    "seviye-testi.html": "dilbilgisi", "kilavuz.html": "dilbilgisi"
+    "seviye-testi.html": "dilbilgisi", "kilavuz.html": "dilbilgisi",
+    "dilyolu.html": "dilbilgisi"
   };
 
   function sayfaAdi() {
@@ -199,9 +200,13 @@
     setInterval(function () {
       if (document.visibilityState !== "visible") return;
       if (Date.now() - sonEtkinlik > 90000 && !medyaCaliyor()) return;
+      /* Sayfa o an hangi beceriyi çalıştırıyor? (Dil Yolu: ders türüne göre; false = ders dışında, süre sayılmaz) */
+      var hb = null; try { if (typeof global.dhAktifBeceri === "function") hb = global.dhAktifBeceri(); } catch (e) {}
+      if (hb === false) return;
+      var bb = BECERILER.indexOf(hb) >= 0 ? hb : bec0;
       var b = kova();
       if (b.gun !== gunAnahtari()) { bosalt(); b = kova(); }
-      ekle(b.s, bec0, ADIM); ekle(b.e, SAYFAM, ADIM);
+      ekle(b.s, bb, ADIM); ekle(b.e, SAYFAM, ADIM);
       zamanla();
     }, ADIM * 1000);
   }
