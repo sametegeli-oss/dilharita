@@ -143,6 +143,10 @@ youtube-swipe-navigation.js 1
 
 ## Sürüm notları (en yeni üstte)
 
+### v694 · 4 Aralık 2026 · Yeni görünüm: kaldığın yer
+- "Kaldığın yer" kartı son birim bitmişse aynı seviyede ondan sonraki ilk bitmemiş birime, yoksa seviyedeki ilk bitmemişe geçer
+  (canlıda A1 "Be Verb" 9/9 bitmiş göründüğü için "Birimi tekrar et" diyordu). yeni.js v2.
+
 ### v693 · 4 Aralık 2026 · Yeni görünüm (deneme): yeni.html
 - Kullanıcı isteği: önerilen tek uygulama yapısı, mevcudu bozmadan ayrı sayfada denensin. Ekran envanteri (65 ekran, öneri +
   kullanım) claude.ai'de Sheets: https://claude.ai/artifact/L8y3zKRr72nsVJMU1SXXGg (Karar sütunu boş → öneriler uygulandı).
