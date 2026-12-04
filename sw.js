@@ -13,7 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v693";  /* Yeni görünüm (deneme): yeni.html — Bugün · Öğren · Konuş · Tekrar · Diğer; eski görünüm aynen duruyor */
+var SW_VERSION = "dh-sw-v694";  /* Yeni görünüm: "kaldığın yer" bitmiş birimde kalmaz, sıradaki bitmemiş birime geçer */
+/* onceki v693: Yeni görünüm (deneme): yeni.html */
 /* onceki v692: Ortak 10 cümlelik dersler ve uygulamalar arası tamamlama */
 /* onceki v691: Her ekranda üç uygulama düğmesi (dh-gecis.js) */
 /* onceki v690: Dil Yolu Modüllerim / Videolarım */

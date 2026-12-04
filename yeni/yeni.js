@@ -57,13 +57,17 @@
   var _ozet = null;
   function ozet() { if (!_ozet) _ozet = global.DHIlerleme ? global.DHIlerleme.ozet().catch(function () { return {}; }) : Promise.resolve({}); return _ozet; }
 
-  /* Kaldığın yer: son çalışılan birim; yoksa seviyendeki ilk bitmemiş birim */
+  /* Kaldığın yer: son çalışılan birim (bitmemişse); bittiyse aynı seviyede ondan sonraki ilk bitmemiş birim;
+     yoksa seviyendeki ilk bitmemiş birim */
   function devamBirimi(O) {
     var a = global.DHIlerleme ? global.DHIlerleme.aktif() : null, b = a && a.b;
-    if (b && O[b]) return b;
-    var lv = seviye(), ad = null;
-    Object.keys(O).some(function (k) { var x = O[k]; if (x.seviye === lv && x.dersler && x.dersBitti < x.dersler.length) { ad = k; return true; } return false; });
-    return ad;
+    var bitmedi = function (k) { var x = O[k]; return x && x.dersler && x.dersler.length && x.dersBitti < x.dersler.length; };
+    if (b && bitmedi(b)) return b;
+    var keys = Object.keys(O), lv = seviye(), bas = 0;
+    if (b && O[b]) { lv = O[b].seviye === seviye() ? lv : seviye(); var i = keys.indexOf(b); if (O[b].seviye === lv && i >= 0) bas = i + 1; }
+    for (var j = bas; j < keys.length; j++) if (O[keys[j]].seviye === lv && bitmedi(keys[j])) return keys[j];
+    for (j = 0; j < keys.length; j++) if (O[keys[j]].seviye === lv && bitmedi(keys[j])) return keys[j];
+    return b && O[b] ? b : null;
   }
 
   /* ---------- parçalar ---------- */
