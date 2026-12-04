@@ -1,4 +1,4 @@
-/* word-popup.js — ZENGİN KELİME AÇIKLAMA POPUP (v2)
+/* word-popup.js — ZENGİN KELİME AÇIKLAMA POPUP (v2; v3: tek dokunuş, her ekranda auth-guard ekler)
    Dil Harita — Her sayfada İngilizce kelimeye tıkla, tam donanımlı panel aç.
 
    Özellikler: anlamlar + okunuş + seviye/frekans, EŞ ANLAMLILAR (kullanım
@@ -1442,6 +1442,66 @@
     if(!cleaned || cleaned.length<2 || !/^[a-z' -]+$/.test(cleaned)) return;
     loadDict().then(function(){ var entry=findEntry(cleaned); if(entry) open(entry); else defineWithAI(cleaned); });
   }
+  /* ---- TEK DOKUNUŞ (v3, 4 Aralık): her ekranda İngilizce kelimeye tek dokununca açılır ----
+     Açmaz: düğme/bağlantı/form ve dokununca başka iş yapan yerler (imleç "pointer"), .no-wordpop içi,
+     Türkçe harf (çğıöşü) geçen metin, seçim yapılırken, kelimenin üstünde değil boşluğa dokunulunca.
+     Sözlükte olmayan kelimede yapay zekâ kendiliğinden çağrılmaz: küçük "Yapay zekâ ile açıkla" düğmesi çıkar.
+     Cümle çalışması (index-app) kendi penceresini kullanır: orada yalnız çift tıklama (eski davranış). */
+  var TEK_KAPALI = /(^|\/)index-app\.html$/i.test(location.pathname);
+  var TR_HARF = /[çğıöşüÇĞİÖŞÜ]/;
+  function etkilesimli(el){
+    for(var i=0; el && el.nodeType===1 && i<8; i++, el=el.parentElement){
+      var tg=el.tagName;
+      if(/^(A|BUTTON|INPUT|TEXTAREA|SELECT|LABEL|SUMMARY|OPTION|VIDEO|AUDIO|IFRAME|CANVAS|SVG)$/i.test(tg)) return true;
+      if(el.isContentEditable || el.hasAttribute("onclick") || el.getAttribute("role")==="button" || el.getAttribute("role")==="tab") return true;
+      if(el.classList && (el.classList.contains("no-wordpop") || el.hasAttribute("data-no-wordpop"))) return true;
+      if(i===0){ try{ if(getComputedStyle(el).cursor==="pointer") return true; }catch(x){} }
+    }
+    try{ if(el && el.closest && el.closest(".no-wordpop,[data-no-wordpop]")) return true; }catch(x){}
+    return false;
+  }
+  function kelimeUstunde(e){
+    try{
+      var range=null;
+      if(document.caretRangeFromPoint) range=document.caretRangeFromPoint(e.clientX,e.clientY);
+      else if(document.caretPositionFromPoint){ var p=document.caretPositionFromPoint(e.clientX,e.clientY); if(p){ range=document.createRange(); range.setStart(p.offsetNode,p.offset); } }
+      if(!range || !range.startContainer || range.startContainer.nodeType!==3) return null;
+      var node=range.startContainer, text=node.textContent||"", off=range.startOffset, s=off, en=off;
+      if(TR_HARF.test(text)) return null;
+      while(s>0 && /[a-zA-Z'-]/.test(text[s-1])) s--;
+      while(en<text.length && /[a-zA-Z'-]/.test(text[en])) en++;
+      if(en<=s) return null;
+      var r=document.createRange(); r.setStart(node,s); r.setEnd(node,en);
+      var rs=r.getClientRects();
+      for(var i=0;i<rs.length;i++){ var b=rs[i]; if(e.clientX>=b.left-2&&e.clientX<=b.right+2&&e.clientY>=b.top-2&&e.clientY<=b.bottom+2) return text.slice(s,en); }
+      return null;
+    }catch(err){ return null; }
+  }
+  var _sorChip=null;
+  function sorChip(e, kelime){
+    try{
+      if(_sorChip) _sorChip.remove();
+      var c=document.createElement("div"); c.className="dhwp-sor no-wordpop";
+      c.style.cssText="position:fixed;z-index:2147483000;left:"+Math.max(8,Math.min(e.clientX-120,innerWidth-268))+"px;top:"+Math.max(8,Math.min(e.clientY+14,innerHeight-110))+"px;width:260px;padding:12px 14px;border-radius:14px;background:#0f172a;color:#fff;font:15px/1.35 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35)";
+      c.innerHTML='<div style="margin-bottom:8px">“<b></b>” sözlükte yok.</div><button type="button" style="all:unset;cursor:pointer;display:inline-block;padding:9px 14px;border-radius:999px;background:#fff;color:#0f172a;font-weight:700">Yapay zekâ ile açıkla</button>';
+      c.querySelector("b").textContent=kelime;
+      c.querySelector("button").onclick=function(ev){ ev.stopPropagation(); c.remove(); _sorChip=null; defineWithAI(kelime); };
+      document.body.appendChild(c); _sorChip=c;
+      setTimeout(function(){ if(_sorChip===c){ c.remove(); _sorChip=null; } }, 5000);
+      setTimeout(function(){ document.addEventListener("click", function kap(ev){ if(!c.contains(ev.target)){ c.remove(); if(_sorChip===c) _sorChip=null; } document.removeEventListener("click", kap, true); }, true); }, 0);
+    }catch(err){}
+  }
+  function onTek(e){
+    if(TEK_KAPALI || !enabled || popEl || e.defaultPrevented || e.button) return;
+    var t=e.target; if(!t || t.nodeType!==1) return;
+    if(_sorChip && _sorChip.contains(t)) return;
+    try{ var sel=global.getSelection&&global.getSelection(); if(sel && !sel.isCollapsed && String(sel).trim()) return; }catch(x){}
+    if(etkilesimli(t)) return;
+    var word=kelimeUstunde(e); if(!word) return;
+    var cleaned=cleanTerm(word);
+    if(!cleaned || cleaned.length<2 || !/^[a-z' -]+$/.test(cleaned)) return;
+    loadDict().then(function(){ if(popEl) return; var entry=findEntry(cleaned); if(entry) open(entry); else sorChip(e, cleaned); });
+  }
   function selectedTermAtPoint(e){
     try{
       var sel=global.getSelection&&global.getSelection();
@@ -1520,6 +1580,7 @@
     if(document.__dhWpBound) return;
     document.__dhWpBound=true;
     document.addEventListener("dblclick",onClick,true);
+    document.addEventListener("click",onTek,false);
   }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded",baglaTiklama,{once:true});
   else baglaTiklama();

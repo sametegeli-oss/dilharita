@@ -19,7 +19,7 @@ ai-teacher-prompt-tts.js 3
 assets/app.js tm3
 atlas-effects.js 2
 atlas-theme.css 1
-auth-guard.js 26
+auth-guard.js 27
 avatar-blink-sync.js 1(9) / 2(1)
 bulk-ai-v33.js 3
 chat-core.js t195
@@ -27,7 +27,7 @@ chat-style.css 19(6) / 20(1)
 cloud-sync.js 58
 dilyolu/dilyolu.css 6
 dilyolu/ekranlar.js 5
-dilyolu/oynatici.js 3
+dilyolu/oynatici.js 4
 dilyolu/veri.js 6
 coach-bubble.js t46
 dh-amac.js 2
@@ -142,6 +142,18 @@ youtube-swipe-navigation.js 1
 ```
 
 ## Sürüm notları (en yeni üstte)
+
+### v695 · 4 Aralık 2026 · Kelime penceresi her ekranda, tek dokunuşla
+- Kullanıcı isteği: herhangi bir kelimeye tıklanınca kelime açıklama penceresi, her yerde.
+- Önce: `word-popup.js` 65 ekranın 25'inde yüklüydü ve yalnız çift tıklamayla açılıyordu.
+- `auth-guard.js` (v27) her korumalı ekrana `word-popup.js?v=tm4` ekler (DOMContentLoaded'da; sayfa kendisi yüklüyorsa eklemez).
+- `word-popup.js` v3 `onTek`: İngilizce kelimeye tek dokunuş açar. Açmaz: düğme/bağlantı/form, imleci "pointer" olan
+  (dokununca başka iş yapan) yerler, `.no-wordpop`, Türkçe harf (çğıöşü) geçen metin, seçim varken, kelimenin dışına dokununca
+  (kelimenin kutusu denetlenir). Sözlükte yoksa yapay zekâ kendiliğinden çağrılmaz: "Yapay zekâ ile açıkla" düğmeli küçük kutu.
+  Çift tıklama eskisi gibi. `index-app.html`'de tek dokunuş kapalı (kendi React penceresi var).
+- Dil Yolu kontrol noktasında (sınav) `#oynatici.no-wordpop` → pencere açılmaz. oynatici.js v4.
+- Test: `qtest/test/kelimepop.mjs` (ders başlığı açmaz, derste İngilizce kelime açar, Türkçe açmaz, Konuşkan ünite adı açar,
+  sözlükte olmayan → düğme).
 
 ### v694 · 4 Aralık 2026 · Yeni görünüm: kaldığın yer
 - "Kaldığın yer" kartı son birim bitmişse aynı seviyede ondan sonraki ilk bitmemiş birime, yoksa seviyedeki ilk bitmemişe geçer

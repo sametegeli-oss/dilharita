@@ -314,6 +314,8 @@
       DY.aktifBeceri(ayar.beceri || null);
       document.documentElement.classList.add("oy-acik");
       kok.hidden = false;
+      /* kontrol noktası (sınav) sırasında kelime penceresi açılmasın, cevabı vermesin */
+      kok.classList.toggle("no-wordpop", ayar.gecme != null);
       kok.innerHTML =
         '<div class="oy" role="dialog" aria-label="' + esc(ayar.baslik || "Ders") + '">' +
         '<header class="oy-ust"><button type="button" class="oy-kapat" aria-label="Dersten çık">' + IKON.kapat + '</button>' +
