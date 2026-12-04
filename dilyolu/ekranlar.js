@@ -43,11 +43,12 @@
     var html = '<div class="dy-sutun"><h1 class="dy-h1">Dil Yolu</h1>' +
       '<button type="button" class="dy-seviye" id="dySeviyeBtn"><span class="dy-seviye-ikon">☰</span> <b>' + esc(DY.SEVIYE_AD[lv]) + " Seviye " + lv + "</b> · %" + yz + '<span class="dy-ok">▾</span></button>' +
       '<div class="dy-seviye-liste" id="dySeviyeListe" hidden>' + DY.SEVIYELER.map(function (s) { var y = DY.seviyeYuzde(mf, s); return '<button type="button" data-lv="' + s + '" class="' + (s === lv ? "on" : "") + '"><b>' + s + "</b> " + esc(DY.SEVIYE_AD[s]) + '<span class="dy-mini-bar"><i style="width:' + y + '%"></i></span><span>%' + y + "</span></button>"; }).join("") + "</div>" +
-      '<div class="dy-birimler">' + birimler.map(function (b) { return birimKarti(b); }).join("") + "</div></div>";
+      '<div class="dy-birimler">' + birimler.map(function (b) { return birimKarti(b); }).join("") + "</div>" + kullaniciBolumleri() + "</div>";
     $("dyAna").innerHTML = html;
     $("dySeviyeBtn").onclick = function () { var l = $("dySeviyeListe"); l.hidden = !l.hidden; };
     $("dySeviyeListe").querySelectorAll("[data-lv]").forEach(function (b) { b.onclick = function () { secSeviye = b.getAttribute("data-lv"); try { localStorage.setItem("dh-dilyolu-seviye", secSeviye); } catch (e) {} acikBirim = {}; ilkAc(); ogrenEkrani(); window.scrollTo(0, 0); }; });
-    birimler.forEach(function (b) { if (acikBirim[b.ad]) birimIcerik(b); });
+    birimler.concat(mf.moduller || [], mf.videolar || []).forEach(function (b) { if (acikBirim[b.ad]) birimIcerik(b); });
+    var vd = $("dyVideolar"); if (vd) vd.addEventListener("toggle", function () { try { localStorage.setItem("dh-dilyolu-videolar-acik", vd.open ? "1" : ""); } catch (e) {} });
     $("dyAna").querySelectorAll("[data-birim-ac]").forEach(function (h) {
       h.onclick = function () { var ad = h.getAttribute("data-birim-ac"), b = mf.birimler[ad]; acikBirim[ad] = !acikBirim[ad]; var k = h.closest(".dy-birim"); k.classList.toggle("acik", !!acikBirim[ad]); if (acikBirim[ad]) birimIcerik(b); };
     });
@@ -57,10 +58,18 @@
       DY.birimKayitlari(mf.birimler[hd.birim]).catch(function () {}).then(function () { setTimeout(function () { var x = dersBulId(hd.id); if (!x && hd.tur === "kalip") x = mf.birimler[hd.birim].dersler.filter(function (y) { return y.mod === hd.mod && !dersBittiMi(y); })[0]; dersPopover(x || hd, true); }, 150); });
     }
   }
+  /* Modüllerim + Videolarım (dh-modul.js); konulu modüller kendi birimlerinin içinde */
+  function kullaniciBolumleri() {
+    var m = mf.moduller || [], v = mf.videolar || [], h = "";
+    if (m.length) h += '<h2 class="dy-h2 dy-kul-bas">Modüllerim <span class="dy-silik">· ' + m.length + "</span></h2><p class=\"dy-silik kucuk\">Dil Harita'da oluşturduğun modüller. Yeni modül burada kendiliğinden görünür.</p><div class=\"dy-birimler\">" + m.map(birimKarti).join("") + "</div>";
+    if (v.length) { var acik = false; try { acik = localStorage.getItem("dh-dilyolu-videolar-acik") === "1"; } catch (e) {}
+      h += '<details class="dy-videolar" id="dyVideolar"' + (acik ? " open" : "") + '><summary><h2 class="dy-h2">Videolarım <span class="dy-silik">· ' + v.length + ' video modülü</span></h2><span class="dy-ok">▾</span></summary><div class="dy-birimler">' + v.map(birimKarti).join("") + "</div></details>"; }
+    return h;
+  }
   function birimKarti(b) {
     var y = DY.birimYuzde(b), acik = !!acikBirim[b.ad];
     return '<section class="dy-birim' + (acik ? " acik" : "") + (y === 100 ? " bitti" : "") + '" data-birim="' + esc(b.ad) + '">' +
-      '<header class="dy-birim-bas" data-birim-ac="' + esc(b.ad) + '"><div><h2>Bölüm ' + b.no + ": " + esc(b.tr || b.en) + (y === 100 ? ' <span class="dy-yesil-tik">' + TIK + "</span>" : "") + '</h2><p class="dy-birim-en">' + esc(b.en) + " · " + (DY.ortak && DY.ortak[b.ad] ? DY.ortak[b.ad].cumle.toplam : b.ids.length) + ' cümle</p></div><span class="dy-ok">▾</span></header>' +
+      '<header class="dy-birim-bas" data-birim-ac="' + esc(b.ad) + '"><div><h2>' + (b.kullanici ? "" : "Bölüm " + b.no + ": ") + esc(b.tr || b.en) + (y === 100 ? ' <span class="dy-yesil-tik">' + TIK + "</span>" : "") + '</h2><p class="dy-birim-en">' + esc(b.en) + " · " + (DY.ortak && DY.ortak[b.ad] ? DY.ortak[b.ad].cumle.toplam : b.ids.length) + ' cümle</p></div><span class="dy-ok">▾</span></header>' +
       '<div class="dy-ilerleme"><i style="width:' + y + '%"></i><span>%' + y + "</span></div>" + ortakSatir(b) +
       '<div class="dy-dersler" data-dersler="' + esc(b.ad) + '"></div></section>';
   }
@@ -130,6 +139,7 @@
     bildir("Ders hazırlanıyor…");
     DY.birimKayitlari(b).then(function (k) {
       x = dersBulId(x.id) || x;
+      if (x.kullanici && !b.kullanici) k = DY.kullaniciKayit(x.kullanici);   /* birimin içindeki "Kendi modülün" dersi */
       var kur, beceri, ayar = {};
       if (x.tur === "kalip") { kur = DY.kur.kalip(x, k); beceri = "kelime"; if (x.mod) DY.modulZiyaret(x.mod); }
       else if (x.tur === "gramer") { kur = DY.kur.gramer(x, b, k); beceri = "dilbilgisi"; }
@@ -151,7 +161,7 @@
       var k = d.kontrol[b.ad] || {}, gecti = sonuc.skor >= 70;
       d.kontrol[b.ad] = { t: Date.now(), son: sonuc.skor, best: Math.max(k.best || 0, sonuc.skor), dogru: sonuc.dogru, toplam: sonuc.toplam, n: (k.n || 0) + 1, gecti: !!(k.gecti || gecti) };
       DY.kaydet(d);
-      if (gecti) { DY.ekranBitti(false); try { if (global.DHIlerleme) global.DHIlerleme.isle(b.ad, "kontrol", { skor: sonuc.skor, kaynak: "dilyolu" }); } catch (e) {} }
+      if (gecti) { DY.ekranBitti(false); try { if (global.DHIlerleme) { if (b.kullanici) global.DHIlerleme.isle(null, "kontrol", { skor: sonuc.skor, kaynak: "dilyolu", modul: b.kullanici }); else global.DHIlerleme.isle(b.ad, "kontrol", { skor: sonuc.skor, kaynak: "dilyolu" }); } } catch (e) {} }
     } else {
       DY.dersKaydet(x.id, sonuc.skor);
     }

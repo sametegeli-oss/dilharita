@@ -13,7 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v689";  /* Konuşkan seviye kursları ortak müfredattan (146 birim), birim adresi ?birim=, ortak ilerleme; çalışma türlerine kelime eklendi */
+var SW_VERSION = "dh-sw-v690";  /* Dil Yolu: Modüllerim (konulu modül kendi biriminde, diğerleri Modüllerim), YouTube modülleri katlanır Videolarım bölümünde */
+/* onceki v689: Konuşkan seviye kursları ortak müfredattan, ?birim= adresi, ortak ilerleme */
 /* onceki v688: Ortak ilerleme defteri (dh-ilerleme.js) */
 /* onceki v687: Dil Yolu konuşma: Tekrar dene + telaffuz kelime renkleri */
 /* onceki v686: Dil Yolu resimleri cümle çalışmasındaki gibi: Openverse→Commons→Wikipedia, ortak img: önbelleği */

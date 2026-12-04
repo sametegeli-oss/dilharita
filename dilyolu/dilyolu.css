@@ -449,3 +449,12 @@ body.dh-has-app-nav{padding-bottom:0!important}
 .oy-tekrar-dene{margin-right:auto}
 .dy-ortak{margin:-10px 20px 12px;font-size:12.5px;color:var(--dh-metin-2,#667)}
 .dy-ortak-dis{color:var(--dh-marka-metin)}
+/* Modüllerim / Videolarım (v690) */
+.dy-h2{font-size:20px;margin:28px 0 4px}
+.dy-kul-bas+.dy-silik{margin:0 0 12px}
+.dy-videolar{margin-top:24px}
+.dy-videolar>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:4px 2px 12px}
+.dy-videolar>summary::-webkit-details-marker{display:none}
+.dy-videolar>summary .dy-h2{margin:0}
+.dy-videolar[open]>summary .dy-ok{transform:rotate(180deg)}
+.dy-silik.kucuk{font-size:13px}

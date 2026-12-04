@@ -38,7 +38,7 @@
   }
   /* ORTAK İLERLEME DEFTERİ: Dil Harita · Dil Yolu · Konuşkan aynı birim ilerlemesini okur/yazar (dh-ilerleme.js). */
   if(!document.querySelector('script[src*="dh-ilerleme.js"]')){
-    var il=document.createElement("script"); il.src="./dh-ilerleme.js?v=1"; document.head.appendChild(il);
+    var il=document.createElement("script"); il.src="./dh-ilerleme.js?v=2"; document.head.appendChild(il);
   }
   /* ODAK MODU (tam ekran mantığı): açıksa çubuklar ilk çizimden itibaren gizli (titreme olmasın); ayrıntı dh-odak.js */
   try{
