@@ -33,7 +33,7 @@
     "dh-model-nvidia", "dh-model-groq", "dh-model-cerebras", "dh-model-gemini",
     "selectedTeacherAvatar", "dh-teacher-mem", "dh-activity-log-v1", "dh-gun-ozet-v1",
     "dh-gemini-report-v1", "dh-gemini-daily-archive-v1", "dh-word-study-list-v1",
-    "dh-error-tombstones-v1", "dh-konuskan-v1", "dh-dilyolu-v1"
+    "dh-error-tombstones-v1", "dh-konuskan-v1", "dh-dilyolu-v1", "dh-ilerleme-v1"
   ];
   /* "dh-koc-" → günlük koç planı, tamamlanan adımlar, gün epoch'u ve hedef.
      Bunlar cihaza özeldi; telefonda yapılan çalışma bilgisayarda görünmüyordu.
@@ -124,6 +124,26 @@
     ys.sort(function(p,q){ return (+p.t||0)-(+q.t||0); }); out.yazma=ys.slice(-60);
     out.yerimi=Object.assign({}, L.yerimi||{}, R.yerimi||{});
     var yeni=(+R.setAt||0)>(+L.setAt||0)?R:L; out.hedef=yeni.hedef||L.hedef||R.hedef; out.ayar=yeni.ayar||L.ayar||R.ayar; out.setAt=Math.max(+L.setAt||0,+R.setAt||0);
+    out.updatedAt=Math.max(+L.updatedAt||0,+R.updatedAt||0);
+    return JSON.stringify(out);
+  }
+  /* ── ORTAK İLERLEME ("dh-ilerleme-v1", dh-ilerleme.js) ─────────
+       • b (birim) ve m (kullanıcı modülü) → tür başına: en yeni t'nin bilgisi,
+         en iyi puan (s) ve en büyük sayaç (n) korunur
+       • aktarim → bayrak birleşimi                                  */
+  function mergeIlerleme(localStr, remoteStr){
+    var L=null,R=null;
+    try{ L=JSON.parse(localStr||"null"); }catch(e){}
+    try{ R=JSON.parse(remoteStr||"null"); }catch(e){}
+    if(!L||typeof L!=="object") return remoteStr;
+    if(!R||typeof R!=="object") return localStr;
+    function birlestir(a,b){ var o={},x,t; a=a||{}; b=b||{};
+      for(x in a) if(a.hasOwnProperty(x)) o[x]=Object.assign({},a[x]);
+      for(x in b) if(b.hasOwnProperty(x)){ var hedef=o[x]=o[x]||{}, kay=b[x]||{};
+        for(t in kay) if(kay.hasOwnProperty(t)){ var p=hedef[t], q=kay[t]; if(!q) continue; if(!p){ hedef[t]=q; continue; }
+          var n=(+q.t||0)>(+p.t||0)?Object.assign({},p,q):Object.assign({},q,p); n.s=Math.max(+p.s||0,+q.s||0); n.n=Math.max(+p.n||0,+q.n||0); hedef[t]=n; } }
+      return o; }
+    var out={v:1, b:birlestir(L.b,R.b), m:birlestir(L.m,R.m), aktarim:Object.assign({}, R.aktarim||{}, L.aktarim||{})};
     out.updatedAt=Math.max(+L.updatedAt||0,+R.updatedAt||0);
     return JSON.stringify(out);
   }
@@ -956,6 +976,7 @@
           else if(rk==="dh-gemini-daily-archive-v1"){ localStorage.setItem(rk, mergeGeminiArchive(localStorage.getItem(rk),rv)); pulled++; }
           else if(rk==="dh-konuskan-v1"){ localStorage.setItem(rk, mergeKonuskan(localStorage.getItem(rk), rv)); pulled++; }
           else if(rk==="dh-dilyolu-v1"){ localStorage.setItem(rk, mergeDilYolu(localStorage.getItem(rk), rv)); pulled++; }
+          else if(rk==="dh-ilerleme-v1"){ localStorage.setItem(rk, mergeIlerleme(localStorage.getItem(rk), rv)); pulled++; }
           else if(rk==="dh-error-tombstones-v1"){ localStorage.setItem(rk,mergeErrorTombstones(localStorage.getItem(rk),rv)); pulled++; }
           else if(rk.indexOf("dh-gemini-gunluk-")===0){ localStorage.setItem(rk, mergeGeminiDaily(localStorage.getItem(rk),rv)); pulled++; }
           else if(rk===MIRROR){ localStorage.setItem(rk, mergeMirror(localStorage.getItem(rk), rv)); pulled++; }
@@ -1885,7 +1906,7 @@
     keys: function(){ return { list: LS_KEYS.slice(), prefixes: LS_PREFIXES.slice() }; },
     keyVault: keyVault,
     _mergeProfile: mergeProfile,
-    _mergeKonuskan: mergeKonuskan, _mergeDilYolu: mergeDilYolu,
+    _mergeKonuskan: mergeKonuskan, _mergeDilYolu: mergeDilYolu, _mergeIlerleme: mergeIlerleme,
     get ready(){ return ready; }, get user(){ return user; }
   };
 })();

@@ -447,3 +447,5 @@ body.dh-has-app-nav{padding-bottom:0!important}
 @media (prefers-color-scheme: dark){ :root:not([data-dh-tema="acik"]) .oy-tk.iyi{color:#4ADE80} :root:not([data-dh-tema="acik"]) .oy-tk.kotu{color:#FCA5A5} }
 :root[data-dh-tema="koyu"] .oy-tk.iyi{color:#4ADE80} :root[data-dh-tema="koyu"] .oy-tk.kotu{color:#FCA5A5}
 .oy-tekrar-dene{margin-right:auto}
+.dy-ortak{margin:-10px 20px 12px;font-size:12.5px;color:var(--dh-metin-2,#667)}
+.dy-ortak-dis{color:var(--dh-marka-metin)}

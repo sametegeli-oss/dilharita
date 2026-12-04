@@ -60,9 +60,19 @@
   function birimKarti(b) {
     var y = DY.birimYuzde(b), acik = !!acikBirim[b.ad];
     return '<section class="dy-birim' + (acik ? " acik" : "") + (y === 100 ? " bitti" : "") + '" data-birim="' + esc(b.ad) + '">' +
-      '<header class="dy-birim-bas" data-birim-ac="' + esc(b.ad) + '"><div><h2>Bölüm ' + b.no + ": " + esc(b.tr || b.en) + (y === 100 ? ' <span class="dy-yesil-tik">' + TIK + "</span>" : "") + '</h2><p class="dy-birim-en">' + esc(b.en) + " · " + b.ids.length + ' cümle</p></div><span class="dy-ok">▾</span></header>' +
-      '<div class="dy-ilerleme"><i style="width:' + y + '%"></i><span>%' + y + "</span></div>" +
+      '<header class="dy-birim-bas" data-birim-ac="' + esc(b.ad) + '"><div><h2>Bölüm ' + b.no + ": " + esc(b.tr || b.en) + (y === 100 ? ' <span class="dy-yesil-tik">' + TIK + "</span>" : "") + '</h2><p class="dy-birim-en">' + esc(b.en) + " · " + (DY.ortak && DY.ortak[b.ad] ? DY.ortak[b.ad].cumle.toplam : b.ids.length) + ' cümle</p></div><span class="dy-ok">▾</span></header>' +
+      '<div class="dy-ilerleme"><i style="width:' + y + '%"></i><span>%' + y + "</span></div>" + ortakSatir(b) +
       '<div class="dy-dersler" data-dersler="' + esc(b.ad) + '"></div></section>';
+  }
+  /* ortak ilerleme ayrıntısı: cümle bilgisi + hangi türler hangi uygulamada yapıldı */
+  var KAYNAK_AD = { dilyolu: "Dil Yolu", konuskan: "Konuşkan" };
+  function ortakSatir(b) {
+    var o = DY.ortak && DY.ortak[b.ad]; if (!o || !global.DHIlerleme) return "";
+    var dis = [];
+    o.yapilan.forEach(function (t) { var k = (o.turler[t] || {}).k || ""; if (k && k !== "dilyolu") dis.push(global.DHIlerleme.TUR_AD[t].split(" /")[0].toLowerCase() + " (" + (KAYNAK_AD[k] || "Dil Harita") + ")"); });
+    return '<p class="dy-ortak" title="Ortak ilerleme: cümle bilgisi %60 + çalışma türleri %40 (Dil Harita, Dil Yolu ve Konuşkan birlikte)">Cümleler ' + o.cumle.ogrenilen + "/" + o.cumle.toplam + " öğrenildi" +
+      (o.cumle.goruldu ? " (+" + o.cumle.goruldu + " görüldü)" : "") + " · Çalışma türleri " + o.yapilan.length + "/" + global.DHIlerleme.TURLER.length +
+      (dis.length ? '<span class="dy-ortak-dis"> · başka yerde: ' + esc(dis.join(", ")) + "</span>" : "") + "</p>";
   }
   function birimIcerik(b) {
     var kap = document.querySelector('[data-dersler="' + CSS.escape(b.ad) + '"]'); if (!kap) return;
@@ -141,7 +151,7 @@
       var k = d.kontrol[b.ad] || {}, gecti = sonuc.skor >= 70;
       d.kontrol[b.ad] = { t: Date.now(), son: sonuc.skor, best: Math.max(k.best || 0, sonuc.skor), dogru: sonuc.dogru, toplam: sonuc.toplam, n: (k.n || 0) + 1, gecti: !!(k.gecti || gecti) };
       DY.kaydet(d);
-      if (gecti) DY.ekranBitti(false);
+      if (gecti) { DY.ekranBitti(false); try { if (global.DHIlerleme) global.DHIlerleme.isle(b.ad, "kontrol", { skor: sonuc.skor, kaynak: "dilyolu" }); } catch (e) {} }
     } else {
       DY.dersKaydet(x.id, sonuc.skor);
     }
@@ -157,6 +167,7 @@
       if (hepsi.every(dersBittiMi)) { DY.ekranBitti(false); bildir("Planındaki modül adımı tamamlandı."); }
     }
     ustCiz();
+    DY.ortakYenile(true).catch(function () {}).then(function () { if (location.hash === "" || /^#ogren/.test(location.hash)) ogrenEkrani(); });
     serideGunIlk(function () {
       acikBirim[b.ad] = true; ogrenEkrani();
       var s = siradakiDers(b); if (s) setTimeout(function () { dersPopover(s, true); }, 250);
@@ -541,7 +552,11 @@
           if (hd && hd.tur === "kalip") hd = { id: hd.id, birim: hd.birim, tur: hd.tur, mod: hd.mod };
           if (hd) hedefDers = hd;
         } else ilkAc();
-        ustCiz(); rota();
+        ustCiz();
+        /* ortak ilerleme (en fazla 4 sn beklenir; gelmezse eski yüzdeyle çizilir, gelince yenilenir) */
+        var cizildi = false, ciz1 = function () { if (cizildi) return; cizildi = true; rota(); };
+        setTimeout(ciz1, 4000);
+        DY.ortakYenile().catch(function () {}).then(function () { if (cizildi) { if (!location.hash || /^#ogren/.test(location.hash)) ogrenEkrani(); } else ciz1(); });
       };
       if (hedefBirim || !global.DHProfile || !global.DHProfile.nextModule) return sonra(null);
       var bitti = false, zaman = setTimeout(function () { if (!bitti) { bitti = true; sonra(null); } }, 6000);

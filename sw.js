@@ -13,7 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v687";  /* Dil Yolu konuşma: Tekrar dene + telaffuz kelime renkleri (yeşil/kırmızı), en iyi deneme kaydı */
+var SW_VERSION = "dh-sw-v688";  /* Ortak ilerleme defteri (dh-ilerleme.js): birim yüzdesi Dil Harita · Dil Yolu · Konuşkan ortak; cümle çalışması kartlarında "Ortak %" */
+/* onceki v687: Dil Yolu konuşma: Tekrar dene + telaffuz kelime renkleri */
 /* onceki v686: Dil Yolu resimleri cümle çalışmasındaki gibi: Openverse→Commons→Wikipedia, ortak img: önbelleği */
 /* onceki v685: Dil Yolu: ortak alt menü (dh-app-shell) gizlendi */
 /* onceki v684: 🧭 Dil Yolu: bölüm bölüm kısa dersler (Busuu düzeni), dil bilgisi haritası, cümle bilgisi, sohbet, yazma, kontrol noktası */
@@ -56,6 +57,7 @@ var SHELL = [
   "./konuskan.html",
   "./dilyolu.html",
   "./dilyolu/dilyolu.css",
+  "./dh-ilerleme.js",
   "./dilyolu/veri.js",
   "./dilyolu/oynatici.js",
   "./dilyolu/ekranlar.js",

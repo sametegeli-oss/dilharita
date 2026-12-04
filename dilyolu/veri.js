@@ -180,19 +180,40 @@
   function dersKaydet(id, skor, ek) {
     var d = durum(), eski = d.ders[id] || {};
     d.ders[id] = Object.assign({}, eski, ek || {}, { t: Date.now(), skor: Math.max(+eski.skor || 0, skor | 0), son: skor | 0, n: (eski.n || 0) + 1 });
-    kaydet(d); return d.ders[id];
+    kaydet(d);
+    /* ortak ilerleme defteri: bu türü bu birimde işaretle (kontrol testi dersSonu'nda, geçince) */
+    try {
+      var p = String(id).split("|"), tur = { g: "gramer", k: "kalip", s: "konusma", c: "sohbet", y: "yazma" }[p[1]];
+      if (global.DHIlerleme && tur) { global.DHIlerleme.isle(p[0], tur, { skor: skor, kaynak: "dilyolu" }); global.DHIlerleme.aktifYap(p[0], { tur: tur, kaynak: "dilyolu" }); }
+    } catch (e) {}
+    return d.ders[id];
   }
   DY.dersBitti = dersBitti; DY.dersKaydet = dersKaydet;
 
-  function birimYuzde(b) {
+  /* Birim yüzdesi: ortak defter (dh-ilerleme.js) açıksa üç uygulamada aynı hesap
+     (cümle bilgisi %60 + çalışma türleri %40); DY.ortakYenile() ile önceden yüklenir.
+     "dh-ilerleme-mod"="eski" ya da defter yoksa eski hesap: bu uygulamada bitirilen ders oranı. */
+  DY.ortak = null;
+  function ortakAcik() { return !!(global.DHIlerleme && global.DHIlerleme.acik() && DY.ortak); }
+  DY.ortakYenile = function (zorla) {
+    if (!global.DHIlerleme || !global.DHIlerleme.acik()) return Promise.resolve(null);
+    return global.DHIlerleme.ozet(zorla).then(function (o) { DY.ortak = o && Object.keys(o).length ? o : null; return DY.ortak; });
+  };
+  function eskiBirimYuzde(b) {
     var d = durum(), n = 0;
     b.dersler.forEach(function (x) { if (x.tur === "kontrol" ? (d.kontrol[b.ad] && d.kontrol[b.ad].gecti) : (d.ders[x.id] && d.ders[x.id].t)) n++; });
     return Math.round(n / b.dersler.length * 100);
   }
-  DY.birimYuzde = birimYuzde;
+  function birimYuzde(b) {
+    if (ortakAcik() && DY.ortak[b.ad]) return DY.ortak[b.ad].yuzde;
+    return eskiBirimYuzde(b);
+  }
+  DY.birimYuzde = birimYuzde; DY.eskiBirimYuzde = eskiBirimYuzde;
   function seviyeYuzde(mf, lv) {
+    var bs = mf.seviyeler[lv] || [];
+    if (ortakAcik()) { if (!bs.length) return 0; var top = 0; bs.forEach(function (b) { top += birimYuzde(b); }); return Math.round(top / bs.length); }
     var t = 0, n = 0, d = durum();
-    (mf.seviyeler[lv] || []).forEach(function (b) { b.dersler.forEach(function (x) { t++; if (x.tur === "kontrol" ? (d.kontrol[b.ad] && d.kontrol[b.ad].gecti) : (d.ders[x.id] && d.ders[x.id].t)) n++; }); });
+    bs.forEach(function (b) { b.dersler.forEach(function (x) { t++; if (x.tur === "kontrol" ? (d.kontrol[b.ad] && d.kontrol[b.ad].gecti) : (d.ders[x.id] && d.ders[x.id].t)) n++; }); });
     return t ? Math.round(n / t * 100) : 0;
   }
   DY.seviyeYuzde = seviyeYuzde;
