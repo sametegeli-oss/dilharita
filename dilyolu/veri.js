@@ -68,17 +68,20 @@
   function parca(mod) { var m = /·\s*(P\d+)\s*$/.exec(String(mod)); return m ? m[1] : "P1"; }
   DY.birimAdi = birimAdi; DY.parca = parca;
 
-  var PARCA_BOY = 6;
+  /* Ortak ders boyu: 10 cümle (üç uygulamada aynı; dh-ilerleme.js + data/sentences/dersler.json) */
+  var PARCA_BOY = 10;
   function parcala(ids) {
     var out = [];
     for (var i = 0; i < ids.length; i += PARCA_BOY) out.push(ids.slice(i, i + PARCA_BOY));
-    if (out.length > 1 && out[out.length - 1].length < 3) { var son = out.pop(); out[out.length - 1] = out[out.length - 1].concat(son); }
+    if (out.length > 1 && out[out.length - 1].length < 5) { var son = out.pop(); out[out.length - 1] = out[out.length - 1].concat(son); }
     return out;
   }
 
   function mufredat() {
     if (_mufredat) return _mufredat;
-    _mufredat = (global.DHSent ? global.DHSent.index() : fetch("data/sentences/index.json").then(function (r) { return r.json(); })).then(function (ix) {
+    var planP = global.DHIlerleme && global.DHIlerleme.dersPlani ? global.DHIlerleme.dersPlani().catch(function () { return null; }) : Promise.resolve(null);
+    _mufredat = Promise.all([global.DHSent ? global.DHSent.index() : fetch("data/sentences/index.json").then(function (r) { return r.json(); }), planP]).then(function (aa) {
+      var ix = aa[0], plan = aa[1] || {};
       var seviyeler = {}, birimler = {}, sira = [], idBirim = {};
       SEVIYELER.forEach(function (s) { seviyeler[s] = []; });
       (ix.modules || []).forEach(function (m) {
@@ -90,7 +93,7 @@
         b.parcalar.push(p); b.ids = b.ids.concat(p.ids);
         p.ids.forEach(function (id) { idBirim[id] = b; });
       });
-      sira.forEach(function (b) { b.dersler = dersListesi(b); b.kategori = kategori(b.ad); });
+      sira.forEach(function (b) { b.dersPlan = plan[b.ad] || null; b.dersler = dersListesi(b); b.kategori = kategori(b.ad); });
       var mf = { seviyeler: seviyeler, birimler: birimler, sira: sira, idBirim: idBirim, moduller: [], videolar: [] };
       return kullaniciModulleri(mf).catch(function () {}).then(function () { return mf; });
     });
@@ -150,7 +153,13 @@
   /* Bölümün ders listesi — kayıtlar yüklenmeden de kurulabilir (başlıklar sonra dolar). */
   function dersListesi(b) {
     var d = [{ id: b.ad + "|g", tur: "gramer", birim: b.ad, baslik: "Dilbilgisi", alt: b.tr || b.en, sure: 3 }];
-    b.parcalar.forEach(function (p) {
+    if (b.dersPlan && b.dersPlan.length) {
+      /* ortak 10 cümlelik dersler (Konuşkan ve Dil Harita ile aynı) */
+      var parcaOf = {}; b.parcalar.forEach(function (p) { p.ids.forEach(function (id) { parcaOf[id] = p.mod; }); });
+      b.dersPlan.forEach(function (ids, i) {
+        d.push({ id: b.ad + "|d|" + (i + 1), tur: "kalip", birim: b.ad, ders: i + 1, ids: ids, mod: parcaOf[ids[0]], modlar: ids.map(function (x) { return parcaOf[x]; }).filter(function (m, j, a) { return m && a.indexOf(m) === j; }), baslik: "Kalıplar", alt: "Ders " + (i + 1) + "/" + b.dersPlan.length + " · " + ids.length + " cümle", sure: 4 });
+      });
+    } else b.parcalar.forEach(function (p) {
       var ch = parcala(p.ids);
       ch.forEach(function (ids, i) {
         d.push({ id: b.ad + "|k|" + p.parca + "|" + (i + 1), tur: "kalip", birim: b.ad, mod: p.mod, parca: p.parca, ids: ids, baslik: "Kalıplar", alt: p.parca + " · " + (i + 1) + "/" + ch.length, sure: 2 });
@@ -175,13 +184,15 @@
       /* aynı İngilizce cümle veride birden çok parçada geçebiliyor: alıştırma havuzunda bir kez */
       arr.forEach(function (a) { (a || []).forEach(function (s0) { var s = temizKayit(s0); if (s) { byId[s.id] = s; var k = String(s.en).toLowerCase().replace(/\s+/g, " ").trim(); if (!gorulen[k]) { gorulen[k] = 1; hepsi.push(s); } } }); });
       /* kalıp derslerini tekil cümlelerle yeniden böl (aynı cümlenin -V2 kopyası ayrı ders doldurmasın) */
+      var ortakDers = b.dersler.some(function (d) { return d.ders; });
       var esas = b.dersler.filter(function (d) { return d.tur !== "kalip" || d.kullanici; }), yeniK = [], gor2 = {};
+      if (!ortakDers) 
       b.parcalar.forEach(function (p) {
         var tekil = p.ids.filter(function (id) { var x = byId[id]; if (!x) return false; var k = String(x.en).toLowerCase().replace(/\s+/g, " ").trim(); if (gor2[k]) return false; gor2[k] = 1; return true; });
         var ch = parcala(tekil);
         ch.forEach(function (ids, i) { yeniK.push({ id: b.ad + "|k|" + p.parca + "|" + (i + 1), tur: "kalip", birim: b.ad, mod: p.mod, parca: p.parca, ids: ids, baslik: "Kalıplar", alt: p.parca + " · " + (i + 1) + "/" + ch.length, sure: 2 }); });
       });
-      if (yeniK.length) b.dersler = [esas[0]].concat(yeniK, esas.slice(1));
+      if (!ortakDers && yeniK.length) b.dersler = [esas[0]].concat(yeniK, esas.slice(1));
       /* başlıklar: ders parçasındaki en sık "grammar" etiketi */
       b.dersler.forEach(function (d) {
         if (d.tur !== "kalip" || d.kullanici) return;
@@ -234,8 +245,9 @@
     kaydet(d);
     /* ortak ilerleme defteri: bu türü bu birimde işaretle (kontrol testi dersSonu'nda, geçince) */
     try {
-      var p = String(id).split("|"), tur = { g: "gramer", k: "kalip", u: "kalip", s: "konusma", c: "sohbet", y: "yazma", t: "kontrol" }[p[1]], I = global.DHIlerleme;
-      if (I && tur) {
+      var p = String(id).split("|"), tur = { g: "gramer", k: "kalip", d: "kalip", u: "kalip", s: "konusma", c: "sohbet", y: "yazma", t: "kontrol" }[p[1]], I = global.DHIlerleme;
+      if (I && p[1] === "d" && I.dersBitti) { I.dersBitti(p[0], +p[2], { skor: skor, kaynak: "dilyolu" }); I.aktifYap(p[0], { tur: "kalip", kaynak: "dilyolu" }); }
+      else if (I && tur) {
         if (p[0].indexOf("M:") === 0) { var mid = p[0].slice(2); if (tur !== "kontrol" || skor >= 70) I.isle(null, tur, { skor: skor, kaynak: "dilyolu", modul: mid }); I.aktifYap("", { modul: mid, tur: tur, kaynak: "dilyolu" }); }
         else if (tur !== "kontrol") {
           I.isle(p[0], tur, { skor: skor, kaynak: "dilyolu" }); I.aktifYap(p[0], { tur: tur, kaynak: "dilyolu" });

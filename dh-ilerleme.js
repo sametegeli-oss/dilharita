@@ -186,6 +186,48 @@
     return _dizin;
   }
 
+  /* ---------- ORTAK DERSLER (10 cümle) ----------
+     data/sentences/dersler.json (tools/dersler-uret.py): {b:{birim:[[id..10],..]}}. Dosyada olmayan birim
+     (dizine yeni eklenmiş) için dizinden kurulur: kimlik sırası, -V2 kopya aslıyla tek, 10'ar, sonda <5 kalırsa öncekine. */
+  var DERS_BOY = 10, _plan = null;
+  function bol(ids) {
+    var out = []; for (var i = 0; i < ids.length; i += DERS_BOY) out.push(ids.slice(i, i + DERS_BOY));
+    if (out.length > 1 && out[out.length - 1].length < 5) { var son = out.pop(); out[out.length - 1] = out[out.length - 1].concat(son); }
+    return out;
+  }
+  function dersPlani() {
+    if (_plan) return _plan;
+    var dosya = fetch("data/sentences/dersler.json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    _plan = Promise.all([dizin(), dosya]).then(function (a) {
+      var D = a[0], F = (a[1] && a[1].b) || {}, out = {};
+      D.sira.forEach(function (b) {
+        if (F[b.ad] && F[b.ad].length) { out[b.ad] = F[b.ad]; return; }
+        var ids = Object.keys(b.gruplar).map(function (g) { return b.gruplar[g][0]; });
+        if (ids.length) out[b.ad] = bol(ids);
+      });
+      return out;
+    }).catch(function (e) { _plan = null; throw e; });
+    return _plan;
+  }
+  /* Bir ders bitti (hangi uygulamada olursa olsun): birim kaydına "d<no>" olarak yazılır, kalıp türü de işaretlenir. */
+  function dersBitti(birim, no, opt) {
+    opt = opt || {}; birim = birimAdi(birim); if (!birim || !(no > 0)) return null;
+    var d = oku(), h = d.b[birim] = d.b[birim] || {};
+    h["d" + no] = girdi(h["d" + no], opt.skor, opt.kaynak, opt);
+    h.kalip = girdi(h.kalip, opt.skor, opt.kaynak, opt);
+    yaz(d); return h["d" + no];
+  }
+  /* Ders durumu: kayıtlı bitiş (d<no>) ya da dersin bütün cümleleri bir yerde çalışılmış (Dil Harita cümle çalışması dahil). */
+  function dersDurum(plan, R, kayit) {
+    kayit = kayit || {};
+    return (plan || []).map(function (ids, i) {
+      var no = i + 1, e = kayit["d" + no];
+      if (e && e.t) return { no: no, ids: ids, bitti: true, k: e.k || "", t: e.t };
+      var hepsi = ids.length && ids.every(function (id) { return goruldu(R, id) || goruldu(R, id + "-V2") || goruldu(R, String(id).replace(/-V2$/i, "")); });
+      return { no: no, ids: ids, bitti: !!hepsi, k: hepsi ? "cumle" : "" };
+    });
+  }
+
   function hesapla(b, R, kayit) {
     var gr = Object.keys(b.gruplar), og = 0, go = 0;
     gr.forEach(function (g) {
@@ -205,9 +247,13 @@
     if (_ozet && !zorla) return _ozet;
     if (zorla) _ham = null;
     aktarimlar();
-    _ozet = Promise.all([dizin(), hamOku()]).then(function (a) {
-      var D = a[0], R = a[1], d = oku(), out = {};
-      D.sira.forEach(function (b) { out[b.ad] = hesapla(b, R, d.b[b.ad]); out[b.ad].seviye = b.seviye; });
+    _ozet = Promise.all([dizin(), hamOku(), dersPlani().catch(function () { return {}; })]).then(function (a) {
+      var D = a[0], R = a[1], P = a[2] || {}, d = oku(), out = {};
+      D.sira.forEach(function (b) {
+        var x = out[b.ad] = hesapla(b, R, d.b[b.ad]); x.seviye = b.seviye;
+        x.dersler = dersDurum(P[b.ad], R, d.b[b.ad]);
+        x.dersBitti = x.dersler.filter(function (y) { return y.bitti; }).length;
+      });
       return out;
     }).catch(function () { _ozet = null; return {}; });
     return _ozet;
@@ -246,7 +292,10 @@
     var n = 0, ok = 0, islendi = {};
     var kaydetF = function (bitti) {
       var b = birimF(); if (!b) return;
-      if (!islendi[b] && (n >= 5 || bitti)) { islendi[b] = 1; isle(b, tur, { skor: n ? ok / n * 100 : null, kaynak: sayfa }); aktifYap(b, { tur: tur, kaynak: sayfa }); }
+      if (islendi[b]) return;
+      if (tur === "kontrol") { if (!(bitti || n >= 8) || (n && ok / n < 0.7)) return; }
+      else if (!(n >= 5 || bitti)) return;
+      islendi[b] = 1; isle(b, tur, { skor: n ? ok / n * 100 : null, kaynak: sayfa }); aktifYap(b, { tur: tur, kaynak: sayfa });
     };
     global.addEventListener("dh-cevap", function (e) { var x = e.detail || {}; n++; if (x.ok) ok++; kaydetF(false); });
     global.addEventListener("dh-ekran-bitti", function () { kaydetF(true); });
@@ -256,7 +305,7 @@
   global.DHIlerleme = {
     TURLER: TURLER, TUR_AD: TUR_AD, AGIRLIK_CUMLE: AGIRLIK_CUMLE,
     birimAdi: birimAdi, acik: acik,
-    isle: isle, toplu: toplu, turler: turler, modulTurleri: modulTurleri,
+    isle: isle, toplu: toplu, dersBitti: dersBitti, dersPlani: dersPlani, DERS_BOY: DERS_BOY, turler: turler, modulTurleri: modulTurleri,
     ozet: ozet, yuzde: yuzde, modulOzet: modulOzet,
     aktif: aktif, aktifYap: aktifYap,
     _oku: oku, _hesapla: hesapla, _dizin: dizin
@@ -276,11 +325,11 @@
       for (var i = 0; i < l.length; i++) {
         var n = l[i].querySelector(".module-name"); if (!n) continue;
         var x = O[birimAdi(n.textContent)], r = l[i].querySelector(":scope > .dh-ortak-rozet");
-        if (!x || !x.yuzde) { if (r) r.remove(); continue; }
-        var yazi = "Ortak %" + x.yuzde;
-        if (r && r.getAttribute("data-y") === String(x.yuzde)) continue;
+        if (!x || (!x.yuzde && !x.dersBitti)) { if (r) r.remove(); continue; }
+        var yazi = "Ortak %" + x.yuzde + (x.dersler && x.dersler.length ? " · ders " + x.dersBitti + "/" + x.dersler.length + (x.dersBitti ? " ✓" : "") : "");
+        if (r && r.getAttribute("data-y") === x.yuzde + "-" + x.dersBitti) continue;
         if (!r) { r = document.createElement("span"); r.className = "dh-ortak-rozet"; l[i].appendChild(r); }
-        r.setAttribute("data-y", String(x.yuzde));
+        r.setAttribute("data-y", x.yuzde + "-" + x.dersBitti);
         r.title = "Ortak ilerleme: cümleler " + x.cumle.ogrenilen + "/" + x.cumle.toplam + " öğrenildi, çalışma türleri " + x.yapilan.length + "/" + TURLER.length;
         r.innerHTML = yazi + '<i><b style="width:' + x.yuzde + '%"></b></i>';
       }

@@ -33,8 +33,20 @@
 
   /* ================= ÖĞREN: ZAMAN ÇİZELGESİ ================= */
   function birimBul(mod) { if (!mf || !mod) return null; return mf.birimler[DY.birimAdi(mod)] || null; }
-  function siradakiDers(b) { var d = DY.durum(); for (var i = 0; i < b.dersler.length; i++) { var x = b.dersler[i]; if (x.tur === "kontrol" ? !(d.kontrol[b.ad] && d.kontrol[b.ad].gecti) : !(d.ders[x.id] && d.ders[x.id].t)) return x; } return null; }
-  function dersBittiMi(x) { var d = DY.durum(); return x.tur === "kontrol" ? !!(d.kontrol[x.birim] && d.kontrol[x.birim].gecti) : !!(d.ders[x.id] && d.ders[x.id].t); }
+  function siradakiDers(b) { for (var i = 0; i < b.dersler.length; i++) if (!dersBittiMi(b.dersler[i])) return b.dersler[i]; return null; }
+  /* Ders burada bitirildiyse ya da karşılığı başka uygulamada yapıldıysa bitti sayılır (ortak defter):
+     kalıp dersi = ortak 10 cümlelik ders (Konuşkan cümle dersi ya da Dil Harita'da cümleleri çalışılmış);
+     sohbet/konuşma/kontrol = aynı tür başka uygulamada yapılmış. Dilbilgisi ve yazma yalnız Dil Yolu'nda. */
+  function kendiBitti(x) { var d = DY.durum(); return x.tur === "kontrol" ? !!(d.kontrol[x.birim] && d.kontrol[x.birim].gecti) : !!(d.ders[x.id] && d.ders[x.id].t); }
+  function disKaynak(x) {
+    var o = DY.ortak && DY.ortak[x.birim]; if (!o || !global.DHIlerleme || !global.DHIlerleme.acik()) return "";
+    if (x.tur === "kalip" && x.ders) { var y = (o.dersler || [])[x.ders - 1]; return y && y.bitti ? (y.k || "?") : ""; }
+    if (x.tur === "sohbet" || x.tur === "konusma" || x.tur === "kontrol") { var e = o.turler && o.turler[x.tur]; return e && e.t && e.k && e.k !== "dilyolu" ? e.k : ""; }
+    return "";
+  }
+  function dersBittiMi(x) { return kendiBitti(x) || !!disKaynak(x); }
+  var KAYNAK_YAZI = { konuskan: "Konuşkan'da yapıldı", cumle: "cümleleri çalışıldı", dilyolu: "" };
+  function kaynakYazi(x) { if (kendiBitti(x)) return ""; var k = disKaynak(x); if (!k) return ""; return KAYNAK_YAZI[k] != null ? KAYNAK_YAZI[k] : "Dil Harita'da yapıldı"; }
 
   function ogrenEkrani() {
     if (!mf) return bekle();
@@ -99,7 +111,7 @@
         return '<div class="dy-ders' + (bitti ? " bitti" : "") + (sonraki ? " sonraki" : "") + '" data-ders="' + esc(x.id) + '">' +
           '<button type="button" class="dy-ders-daire r-' + t.renk + '" data-pop="' + esc(x.id) + '" aria-label="' + esc(x.baslik) + '">' + t.ikon + (bitti ? '<span class="dy-ders-tik">' + TIK + "</span>" : "") + "</button>" +
           '<div class="dy-ders-yazi" data-pop="' + esc(x.id) + '">' + (t.etiket ? '<span class="dy-etiket e-' + t.renk + '">' + t.etiket + "</span>" : "") +
-          "<b>" + esc(x.baslik) + "</b><span>" + esc(x.konu ? x.alt + " · " + x.konu : x.alt) + "</span>" + ek + "</div></div>";
+          "<b>" + esc(x.baslik) + "</b><span>" + esc(x.konu ? x.alt + " · " + x.konu : x.alt) + "</span>" + (kaynakYazi(x) ? '<span class="dy-dis-tik">✓ ' + esc(kaynakYazi(x)) + "</span>" : "") + ek + "</div></div>";
       }).join("");
       kap.querySelectorAll("[data-pop]").forEach(function (el) { el.onclick = function () { dersPopover(dersBulId(el.getAttribute("data-pop"))); }; });
       kap.querySelectorAll("[data-basla]").forEach(function (el) { el.onclick = function (e) { e.stopPropagation(); dersBaslat(dersBulId(el.getAttribute("data-basla"))); }; });
@@ -173,8 +185,9 @@
       p.then(function () { try { if (global.DHCloudSync && global.DHCloudSync.push) global.DHCloudSync.push(); } catch (e) {} });
     }
     /* koç modu: Deniz'in planındaki modül adımı (?mod=) bitti mi? */
-    if (urlMod && x.tur === "kalip" && x.mod === urlMod) {
-      var hepsi = b.dersler.filter(function (y) { return y.tur === "kalip" && y.mod === urlMod; });
+    var modIcinde = function (y) { return y.tur === "kalip" && ((y.modlar || [y.mod]).indexOf(urlMod) >= 0); };
+    if (urlMod && modIcinde(x)) {
+      var hepsi = b.dersler.filter(modIcinde);
       if (hepsi.every(dersBittiMi)) { DY.ekranBitti(false); bildir("Planındaki modül adımı tamamlandı."); }
     }
     ustCiz();
@@ -563,7 +576,7 @@
           acikBirim[nb.ad] = true;
           var parcaMod = urlMod || nm;
           var hd = (urlTur ? nb.dersler.filter(function (x) { return x.tur === urlTur && !dersBittiMi(x); })[0] || nb.dersler.filter(function (x) { return x.tur === urlTur; })[0] : null) ||
-            nb.dersler.filter(function (x) { return x.tur === "kalip" && x.mod === parcaMod && !dersBittiMi(x); })[0] || siradakiDers(nb);
+            nb.dersler.filter(function (x) { return x.tur === "kalip" && (x.modlar || [x.mod]).indexOf(parcaMod) >= 0 && !dersBittiMi(x); })[0] || siradakiDers(nb);
           if (urlModul && !nb.kullanici) hd = nb.dersler.filter(function (x) { return x.kullanici === urlModul; })[0] || hd;
           if (nb.kullanici) { try { if (nb.tip === "video") localStorage.setItem("dh-dilyolu-videolar-acik", "1"); } catch (e) {} }
           if (urlMod || urlModul) try { if (global.DHIlerleme) { if (nb.kullanici) global.DHIlerleme.aktifYap("", { modul: nb.kullanici, kaynak: "dilyolu" }); else global.DHIlerleme.aktifYap(nb.ad, { kaynak: "dilyolu", tur: urlTur || "" }); } } catch (e) {}

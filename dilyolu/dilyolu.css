@@ -458,3 +458,4 @@ body.dh-has-app-nav{padding-bottom:0!important}
 .dy-videolar>summary .dy-h2{margin:0}
 .dy-videolar[open]>summary .dy-ok{transform:rotate(180deg)}
 .dy-silik.kucuk{font-size:13px}
+.dy-dis-tik{display:block;margin-top:2px;font-size:12px;font-weight:600;color:var(--dy-yesil,#13865D)}

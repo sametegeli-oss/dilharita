@@ -491,7 +491,7 @@ function courseById(id){
   const [k,v]=String(id||'L:A2').split(':');
   if(k==='L'){ const lv=LEVELS.includes(v)?v:'A2';
     /* Seviye kursları ortak müfredattan (Dil Harita dizini): her Dil Harita birimi bir ünite; dizine eklenen yeni birim kendiliğinden gelir. */
-    if(KURS&&KURS[lv]&&KURS[lv].length) return {id:'L:'+lv, t:`${lv} · ${LEVEL_NAMES[lv]}`, level:lv, ortak:true, units:KURS[lv].map((u,i)=>({t:u.cift?`${u.t} (${u.kod.replace(/^[A-C]\d-/,'')})`:u.t, i, birim:u.birim, data:u.data, ex:['word','sentence','roleplay']}))};
+    if(KURS&&KURS[lv]&&KURS[lv].length) return {id:'L:'+lv, t:`${lv} · ${LEVEL_NAMES[lv]}`, level:lv, ortak:true, units:KURS[lv].map((u,i)=>{ const pl=KK_PLAN&&KK_PLAN[u.birim]; return {t:u.cift?`${u.t} (${u.kod.replace(/^[A-C]\d-/,'')})`:u.t, i, birim:u.birim, data:u.data, plan:pl||null, ex:['word'].concat(pl&&pl.length?pl.map((_,k)=>'d'+(k+1)):['sentence'],['roleplay'])}; })};
     const units=DATA.course[lv]||[]; return {id:'L:'+lv, t:`${lv} · ${LEVEL_NAMES[lv]}`, level:lv, units:units.map((u,i)=>({t:u.t, i, ex:['word','sentence','roleplay']}))}; }
   if(k==='C'&&S.custom[v]){ const cc=S.custom[v]; return {id:'C:'+v, t:cc.t, en:cc.en, custom:cc, clevel:cc.level, topic:{t:cc.t,en:cc.en}, units:(cc.units||[]).map((u,i)=>({t:u.tr?`${u.tr} · ${u.t}`:u.t, en:u.t, focus:u.focus||'', i, ex:['word','sentence','roleplay']}))}; }
   if(k==='C') return courseById('L:'+S.level);
@@ -505,15 +505,28 @@ function exKeyU(c,u,ex){ return u&&u.birim ? 'B:'+u.birim+'|'+ex : exKey(c.id,u.
 function courseProgress(c){
   /* seviye kursu: üç uygulamanın ortak birim yüzdelerinin ortalaması (dh-ilerleme.js) */
   if(c.ortak&&ORTAK&&c.units.length){ let t=0; c.units.forEach(u=>{ t+=(ORTAK[u.birim]&&ORTAK[u.birim].yuzde)||0; }); return Math.round(t/c.units.length); }
-  const tot=c.units.length*3; let n=0; c.units.forEach(u=>u.ex.forEach(ex=>{ if(S.done[exKeyU(c,u,ex)]) n++; })); return tot?Math.round(n/tot*100):0; }
+  let tot=0,n=0; c.units.forEach(u=>u.ex.forEach(ex=>{ tot++; if(exBitti(c,u,ex)) n++; })); return tot?Math.round(n/tot*100):0; }
 const EX_NAMES={word:'Kelime modu',sentence:'Cümle modu',roleplay:'Rol yapma',dialogue:'Diyalog modu'};
 const EX_ICON={word:'word',sentence:'sentence',roleplay:'role',dialogue:'dialogue'};
+/* ortak 10 cümlelik dersler: ex = 'd1','d2'… */
+function exAd(u,ex){ const m=/^d(\d+)$/.exec(ex); if(m){ const pl=u&&u.plan&&u.plan[+m[1]-1]; return `Cümle dersi ${m[1]}${pl?` · ${pl.length} cümle`:''}`; } return EX_NAMES[ex]||ex; }
+function exIkon(ex){ return /^d\d+$/.test(ex)?'sentence':(EX_ICON[ex]||'sentence'); }
+/* Bitti mi: burada yapıldı ya da karşılığı başka uygulamada yapıldı (ortak defter). Döner: '' | 'burada' | kaynak */
+function exKaynak(c,u,ex){
+  if(S.done[exKeyU(c,u,ex)]) return 'burada';
+  const o=u&&u.birim&&ORTAK&&ORTAK[u.birim]; if(!o||!window.DHIlerleme||!DHIlerleme.acik()) return '';
+  const m=/^d(\d+)$/.exec(ex); if(m){ const y=(o.dersler||[])[+m[1]-1]; return y&&y.bitti?(y.k==='konuskan'?'burada':(y.k||'?')):''; }
+  const tur={roleplay:'sohbet',word:'kelime',dialogue:'sohbet'}[ex]; const e=tur&&o.turler&&o.turler[tur];
+  return e&&e.t?(!e.k||e.k==='konuskan'?'burada':e.k):'';
+}
+function exBitti(c,u,ex){ return !!exKaynak(c,u,ex); }
+function kaynakAd(k){ return k==='burada'||!k?'':k==='dilyolu'?"Dil Yolu'nda yapıldı":k==='cumle'?'cümleleri çalışıldı':"Dil Harita'da yapıldı"; }
 function pLearn(m){
   const c=courseById(S.course), p=courseProgress(c);
-  m.innerHTML=`<div class="wrap"><div class="row between"><div><span class="eyebrow">Öğrenme yolu</span><h1>${esc(c.t)}</h1><p class="muted" style="margin:4px 0 0">${c.custom?`Kendi kursun · ${c.clevel} seviyesi · `:c.mod?`Dil Harita modülü · ${c.clevel} · `:''}${c.units.length} ünite · her ünitede 3 alıştırma</p></div><div style="min-width:200px"><div class="bar"><i style="width:${p}%"></i></div><div class="small muted" style="margin-top:4px">%${p} tamamlandı</div></div></div>
+  m.innerHTML=`<div class="wrap"><div class="row between"><div><span class="eyebrow">Öğrenme yolu</span><h1>${esc(c.t)}</h1><p class="muted" style="margin:4px 0 0">${c.custom?`Kendi kursun · ${c.clevel} seviyesi · `:c.mod?`Dil Harita modülü · ${c.clevel} · `:''}${c.units.length} ünite · ${c.ortak?'her ünitede kelime, 10 cümlelik dersler ve rol yapma':'her ünitede 3 alıştırma'}</p></div><div style="min-width:200px"><div class="bar"><i style="width:${p}%"></i></div><div class="small muted" style="margin-top:4px">%${p} tamamlandı</div></div></div>
   <div style="max-width:720px;width:100%" id="path"></div></div>`;
   const path=$('#path',m);
-  let firstOpen=c.units.findIndex(u=>u.ex.some(ex=>!S.done[exKeyU(c,u,ex)])); if(firstOpen<0) firstOpen=0;
+  let firstOpen=c.units.findIndex(u=>u.ex.some(ex=>!exBitti(c,u,ex))); if(firstOpen<0) firstOpen=0;
   let hedefe=false; if(KK_HEDEF_BIRIM){ const hi=c.units.findIndex(u=>u.birim===KK_HEDEF_BIRIM); if(hi>=0){ firstOpen=hi; hedefe=true; } }
   c.units.forEach(u=>{
     const h=document.createElement('div'); h.className='unit-h'; h.id='u'+u.i;
@@ -522,9 +535,9 @@ function pLearn(m){
     path.appendChild(h);
     const l=document.createElement('div'); l.className='list';
     u.ex.forEach((ex,j)=>{
-      const done=S.done[exKeyU(c,u,ex)];
+      const kay=exKaynak(c,u,ex), done=!!kay, dis=kaynakAd(kay);
       const b=document.createElement('button'); b.className='item';
-      b.innerHTML=`<span class="dot ${done?'done':''}">${ic(done?'check':EX_ICON[ex])}</span><div class="grow"><b>Alıştırma ${j+1}</b><div class="small muted">${EX_NAMES[ex]}</div></div>${ic('arrow','width="18" height="18" style="color:var(--muted)"')}`;
+      b.innerHTML=`<span class="dot ${done?'done':''}">${ic(done?'check':exIkon(ex))}</span><div class="grow"><b>Alıştırma ${j+1}</b><div class="small muted">${esc(exAd(u,ex))}${dis?` · <span class="kk-dis-tik">✓ ${esc(dis)}</span>`:''}</div></div>${ic('arrow','width="18" height="18" style="color:var(--muted)"')}`;
       b.onclick=()=>openExercise(c,u,ex);
       l.appendChild(b);
     });
@@ -1472,7 +1485,7 @@ function moduleSentences(id){ try{ const arr=window.DHModul&&DHModul.getir(id); 
 let MOD_INDEX=null;
 function birimAdiK(mod){ return String(mod||'').replace(/\s*·\s*P\d+\s*$/,'').trim(); }
 /* ---------- Ortak müfredat (Dil Harita dizini) ve ortak ilerleme ---------- */
-let KURS=null, ORTAK=null, KK_HEDEF_BIRIM='';
+let KURS=null, ORTAK=null, KK_HEDEF_BIRIM='', KK_PLAN=null;
 function kursKur(){
   if(!MOD_INDEX||!DATA||!DATA.course) return null;
   const out={}; LEVELS.forEach(L=>out[L]=[]); const gor={};
@@ -1502,6 +1515,14 @@ function unitNameOf(mod){ let n=String(mod).split(' · ')[0].replace(/^[A-C]\d-M
 async function levelUnitParts(L,unitT,birim){
   if(!MOD_INDEX){ const r=await fetch('./data/sentences/index.json?v=1'); if(!r.ok) throw {code:'http',message:'Modül listesi yüklenemedi'}; MOD_INDEX=(await r.json()).modules||[]; }
   return MOD_INDEX.filter(m=>birim ? birimAdiK(m.mod)===birim : (m.lvl===L&&unitNameOf(m.mod)===unitT)).map(m=>({f:m.f,n:+m.n||0,label:(String(m.mod).split(' · ')[1]||'Parça').replace(/^P(\d+)$/,'Parça $1')}));
+}
+/* ortak dersin cümleleri (kimlik sırasıyla): birimin parça dosyalarından */
+async function dersCumleleri(birim,ids){
+  if(!MOD_INDEX){ const r=await fetch('./data/sentences/index.json?v=1'); if(r.ok) MOD_INDEX=(await r.json()).modules||[]; }
+  const want=new Set(ids), by={};
+  const parts=(MOD_INDEX||[]).filter(m=>birimAdiK(m.mod)===birim&&(m.ids||[]).some(id=>want.has(id)));
+  await Promise.all(parts.map(async m=>{ try{ const r=await fetch('./data/sentences/mod/'+m.f+'.json'); if(!r.ok) return; const d=await r.json(); (Array.isArray(d)?d:(d.rows||d.sentences||[])).forEach(x=>{ if(x&&want.has(x.id)&&x.en&&x.tr) by[x.id]=x; }); }catch(e){} }));
+  return ids.filter(id=>by[id]).map(id=>{ const s=toSent(by[id]); s.en=String(s.en).replace(/\s*\([^)]*\)/g,'').replace(/\s+([.,!?])/g,'$1').replace(/\s{2,}/g,' ').trim(); return s; });
 }
 async function levelPartSentences(f){ const r=await fetch('./data/sentences/mod/'+f+'.json'); if(!r.ok) throw {code:'http',message:'Modül dosyası yüklenemedi'}; const d=await r.json(); return (Array.isArray(d)?d:(d.rows||d.sentences||[])).filter(x=>x&&x.en&&x.tr).map(toSent); }
 /* Sözlük (data/dictionary.json) — modül kelimelerinin anlamı için, yapay zekâsız */
@@ -1772,14 +1793,17 @@ async function startModuleTalk(name){
 
 /* ================= Kurs alıştırmaları ================= */
 async function openExercise(c,u,ex){
-  const key=exKeyU(c,u,ex); const ORT_TUR={word:'kelime',sentence:'kalip',roleplay:'sohbet',dialogue:'sohbet'}[ex];
+  const key=exKeyU(c,u,ex), dm=/^d(\d+)$/.exec(ex); const ORT_TUR=dm?'kalip':{word:'kelime',sentence:'kalip',roleplay:'sohbet',dialogue:'sohbet'}[ex];
   const done=()=>{ if(!S.done[key]) addXP(30); S.done[key]=today(); save();
-    /* ortak ilerleme defteri: Dil Harita ve Dil Yolu da görsün */
-    try{ if(window.DHIlerleme&&ORT_TUR){ if(u.birim) DHIlerleme.isle(u.birim,ORT_TUR,{kaynak:'konuskan'}); else if(u.modId) DHIlerleme.isle(null,ORT_TUR,{kaynak:'konuskan',modul:u.modId}); ortakYukle(true); } }catch(e){} };
+    /* ortak ilerleme defteri: Dil Harita ve Dil Yolu da görsün (ortak ders → o ders üç uygulamada tamamlandı) */
+    try{ if(window.DHIlerleme&&ORT_TUR){ if(dm&&u.birim&&DHIlerleme.dersBitti) DHIlerleme.dersBitti(u.birim,+dm[1],{kaynak:'konuskan'}); else if(u.birim) DHIlerleme.isle(u.birim,ORT_TUR,{kaynak:'konuskan'}); else if(u.modId) DHIlerleme.isle(null,ORT_TUR,{kaynak:'konuskan',modul:u.modId}); ortakYukle(true); } }catch(e){} };
   try{ if(window.DHIlerleme){ if(u.birim) DHIlerleme.aktifYap(u.birim,{tur:ORT_TUR,kaynak:'konuskan'}); else if(u.modId) DHIlerleme.aktifYap('',{modul:u.modId,tur:ORT_TUR,kaynak:'konuskan'}); } }catch(e){}
   if(c.level){
     const unit=u.birim ? (u.data||{t:u.t,s:[],sc:[],birim:u.birim}) : DATA.course[c.level][u.i];
     if(u.birim&&!unit.birim) unit.birim=u.birim;
+    if(dm&&u.plan){ const ids=u.plan[+dm[1]-1]||[]; const b=openPanel('Cümle dersi '+dm[1]+' · '+u.t); b.innerHTML=`<div class="inner"><p class="muted">Dersin cümleleri yükleniyor…</p><span class="typing"><i></i><i></i><i></i></span></div>`;
+      try{ const ss=await dersCumleleri(u.birim,ids); if(!ss.length) throw {code:'http',message:'Cümleler yüklenemedi'}; return runSentences(ss,u.t+' · Ders '+dm[1],done); }
+      catch(e){ b.innerHTML=`<div class="inner"><div class="notice">${esc(aiErr(e))}</div></div>`; return; } }
     if(ex==='sentence') return levelSentencePicker(c.level,unit,done);
     if(ex==='word'){ const all=DATA.words[c.level]; const start=(u.i*12)%all.length; const ws=all.slice(start,start+12).map(w=>({w:w[0],o:w[1],tr:w[2]})); return runWords(ws,`${c.level} · ${unit.t}`,c.level,done); }
     if(ex==='roleplay'){ const sc=unit.sc[0]||unit.t; return startChat({kind:'roleplay',title:'Ünite '+(u.i+1)+' · '+unit.t,src:c.t+' kursu · Ünite '+(u.i+1)+' · '+unit.t,name:'Deniz',color:'#c4733a',persona:`Deniz, an English teacher who sets up a short real-life roleplay ("${sc}") and plays the other person in it`,scene:sc,tasks:['Use the grammar of this unit ('+unit.t+') at least twice','Ask a question','Give a longer answer (2+ sentences)'],material:unit.s.slice(0,6).map((s,i)=>`${i+1}) "${s.en}" pattern: ${s.g}`).join('\n'),onDone:done,doneKey:key}); }
@@ -1820,7 +1844,8 @@ async function openExercise(c,u,ex){
 /* ================= Başlat ================= */
 const modHazir=(window.DHModul&&DHModul.hazir?Promise.race([Promise.resolve(DHModul.hazir()).catch(()=>{}),new Promise(r=>setTimeout(r,4000))]):Promise.resolve()).then(loadUserModules);
 const dizinHazir=fetch('./data/sentences/index.json?v=1').then(r=>r.ok?r.json():null).then(j=>{ if(j&&j.modules) MOD_INDEX=j.modules; }).catch(()=>{});
-Promise.all([fetch('./konuskan/data.json?v=1').then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(d=>{ DATA=d; }).catch(()=>{ toast('Kurs verisi yüklenemedi; internet bağlantını kontrol et.'); }), modHazir, dizinHazir])
+const planHazir=(window.DHIlerleme&&DHIlerleme.dersPlani?Promise.race([DHIlerleme.dersPlani().catch(()=>null),new Promise(r=>setTimeout(()=>r(null),6000))]):Promise.resolve(null)).then(p=>{ KK_PLAN=p; });
+Promise.all([fetch('./konuskan/data.json?v=1').then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(d=>{ DATA=d; }).catch(()=>{ toast('Kurs verisi yüklenemedi; internet bağlantını kontrol et.'); }), modHazir, dizinHazir, planHazir])
   .then(()=>{ try{ kursKur(); kursGoc(); }catch(e){}
     if(String(S.course).startsWith('M:')&&!MOD_SERIES.some(s=>'M:'+s.key===S.course)) S.course='L:'+S.level;
     /* Üç uygulama geçişi: konuskan.html?birim=<Dil Harita birimi>[&ex=word|sentence|roleplay] ya da ?modul=<Modüllerim id> */
@@ -1833,7 +1858,9 @@ Promise.all([fetch('./konuskan/data.json?v=1').then(r=>{ if(!r.ok) throw 0; retu
     render();
     ortakYukle().then(o=>{ if(o) render(); });
     window.addEventListener('dh-ilerleme',()=>{ clearTimeout(window.__kkOrt); window.__kkOrt=setTimeout(()=>ortakYukle(true).then(o=>{ if(o&&$('#panel').hidden&&!document.querySelector('.vd-kok,.vd-acik')) render(); }),500); });
-    if(hb&&hx&&KURS){ const c=courseById(S.course), u=c.units.find(x=>x.birim===hb); if(u&&u.ex.includes(hx)) setTimeout(()=>openExercise(c,u,hx),300); }
+    if(hb&&hx&&KURS){ const c=courseById(S.course), u=c.units.find(x=>x.birim===hb);
+      if(u&&hx==='sentence'&&!u.ex.includes('sentence')) hx=u.ex.find(x=>/^d\d+$/.test(x)&&!exBitti(c,u,x))||u.ex.find(x=>/^d\d+$/.test(x))||hx;
+      if(u&&u.ex.includes(hx)) setTimeout(()=>openExercise(c,u,hx),300); }
     /* Uygulama güncellemesi (service worker) ilk açılışta sayfayı yeniden
        yükleyebiliyor: modül adı, ekran gerçekten açılana kadar oturum
        hafızasında tutulur, yoksa yeniden yüklemede kayboluyordu. */
