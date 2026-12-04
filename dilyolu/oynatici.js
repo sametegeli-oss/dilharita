@@ -499,7 +499,7 @@
         if (!r || !el.isConnected) { el.classList.add("yok"); return; }
         var im = new Image(); im.alt = ""; im.decoding = "async";
         im.onload = function () { el.classList.add("hazir"); };
-        im.onerror = function () { el.classList.add("yok"); };
+        im.onerror = function () { el.classList.add("yok"); DY.resimBozuk(s); };
         im.src = r.src; el.appendChild(im);
         if (r.kaynak && !el.classList.contains("kucuk")) { var c = document.createElement("small"); c.className = "oy-resim-kaynak"; c.textContent = r.kaynak; el.appendChild(c); }
       });

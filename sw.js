@@ -13,7 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v685";  /* Dil Yolu: ortak alt menü (dh-app-shell) gizlendi */
+var SW_VERSION = "dh-sw-v686";  /* Dil Yolu resimleri cümle çalışmasındaki gibi: Openverse→Commons→Wikipedia, ortak img: önbelleği */
+/* onceki v685: Dil Yolu: ortak alt menü (dh-app-shell) gizlendi */
 /* onceki v684: 🧭 Dil Yolu: bölüm bölüm kısa dersler (Busuu düzeni), dil bilgisi haritası, cümle bilgisi, sohbet, yazma, kontrol noktası */
 /* onceki v683: hakem kararı ilk kelimeden; karar/açıklama ve iki kontrol çelişince Bildim'e hazır denmez */
 /* onceki v682: tekrar geliştirme */

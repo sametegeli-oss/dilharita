@@ -27,8 +27,8 @@ chat-style.css 19(6) / 20(1)
 cloud-sync.js 57
 dilyolu/dilyolu.css 2
 dilyolu/ekranlar.js 1
-dilyolu/oynatici.js 1
-dilyolu/veri.js 1
+dilyolu/oynatici.js 2
+dilyolu/veri.js 2
 coach-bubble.js t46
 dh-amac.js 2
 dh-app-shell.js 3
@@ -140,6 +140,15 @@ youtube-swipe-navigation.js 1
 ```
 
 ## Sürüm notları (en yeni üstte)
+
+### v686 · 4 Aralık 2026 · Dil Yolu: resimler cümle çalışmasındaki yapıyla
+Kullanıcı: "resimler gelmiyor; cümle çalışmada takılmadan geliyor". Ölçüm (kullanıcının Chrome'u, `dh-client-errors-v1`):
+dilyolu'da 4 kez yakalanmamış söz hatası "bas" → ux-boost "Bir sorun oluştu" uyarısı. Sebep: NVIDIA anahtarı + Worker kayıtlı olduğu için
+`resim()` zincirin başındaki `Promise.reject(new Error("bas"))`'ı yakalanmadan bırakıyordu; ayrıca resimler tek sırada NVIDIA → Pollinations
+(30 sn'ye kadar) → Openverse bekliyordu. Yeni yapı `image-addon.js` ile aynı: imgQuery ile Openverse → Commons → Wikipedia, sonuç ortak
+önbellekte (`sentence-mode`/kv `img:`+normEn, yoksa "NONE"; buluta gitmez) — cümle çalışmasında bulunan resimler Dil Yolu'nda anında gelir.
+Aramalar paralel; yapay zekâ (NVIDIA) yalnız hiç sonuç yoksa ayrı sırada. Bozuk adres → NONE. veri.js v2, oynatici.js v2.
+Test: sahte Openverse ile ilk resim 30 ms, yakalanmamış söz hatası yok; sonuçsuz + NVIDIA başarısız: hata yok, resimsiz kart.
 
 ### v685 · 4 Aralık 2026 · Dil Yolu: ortak alt menü gizlendi
 Canlı sitede `dh-app-shell` (ux-boost üzerinden) kendi alt menüsünü Dil Yolu'nun alt menüsünün üstüne koyuyordu; yerel testte auth-guard

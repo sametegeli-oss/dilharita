@@ -310,19 +310,26 @@
   DY.seri = seri;
 
   /* ---------------- resimler ----------------
-     Sıra: cihazdaki kayıt → NVIDIA FLUX (Worker + anahtar) → Pollinations (ücretsiz)
-           → Openverse (açık lisanslı arama) → resimsiz kart. Buluta yazılmaz. */
-  var IMG_DB = "dh-dilyolu";
-  function imgDb() {
-    return new Promise(function (res) {
-      try { var r = indexedDB.open(IMG_DB, 1); r.onupgradeneeded = function () { r.result.createObjectStore("img"); }; r.onsuccess = function () { res(r.result); }; r.onerror = function () { res(null); }; } catch (e) { res(null); }
-    });
+     Cümle çalışmasıyla (image-addon.js) AYNI yapı: imgQuery ile açık lisanslı arama
+     Openverse → Wikimedia Commons → Wikipedia; sonuç aynı önbellekte
+     (IndexedDB sentence-mode/kv, "img:"+normEn(en); bulunamazsa "NONE"). Böylece cümle
+     çalışmasında bulunmuş resimler Dil Yolu'nda anında gelir. Aramalar birbirini beklemez.
+     Hiçbir kaynakta yoksa ve NVIDIA bağlantısı kuruluysa arka planda yapay zekâ resmi denenir
+     (ayrı sırada; dersin akışını ve öteki resimleri bekletmez). img:* buluta gitmez. */
+  function normEn(x) { return (x || "").toLowerCase().replace(/\s+/g, " ").replace(/[^a-z0-9' ]/g, "").trim(); }
+  function getJ(u) { return fetch(u, { headers: { Accept: "application/json" } }).then(function (r) { if (!r.ok) throw new Error("http" + r.status); return r.json(); }); }
+  function openverse(q) { return getJ("https://api.openverse.org/v1/images/?q=" + encodeURIComponent(q) + "&page_size=1&mature=false").then(function (j) { var f = (j.results || [])[0]; return f ? (f.thumbnail || f.url) : null; }).catch(function () { return null; }); }
+  function commons(q) { return getJ("https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=" + encodeURIComponent("filetype:bitmap " + q) + "&gsrlimit=1&prop=imageinfo&iiprop=url&iiurlwidth=600").then(function (j) { var p = (j.query && j.query.pages) || {}; for (var k in p) { var ii = p[k].imageinfo && p[k].imageinfo[0]; if (ii && ii.thumburl) return ii.thumburl; } return null; }).catch(function () { return null; }); }
+  function wikipedia(q) {
+    return getJ("https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&list=search&srsearch=" + encodeURIComponent(q) + "&srlimit=1").then(function (sj) {
+      var hit = (sj.query && sj.query.search || [])[0]; if (!hit) return null;
+      return getJ("https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages&piprop=thumbnail&pithumbsize=600&pageids=" + hit.pageid).then(function (rj) { var p = (rj.query && rj.query.pages) || {}; for (var k in p) if (p[k].thumbnail) return p[k].thumbnail.source; return null; });
+    }).catch(function () { return null; });
   }
-  function imgOku(k) { return imgDb().then(function (db) { return new Promise(function (res) { if (!db) return res(null); try { var q = db.transaction("img", "readonly").objectStore("img").get(k); q.onsuccess = function () { res(q.result || null); }; q.onerror = function () { res(null); }; } catch (e) { res(null); } }); }); }
-  function imgYaz(k, v) { return imgDb().then(function (db) { if (!db) return; try { db.transaction("img", "readwrite").objectStore("img").put(v, k); } catch (e) {} }); }
+  function ara(q) { return openverse(q).then(function (u) { return u || commons(q); }).then(function (u) { return u || wikipedia(q); }); }
   function kucult(src, boy) {
     return new Promise(function (res) {
-      var im = new Image(); im.crossOrigin = "anonymous";
+      var im = new Image();
       im.onload = function () { try { var o = Math.min(1, (boy || 512) / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * o); c.height = Math.round(im.height * o); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL("image/jpeg", 0.8)); } catch (e) { res(src); } };
       im.onerror = function () { res(null); }; im.src = src;
     });
@@ -331,53 +338,47 @@
     var q = String(s.imgQuery || "").replace(/\bx\b/g, "").trim();
     return 'A clear, realistic, family-friendly photo that shows the meaning of this English sentence: "' + String(s.en).replace(/"/g, "") + '"' + (q ? ". Key ideas: " + q : "") + ". One coherent everyday scene, natural light. No text, no letters, no captions, no logos, no watermark.";
   }
-  function proxy() { try { return global.DHProviders && global.DHProviders.imageProxy ? global.DHProviders.imageProxy() : String(localStorage.getItem("dh-nvidia-image-proxy") || "").replace(/\/+$/, ""); } catch (e) { return ""; } }
-  function nvidiaAnahtarVar() { try { var a = JSON.parse(localStorage.getItem("nvidiaApiKeys") || "[]"); return Array.isArray(a) ? a.filter(Boolean).length > 0 : !!a; } catch (e) { return !!localStorage.getItem("nvidiaApiKeys"); } }
-  function pollinations(s) {
-    var p = proxy(), seed = (ozet(s.id) % 2147483000) + 1;
-    if (p) {
-      return fetch(p + "/pollinations", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt: istem(s), seed: seed }) })
-        .then(function (r) { if (!r.ok) throw new Error("p" + r.status); return r.blob(); })
-        .then(function (b) { return new Promise(function (res) { var fr = new FileReader(); fr.onload = function () { res(fr.result); }; fr.readAsDataURL(b); }); })
-        .then(function (u) { return kucult(u, 512); })
-        .then(function (u) { if (!u) throw new Error("bos"); return { src: u, kaynak: "Yapay zekâ · Pollinations" }; });
-    }
-    var url = "https://gen.pollinations.ai/image/" + encodeURIComponent(istem(s)) + "?model=flux&width=512&height=512&seed=" + seed + "&nologo=true&private=true";
-    return new Promise(function (res, rej) { var im = new Image(); im.onload = function () { res({ src: url, kaynak: "Yapay zekâ · Pollinations" }); }; im.onerror = function () { rej(new Error("pol")); }; im.src = url; setTimeout(function () { rej(new Error("zaman")); }, 30000); });
+  function nvidiaHazir() {
+    try {
+      if (!global.DHProviders || !global.DHProviders.generateImage) return false;
+      var p = global.DHProviders.imageProxy ? global.DHProviders.imageProxy() : localStorage.getItem("dh-nvidia-image-proxy");
+      var k = localStorage.getItem("nvidiaApiKeys") || "";
+      return !!(p && k && k.length > 5);
+    } catch (e) { return false; }
   }
-  function openverse(s) {
-    var q = String(s.imgQuery || "").split(",")[0].trim() || String(s.en).split(" ").slice(0, 3).join(" ");
-    return fetch("https://api.openverse.org/v1/images/?page_size=1&mature=false&q=" + encodeURIComponent(q))
-      .then(function (r) { return r.json(); })
-      .then(function (j) { var x = j && j.results && j.results[0]; if (!x) throw new Error("yok"); return { src: x.thumbnail || x.url, kaynak: (x.creator ? x.creator + " · " : "") + (x.license ? "CC " + String(x.license).toUpperCase() : "Openverse") }; });
+  var _yzSira = Promise.resolve(), _resimBellek = {};
+  function yzUret(s, anahtar) {
+    var is = _yzSira.then(function () {
+      return global.DHProviders.generateImage({ prompt: istem(s), seed: (ozet(s.id || s.en) % 2147483000) + 1 })
+        .then(function (r) { return kucult(r.dataUrl, 512); })
+        .then(function (u) { if (!u) throw new Error("bos"); return kvYaz(anahtar, u).then(function () { return { src: u, kaynak: "Yapay zekâ · NVIDIA FLUX" }; }); });
+    }).catch(function () { return null; });
+    _yzSira = is.then(function () {}, function () {});
+    return is;
   }
-  var _resimSira = Promise.resolve(), _resimBellek = {};
   function resim(s) {
-    if (!s || !s.id) return Promise.resolve(null);
+    if (!s || !s.en) return Promise.resolve(null);
     var ay = durum().ayar; if (!ay.resim) return Promise.resolve(null);
-    if (_resimBellek[s.id]) return _resimBellek[s.id];
-    var p = imgOku(s.id).then(function (k) {
-      if (k && k.src) return k;
-      /* üretim sırayla yapılır: aynı anda çok istek kotayı ve ağı yorar */
-      var is = _resimSira.then(function () {
-        var zincir = Promise.reject(new Error("bas"));
-        if (ay.yzResim && global.DHProviders && global.DHProviders.generateImage && nvidiaAnahtarVar() && proxy()) {
-          zincir = global.DHProviders.generateImage({ prompt: istem(s), seed: (ozet(s.id) % 2147483000) + 1 })
-            .then(function (r) { return kucult(r.dataUrl, 512); })
-            .then(function (u) { if (!u) throw new Error("bos"); return { src: u, kaynak: "Yapay zekâ · NVIDIA FLUX" }; });
-        }
-        if (ay.yzResim) zincir = zincir.catch(function () { return pollinations(s); });
-        zincir = zincir.catch(function () { return openverse(s); });
-        return zincir.then(function (x) { x.t = Date.now(); imgYaz(s.id, x); return x; }).catch(function () { return null; });
+    var anahtar = "img:" + normEn(s.en); if (anahtar === "img:") return Promise.resolve(null);
+    if (_resimBellek[anahtar]) return _resimBellek[anahtar];
+    var p = kvOku(anahtar).then(function (u) {
+      if (u && u !== "NONE") return { src: u, kaynak: /^data:/.test(u) ? "Yapay zekâ" : "" };
+      var sorgu = String(s.imgQuery || "").trim() || s.en;
+      var aranmis = u === "NONE";
+      return (aranmis ? Promise.resolve(null) : ara(sorgu)).then(function (url) {
+        if (url) return kvYaz(anahtar, url).then(function () { return { src: url, kaynak: "" }; });
+        if (!aranmis) kvYaz(anahtar, "NONE");
+        if (ay.yzResim && nvidiaHazir()) return yzUret(s, anahtar);
+        return null;
       });
-      _resimSira = is.catch(function () {});
-      return is;
-    });
-    _resimBellek[s.id] = p;
-    p.then(function (x) { if (!x) delete _resimBellek[s.id]; });
+    }).catch(function () { return null; });
+    _resimBellek[anahtar] = p;
+    p.then(function (x) { if (!x) delete _resimBellek[anahtar]; });
     return p;
   }
-  DY.resim = resim;
+  /* resim yüklenemezse (bozuk adres): önbellekten düş, bir dahakine yeniden aranır */
+  function resimBozuk(s) { if (!s || !s.en) return; var k = "img:" + normEn(s.en); delete _resimBellek[k]; kvYaz(k, "NONE"); }
+  DY.resim = resim; DY.resimBozuk = resimBozuk;
 
   /* ---------------- ses ---------------- */
   var _ses = null;
