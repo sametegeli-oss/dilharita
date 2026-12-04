@@ -105,6 +105,7 @@ Sesli mesaj henüz yok.
    Ölü dosyalar kaldırıldı.
 
 ## Diğer açık konular
+- **4 Aralık gece — Modül içerik denetimi (rapor, değişiklik yok):** https://claude.ai/artifact/JJRt7UyBa3tW7Ri5d7DuDE . 9138 cümle; 519 cümlelik örneklemde %6 açık hata (kısa şablon modüllerde %9,5). 77 cümle tek tek düzeltmeyle listelendi; yapısal sorunlar: yanlış birim adlı küçük parçalar (B2-M12 22 parçaya bölünmüş), çakışan modül numaraları, 674 yinelenen cümle, 273 iş/kişisel cümle (depo herkese açık). Düzeltme için kullanıcı onayı bekleniyor; denetim betikleri qtest/denetim/.
 - **4 Aralık akşam — Kelime penceresi yeni tasarım (v697):** sekmeli kart, açık/koyu, AI kendiliğinden çağrılmaz. Telefonda geri bildirim bekleniyor
   (yazılar büyük mü, sekmeler anlaşılır mı). Beğenmezse `dh-kelime-pencere`=`eski`.
 - **4 Aralık akşam — Yeni görünüm denemesi (v693, `yeni.html`):** kullanıcı "mevcudu bozmadan yeni sayfada yap, beğenirsek devam"
