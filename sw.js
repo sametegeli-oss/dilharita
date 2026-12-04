@@ -13,7 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v692";  /* Ortak 10 cümlelik dersler (data/sentences/dersler.json): Dil Yolu kalıp dersleri ve Konuşkan cümle dersleri aynı; bir yerde biten ders/sohbet/konuşma/kontrol öbür uygulamada da tamamlandı */
+var SW_VERSION = "dh-sw-v693";  /* Yeni görünüm (deneme): yeni.html — Bugün · Öğren · Konuş · Tekrar · Diğer; eski görünüm aynen duruyor */
+/* onceki v692: Ortak 10 cümlelik dersler ve uygulamalar arası tamamlama */
 /* onceki v691: Her ekranda üç uygulama düğmesi (dh-gecis.js) */
 /* onceki v690: Dil Yolu Modüllerim / Videolarım */
 /* onceki v689: Konuşkan seviye kursları ortak müfredattan, ?birim= adresi, ortak ilerleme */
@@ -63,6 +64,9 @@ var SHELL = [
   "./dilyolu/dilyolu.css",
   "./dh-ilerleme.js",
   "./dh-gecis.js",
+  "./yeni.html",
+  "./yeni/yeni.js",
+  "./yeni/yeni.css",
   "./dilyolu/veri.js",
   "./dilyolu/oynatici.js",
   "./dilyolu/ekranlar.js",

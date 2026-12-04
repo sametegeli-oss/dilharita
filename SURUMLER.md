@@ -19,7 +19,7 @@ ai-teacher-prompt-tts.js 3
 assets/app.js tm3
 atlas-effects.js 2
 atlas-theme.css 1
-auth-guard.js 25
+auth-guard.js 26
 avatar-blink-sync.js 1(9) / 2(1)
 bulk-ai-v33.js 3
 chat-core.js t195
@@ -40,7 +40,7 @@ dh-deniz-telegram.js 3
 dh-ders-defteri.js 4
 dh-ders-oturum.js 2
 dh-fsrs.js 1
-dh-gecis.js 1  (yalnız auth-guard ekler)
+dh-gecis.js 2  (yalnız auth-guard ekler)
 dh-gun-sonu.js 2
 dh-insights.js 4
 dh-ilerleme.js 4  (dilyolu, konuskan; diğer sayfalara auth-guard ekler)
@@ -142,6 +142,20 @@ youtube-swipe-navigation.js 1
 ```
 
 ## Sürüm notları (en yeni üstte)
+
+### v693 · 4 Aralık 2026 · Yeni görünüm (deneme): yeni.html
+- Kullanıcı isteği: önerilen tek uygulama yapısı, mevcudu bozmadan ayrı sayfada denensin. Ekran envanteri (65 ekran, öneri +
+  kullanım) claude.ai'de Sheets: https://claude.ai/artifact/L8y3zKRr72nsVJMU1SXXGg (Karar sütunu boş → öneriler uygulandı).
+- `yeni.html` + `yeni/yeni.js` + `yeni/yeni.css`: sekmeler Bugün (kaldığın yer kartı, Deniz'in planı `DHKocDeniz.gunluk`,
+  bugün dk / bekleyen tekrar / seviye %), Öğren (Dil Yolu devam + cümle listesi, kelimeler, yazarak üret, öbek fiiller),
+  Konuş (Konuşkan + Dil Yolu konuşma pratiği, cümle öğretmeni, telaffuz, sesli çalış, fotoğraflı sohbetler, ders defteri),
+  Tekrar (bekleyen sayısıyla tekrar, hata defteri, Dil Yolu dilbilgisi haritası ve cümle bilgisi), Diğer (kalanlar + eski menü +
+  "Eski görünüme dön"). Var olan ekranlar açılır, kopyalanmaz; yeni.html hiçbir kayıt yazmaz (Deniz planı önbelleği dışında).
+- `dh-gecis.js` v2: sessionStorage `dh-yeni-gorunum`=1 (yeni.html koyar; index.html ya da menu.html açılınca silinir) iken üç
+  uygulama çubuğu yerine 5 sekme; ekran→sekme eşlemesi `sekmeOf`. Yeni görünümde Dil Yolu'nun kendi gezinmesi gizli, index/menu
+  bağlantıları yeni.html'e döner (`data-eski` taşıyan hariç). Sabit "Menü" düğmesine çarpışma denetimi 8 sn'ye kadar tekrarlanır.
+- `index.html`: Dil Yolu kartının üstüne "Yeni görünümü dene" kartı (tek değişiklik).
+- Test: `qtest/test/yeni.mjs`, `yeni-kk.mjs`. Yedek: dal `claude/yedek-yenigorunum-2026-12-04`.
 
 ### v692 · 4 Aralık 2026 · Ortak 10 cümlelik dersler + uygulamalar arası tamamlama
 - Kullanıcı kararı: bir uygulamada biten ders öbürlerinde de "tamamlandı" olmalı; dersler her yerde 10 cümle.

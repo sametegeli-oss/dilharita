@@ -105,6 +105,10 @@ Sesli mesaj henüz yok.
    Ölü dosyalar kaldırıldı.
 
 ## Diğer açık konular
+- **4 Aralık akşam — Yeni görünüm denemesi (v693, `yeni.html`):** kullanıcı "mevcudu bozmadan yeni sayfada yap, beğenirsek devam"
+  dedi. Beğenirse sıradaki adımlar: (1) ana sayfa açılışı yeni görünüm olsun (eski ana sayfa "Eski görünüm"de kalsın),
+  (2) envanterdeki "şuna kat" önerileri (7 ilerleme ekranı → tek, fotoğraflı sohbet alt sayfaları menüden, ders.html/modul-testi →
+  Dil Yolu), (3) "menüden kaldır" önerileri. Hiçbir ekran silinmeyecek. Envanter: https://claude.ai/artifact/L8y3zKRr72nsVJMU1SXXGg
 - **3 Aralık'tan kalan, kullanıcıdan cevap/geri bildirim bekleyenler:**
   - sesdalga: v681 (kayma + sessizlik atma) gerçek cihazda denenmedi; "kelime yanlış çalıyor" yeniden gelirse cümleyi ve duyulanı iste.
   - sesdalga: Piper öğretmen sesi yalnız Konuşkan'da İngilizce model indirildiyse devreye giriyor; kullanıcı hiç denemedi.

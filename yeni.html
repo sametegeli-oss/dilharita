@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<link rel="manifest" href="./manifest.webmanifest">
+<!-- YENİ GÖRÜNÜM (deneme, 4 Aralık): tek uygulama — Bugün · Öğren · Konuş · Tekrar · Diğer.
+     Var olan ekranlar kopyalanmaz; buradan açılır. Bu sekmeden açılan ekranların üstünde aynı
+     sekmeler görünür (dh-gecis.js, sessionStorage "dh-yeni-gorunum"). Eski ana sayfa ya da menü
+     açılınca işaret silinir ve her şey eskisi gibi olur. -->
+<script>try{ sessionStorage.setItem("dh-yeni-gorunum","1"); }catch(e){}</script>
+<script src="./auth-guard.js?v=26"></script>
+<script src="./idb-uyum.js?v=1"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F7A5A">
+<title>Dil Harita · Yeni görünüm</title>
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./dh-tokens.css">
+<link rel="stylesheet" href="./yeni/yeni.css?v=1">
+<script src="./storage-bridge.js?v=4"></script>
+<script src="./ai-providers.js?v=t41"></script>
+<script src="./cloud-sync.js?v=58"></script>
+</head>
+<body>
+<main class="yn" id="yn" aria-live="polite">
+  <p class="yn-bekle">Yükleniyor…</p>
+</main>
+<script src="./sentences-loader.js?v=20"></script>
+<script src="./profile.js?v=2"></script>
+<script src="./modul-turkce.js?v=3"></script>
+<script src="./dh-fsrs.js?v=1"></script>
+<script src="./learning-error-system.js?v=12"></script>
+<script src="./dh-olay.js?v=5"></script>
+<script src="./dh-ilerleme.js?v=4"></script>
+<script src="./yeni/yeni.js?v=1"></script>
+</body>
+</html>

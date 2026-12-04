@@ -28,6 +28,29 @@
   if (/^(login|basla|pwa-reset|pwa-hard-reset|google-donus|veri-gizlilik)\.html$/.test(sayfa)) return;
   var BU = sayfa === "dilyolu.html" ? "dilyolu" : sayfa === "konuskan.html" ? "konuskan" : "dilharita";
 
+  /* YENİ GÖRÜNÜM (deneme, yeni.html): o sekmeden açılan ekranlarda üç uygulama yerine
+     Bugün · Öğren · Konuş · Tekrar · Diğer sekmeleri. Eski ana sayfa ya da menü açılınca işaret silinir. */
+  var YENI = false;
+  try {
+    if (sayfa === "index.html" || sayfa === "menu.html") sessionStorage.removeItem("dh-yeni-gorunum");
+    YENI = sayfa === "yeni.html" || sessionStorage.getItem("dh-yeni-gorunum") === "1";
+  } catch (e) {}
+  var SEKMELER = [
+    { id: "bugun", ad: "Bugün", ikon: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' },
+    { id: "ogren", ad: "Öğren", ikon: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m15.5 8.5-2 5-5 2 2-5z" fill="currentColor"/></svg>' },
+    { id: "konus", ad: "Konuş", ikon: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M5 6.5C5 5 6.2 4 7.6 4h8.8C17.8 4 19 5 19 6.5v6c0 1.5-1.2 2.5-2.6 2.5H12l-4.5 4v-4C6 15 5 14 5 12.5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>' },
+    { id: "tekrar", ad: "Tekrar", ikon: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M19 8a8 8 0 1 0 1 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20 3v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
+    { id: "diger", ad: "Diğer", ikon: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg>' }
+  ];
+  function sekmeOf() {
+    if (sayfa === "yeni.html") { var h = (location.hash || "#bugun").slice(1); return SEKMELER.some(function (x) { return x.id === h; }) ? h : "bugun"; }
+    if (/^(dilyolu|index-app|kelime-ogren|practice|phrasal-verbs|pv-practice|modul-testi|ders|ogren|ogrenme-yolu)\.html$/.test(sayfa)) return "ogren";
+    if (/^(konuskan|teacher|teacher1|sesdalga|sesli-calis|chat[a-z0-9]*|ders-defteri|nasil-derim)\.html$/.test(sayfa)) return "konus";
+    if (/^(tekrar|hata-defteri|akilli-tekrar)\.html$/.test(sayfa)) return "tekrar";
+    if (/^(ilerleme|koc-paneli|harita|rapor|aktivite|gunluk-takip|gemini-rapor-arsivi)\.html$/.test(sayfa)) return "bugun";
+    return "diger";
+  }
+
   var DH_TUR = {
     "index-app.html": "kalip", "practice.html": "kalip", "videopractice.html": "kalip", "ders.html": "kalip", "ogren.html": "kalip", "pv-practice.html": "kalip",
     "kelime-ogren.html": "kelime", "sesli-calis.html": "konusma", "sesdalga.html": "konusma", "chatmodul.html": "sohbet", "modul-testi.html": "kontrol",
@@ -103,17 +126,24 @@
     "html.oy-acik .dh-gecis,html.vd-acik .dh-gecis,html.dh-odak .dh-gecis,html.dh-gecis-gizli .dh-gecis{display:none" + I + "}" +
     /* Konuşkan: tam yükseklikli düzen çubuk kadar kısalır */
     "html.dh-gecis-kk body{display:flex;flex-direction:column}html.dh-gecis-kk .dh-gecis{flex:none;margin:0" + I + "}html.dh-gecis-kk body>.app{height:auto;flex:1 1 auto;min-height:0}" +
+    /* yeni görünümde Dil Yolu'nun kendi gezinmesi gizli (sekmeler onun yerini tutar; Dil Yolu'nun tekrar/konuş ekranları sekmelerde) */
+    "html.dh-gecis-yeni .dy-nav,html.dh-gecis-yeni .dy-alt-nav{display:none" + I + "}" +
+    "html.dh-gecis-yn .dh-gecis{position:sticky" + I + ";top:0;z-index:45;margin:0" + I + "}" +
     "html.dh-gecis-dy .dh-gecis{margin:0" + I + ";position:sticky" + I + ";top:0;z-index:45}html.dh-gecis-dy .dy-ust{top:var(--dh-gecis-h,44px)" + I + "}" +
     "@media print{.dh-gecis{display:none" + I + "}}";
 
   function kur() {
     if (document.querySelector(".dh-gecis") || !document.body) return;
     var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
-    var n = document.createElement("nav"); n.className = "dh-gecis"; n.setAttribute("aria-label", "Uygulama geçişi");
-    n.innerHTML = '<div class="dh-gecis-ic">' + UYG.map(function (u) {
+    var n = document.createElement("nav"); n.className = "dh-gecis" + (YENI ? " yeni" : ""); n.setAttribute("aria-label", YENI ? "Sekmeler" : "Uygulama geçişi");
+    if (YENI) n.innerHTML = '<div class="dh-gecis-ic">' + SEKMELER.map(function (x) {
+      return '<a href="./yeni.html#' + x.id + '" data-s="' + x.id + '"' + (x.id === sekmeOf() ? ' aria-current="page"' : "") + ">" + x.ikon + "<span>" + x.ad + "</span></a>";
+    }).join("") + "</div>";
+    else n.innerHTML = '<div class="dh-gecis-ic">' + UYG.map(function (u) {
       return '<a href="' + (u.id === "dilharita" ? "./index.html" : "./" + u.id + ".html") + '" data-u="' + u.id + '"' + (u.id === BU ? ' aria-current="page"' : "") + ">" + u.ikon + "<span>" + u.ad + "</span></a>";
     }).join("") + "</div>";
     n.addEventListener("click", function (ev) {
+      if (YENI) return;   /* sekmeler düz bağlantı */
       var a = ev.target.closest && ev.target.closest("a[data-u]"); if (!a) return;
       ev.preventDefault();
       var u = a.getAttribute("data-u");
@@ -125,6 +155,8 @@
     });
     if (BU === "konuskan") document.documentElement.classList.add("dh-gecis-kk");
     if (BU === "dilyolu") document.documentElement.classList.add("dh-gecis-dy");
+    if (sayfa === "yeni.html") document.documentElement.classList.add("dh-gecis-yn");
+    if (YENI) document.documentElement.classList.add("dh-gecis-yeni");
     document.body.insertBefore(n, document.body.firstChild);
     /* Üstte sabit duran düğmeler (ör. "Menü") çubuğun üstüne binmesin: çakışan kenara boşluk bırak */
     var yer = function () {
@@ -145,7 +177,7 @@
         n.style.setProperty("justify-content", sag && !sol && bos < sag * 2 + 16 ? "flex-start" : sol && !sag && bos < sol * 2 + 16 ? "flex-end" : "center", "important");
       } catch (e) {}
     };
-    setTimeout(yer, 600); setTimeout(yer, 2500); global.addEventListener("resize", function () { clearTimeout(yer._t); yer._t = setTimeout(yer, 200); });
+    [400, 1200, 2500, 4500, 8000].forEach(function (t) { setTimeout(yer, t); }); global.addEventListener("resize", function () { clearTimeout(yer._t); yer._t = setTimeout(yer, 200); });
     /* Konuşkan: alıştırma paneli açıkken (ders) gizle */
     if (BU === "konuskan") {
       var p = document.getElementById("panel");
@@ -155,6 +187,16 @@
       }
     }
   }
-  global.DHGecis = { hedef: hedef, buTur: buTur, kur: kur };
+  /* Yeni görünümde eski ana sayfaya/menüye giden bağlantılar (alt çubuk, "Dil Harita" düğmeleri) yeni görünümde kalır.
+     Bilerek eskiye dönen bağlantılar data-eski taşır. */
+  if (YENI) document.addEventListener("click", function (ev) {
+    var a = ev.target.closest && ev.target.closest("a[href]"); if (!a || a.hasAttribute("data-eski") || a.closest(".dh-gecis")) return;
+    var h = a.getAttribute("href") || "", m = /^(?:\.\/)?(index|menu)\.html(?:[?#].*)?$/.exec(h.replace(location.origin + location.pathname.replace(/[^/]*$/, ""), ""));
+    if (!m || /[?&]/.test(h)) return;
+    ev.preventDefault(); location.href = "./yeni.html#" + (m[1] === "menu" ? "diger" : "bugun");
+  }, true);
+  function isaretle() { var n = document.querySelector(".dh-gecis.yeni"); if (!n) return; var s = sekmeOf(); n.querySelectorAll("a[data-s]").forEach(function (a) { if (a.getAttribute("data-s") === s) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }); }
+  global.addEventListener("hashchange", isaretle);
+  global.DHGecis = { hedef: hedef, buTur: buTur, kur: kur, isaretle: isaretle, yeni: YENI };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", kur); else kur();
 })(window);

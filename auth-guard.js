@@ -42,7 +42,7 @@
   }
   /* ÜÇ UYGULAMA DÜĞMESİ: her ekranın üstünde Dil Harita · Dil Yolu · Konuşkan; karşılık ekrana geçer (dh-gecis.js). */
   if(!document.querySelector('script[src*="dh-gecis.js"]')){
-    var gc=document.createElement("script"); gc.src="./dh-gecis.js?v=1"; document.head.appendChild(gc);
+    var gc=document.createElement("script"); gc.src="./dh-gecis.js?v=2"; document.head.appendChild(gc);
   }
   /* ODAK MODU (tam ekran mantığı): açıksa çubuklar ilk çizimden itibaren gizli (titreme olmasın); ayrıntı dh-odak.js */
   try{
