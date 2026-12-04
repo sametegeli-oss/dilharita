@@ -13,7 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v697";  /* Kelime penceresi yeni tasarım: sekmeli kart (Anlam/Örnekler/Telaffuz/Benzer), açık-koyu tema, tekrarsız örnekler, sıklığa göre anlam, AI kendiliğinden çağrılmaz */
+var SW_VERSION = "dh-sw-v698";  /* Modül cümleleri elden geçti: 2.361 cümle düzeltildi, kişisel/iş içerik genel cümlelere çevrildi, yanlış adlı küçük parçalar doğru birime taşındı (ilerleme takma adla aktarılır) */
+/* onceki v697: Kelime penceresi yeni tasarım: sekmeli kart, açık-koyu tema, tekrarsız örnekler, AI kendiliğinden çağrılmaz */
 /* onceki v695: Kelime penceresi her ekranda, tek dokunuşla */
 /* onceki v694: Yeni görünüm: kaldığın yer bitmiş birimi atlar */
 /* onceki v693: Yeni görünüm (deneme): yeni.html */

@@ -133,6 +133,7 @@
     "Hedging Language": ["Yumuşatarak konuşma", "Kesin konuşmadan fikir bildirmek: “It seems that…”"],
     "Discourse Markers": ["Bağlayıcı sözcükler", "however, moreover gibi geçiş sözcükleri."],
     "Nominalisation": ["İsimleştirme", "Fiilden isim yaparak resmî anlatım."],
+    "Collocations": ["Kelime ikilileri (make / do / take)", "Birlikte kullanılan kelimeler: “make a decision”, “take a risk”."],
     "Advanced Collocations": ["Doğal kelime ikilileri", "Birlikte kullanılan kelimeler: “make a decision”."],
     "Idioms": ["Deyimler", "Sık kullanılan İngilizce deyimler."],
     "Advanced Phrasal Verbs": ["Öbek fiiller (ileri)", "“put up with” gibi fiil + edat kalıpları."],

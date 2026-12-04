@@ -19,7 +19,7 @@ ai-teacher-prompt-tts.js 3
 assets/app.js tm3
 atlas-effects.js 2
 atlas-theme.css 1
-auth-guard.js 28
+auth-guard.js 30
 avatar-blink-sync.js 1(9) / 2(1)
 bulk-ai-v33.js 3
 chat-core.js t195
@@ -43,7 +43,7 @@ dh-fsrs.js 1
 dh-gecis.js 2  (yalnız auth-guard ekler)
 dh-gun-sonu.js 2
 dh-insights.js 4
-dh-ilerleme.js 4  (dilyolu, konuskan; diğer sayfalara auth-guard ekler)
+dh-ilerleme.js 5  (dilyolu, konuskan; diğer sayfalara auth-guard ekler)
 dh-koc-beyin.js 9
 dh-koc-deniz.js 9
 dh-koc-kilavuz.js 3
@@ -51,12 +51,12 @@ dh-koc-modu.js 7
 dh-konusma.js 2(5) / 3(2) / 1(1)
 dh-modul-bitir.js 3
 dh-modul-enjekte.js 20
-dh-modul-tanim.js 3
+dh-modul-tanim.js 4
 dh-modul-vitrin.js 20
 dh-modul.js 10
 dh-olay.js 5
 dh-ortam-fon.js 6
-dh-ozel-ders.js 6
+dh-ozel-ders.js 7
 dh-pdf.js 1
 dh-plan-kopru.js 1
 dh-plan.js 3(8) / 2(1) / 1(1)
@@ -101,7 +101,7 @@ level-test.js 7
 mastery-engine.js 1
 mod-autopen.js 5
 mode-toggle.js 8
-modul-turkce.js 3
+modul-turkce.js 4
 module-list-actions.js 3
 module-score.js 1
 module-story.js 3
@@ -142,6 +142,34 @@ youtube-swipe-navigation.js 1
 ```
 
 ## Sürüm notları (en yeni üstte)
+
+### v698 · 4 Aralık 2026 gece · Modül cümleleri elden geçti (dh-ilerleme 5, auth-guard 30, dh-modul-tanim 4, modul-turkce 4, dh-ozel-ders 7)
+- Kullanıcı: "Bütün cümleleri tek tek hepsini düzelt". Seçimler: kişisel/iş içerik → aynı dilbilgisi yapısında genel cümle;
+  yapı → "düzelt ve birleştir".
+- 8.524 tekil (en, tr) çifti 39 parçada tek tek okundu; 2.129 karar, **2.361 kayıt** değişti (1.726 İngilizce, 2.187 Türkçe).
+  Kimlikler (srs:<id>) korunduğu için tekrar kayıtları kaybolmadı.
+- Düzeltilenler: dilbilgisi hataları (ör. "before he progress", "will have deployment", "Never I have known", "neither do I"
+  karışıklıkları), konu dışı cümleler (C1-M18 Inversion'daki cleft'ler devrik yapıya, B1-M17 should have'ler çıkarıma),
+  yarım/şablon cümleler (Count/Uncount, Much/Many, Cohesion, Participle, Ellipsis: "Many goals set." → "Many goals were set."),
+  X/Y/[Name]/... yer tutucuları, açıklama/özet kayıtları (C1 "Summary:" satırları, "not 'did a mistake'" notları) gerçek cümleye,
+  yanlış/eksik Türkçe çeviriler, "kar/şikayet/imkansız" → "kâr/şikâyet/imkânsız".
+- Kişisel/iş içerik (depo_konf_kalemler, SET_KODLAMA, Beyağaç, 2.5 mm demir/lazer, PWA, WHILE/CTE, kızım/TUS/asistanlık,
+  telaffuz puanlama algoritması, aşırı "dynamic") genel karşılıklarla değişti (müşteri tablosu, fabrika, metal levha, uygulama,
+  yavaş sorgu, kız kardeşim/genç doktor…). Yan alanlarda (commonMistake, collocations, aiExplain, imgQuery…) kalan izler nötrlendi.
+- Türkçe parantez notları ("(kesinlikle)", "(ihtimal)", "(mute'tasın)") silindi; İngilizcesinde de parantez olan cümlelerde korundu.
+- Okunuş: değişen ya da kesik (kelimelerin %70'inden azı) 3.104 kaydın `ipa`'sı eng_to_ipa ile, `trPron`'u verideki okunuş
+  sözlüğü (en az 2 kez geçen, %60+ aynı) + IPA→Türkçe harf dönüştürücüyle yeniden üretildi.
+- Yapı: yanlış adlı küçük parçalar doğru birime taşındı — B2-M12'nin 23 parçası → **B2-M12 Collocations** (4 parça, 91 cümle);
+  B1-M05 Second Conditional → B1-M06; B1-M15 Meetings → B2-M15-Meeting P4; B2-M02 Future Perfect → B2-M03;
+  B2-M05/B2-M08 Advanced Modals → B2-M09; B2-M05 Conditionals Advanced → B2-M06; B2-M05 Noun Clauses Advanced → B2-M07.
+  index.json 505 → 462 dosya, birim 117; dersler.json yeniden üretildi (874 ders); data/sentences.json da güncellendi.
+- **İlerleme aktarımı (dh-ilerleme.js TAKMA):** eski birim adındaki dh-ilerleme-v1 türleri, aktif birim, Dil Yolu ders/kontrol/yazma
+  kayıtları ve Konuşkan `B:<birim>|ex` kayıtları her açılışta yeni ada taşınır (bulut eskiyi geri getirirse yine taşınır).
+  Ders numaraları (d1…) taşınmaz; cümle bilgisi srs kayıtlarından gelir. `isle/dersBitti/aktifYap` eski adı da kabul eder.
+- Dokunulmayan: aynı numarayı taşıyan iki ayrı konu (B1-M08, B2-M04/05/08/10 çiftleri, B1-M13/14/18 Conditionals) — ilerleme
+  anahtarları değişmesin diye yeniden numaralanmadı.
+- Betikler (depo dışı): qtest/duzelt/ (liste.json, parca/, karar/*.jsonl, uygula.py, birlestir.py), test qtest/test/takma-ad.mjs.
+- Yedek: dal `claude/yedek-cumleler-2026-12-04`.
 
 ### v697 · 4 Aralık 2026 · Kelime penceresi yeni tasarım (word-popup tm6, auth-guard v29)
 - Kullanıcı "profesyonel tasarım" istedi; Design taslağı (https://claude.ai/artifact/5HA9nWghLtxEWZPSVsp2TB) onaylandı ("yap").

@@ -43,7 +43,7 @@
     "Advanced Conditionals":"koşul cümleleri (ileri)","Inversion":"devrik yapı","Cleft Sentences":"vurgulu cümle (It was … that)",
     "Advanced Passive":"edilgen yapı (ileri)","Advanced Reporting Verbs":"aktarma fiilleri (ileri)",
     "Hedging Language":"temkinli anlatım","Discourse Markers":"bağlayıcı ifadeler","Nominalisation":"isimleştirme",
-    "Advanced Collocations":"birlikte kullanılan sözcükler","Idioms":"deyimler","Advanced Phrasal Verbs":"öbek fiiller (ileri)",
+    "Collocations":"kelime ikilileri (make/do/take)","Advanced Collocations":"birlikte kullanılan sözcükler","Idioms":"deyimler","Advanced Phrasal Verbs":"öbek fiiller (ileri)",
     "Academic Writing":"akademik yazı","Critical Thinking":"eleştirel düşünme","Argumentation":"fikir savunma",
     "Debate Skills":"tartışma becerisi","Leadership":"liderlik","Strategy":"strateji","Innovation":"yenilik",
     "Cohesion":"metin bütünlüğü","Participle":"ortaç yapıları (-ing / -ed)","Cleft":"vurgulu cümle","Ellipsis":"eksiltme"

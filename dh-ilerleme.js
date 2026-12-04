@@ -65,7 +65,7 @@
     if (TURLER.indexOf(tur) < 0) return null;
     var d = oku(), hedef;
     if (opt.modul) { hedef = d.m[opt.modul] = d.m[opt.modul] || {}; }
-    else { birim = birimAdi(birim); if (!birim) return null; hedef = d.b[birim] = d.b[birim] || {}; }
+    else { birim = yeniAd(birim); if (!birim) return null; hedef = d.b[birim] = d.b[birim] || {}; }
     hedef[tur] = girdi(hedef[tur], opt.skor, opt.kaynak, opt);
     yaz(d);
     return hedef[tur];
@@ -75,7 +75,7 @@
     var d = oku(), deg = false;
     (liste || []).forEach(function (x) {
       if (!x || TURLER.indexOf(x.tur) < 0) return;
-      var h = x.modul ? (d.m[x.modul] = d.m[x.modul] || {}) : (x.birim ? (d.b[birimAdi(x.birim)] = d.b[birimAdi(x.birim)] || {}) : null);
+      var h = x.modul ? (d.m[x.modul] = d.m[x.modul] || {}) : (x.birim ? (d.b[yeniAd(x.birim)] = d.b[yeniAd(x.birim)] || {}) : null);
       if (!h) return;
       var e = h[x.tur];
       if (!e) { h[x.tur] = { t: +x.t || Date.now(), s: +x.s || 0, k: x.k || "", n: 1 }; deg = true; }
@@ -90,7 +90,7 @@
   function aktif() { return lsOku(K_AKTIF, null); }
   function aktifYap(birim, opt) {
     opt = opt || {};
-    var v = { b: birim ? birimAdi(birim) : "", m: opt.modul || "", tur: opt.tur || "", kaynak: opt.kaynak || "", t: Date.now() };
+    var v = { b: birim ? yeniAd(birim) : "", m: opt.modul || "", tur: opt.tur || "", kaynak: opt.kaynak || "", t: Date.now() };
     if (!v.b && !v.m) return;
     lsYaz(K_AKTIF, v);
   }
@@ -118,9 +118,66 @@
     });
     return deg;
   }
+  /* ---------- birim takma adları (4 Aralık: yanlış adlı küçük parçalar doğru birime taşındı) ----------
+     Eski addaki ilerleme yeni ada aktarılır. Birim düzeyindeki türler (gramer, konuşma, sohbet, yazma,
+     kontrol, kalıp) taşınır; ders numaraları (d1, d2…) yeni birimde başka cümlelere denk geldiği için
+     taşınmaz (cümle bilgisi zaten srs:<id> kayıtlarından gelir). Bulut eski adı geri getirirse yine taşınır. */
+  var TAKMA = {
+    "B1-M05 Second Conditional": "B1-M06 Second Conditional", "B1-M15 Meetings": "B2-M15-Meeting",
+    "B2-M02 Future Perfect": "B2-M03 Future Perfect", "B2-M05 Advanced Modals": "B2-M09 Advanced Modals",
+    "B2-M08 Advanced Modals": "B2-M09 Advanced Modals", "B2-M05 Conditionals Advanced": "B2-M06 Conditionals Advanced",
+    "B2-M05 Noun Clauses Advanced": "B2-M07 Noun Clauses Advanced"
+  };
+  ["Decision", "Responsibility", "Weather", "Economy", "Achievement", "Habits", "Social", "Work", "Business",
+    "Communication", "Personal", "Health", "Travel", "Life", "Problem", "Attention", "Chance", "Friendship",
+    "General", "Tech", "Nature", "Daily", "Education"].forEach(function (t) { TAKMA["B2-M12-" + t] = "B2-M12 Collocations"; });
+  function yeniAd(b) { b = birimAdi(b); return TAKMA[b] || b; }
+  function birlestirGirdi(a, b) {
+    if (!a) return b; if (!b) return a;
+    return { t: Math.max(+a.t || 0, +b.t || 0), s: Math.max(+a.s || 0, +b.s || 0), k: (+a.t || 0) >= (+b.t || 0) ? a.k : b.k, n: (+a.n || 0) + (+b.n || 0) };
+  }
+  function takmaAdTasi(d) {
+    var deg = false;
+    Object.keys(d.b).forEach(function (eski) {
+      var yeni = TAKMA[eski]; if (!yeni) return;
+      var h = d.b[yeni] = d.b[yeni] || {}, e = d.b[eski] || {};
+      TURLER.forEach(function (tur) { if (e[tur]) h[tur] = birlestirGirdi(h[tur], e[tur]); });
+      delete d.b[eski]; deg = true;
+    });
+    try {
+      var a = lsOku(K_AKTIF, null);
+      if (a && a.b && TAKMA[a.b]) { a.b = TAKMA[a.b]; lsYaz(K_AKTIF, a); }
+      var y = lsOku("dh-dilyolu-v1", null), ydeg = false;
+      if (y) {
+        Object.keys(y.ders || {}).forEach(function (id) {
+          var p = id.split("|"), yeni = TAKMA[p[0]]; if (!yeni) return;
+          if (/^[gscyt]$/.test(p[1] || "")) { var nid = [yeni].concat(p.slice(1)).join("|"); if (!y.ders[nid]) y.ders[nid] = y.ders[id]; }
+          delete y.ders[id]; ydeg = true;
+        });
+        ["kontrol", "sohbet", "konusma", "yerimi"].forEach(function (alan) {
+          var o = y[alan]; if (!o || typeof o !== "object" || Array.isArray(o)) return;
+          Object.keys(o).forEach(function (b) { var yeni = TAKMA[b]; if (!yeni) return; if (!o[yeni]) o[yeni] = o[b]; delete o[b]; ydeg = true; });
+        });
+        (y.yazma || []).forEach(function (r) { if (r && TAKMA[r.birim]) { r.birim = TAKMA[r.birim]; ydeg = true; } });
+        if (ydeg) { y.updatedAt = Date.now(); lsYaz("dh-dilyolu-v1", y); }
+      }
+      var k = lsOku("dh-konuskan-v1", null), kdeg = false;
+      if (k && k.done && typeof k.done === "object") {
+        Object.keys(k.done).forEach(function (key) {
+          var m = /^B:(.+)\|([^|]*)$/.exec(key); if (!m || !TAKMA[m[1]]) return;
+          var nk = "B:" + TAKMA[m[1]] + "|" + m[2]; if (!k.done[nk]) k.done[nk] = k.done[key];
+          delete k.done[key]; kdeg = true;
+        });
+        if (kdeg) { k.updatedAt = Date.now(); lsYaz("dh-konuskan-v1", k); }
+      }
+    } catch (e) {}
+    return deg;
+  }
+
   function aktarimlar() {
     try {
       var d = oku(), deg = false;
+      if (takmaAdTasi(d)) deg = true;
       if (!d.aktarim.dilyolu) { dilYoluAktar(d); d.aktarim.dilyolu = Date.now(); deg = true; }
       if (deg) yaz(d);
     } catch (e) {}
@@ -211,7 +268,7 @@
   }
   /* Bir ders bitti (hangi uygulamada olursa olsun): birim kaydına "d<no>" olarak yazılır, kalıp türü de işaretlenir. */
   function dersBitti(birim, no, opt) {
-    opt = opt || {}; birim = birimAdi(birim); if (!birim || !(no > 0)) return null;
+    opt = opt || {}; birim = yeniAd(birim); if (!birim || !(no > 0)) return null;
     var d = oku(), h = d.b[birim] = d.b[birim] || {};
     h["d" + no] = girdi(h["d" + no], opt.skor, opt.kaynak, opt);
     h.kalip = girdi(h.kalip, opt.skor, opt.kaynak, opt);
@@ -304,7 +361,7 @@
 
   global.DHIlerleme = {
     TURLER: TURLER, TUR_AD: TUR_AD, AGIRLIK_CUMLE: AGIRLIK_CUMLE,
-    birimAdi: birimAdi, acik: acik,
+    birimAdi: birimAdi, acik: acik, TAKMA: TAKMA, yeniAd: yeniAd,
     isle: isle, toplu: toplu, dersBitti: dersBitti, dersPlani: dersPlani, DERS_BOY: DERS_BOY, turler: turler, modulTurleri: modulTurleri,
     ozet: ozet, yuzde: yuzde, modulOzet: modulOzet,
     aktif: aktif, aktifYap: aktifYap,
