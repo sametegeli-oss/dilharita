@@ -13,7 +13,7 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v696";  /* Kelime penceresi: Türkçe satırlarda tek dokunuş açmaz (satırın çoğu İngilizce sözlükte olmalı) */
+var SW_VERSION = "dh-sw-v697";  /* Kelime penceresi yeni tasarım: sekmeli kart (Anlam/Örnekler/Telaffuz/Benzer), açık-koyu tema, tekrarsız örnekler, sıklığa göre anlam, AI kendiliğinden çağrılmaz */
 /* onceki v695: Kelime penceresi her ekranda, tek dokunuşla */
 /* onceki v694: Yeni görünüm: kaldığın yer bitmiş birimi atlar */
 /* onceki v693: Yeni görünüm (deneme): yeni.html */

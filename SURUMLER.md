@@ -128,7 +128,7 @@ videopractice_ui_patch.js 5
 viseme-lang.js 3
 word-direct-tools.js tm2
 word-gemini-addon.js 2
-word-popup.js tm3
+word-popup.js tm6
 word-wave-addon.js 1
 youtube-egitim.css 74
 youtube-egitim.js 128
@@ -142,6 +142,23 @@ youtube-swipe-navigation.js 1
 ```
 
 ## Sürüm notları (en yeni üstte)
+
+### v697 · 4 Aralık 2026 · Kelime penceresi yeni tasarım (word-popup tm6, auth-guard v29)
+- Kullanıcı "profesyonel tasarım" istedi; Design taslağı (https://claude.ai/artifact/5HA9nWghLtxEWZPSVsp2TB) onaylandı ("yap").
+- Alttan açılan kart (masaüstünde ortada, 520 px): kelime, "okunuşu: …" (sözlükte IPA yok, Türkçe harfli okunuş var), seviye,
+  kök kelime ("run kelimesinden ›", düzensiz fiiller ve çift ünsüz dahil), büyük Dinle. Tutamak kartı büyütür/küçültür.
+- Sekmeler: **Anlam** (kelime türüne göre gruplu, [i.]/[f.]/[s.] etiketleri) + ilk örnek · **Örnekler** (tekrarsız, en çok 12,
+  anlam süzgeci) · **Telaffuz** (heceler, Dinle/Yavaş/Hızlı, "Söyle, dinleyeyim", ses dalgası aynen) · **Benzer** (eş anlamlılar).
+  Alt çubuk: Yavaş · Söyle · Kartlarıma (DHWordStudyList) · Daha fazla (Derin açıklama, Gemini kelime analizi, YouGlish, Google Çeviri, Kelimeyi düzelt).
+- Anlam sırası: her anlamın Türkçe kökü (almak→al, koşma→koş) örnek cümle çevirilerinde kelime başında kaç kez geçiyorsa öne
+  (running: koşma › çalışma › işletme; take: almak › götürmek › çekmek).
+- Tema: sayfa zemini koyuysa `.koyu`. `data-no-vis-guard` (dh-button-guard hayalet kenarlığı), `kk-ui`; `:where(.dh-wp) button`
+  ile sayfa düğme stilleri eziliyor. index-app React penceresi için `.wp-box` değişkenleri (word-gemini-addon eş anlamlı çizimi).
+- **Kendiliğinden yapay zekâ yok:** `synAI` her açılışta eş anlamlı yoksa `DHProviders.chat` çağırıyordu; Gemini modunda bu
+  kopyala-yapıştır kutusunu açıyordu. Artık Benzer sekmesinde "Yapay zekâ ile benzer kelime bul" düğmesi. Çift tıklamada sözlükte
+  olmayan kelime de doğrudan AI yerine "Yapay zekâ ile açıkla" çipini gösterir.
+- Geri dönüş: localStorage `dh-kelime-pencere`=`eski` → `word-popup-eski.js` (tm5'in kopyası). Yedek dal `claude/yedek-kelimepencere-2026-12-04`.
+- Test: qtest/test/pop-yeni.mjs (tekrar/index koyu, dilyolu açık; Gemini kutusu 0, 12 tekrarsız örnek, hata yok), kelimepop.mjs, eski.mjs.
 
 ### v696 · 4 Aralık 2026 · Kelime penceresi: Türkçe satır ayıklama
 - Canlıda "Hata Defteri" başlığına dokununca "sözlükte yok" kutusu çıktı (Türkçe harf içermeyen Türkçe kelime). Tek dokunuş artık

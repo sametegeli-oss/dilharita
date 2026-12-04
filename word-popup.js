@@ -33,6 +33,8 @@
 (function(global){
   "use strict";
   if(global.DHWordPop && global.DHWordPop.__v2) return;
+  /* Geri dönüş (4 Aralık, v4 tasarım): localStorage "dh-kelime-pencere" = "eski" ise eski pencere yüklenir. */
+  try{ if(localStorage.getItem("dh-kelime-pencere")==="eski"){ var es=document.createElement("script"); es.src="./word-popup-eski.js?v=1"; (document.head||document.documentElement).appendChild(es); return; } }catch(e){}
 
   var DICT_PATHS = ["./data/dictionary.json","data/dictionary.json","./dictionary.json"];
   /* Hafif örnek havuzu önce: 8.26 MB tam veri yerine 1.16 MB id/en/tr.
@@ -264,173 +266,327 @@
     }catch(e){}
   }
 
+  /* ================= GÖRÜNÜM (v4, 4 Aralık): sade sözlük kartı =================
+     Alttan açılan kart (masaüstünde ortada). Üstte kelime, okunuş, seviye, Dinle;
+     sekmeler: Anlam · Örnekler · Telaffuz · Benzer; altta Yavaş · Söyle · Kartlarıma · Daha fazla.
+     Yapay zekâ işleri (derin açıklama, Gemini analizi), videolar, Google Çeviri ve düzeltme
+     "Daha fazla"da; hiçbiri kendiliğinden açılmaz. Sayfa koyuysa kart da koyu. Eski kimlikler
+     (dhWp*) korunur: eş anlamlı, ses dalgası, AI, ezber listesi kodu aynen çalışır. */
+  var IKON={
+    ses:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+    x:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+    yavas:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 1.5M10 3h4"/></svg>',
+    mik:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/></svg>',
+    arti:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+    tik:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>',
+    daha:'<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+    oynat:'<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
+    yildiz:'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 5.3L20 10l-5.8 1.7L12 17l-2.2-5.3L4 10l5.8-1.7z"/></svg>',
+    liste:'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/></svg>',
+    video:'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9v6l5-3z"/></svg>',
+    dunya:'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>',
+    kalem:'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+    geri:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>'
+  };
+  var TUR_AD={"i":"İSİM","f":"FİİL","s":"SIFAT","zf":"ZARF","ed":"EDAT","bağ":"BAĞLAÇ","zm":"ZAMİR","z":"ZAMİR","ünl":"ÜNLEM","interj":"ÜNLEM","expr":"DEYİM","abrev":"KISALTMA"};
+  /* "koşma [i.]" → {m:"koşma", tur:"i"} */
+  function anlamAyir(m){ var x=/^(.*?)\s*\[([a-zçğıöşü]+)\.\]\s*$/i.exec(String(m||"")); return x?{m:x[1].trim(),tur:x[2].toLowerCase()}:{m:String(m||"").trim(),tur:""}; }
+  function trKok(s){
+    s=String(s||"").toLocaleLowerCase("tr").replace(/\(.*?\)/g," ").replace(/[^a-zçğıöşü ]/g," ").trim().split(/\s+/)[0]||"";
+    if(/m[ae]k$/.test(s) && s.length>4) return s.slice(0,-3);          /* almak → al, götürmek → götür */
+    return s.length>=5 ? s.slice(0,Math.max(3,s.length-2)) : s;         /* koşma → koş, güzel → güz */
+  }
+  /* Türkçe cümlede kök bir kelimenin BAŞINDA geçiyor mu ("al" → "alıyor" evet, "kalem" hayır) */
+  function kokVar(tr, kk){ if(!kk) return false; var i=-1; while((i=tr.indexOf(kk,i+1))>=0){ if(i===0 || !/[a-zçğıöşü]/.test(tr.charAt(i-1))) return true; } return false; }
+
   function injectCSS(){
     if(document.getElementById("dh-wordpop-css")) return;
     var st=document.createElement("style"); st.id="dh-wordpop-css";
     st.textContent =
-     ".dh-wp-ov{position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;animation:dhWpF .15s ease}"
+     ".dh-wp-ov{--wp-bg:#fff;--wp-ink:#0F1417;--wp-ink2:#5A646D;--wp-ink3:#99A2AA;--wp-line:#EDF0F2;--wp-line2:#D6DCE1;--wp-soft:#F7F9FA;--wp-chip:#EDF0F2;--wp-chip-ink:#2A3138;--wp-acc:#0F7A5A;--wp-acc-soft:#E4F1EB;--wp-acc-ink:#0B5C43;--wp-ok:#127A4B;--wp-ok-soft:#E3F2E9;--wp-uyari:#B45309;"
+      +"position:fixed;inset:0;z-index:10050;background:rgba(15,20,23,.42);display:flex;align-items:flex-end;justify-content:center;animation:dhWpF .15s ease;font-family:Figtree,Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}"
+    +".dh-wp-ov.koyu{--wp-bg:#131b26;--wp-ink:#E8EEF4;--wp-ink2:#9FB0C2;--wp-ink3:#6B7C8F;--wp-line:#1F2A38;--wp-line2:#2C3A4C;--wp-soft:#182231;--wp-chip:#1F2A38;--wp-chip-ink:#D5DEE8;--wp-acc:#22A57A;--wp-acc-soft:#123A2D;--wp-acc-ink:#7EE2B8;--wp-ok:#4ADE80;--wp-ok-soft:#123A2D;--wp-uyari:#FBBF24;background:rgba(0,0,0,.55)}"
+    +".wp-box{--wp-bg:#131b26;--wp-ink:#E8EEF4;--wp-ink2:#9FB0C2;--wp-ink3:#6B7C8F;--wp-line:#1F2A38;--wp-line2:#2C3A4C;--wp-soft:#182231;--wp-chip:#1F2A38;--wp-chip-ink:#D5DEE8;--wp-acc:#22A57A;--wp-acc-soft:#123A2D;--wp-acc-ink:#7EE2B8}" /* index-app React penceresi (word-gemini-addon) eş anlamlı çizimi */
     +"@keyframes dhWpF{from{opacity:0}to{opacity:1}}"
-    +".dh-wp{background:#0f1f3a;border:1px solid #1e3a5f;border-radius:20px 20px 0 0;width:100%;max-width:480px;max-height:88vh;overflow-y:auto;padding:20px 18px max(20px,env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.5);animation:dhWpUp .2s ease}"
-    +"@media(min-width:520px){.dh-wp-ov{align-items:center}.dh-wp{border-radius:20px;max-height:90vh}}"
-    +"@keyframes dhWpUp{from{transform:translateY(30px);opacity:.5}to{transform:none;opacity:1}}"
-    +".dh-wp-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}"
-    +".dh-wp-word{font-size:26px;font-weight:900;color:#818cf8}"
-    +".dh-wp-read{font-size:15px;color:#fbbf24;font-weight:700;font-style:italic}"
-    +".dh-wp-edit,.dh-wp-x{background:#13294d;border:1px solid #1e3a5f;color:#e8eef7;width:34px;height:34px;border-radius:50%;font-size:15px;cursor:pointer;flex:0 0 auto}"
-    +".dh-wp-edit{margin-left:auto}.dh-wp-x{margin-left:0}"
-    +".dh-wp-box{background:#0b1830;border:1px solid #1e3a5f;border-radius:14px;padding:12px 14px;margin-bottom:10px}"
-    +".dh-wp-boxhead{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;color:#9fb3d9;text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px}"
-    +".dh-wp-tags{margin-left:auto;display:flex;gap:6px}"
-    +".dh-wp-tag{font-size:10px;font-weight:800;padding:3px 8px;border-radius:99px}"
-    +".dh-wp-tag.f{background:#065f46;color:#6ee7b7}"
-    +".dh-wp-tag.l{background:#1e3a8a;color:#93c5fd}"
-    +".dh-wp-mean{color:#e8eef7;font-size:15px;padding:5px 0;line-height:1.4}"
-    +".dh-wp-syl{font-size:16px;color:#e8eef7;font-weight:700;letter-spacing:1px}"
-    +".dh-wp-row{display:flex;gap:8px;margin-bottom:10px}"
-    +".dh-wp-row button{flex:1;border:0;border-radius:11px;padding:11px 6px;font-size:13px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px}"
-    +".dh-wp-b1{background:#2563eb;color:#fff}"
-    +".dh-wp-b2{background:#13294d;color:#e8eef7;border:1px solid #1e3a5f}"
-    +".dh-wp-full{width:100%;border:0;border-radius:12px;padding:13px;font-size:14px;font-weight:800;cursor:pointer;margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:7px}"
-    +".dh-wp-video{background:#dc2626;color:#fff}"
-    +".dh-wp-ai{background:linear-gradient(180deg,#10b981,#059669);color:#fff}"
-    +".dh-wp-rec{background:#dc2626;color:#fff}"
-    +".dh-wp-sec-title{font-size:13px;font-weight:800;color:#9fb3d9;margin:6px 0 8px}"
-    +".dh-wp-sent{background:#0b1830;border:1px solid #1e3a5f;border-radius:12px;padding:11px 12px;margin-bottom:8px;position:relative}"
-    +".dh-wp-sent .en{color:#e8eef7;font-size:14px;line-height:1.4;padding-right:56px}"
-    +".dh-wp-sent .tr{color:#9fb3d9;font-size:13px;margin-top:3px}"
-    +".dh-wp-sent .play{position:absolute;top:10px;right:10px;background:none;border:0;color:#38bdf8;font-size:16px;cursor:pointer}"
-    +".dh-wp-sent .gtr{position:absolute;top:10px;right:38px;background:none;border:0;font-size:15px;cursor:pointer}"
-    +".dh-wp-ai-out{background:#0b1830;border:1px solid #10b98155;border-radius:12px;padding:12px;margin-bottom:10px;color:#d1fae5;font-size:14px;line-height:1.5;white-space:pre-wrap}"
-    +".dh-wp-rec-out{font-size:13px;font-weight:700;margin:4px 0 10px;min-height:18px}"
-    +".dh-wp-muted{color:#64748b;font-size:13px;padding:6px 0}"
-    +".dh-wp-wave-wrap{position:relative;width:100%;height:110px;background:#020617;border:1px solid #1e3a5f;border-radius:10px;overflow:hidden;margin-bottom:8px}"
+    +".dh-wp{box-sizing:border-box;background:var(--wp-bg);color:var(--wp-ink);width:100%;max-width:520px;height:min(72vh,620px);display:flex;flex-direction:column;border-radius:26px 26px 0 0;box-shadow:0 -12px 40px rgba(15,20,23,.22);animation:dhWpUp .22s cubic-bezier(.2,.8,.2,1);padding-bottom:env(safe-area-inset-bottom);transition:height .2s ease}"
+    +".dh-wp.buyuk{height:92vh}"
+    +".dh-wp *{box-sizing:border-box}"
+    +".dh-wp-ov .dh-wp:focus,.dh-wp-ov .dh-wp:focus-visible{outline:none!important}"
+    +".dh-wp-ov .dh-wp-oy svg{width:16px!important;height:16px!important;flex:none}"
+    +"@media(min-width:620px){.dh-wp-ov{align-items:center}.dh-wp{border-radius:22px;height:min(80vh,680px)}.dh-wp.buyuk{height:90vh}}"
+    +"@keyframes dhWpUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}"
+    +":where(.dh-wp) button{font-family:inherit;font-size:15px;font-weight:600;color:inherit;line-height:1.25;letter-spacing:normal;text-transform:none;margin:0;box-shadow:none;-webkit-tap-highlight-color:transparent}"
+    +".dh-wp-tut{border:0;background:none;width:100%;display:flex;justify-content:center;padding:10px 0 4px;cursor:pointer}"
+    +".dh-wp-tut i{display:block;width:40px;height:5px;border-radius:3px;background:var(--wp-line2)}"
+    +".dh-wp-head{display:flex;align-items:flex-start;gap:12px;padding:6px 20px 12px}"
+    +".dh-wp-kim{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}"
+    +".dh-wp-word{margin:0;font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1.05;color:var(--wp-ink);word-break:break-word}"
+    +".dh-wp-alt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;color:var(--wp-ink2)}"
+    +".dh-wp-read{font-style:normal}"
+    +".dh-wp-cip{padding:3px 10px;border-radius:999px;background:var(--wp-chip);color:var(--wp-chip-ink);font-size:12.5px;font-weight:700;border:0;cursor:default}"
+    +".dh-wp-cip.seviye{background:var(--wp-acc-soft);color:var(--wp-acc-ink)}"
+    +".dh-wp-cip.kok{cursor:pointer;text-decoration:underline;text-underline-offset:3px}"
+    +".dh-wp-dinle{flex:none;width:52px;height:52px;border-radius:50%;border:0;background:var(--wp-acc);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}"
+    +".dh-wp-x{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--wp-chip);color:var(--wp-chip-ink);display:flex;align-items:center;justify-content:center;cursor:pointer}"
+    +".dh-wp-sekmeler{display:flex;gap:6px;padding:0 20px 12px;border-bottom:1px solid var(--wp-line);overflow-x:auto;scrollbar-width:none}"
+    +".dh-wp-sekmeler::-webkit-scrollbar{display:none}"
+    +".dh-wp-sekme{flex:none;padding:9px 14px;border-radius:999px;border:0;background:var(--wp-chip);color:var(--wp-chip-ink);font-size:14.5px;font-weight:600;cursor:pointer;white-space:nowrap}"
+    +".dh-wp-sekme[aria-selected=true]{background:var(--wp-ink);color:var(--wp-bg);font-weight:700}"
+    +".dh-wp-govde{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 20px 18px}"
+    +".dh-wp-bolme[hidden]{display:none!important}"
+    +".dh-wp-etiket{display:block;margin:0 0 8px;font-size:12.5px;font-weight:800;letter-spacing:.08em;color:var(--wp-ink2)}"
+    +".dh-wp-grup{margin-bottom:16px}"
+    +".dh-wp-mean{display:flex;gap:10px;align-items:baseline;padding:4px 0;font-size:18px;font-weight:600;line-height:1.35;color:var(--wp-ink)}"
+    +".dh-wp-mean b{flex:none;width:16px;font-size:15px;color:var(--wp-ink3)}"
+    +".dh-wp-mean small{font-weight:400;color:var(--wp-ink2);font-size:15px}"
+    +".dh-wp-ornek{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:var(--wp-soft);border:1px solid var(--wp-line)}"
+    +".dh-wp-ornek .en{font-size:16px;line-height:1.4;color:var(--wp-ink)}"
+    +".dh-wp-ornek .tr{font-size:14px;color:var(--wp-ink2);margin-top:2px}"
+    +".dh-wp-ornek mark{background:none;color:var(--wp-acc-ink);font-weight:800}"
+    +".dh-wp-oy{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--wp-acc-soft);color:var(--wp-acc-ink);display:flex;align-items:center;justify-content:center;cursor:pointer}"
+    +".dh-wp-sents{display:flex;flex-direction:column;gap:10px}"
+    +".dh-wp-sent-sag{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}"
+    +".dh-wp-suz{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}"
+    +".dh-wp-suz button{padding:6px 12px;border-radius:999px;border:1px solid var(--wp-line2);background:transparent;color:var(--wp-chip-ink);font-size:13.5px;font-weight:600;cursor:pointer}"
+    +".dh-wp-suz button[aria-pressed=true]{border:1.5px solid var(--wp-acc);color:var(--wp-acc-ink);font-weight:800}"
+    +".dh-wp-muted{color:var(--wp-ink2);font-size:14.5px;padding:6px 0}"
+    +".dh-wp-heceler{font-size:30px;font-weight:800;letter-spacing:.01em;margin:0 0 6px;color:var(--wp-ink)}"
+    +".dh-wp-heceler span{color:var(--wp-ink3);font-weight:600;margin:0 4px}"
+    +".dh-wp-uc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 16px}"
+    +".dh-wp-dg{min-height:50px;border-radius:14px;border:1px solid var(--wp-line2);background:var(--wp-bg);color:var(--wp-chip-ink);font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 8px}"
+    +".dh-wp-dg.ana{border:0;background:var(--wp-acc);color:#fff}"
+    +".dh-wp-dg.koyu{border:0;background:var(--wp-ink);color:var(--wp-bg)}"
+    +".dh-wp-dg:disabled{opacity:.45;cursor:default}"
+    +".dh-wp-kart{border:1px solid var(--wp-line);border-radius:18px;padding:14px;margin-bottom:14px}"
+    +".dh-wp-kart h3{margin:0 0 10px;font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px}"
+    +".dh-wp-rec-out{font-size:14.5px;font-weight:700;margin:8px 0 0;min-height:18px}"
+    +".dh-wp-wave-wrap{position:relative;width:100%;height:96px;background:var(--wp-soft);border:1px solid var(--wp-line);border-radius:12px;overflow:hidden;margin-bottom:8px}"
     +".dh-wp-wave-wrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}"
-    +".dh-wp-wave-meta{display:flex;gap:8px;align-items:center;font-size:11px;font-weight:800;color:#9fb3d9;margin-bottom:8px}"
-    +".dh-wp-wave-meta .dur{background:#13294d;border:1px solid #1e3a5f;padding:2px 7px;border-radius:6px;font-family:monospace;color:#cbd5e1}"
-    +".dh-wp-wave-score{margin-left:auto;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:900;color:#03131c;display:none}"
-    +".dh-wp-wv-row{display:flex;gap:6px;margin-bottom:6px}"
-    +".dh-wp-wv-row button{flex:1;border:0;border-radius:10px;padding:9px 4px;font-size:11.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px}"
+    +".dh-wp-wave-meta{display:flex;gap:8px;align-items:center;font-size:12px;font-weight:700;color:var(--wp-ink2);margin-bottom:8px}"
+    +".dh-wp-wave-meta .dur{background:var(--wp-chip);padding:2px 8px;border-radius:6px;font-variant-numeric:tabular-nums}"
+    +".dh-wp-wave-score{margin-left:auto;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:800;color:#03131c;display:none}"
+    +".dh-wp-wv-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:6px}"
+    +".dh-wp-wv-row button{min-height:44px;border-radius:12px;border:1px solid var(--wp-line2);background:var(--wp-bg);color:var(--wp-chip-ink);font-size:13.5px;font-weight:700;cursor:pointer;padding:4px}"
     +".dh-wp-wv-row button:disabled{opacity:.4;cursor:default}"
-    +".dh-wp-wv-coach{background:#38bdf8;color:#03131c}"
-    +".dh-wp-wv-rec{background:#dc2626;color:#fff}"
-    +".dh-wp-wv-rec.on{background:#f43f5e;animation:dhWvPulse 1s infinite}"
+    +".dh-wp-wv-coach{border:0!important;background:#2F5BD3!important;color:#fff!important}"
+    +".dh-wp-wv-rec.on{background:#C2410C!important;color:#fff!important;border:0!important;animation:dhWvPulse 1s infinite}"
     +"@keyframes dhWvPulse{50%{opacity:.6}}"
-    +".dh-wp-wv-cmp{background:linear-gradient(180deg,#10b981,#059669);color:#fff}"
-    +".dh-wp-wv-play{background:#13294d;color:#e8eef7;border:1px solid #1e3a5f!important}"
-    +".dh-wp-wv-status{font-size:12px;font-weight:700;color:#9fb3d9;min-height:16px;line-height:1.4}"
+    +".dh-wp-wv-status{font-size:13px;color:var(--wp-ink2);min-height:16px;line-height:1.45}"
+    +".dh-wp-alt-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px 16px 16px;border-top:1px solid var(--wp-line)}"
+    +".dh-wp-ab{min-height:60px;border-radius:14px;border:1px solid var(--wp-line2);background:var(--wp-bg);color:var(--wp-chip-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:700;cursor:pointer;padding:4px}"
+    +".dh-wp-ab.kart{border:0;background:var(--wp-acc-soft);color:var(--wp-acc-ink)}"
+    +".dh-wp-ab.kart.eklendi{background:var(--wp-ok-soft);color:var(--wp-ok)}"
+    +".dh-wp-ab[aria-pressed=true]{border-color:var(--wp-ink);color:var(--wp-ink)}"
+    +".dh-wp-menu{display:flex;flex-direction:column;gap:8px}"
+    +".dh-wp-mi{display:flex;align-items:center;gap:14px;min-height:62px;padding:10px 12px;border:0;border-radius:14px;background:var(--wp-soft);color:var(--wp-ink);text-align:left;cursor:pointer;width:100%}"
+    +".dh-wp-mi .ik{flex:none;width:38px;height:38px;border-radius:11px;background:var(--wp-chip);color:var(--wp-chip-ink);display:flex;align-items:center;justify-content:center}"
+    +".dh-wp-mi .ik.yz{background:var(--wp-acc-soft);color:var(--wp-acc-ink)}"
+    +".dh-wp-mi .yz2{display:flex;flex-direction:column;gap:2px;font-size:16px;font-weight:700}"
+    +".dh-wp-mi .yz2 small{font-size:13.5px;font-weight:400;color:var(--wp-ink2)}"
+    +".dh-wp-mi:disabled{opacity:.6}"
+    +".dh-wp-menu-bas{margin:6px 2px 2px;font-size:12.5px;font-weight:800;letter-spacing:.08em;color:var(--wp-ink2)}"
+    +".dh-wp-ai-out{background:var(--wp-soft);border:1px solid var(--wp-line);border-radius:14px;padding:14px;margin:10px 0;color:var(--wp-ink);font-size:15px;line-height:1.55;white-space:pre-wrap}"
     /* ---- eş anlamlılar ---- */
-    +".dh-wp-syn{display:block;position:relative;background:#0b1830;border:1px solid #1e3a5f;border-radius:11px;padding:9px 11px;margin-bottom:6px;cursor:pointer;text-align:left;width:100%}"
+    +"#dhWpSynBox:not([style*=none])+#dhWpSynYok{display:none}"
+    +".dh-wp-syn{display:block;position:relative;background:var(--wp-soft);border:1px solid var(--wp-line);border-radius:14px;padding:11px 13px;margin-bottom:8px;cursor:pointer;text-align:left;width:100%;color:var(--wp-ink)}"
     +".dh-wp-syn:disabled{cursor:default}"
-    +".dh-wp-syn.self{border-color:#818cf8;background:#141c3d}"
+    +".dh-wp-syn.self{border-color:var(--wp-acc);background:var(--wp-acc-soft)}"
     +".dh-wp-syn-ust{display:flex;align-items:baseline;gap:8px}"
-    +".dh-wp-syn-k{font-size:15px;font-weight:800;color:#e8eef7}"
-    +".dh-wp-syn.self .dh-wp-syn-k{color:#a5b4fc}"
-    +".dh-wp-syn-tr{font-size:12px;color:#9fb3d9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}"
-    +".dh-wp-syn-yuzde{margin-left:auto;font-size:11.5px;font-weight:900;color:#6ee7b7;font-family:monospace;flex:0 0 auto}"
-    +".dh-wp-syn-cubuk{height:4px;border-radius:99px;background:#13294d;margin-top:6px;overflow:hidden}"
-    +".dh-wp-syn-cubuk i{display:block;height:100%;background:linear-gradient(90deg,#38bdf8,#818cf8);border-radius:99px}"
-    +".dh-wp-syn-alt{font-size:10.5px;color:#64748b;margin-top:4px;display:flex;gap:8px;flex-wrap:wrap}"
-    +".dh-wp-syn-alt b{color:#94a3b8;font-weight:800}"
-    +".dh-wp-syn-not{font-size:11px;color:#64748b;line-height:1.45;margin-top:2px}"
-    +".dh-wp-syn-not a{color:#60a5fa}"
-    /* ---- Gemini kelime analizi ---- */
-    +".dh-wp-gem{background:linear-gradient(180deg,#8b5cf6,#6d28d9);color:#fff}"
-    +".dh-wp-syn-grup{margin-bottom:12px}"
+    +".dh-wp-syn-k{font-size:16.5px;font-weight:800;color:var(--wp-ink)}"
+    +".dh-wp-syn-tr{font-size:14px;color:var(--wp-ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}"
+    +".dh-wp-syn-yuzde{margin-left:auto;font-size:12px;font-weight:800;color:var(--wp-acc-ink);font-variant-numeric:tabular-nums;flex:0 0 auto}"
+    +".dh-wp-syn-cubuk{height:4px;border-radius:99px;background:var(--wp-chip);margin-top:7px;overflow:hidden}"
+    +".dh-wp-syn-cubuk i{display:block;height:100%;background:var(--wp-acc);border-radius:99px}"
+    +".dh-wp-syn-alt{font-size:12px;color:var(--wp-ink2);margin-top:5px;display:flex;gap:8px;flex-wrap:wrap}"
+    +".dh-wp-syn-alt b{color:var(--wp-ink);font-weight:700}"
+    +".dh-wp-syn-not{font-size:12.5px;color:var(--wp-ink2);line-height:1.5;margin-top:4px}"
+    +".dh-wp-syn-not a{color:var(--wp-acc-ink)}"
+    +".dh-wp-syn-kaynak{float:right;font-size:12px;font-weight:700;color:var(--wp-ink2)}"
+    +".dh-wp-syn-grup{margin-bottom:14px}"
     +".dh-wp-syn-grup:last-child{margin-bottom:0}"
-    +".dh-wp-syn-gbas{display:flex;align-items:baseline;gap:7px;font-size:12.5px;font-weight:900;color:#c4b5fd;margin:0 0 7px;padding-bottom:5px;border-bottom:1px solid #1e3a5f}"
-    +".dh-wp-syn-gno{background:#4c1d95;color:#ddd6fe;border-radius:6px;padding:1px 7px;font-size:11px;flex:0 0 auto}"
-    +".dh-wp-syn-gbos{font-size:12px;color:#64748b;padding:2px 0 4px}"
-    /* ---- yapıştırma kutusu ---- */
-    +".dh-wp-gk{position:fixed;inset:0;z-index:10060;background:rgba(2,6,23,.82);display:flex;align-items:center;justify-content:center;padding:14px}"
-    +".dh-wp-gk-card{width:100%;max-width:480px;max-height:92vh;overflow:auto;background:#0d1b32;border:1px solid #7c3aed;border-radius:16px;padding:16px;color:#e8eef7}"
-    +".dh-wp-gk-card h4{margin:0 0 4px;font-size:16px;font-weight:900}"
-    +".dh-wp-gk-ad{font-size:12px;color:#9fb3d9;line-height:1.55;margin:0 0 11px}"
-    +".dh-wp-gk-ad b{color:#c4b5fd}"
+    +".dh-wp-syn-gbas{display:flex;align-items:baseline;gap:7px;font-size:14px;font-weight:800;color:var(--wp-ink);margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid var(--wp-line)}"
+    +".dh-wp-syn-gno{background:var(--wp-acc-soft);color:var(--wp-acc-ink);border-radius:6px;padding:1px 7px;font-size:12px;flex:0 0 auto}"
+    +".dh-wp-syn-gbos{font-size:13px;color:var(--wp-ink2);padding:2px 0 4px}"
+    /* ---- ezber listesi (word-learning-list.js) kartın renklerine ---- */
+    +".dh-wp .dh-wsl-controls button{border:1px solid var(--wp-line2)!important;background:var(--wp-bg)!important;color:var(--wp-chip-ink)!important;border-radius:12px!important;min-height:46px}"
+    +".dh-wp .dh-wsl-controls span{color:var(--wp-ok)!important}"
+    /* ---- Gemini yapıştırma kutusu (ayrı pencere) ---- */
+    +".dh-wp-gk{position:fixed;inset:0;z-index:10060;background:rgba(2,6,23,.72);display:flex;align-items:center;justify-content:center;padding:14px}"
+    +".dh-wp-gk-card{width:100%;max-width:480px;max-height:92vh;overflow:auto;background:#fff;border-radius:18px;padding:18px;color:#0F1417;font-family:Figtree,Inter,system-ui,sans-serif}"
+    +".dh-wp-gk-card h4{margin:0 0 6px;font-size:18px;font-weight:800}"
+    +".dh-wp-gk-ad{font-size:14px;color:#5A646D;line-height:1.55;margin:0 0 12px}"
+    +".dh-wp-gk-ad b{color:#0B5C43}"
     +".dh-wp-gk-row{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}"
-    +".dh-wp-gk-row button{flex:1;min-width:126px;border:0;border-radius:10px;padding:11px 8px;font-size:13px;font-weight:800;cursor:pointer}"
-    +".dh-wp-gk-copy{background:#1d4ed8;color:#fff}"
-    +".dh-wp-gk-open{background:#8b5cf6;color:#fff}"
-    +".dh-wp-gk-ta{width:100%;box-sizing:border-box;min-height:110px;background:#071120;color:#e8eef7;border:1px solid #1e3a5f;border-radius:11px;padding:11px;font-size:13px;line-height:1.5;resize:vertical;font-family:monospace}"
-    +".dh-wp-gk-ta:focus{outline:2px solid #8b5cf6;outline-offset:1px}"
-    +".dh-wp-gk-msg{font-size:12.5px;font-weight:700;min-height:17px;margin:7px 0;line-height:1.45}"
-    +".dh-wp-gk-send{background:linear-gradient(180deg,#10b981,#059669);color:#fff}"
-    +".dh-wp-gk-close{background:#334155;color:#e8eef7}";
+    +".dh-wp-gk-row button{flex:1;min-width:126px;min-height:48px;border:0;border-radius:12px;padding:10px 8px;font-size:14px;font-weight:700;cursor:pointer}"
+    +".dh-wp-gk-copy{background:#0F7A5A;color:#fff}"
+    +".dh-wp-gk-open{background:#EDF0F2;color:#2A3138}"
+    +".dh-wp-gk-ta{width:100%;box-sizing:border-box;min-height:110px;background:#F7F9FA;color:#0F1417;border:1px solid #D6DCE1;border-radius:12px;padding:11px;font-size:14px;line-height:1.5;resize:vertical;font-family:ui-monospace,monospace}"
+    +".dh-wp-gk-ta:focus{outline:2px solid #0F7A5A;outline-offset:1px}"
+    +".dh-wp-gk-msg{font-size:13.5px;font-weight:700;min-height:17px;margin:7px 0;line-height:1.45}"
+    +".dh-wp-gk-send{background:#0F7A5A;color:#fff}"
+    +".dh-wp-gk-close{background:#EDF0F2;color:#2A3138}";
     document.head.appendChild(st);
   }
 
   function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];}); }
   function close(){ wvCleanup(); if(popEl){ popEl.remove(); popEl=null; } try{ speechSynthesis.cancel(); }catch(e){} }
+  /* Sayfa koyu mu? (gövde zemininin parlaklığı) */
+  function sayfaKoyu(){
+    try{
+      var els=[document.body,document.documentElement];
+      for(var i=0;i<els.length;i++){
+        var c=getComputedStyle(els[i]).backgroundColor, m=/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/.exec(c||"");
+        if(m && (m[4]===undefined || +m[4]>0.5)) return (0.299*m[1]+0.587*m[2]+0.114*m[3]) < 110;
+      }
+      return !!(global.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+    }catch(e){ return false; }
+  }
+  /* Kök: "running" → sözlükte "run" da varsa göster */
+  function kokBul(w){
+    if(!dict || w.indexOf(" ")>=0) return "";
+    var DUZENSIZ={went:"go",gone:"go",took:"take",taken:"take",made:"make",saw:"see",seen:"see",came:"come",got:"get",gotten:"get",gave:"give",given:"give",ran:"run",said:"say",told:"tell",knew:"know",known:"know",thought:"think",bought:"buy",brought:"bring",felt:"feel",left:"leave",kept:"keep",found:"find",wrote:"write",written:"write",spoke:"speak",spoken:"speak",ate:"eat",eaten:"eat",drank:"drink",began:"begin",begun:"begin",met:"meet",paid:"pay",sold:"sell",sent:"send",spent:"spend",built:"build",understood:"understand",stood:"stand",sat:"sit",slept:"sleep",heard:"hear",held:"hold",lost:"lose",became:"become",chose:"choose",chosen:"choose",forgot:"forget",forgotten:"forget",children:"child",men:"man",women:"woman",feet:"foot",teeth:"tooth",better:"good",best:"good",worse:"bad",worst:"bad",was:"be",were:"be",been:"be",is:"be",are:"be",has:"have",had:"have",did:"do",done:"do",does:"do"};
+    var vs=variants(w);
+    if(DUZENSIZ[w]) vs.splice(1,0,DUZENSIZ[w]);
+    var cift=/([bcdfgklmnprstvz])\1(ing|ed|er|est)$/.exec(w); if(cift) vs.splice(1,0,w.slice(0,w.length-cift[2].length-1));
+    for(var i=1;i<vs.length;i++){ if(vs[i]!==w && vs[i].length>1 && dict[vs[i]]) return vs[i]; }
+    return "";
+  }
+  var _anlamSira=null;   /* örnek cümlelerden anlam ağırlığı: {kok: sayı} */
+  function anlamCiz(anlamlar){
+    var host=document.getElementById("dhWpMeans"); if(!host) return;
+    var liste=(anlamlar||[]).map(function(m,i){ var a=anlamAyir(m); a.i=i; a.puan=_anlamSira?(_anlamSira[trKok(a.m)]||0):0; return a; });
+    if(_anlamSira) liste.sort(function(a,b){ return (b.puan-a.puan)||(a.i-b.i); });
+    if(!liste.length){ host.innerHTML='<p class="dh-wp-muted">Anlam bulunamadı.</p>'; return; }
+    var gruplar=[], gor={};
+    liste.forEach(function(a){ var k=a.tur||"-"; if(!gor[k]){ gor[k]={tur:a.tur,ogeler:[]}; gruplar.push(gor[k]); } gor[k].ogeler.push(a); });
+    var no=0;
+    host.innerHTML=gruplar.map(function(g){
+      return '<div class="dh-wp-grup">'+(g.tur&&TUR_AD[g.tur]?'<span class="dh-wp-etiket">'+TUR_AD[g.tur]+'</span>':'')
+        +g.ogeler.map(function(a){ no++; return '<div class="dh-wp-mean"><b>'+no+'</b><span>'+esc(a.m)+'</span></div>'; }).join("")+'</div>';
+    }).join("");
+  }
 
   function open(entry){
-    injectCSS(); close();
+    injectCSS(); close(); _anlamSira=null;
     var w=entry.word, d=entry.data;
     var anlamlar=Array.isArray(d.anlamlar)?d.anlamlar:(d.anlamlar?[d.anlamlar]:[]);
-    var ov=document.createElement("div"); ov.className="dh-wp-ov";
+    var kok=kokBul(w);
+    var ov=document.createElement("div"); ov.className="dh-wp-ov"+(sayfaKoyu()?" koyu":"");
     ov.innerHTML =
-     '<div class="dh-wp no-wordpop">'
+     '<section class="dh-wp no-wordpop kk-ui" data-no-vis-guard="1" role="dialog" aria-modal="true" aria-label="Kelime: '+esc(w)+'">'
+     +'<div class="dh-wp-tut" id="dhWpTut" tabindex="0" aria-label="Kartı büyüt ya da küçült"><i></i></div>'
      +'<div class="dh-wp-head">'
-       +'<span class="dh-wp-word">'+esc(w)+'</span>'
-       +(d.oku?'<span class="dh-wp-read">'+esc(d.oku)+'</span>':'')
-       +'<button class="dh-wp-edit" id="dhWpEdit" type="button" aria-label="Seçilen kelimeyi veya kalıbı düzenle" title="Seçimi düzenle">✏️</button>'
-       +'<button class="dh-wp-x" id="dhWpX">✕</button>'
-     +'</div>'
-     +'<div class="dh-wp-box">'
-       +'<div class="dh-wp-boxhead">📖 Anlamlar<span class="dh-wp-tags">'
-         +(d.frekans?'<span class="dh-wp-tag f">frekans '+d.frekans+'</span>':'')
-         +(d.seviye?'<span class="dh-wp-tag l">'+esc(d.seviye)+'</span>':'')
-       +'</span></div>'
-       + anlamlar.map(function(m,i){
-           /* "[zf.]" gibi kısaltmalar açık adıyla gösterilir */
-           var TUR={"i":"isim","f":"fiil","s":"sıfat","zf":"zarf","ed":"edat","bağ":"bağlaç","zm":"zamir","ünl":"ünlem","expr":"deyim","interj":"ünlem","abrev":"kısaltma","z":"zamir"};
-           var h=esc(m).replace(/\s*\[([a-zçğıöşü]+)\.\]\s*$/i,function(_,k){ var ad=TUR[k.toLowerCase()]; return ad?' <small style="opacity:.6;font-weight:600">('+ad+')</small>':''; });
-           return '<div class="dh-wp-mean">'+(i+1)+'. '+h+'</div>'; }).join("")
-     +'</div>'
-     +'<div class="dh-wp-box" id="dhWpSynBox" style="display:none">'
-       +'<div class="dh-wp-boxhead">🔁 Aynı anlama gelen kelimeler'
-         +'<span class="dh-wp-tags"><span class="dh-wp-tag l" id="dhWpSynKaynak">…</span></span>'
+       +'<div class="dh-wp-kim">'
+         +'<h2 class="dh-wp-word">'+esc(w)+'</h2>'
+         +'<div class="dh-wp-alt">'
+           +(d.oku?'<span class="dh-wp-read" title="Türkçe harflerle okunuşu">okunuşu: '+esc(String(d.oku).toLocaleLowerCase("tr"))+'</span>':'')
+           +(d.seviye?'<span class="dh-wp-cip seviye">'+esc(d.seviye)+'</span>':'')
+           +(kok?'<span class="dh-wp-cip kok" id="dhWpKok" tabindex="0" title="Kök kelimeyi aç">'+esc(kok)+' kelimesinden ›</span>':'')
+         +'</div>'
        +'</div>'
-       +'<div id="dhWpSynList"></div>'
-       +'<div class="dh-wp-syn-not" id="dhWpSynNot"></div>'
+       +'<button type="button" class="dh-wp-dinle" id="dhWpListen" aria-label="Dinle">'+IKON.ses+'</button>'
+       +'<button type="button" class="dh-wp-x" id="dhWpX" aria-label="Kapat">'+IKON.x+'</button>'
      +'</div>'
-     +'<div class="dh-wp-box"><div class="dh-wp-boxhead">🔤 Heceler</div><div class="dh-wp-syl">'+esc(syllabify(w))+'</div></div>'
-     +'<div class="dh-wp-row">'
-       +'<button class="dh-wp-b1" id="dhWpListen">🔊 Dinle</button>'
-       +'<button class="dh-wp-b2" id="dhWpSlow">🐢 Yavaş</button>'
-       +'<button class="dh-wp-b2" id="dhWpFast">⚡ Hızlı</button>'
+     +'<div class="dh-wp-sekmeler" role="tablist" aria-label="Bölümler">'
+       +'<button type="button" class="dh-wp-sekme" role="tab" data-b="anlam" aria-selected="true">Anlam</button>'
+       +'<button type="button" class="dh-wp-sekme" role="tab" data-b="ornek" aria-selected="false" id="dhWpSentTitle">Örnekler</button>'
+       +'<button type="button" class="dh-wp-sekme" role="tab" data-b="telaffuz" aria-selected="false">Telaffuz</button>'
+       +'<button type="button" class="dh-wp-sekme" role="tab" data-b="benzer" aria-selected="false">Benzer</button>'
      +'</div>'
-     +'<button class="dh-wp-full dh-wp-video" id="dhWpVideo">🎬 Gerçek videolarda dinle</button>'
-     +'<button class="dh-wp-full dh-wp-ai" id="dhWpAI">🎓 Kelime Açıklama (AI)</button>'
-     +'<div id="dhWpAIOut"></div>'
-     +'<button class="dh-wp-full dh-wp-gem" id="dhWpGem">💎 Gemini Kelime Analizi</button>'
-     +'<div class="dh-wp-box"><div class="dh-wp-boxhead">🎙 Telaffuzunu dene</div>'
-       +'<div class="dh-wp-rec-out" id="dhWpRecOut"></div>'
-       +'<button class="dh-wp-full dh-wp-rec" id="dhWpRec">🎙 Kaydı başlat</button>'
-     +'</div>'
-     +'<div class="dh-wp-box"><div class="dh-wp-boxhead">🌊 Ses Dalgası Analizi</div>'
-       +'<div class="dh-wp-wave-wrap"><canvas id="dhWpWvCanvas"></canvas></div>'
-       +'<div class="dh-wp-wave-meta">'
-         +'<span class="dur">🎓 <span id="dhWpWvDurC">0.0s</span></span>'
-         +'<span class="dur">🎙️ <span id="dhWpWvDurU">0.0s</span></span>'
-         +'<span class="dh-wp-wave-score" id="dhWpWvScore"></span>'
+     +'<div class="dh-wp-govde" id="dhWpGovde">'
+       /* ANLAM */
+       +'<div class="dh-wp-bolme" data-bolme="anlam">'
+         +'<div id="dhWpMeans"></div>'
+         +'<div id="dhWpEx1"></div>'
        +'</div>'
-       +'<div class="dh-wp-wv-row">'
-         +'<button class="dh-wp-wv-coach" id="dhWpWvCoach">🎓 1. Hoca Çizdir</button>'
-         +'<button class="dh-wp-wv-rec" id="dhWpWvRec" disabled>🎙️ 2. Sen Oku</button>'
-         +'<button class="dh-wp-wv-cmp" id="dhWpWvCmp" disabled>🔍 3. Kıyasla</button>'
+       /* ÖRNEKLER */
+       +'<div class="dh-wp-bolme" data-bolme="ornek" hidden>'
+         +'<div class="dh-wp-suz" id="dhWpSuz"></div>'
+         +'<div class="dh-wp-sents" id="dhWpSents"><div class="dh-wp-muted">Cümleler yükleniyor…</div></div>'
        +'</div>'
-       +'<div class="dh-wp-wv-row">'
-         +'<button class="dh-wp-wv-play" id="dhWpWvPlayC" disabled>▶ Hoca</button>'
-         +'<button class="dh-wp-wv-play" id="dhWpWvPlayU" disabled>▶ Sen</button>'
-         +'<button class="dh-wp-wv-play" id="dhWpWvDuet" disabled>▶ Düet</button>'
+       /* TELAFFUZ */
+       +'<div class="dh-wp-bolme" data-bolme="telaffuz" hidden>'
+         +'<span class="dh-wp-etiket">HECELER</span>'
+         +'<p class="dh-wp-heceler">'+String(syllabify(w)).split(" · ").map(esc).join('<span>·</span>')+'</p>'
+         +(d.oku?'<p class="dh-wp-muted" style="padding:0">Türkçe harflerle: <b>'+esc(String(d.oku).toLocaleLowerCase("tr"))+'</b></p>':'')
+         +'<div class="dh-wp-uc">'
+           +'<button type="button" class="dh-wp-dg ana" id="dhWpListen2">'+IKON.ses+'Dinle</button>'
+           +'<button type="button" class="dh-wp-dg" id="dhWpSlow">Yavaş</button>'
+           +'<button type="button" class="dh-wp-dg" id="dhWpFast">Hızlı</button>'
+         +'</div>'
+         +'<div class="dh-wp-kart"><h3>'+IKON.mik+'Söyle, dinleyeyim</h3>'
+           +'<button type="button" class="dh-wp-dg koyu" id="dhWpRec" style="width:100%">'+IKON.mik+'Söylemeye başla</button>'
+           +'<div class="dh-wp-rec-out" id="dhWpRecOut"></div>'
+         +'</div>'
+         +'<div class="dh-wp-kart"><h3>Ses dalgası: öğretmen ve sen</h3>'
+           +'<div class="dh-wp-wave-wrap"><canvas id="dhWpWvCanvas"></canvas></div>'
+           +'<div class="dh-wp-wave-meta">'
+             +'<span class="dur">Öğretmen <span id="dhWpWvDurC">0.0s</span></span>'
+             +'<span class="dur">Sen <span id="dhWpWvDurU">0.0s</span></span>'
+             +'<span class="dh-wp-wave-score" id="dhWpWvScore"></span>'
+           +'</div>'
+           +'<div class="dh-wp-wv-row">'
+             +'<button type="button" class="dh-wp-wv-coach" id="dhWpWvCoach">1. Öğretmen</button>'
+             +'<button type="button" class="dh-wp-wv-rec" id="dhWpWvRec" disabled>2. Sen oku</button>'
+             +'<button type="button" class="dh-wp-wv-cmp" id="dhWpWvCmp" disabled>3. Kıyasla</button>'
+           +'</div>'
+           +'<div class="dh-wp-wv-row">'
+             +'<button type="button" class="dh-wp-wv-play" id="dhWpWvPlayC" disabled>Öğretmeni dinle</button>'
+             +'<button type="button" class="dh-wp-wv-play" id="dhWpWvPlayU" disabled>Beni dinlet</button>'
+             +'<button type="button" class="dh-wp-wv-play" id="dhWpWvDuet" disabled>Birlikte</button>'
+           +'</div>'
+           +'<div class="dh-wp-wv-status" id="dhWpWvStatus">Önce “1. Öğretmen”e dokun: öğretmenin dalgası mavi, seninki yeşil çizilir.</div>'
+         +'</div>'
        +'</div>'
-       +'<div class="dh-wp-wv-status" id="dhWpWvStatus">Önce \'1. Hoca Çizdir\'e dokunun — hocanın dalgası mavi, seninki yeşil çizilir.</div>'
+       /* BENZER */
+       +'<div class="dh-wp-bolme" data-bolme="benzer" hidden>'
+         +'<div id="dhWpSynBox" style="display:none">'
+           +'<span class="dh-wp-etiket">AYNI ANLAMA GELEN KELİMELER <span class="dh-wp-syn-kaynak" id="dhWpSynKaynak">…</span></span>'
+           +'<div id="dhWpSynList"></div>'
+           +'<div class="dh-wp-syn-not" id="dhWpSynNot"></div>'
+         +'</div>'
+         +'<p class="dh-wp-muted" id="dhWpSynYok">Hazır benzer kelime bulunamadıysa “Daha fazla → Gemini kelime analizi” ile her anlam için benzerlerini çıkarabilirsin.</p>'
+       +'</div>'
+       /* DAHA FAZLA */
+       +'<div class="dh-wp-bolme" data-bolme="daha" hidden>'
+         +'<div class="dh-wp-menu">'
+           +'<div class="dh-wp-menu-bas">YAPAY ZEKÂ</div>'
+           +'<button type="button" class="dh-wp-mi" id="dhWpAI"><span class="ik yz">'+IKON.yildiz+'</span><span class="yz2"><span id="dhWpAILbl">Derin açıklama</span><small>Kullanımı, kalıplar, örnekler, akılda tutma ipucu</small></span></button>'
+           +'<div id="dhWpAIOut"></div>'
+           +'<button type="button" class="dh-wp-mi" id="dhWpGem"><span class="ik yz">'+IKON.liste+'</span><span class="yz2">Gemini kelime analizi<small>Her anlam için ayrı benzer kelimeler (kopyala-yapıştır)</small></span></button>'
+           +'<div class="dh-wp-menu-bas">DİNLE VE GÖR</div>'
+           +'<button type="button" class="dh-wp-mi" id="dhWpVideo"><span class="ik">'+IKON.video+'</span><span class="yz2">Gerçek videolarda dinle<small>YouGlish: kelimenin geçtiği konuşma kesitleri</small></span></button>'
+           +'<button type="button" class="dh-wp-mi" id="dhWpGtr"><span class="ik">'+IKON.dunya+'</span><span class="yz2">Google Çeviri\'de aç<small>Dış site</small></span></button>'
+           +'<div class="dh-wp-menu-bas">KELİMEM</div>'
+           +'<button type="button" class="dh-wp-mi" id="dhWpEdit"><span class="ik">'+IKON.kalem+'</span><span class="yz2">Kelimeyi düzelt<small>Yanlış kelime ya da kalıp seçildiyse yeniden yaz</small></span></button>'
+         +'</div>'
+       +'</div>'
      +'</div>'
-     +'<div class="dh-wp-sec-title" id="dhWpSentTitle">Bu kelimenin geçtiği cümleler</div>'
-     +'<div id="dhWpSents"><div class="dh-wp-muted">Cümleler yükleniyor…</div></div>'
-     +'</div>';
+     +'<div class="dh-wp-alt-bar">'
+       +'<button type="button" class="dh-wp-ab" id="dhWpSlowAlt">'+IKON.yavas+'Yavaş</button>'
+       +'<button type="button" class="dh-wp-ab" id="dhWpSoyle">'+IKON.mik+'Söyle</button>'
+       +'<button type="button" class="dh-wp-ab kart" id="dhWpKart">'+IKON.arti+'<span>Kartlarıma</span></button>'
+       +'<button type="button" class="dh-wp-ab" id="dhWpDaha" aria-pressed="false">'+IKON.daha+'Daha fazla</button>'
+     +'</div>'
+     +'</section>';
     document.body.appendChild(ov); popEl=ov;
+    var kart=ov.querySelector(".dh-wp");
+    anlamCiz(anlamlar);
+    /* sekmeler */
+    function bolumAc(b){
+      ov.querySelectorAll(".dh-wp-bolme").forEach(function(x){ x.hidden = x.getAttribute("data-bolme")!==b; });
+      ov.querySelectorAll(".dh-wp-sekme").forEach(function(x){ x.setAttribute("aria-selected", x.getAttribute("data-b")===b ? "true":"false"); });
+      var dg=document.getElementById("dhWpDaha"); if(dg) dg.setAttribute("aria-pressed", b==="daha"?"true":"false");
+      var g=document.getElementById("dhWpGovde"); if(g) g.scrollTop=0;
+      if(b==="telaffuz") setTimeout(wvDraw,30);
+      if(b!=="anlam" && !kart.classList.contains("buyuk") && global.innerHeight<760) kart.classList.add("buyuk");
+    }
+    ov.querySelectorAll(".dh-wp-sekme").forEach(function(x){ x.onclick=function(){ bolumAc(x.getAttribute("data-b")); }; });
     ov.addEventListener("click", function(e){ if(e.target===ov) close(); });
+    ov.addEventListener("keydown", function(e){ if(e.key==="Escape") close(); });
+    document.getElementById("dhWpTut").onclick=function(){ kart.classList.toggle("buyuk"); };
     document.getElementById("dhWpX").onclick=close;
+    var kb=document.getElementById("dhWpKok"); if(kb) kb.onclick=function(){ var k=kok; close(); setTimeout(function(){ global.DHWordPop.lookup(k); },60); };
     document.getElementById("dhWpEdit").onclick=function(){
       var changed=global.prompt("Kelimeyi veya kalıbı düzenleyin:",w);
       if(changed===null)return;
@@ -441,15 +597,33 @@
       loadDict().then(function(){var corrected=findEntry(changed);if(corrected)open(corrected);else defineWithAI(changed);});
     };
     document.getElementById("dhWpListen").onclick=function(){ speak(w,0.9); };
+    document.getElementById("dhWpListen2").onclick=function(){ speak(w,0.9); };
     document.getElementById("dhWpSlow").onclick=function(){ speak(w,0.55); };
+    document.getElementById("dhWpSlowAlt").onclick=function(){ speak(w,0.55); };
     document.getElementById("dhWpFast").onclick=function(){ speak(w,1.25); };
+    document.getElementById("dhWpSoyle").onclick=function(){ bolumAc("telaffuz"); tryPronounce(w); };
+    document.getElementById("dhWpDaha").onclick=function(){ bolumAc(this.getAttribute("aria-pressed")==="true" ? "anlam" : "daha"); };
     document.getElementById("dhWpVideo").onclick=function(){ window.open("https://youglish.com/pronounce/"+encodeURIComponent(w)+"/english","_blank"); };
+    document.getElementById("dhWpGtr").onclick=function(){ openGoogleTranslate(w); };
     document.getElementById("dhWpAI").onclick=function(){ aiExplain(w, anlamlar); };
     document.getElementById("dhWpGem").onclick=function(){ gemAnaliz(w, anlamlar); };
     document.getElementById("dhWpRec").onclick=function(){ tryPronounce(w); };
+    /* Kartlarıma: ezber listesine (word-learning-list.js) ekle */
+    var kb2=document.getElementById("dhWpKart");
+    function kartDurum(){ try{ var var_=global.DHWordStudyList && global.DHWordStudyList.all().some(function(x){ return x.word===w; }); kb2.classList.toggle("eklendi", !!var_); kb2.querySelector("span").textContent = var_ ? "Kartlarında" : "Kartlarıma"; if(var_) kb2.firstChild.outerHTML=IKON.tik; }catch(e){} }
+    kb2.onclick=function(){
+      try{
+        if(!global.DHWordStudyList){ return; }
+        var ilk=anlamAyir(anlamlar[0]||"").m, ex=document.querySelector("#dhWpSents .dh-wp-sent-en"), ak=document.querySelector(".card-en");
+        global.DHWordStudyList.add({ word:w, meaning: (document.querySelector("#dhWpMeans .dh-wp-mean span")||{}).textContent || ilk, sentence: (ak&&ak.textContent.trim()) || (ex&&ex.textContent.trim()) || "" });
+        kartDurum();
+      }catch(e){}
+    };
+    setTimeout(kartDurum,0);
     wvInit(w);
     fillSynonyms(w);
-    fillSentences(w);
+    fillSentences(w, anlamlar);
+    try{ kart.setAttribute("tabindex","-1"); kart.focus({preventScroll:true}); }catch(e){}
   }
 
   /* ================= 🔁 EŞ ANLAMLILAR =================
@@ -910,7 +1084,7 @@
          Türkçe kelimeleri de bu eler. Yan faydası: gösterilen her eş
          anlamlının Türkçe karşılığı ve seviyesi de vardır.
        · Prompt İngilizce yazıldı ve örneklendi.                        */
-  function synAI(word){
+  function synAI(word, elle){
     var box=document.getElementById("dhWpSynBox");
     if(!box) return;
     var AK="dh-syn-ai-v1", depo={};
@@ -940,7 +1114,22 @@
       goster(suzulmus);
       return;
     }
-    if(!(global.DHProviders && DHProviders.hasAnyKey && DHProviders.hasAnyKey())) return;
+    /* v4 (4 Aralık): yapay zekâ kendiliğinden çağrılmaz. Gemini modunda chat() kopyala-yapıştır
+       kutusunu açıyordu; kelimeye her dokunuşta o kutu fırlıyordu. Artık Benzer sekmesinde düğme var. */
+    if(!elle){
+      var yok=document.getElementById("dhWpSynYok");
+      if(yok && !yok.querySelector("button")){
+        var b=document.createElement("button"); b.type="button"; b.className="dh-wp-dg"; b.style.cssText="width:100%;margin-top:10px";
+        b.textContent="Yapay zekâ ile benzer kelime bul";
+        b.onclick=function(){ b.disabled=true; synAI(word, true); };
+        yok.appendChild(document.createElement("br")); yok.appendChild(b);
+      }
+      return;
+    }
+    if(!(global.DHProviders && DHProviders.hasAnyKey && DHProviders.hasAnyKey())){
+      var y2=document.getElementById("dhWpSynYok"); if(y2) y2.textContent="Yapay zekâ anahtarı bulunamadı. “Daha fazla → Gemini kelime analizi” anahtarsız da çalışır.";
+      return;
+    }
 
     box.style.display="";
     document.getElementById("dhWpSynList").innerHTML=
@@ -1009,7 +1198,7 @@
       out.innerHTML='<div class="dh-wp-ai-out" style="white-space:pre-line">'+esc(lines.join("\n"))+'</div>';
     }
     if(old&&old.at>Date.now()-30*86400000&&old.data){ draw(old.data); return; }
-    btn.textContent="⏳ Kelime paketi hazırlanıyor…"; btn.disabled=true;
+    var lbl=document.getElementById("dhWpAILbl")||btn; lbl.textContent="Kelime paketi hazırlanıyor…"; btn.disabled=true;
     var sys="Sen Türk öğrenciye İngilizce öğreten bir öğretmensin. Kelimeyi tek pakette analiz et. Yalnız geçerli JSON döndür: {\"anlamlar\":[\"en uygun kısa Türkçe karşılık\",\"varsa ikinci anlam\"],\"tanim\":\"kısa Türkçe tanım\",\"kullanim\":\"ne zaman/nasıl kullanılır\",\"telaffuz\":\"Türkçe telaffuz ipucu\",\"esAnlamlilar\":[\"English word\"],\"kaliplar\":[\"English collocation\"],\"ornekler\":[{\"en\":\"English sentence\",\"tr\":\"Türkçesi\"}],\"ipucu\":\"akılda tutma ipucu\"}. anlamlar alanını ASLA boş bırakma. En fazla 6 eş anlamlı, 5 kalıp ve A1/B1/B2 düzeylerinde 3 örnek ver. Eş anlamlılar yalnız İngilizce temel biçimde olsun.";
     var usr="Kelime: \""+word+"\"\nYerel sözlük anlamları: "+anlamlar.join(", ");
     var messages=[{role:"system",content:sys},{role:"user",content:usr}];
@@ -1039,7 +1228,7 @@
         return DHProviders.manualChat(messages,{json:true,title:"💎 "+word+" anlamı ve kelime paketi"}).then(acceptPackage);
       })
       .catch(function(err){ out.innerHTML='<div class="dh-wp-ai-out">'+((err&&err.code==="abort")?'İşlem kapatıldı. İstersen yeniden deneyebilirsin.':'Açıklama alınamadı. AI tercihini veya bağlantını kontrol et.')+'</div>'; })
-      .then(function(){ btn.textContent="🎓 Kelime Paketi (AI)"; btn.disabled=false; });
+      .then(function(){ var l2=document.getElementById("dhWpAILbl")||btn; l2.textContent="Derin açıklama"; btn.disabled=false; });
   }
 
   function tryPronounce(word){
@@ -1059,35 +1248,56 @@
     try{ rec.start(); }catch(e){ out.textContent="Başlatılamadı."; }
   }
 
-  function fillSentences(word){
+  /* Örnek cümleler: tekrarsız (aynı İngilizce cümle bir kez), en fazla 12; anlamlara göre süzülebilir.
+     Cümlelerin Türkçesinde en sık geçen anlam, Anlam sekmesinde öne alınır. */
+  function fillSentences(word, anlamlar){
     loadSentences().then(function(list){
       var host=document.getElementById("dhWpSents"); if(!host) return;
       var re=new RegExp("\\b"+word.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","i");
-      var found=[];
-      for(var i=0;i<list.length && found.length<8;i++){ if(re.test(list[i].en||"")) found.push(list[i]); }
+      var found=[], gor={}, tum=[];
+      for(var i=0;i<list.length && tum.length<300;i++){
+        var en=String(list[i].en||""); if(!re.test(en)) continue;
+        tum.push(list[i]);
+        var k=en.toLowerCase().replace(/[^a-z0-9' ]+/g," ").replace(/\s+/g," ").trim();
+        if(gor[k] || found.length>=12) continue; gor[k]=1; found.push(list[i]);
+      }
+      /* anlam ağırlığı: her anlamın Türkçe kökü cümle çevirilerinde kaç kez geçiyor */
+      var anl=(anlamlar||[]).map(function(m){ return anlamAyir(m).m; }).filter(Boolean);
+      if(anl.length && tum.length){
+        var sira={}, trler=tum.map(function(s){ return String(s.tr||"").toLocaleLowerCase("tr"); });
+        anl.forEach(function(m){ var kk=trKok(m); if(!kk) return; sira[kk]=trler.filter(function(t){ return kokVar(t,kk); }).length; });
+        if(Object.keys(sira).some(function(k){ return sira[k]>0; })){ _anlamSira=sira; anlamCiz(anlamlar); }
+      }
       var titleEl=document.getElementById("dhWpSentTitle");
-      if(titleEl) titleEl.textContent="Bu kelimenin geçtiği cümleler ("+found.length+")";
+      if(titleEl) titleEl.textContent="Örnekler"+(found.length?" "+found.length:"");
+      function satir(s){
+        var en=esc(s.en||"").replace(re, function(m){ return "<mark>"+m+"</mark>"; });
+        return '<div class="dh-wp-ornek"><button type="button" class="dh-wp-oy" data-en="'+esc(s.en||"")+'" aria-label="Cümleyi dinle">'+IKON.oynat+'</button>'
+          +'<div class="dh-wp-sent-sag"><div class="en dh-wp-sent-en">'+en+'</div>'+(s.tr?'<div class="tr">'+esc(s.tr)+'</div>':'')+'</div></div>';
+      }
+      function bagla(kap){ kap.querySelectorAll(".dh-wp-oy").forEach(function(b){ b.onclick=function(){ speak(b.getAttribute("data-en"),0.9); }; }); }
+      var ex1=document.getElementById("dhWpEx1");
+      if(ex1 && found.length){ ex1.innerHTML='<span class="dh-wp-etiket">ÖRNEK</span>'+satir(found[0]); bagla(ex1); }
       if(!found.length){ host.innerHTML='<div class="dh-wp-muted">Bu kelime için örnek cümle bulunamadı.</div>'; return; }
-      host.innerHTML=found.map(function(s){
-        var en=(s.en||"").replace(re, function(m){ return "<b style=\"color:#38bdf8\">"+m+"</b>"; });
-        return '<div class="dh-wp-sent"><div class="en">'+en+'</div>'+(s.tr?'<div class="tr">'+esc(s.tr)+'</div>':'')+'<button class="play" data-en="'+esc(s.en||"")+'">▶</button><button class="gtr" data-en="'+esc(s.en||"")+'" title="Google Translate">🌐</button></div>';
-      }).join("");
-      host.querySelectorAll(".play").forEach(function(b){ b.onclick=function(){ speak(b.getAttribute("data-en"),0.9); }; });
-      host.querySelectorAll(".gtr").forEach(function(b){ b.onclick=function(){ openGoogleTranslate(b.getAttribute("data-en")); }; });
+      /* süzgeç: anlam köküne göre */
+      var suz=document.getElementById("dhWpSuz"), secili="";
+      var cipler=anl.map(function(m){ var kk=trKok(m); return { m:m, kk:kk, n: kk?found.filter(function(s){ return kokVar(String(s.tr||"").toLocaleLowerCase("tr"),kk); }).length:0 }; }).filter(function(c){ return c.n>0; });
+      function ciz(){
+        var liste=secili ? found.filter(function(s){ return kokVar(String(s.tr||"").toLocaleLowerCase("tr"),secili); }) : found;
+        host.innerHTML=liste.map(satir).join(""); bagla(host);
+        if(suz) suz.querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed", (b.getAttribute("data-k")||"")===secili ? "true":"false"); });
+      }
+      if(suz && cipler.length>1){
+        suz.innerHTML='<button type="button" data-k="" aria-pressed="true">Hepsi</button>'+cipler.map(function(c){ return '<button type="button" data-k="'+esc(c.kk)+'" aria-pressed="false">'+esc(c.m)+' · '+c.n+'</button>'; }).join("");
+        suz.querySelectorAll("button").forEach(function(b){ b.onclick=function(){ secili=b.getAttribute("data-k")||""; ciz(); }; });
+      }
+      ciz();
     });
   }
 
   function updateMeanings(list){
     if(!popEl) return;
-    var box = popEl.querySelector(".dh-wp-box");
-    if(!box) return;
-    var head = box.querySelector(".dh-wp-boxhead");
-    box.innerHTML = "";
-    if(head) box.appendChild(head);
-    (list||[]).forEach(function(m,i){
-      var d=document.createElement("div"); d.className="dh-wp-mean"; d.textContent=(i+1)+". "+m;
-      box.appendChild(d);
-    });
+    anlamCiz((list||[]).map(function(m){ return String(m); }));
   }
 
   /* Kelime yerel sözlükte (variants dahil) bulunamazsa: büyük ekranı yine de
@@ -1108,7 +1318,7 @@
        yalnızca 11'inde yüklüydü. */
     if(!global.DHProviders){
       updateMeanings(["📕 Bu kelime yerel sözlükte yok.",
-        "⚠ Bu sayfada AI sağlayıcı betiği (ai-providers.js) yüklü değil — anahtarın kayıtlı olsa bile buradan kullanılamaz. 💎 Gemini Kelime Analizi düğmesi yine de çalışır."]);
+        "⚠ Bu sayfada AI sağlayıcı betiği (ai-providers.js) yüklü değil — anahtarın kayıtlı olsa bile buradan kullanılamaz. “Daha fazla → Gemini kelime analizi” yine de çalışır."]);
       return;
     }
     if(!(DHProviders.hasAnyKey && DHProviders.hasAnyKey())){
@@ -1136,7 +1346,7 @@
           code==="rate" || code==="all-failed" ? "⏳ Tüm AI sağlayıcıları şu an limitte/başarısız. Biraz sonra tekrar dene." :
           code==="bad-key" ? "🔑 API anahtarı geçersiz görünüyor. Öğretmen sayfasından anahtarını kontrol et." :
           code==="network" ? "📡 Ağ/CORS hatası — internet bağlantını kontrol et." :
-          "Anlam otomatik alınamadı. Aşağıdaki ‘Kelime Açıklama (AI)’ düğmesine basarak Gemini kopyala-yapıştır ile devam et.";
+          "Anlam otomatik alınamadı. “Daha fazla → Derin açıklama” ile yeniden dene.";
         updateMeanings([msg]);
       });
   }
@@ -1440,7 +1650,7 @@
     var word=termAtPoint(e); if(!word) return;
     var cleaned=cleanTerm(word);
     if(!cleaned || cleaned.length<2 || !/^[a-z' -]+$/.test(cleaned)) return;
-    loadDict().then(function(){ var entry=findEntry(cleaned); if(entry) open(entry); else defineWithAI(cleaned); });
+    loadDict().then(function(){ var entry=findEntry(cleaned); if(entry) open(entry); else sorChip(e, cleaned); });
   }
   /* ---- TEK DOKUNUŞ (v3, 4 Aralık): her ekranda İngilizce kelimeye tek dokununca açılır ----
      Açmaz: düğme/bağlantı/form ve dokununca başka iş yapan yerler (imleç "pointer"), .no-wordpop içi,

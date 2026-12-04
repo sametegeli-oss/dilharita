@@ -105,6 +105,8 @@ Sesli mesaj henüz yok.
    Ölü dosyalar kaldırıldı.
 
 ## Diğer açık konular
+- **4 Aralık akşam — Kelime penceresi yeni tasarım (v697):** sekmeli kart, açık/koyu, AI kendiliğinden çağrılmaz. Telefonda geri bildirim bekleniyor
+  (yazılar büyük mü, sekmeler anlaşılır mı). Beğenmezse `dh-kelime-pencere`=`eski`.
 - **4 Aralık akşam — Yeni görünüm denemesi (v693, `yeni.html`):** kullanıcı "mevcudu bozmadan yeni sayfada yap, beğenirsek devam"
   dedi. Beğenirse sıradaki adımlar: (1) ana sayfa açılışı yeni görünüm olsun (eski ana sayfa "Eski görünüm"de kalsın),
   (2) envanterdeki "şuna kat" önerileri (7 ilerleme ekranı → tek, fotoğraflı sohbet alt sayfaları menüden, ders.html/modul-testi →
