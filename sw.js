@@ -13,7 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v684";  /* 🧭 Dil Yolu: bölüm bölüm kısa dersler (Busuu düzeni), dil bilgisi haritası, cümle bilgisi, sohbet, yazma, kontrol noktası */
+var SW_VERSION = "dh-sw-v685";  /* Dil Yolu: ortak alt menü (dh-app-shell) gizlendi */
+/* onceki v684: 🧭 Dil Yolu: bölüm bölüm kısa dersler (Busuu düzeni), dil bilgisi haritası, cümle bilgisi, sohbet, yazma, kontrol noktası */
 /* onceki v683: hakem kararı ilk kelimeden; karar/açıklama ve iki kontrol çelişince Bildim'e hazır denmez */
 /* onceki v682: tekrar geliştirme */
 /* onceki v592: 🏠 Ana sayfa Deniz'in planını gösterir; eski koç ikinci AI planı yapmaz (geri dönüş: dh-ana-plan=eski) */

@@ -14,6 +14,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 a{color:inherit}
 html.oy-acik,html.oy-acik body{overflow:hidden}
 [hidden]{display:none!important}
+/* Dil Harita'nın ortak alt menüsü (dh-app-shell) Dil Yolu'nun kendi alt menüsüyle çakışır */
+.dh-app-nav{display:none!important}
+body.dh-has-app-nav{padding-bottom:0!important}
 
 /* ---------- üst çubuk ---------- */
 .dy-ust{position:sticky;top:0;z-index:20;height:var(--dy-ust);display:flex;align-items:center;gap:18px;padding:0 20px;background:var(--dh-yuzey);border-bottom:1px solid var(--dh-cizgi)}

@@ -25,7 +25,7 @@ bulk-ai-v33.js 3
 chat-core.js t195
 chat-style.css 19(6) / 20(1)
 cloud-sync.js 57
-dilyolu/dilyolu.css 1
+dilyolu/dilyolu.css 2
 dilyolu/ekranlar.js 1
 dilyolu/oynatici.js 1
 dilyolu/veri.js 1
@@ -140,6 +140,11 @@ youtube-swipe-navigation.js 1
 ```
 
 ## Sürüm notları (en yeni üstte)
+
+### v685 · 4 Aralık 2026 · Dil Yolu: ortak alt menü gizlendi
+Canlı sitede `dh-app-shell` (ux-boost üzerinden) kendi alt menüsünü Dil Yolu'nun alt menüsünün üstüne koyuyordu; yerel testte auth-guard
+boş olduğu için görünmemişti. `dilyolu.css` v2: `.dh-app-nav` gizli. Not: Dil Yolu açılışta DHProfile seviyesini (kullanıcıda C1) ve
+`DHProfile.nextModule()`'ü izler; canlıda C1-M01 Advanced Conditionals açıldı (Deniz planıyla aynı).
 
 ### v684 · 4 Aralık 2026 · 🧭 Dil Yolu (dilyolu.html)
 Kullanıcı Busuu'yu (Chrome'da kendi hesabı) birlikte inceledi; iki ders yapıldı (B1 Bölüm 17: kelime + dilbilgisi).
