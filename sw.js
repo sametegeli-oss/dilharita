@@ -13,7 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v695";  /* Kelime penceresi her ekranda, tek dokunuşla (word-popup.js tm4, auth-guard ekler) */
+var SW_VERSION = "dh-sw-v696";  /* Kelime penceresi: Türkçe satırlarda tek dokunuş açmaz (satırın çoğu İngilizce sözlükte olmalı) */
+/* onceki v695: Kelime penceresi her ekranda, tek dokunuşla */
 /* onceki v694: Yeni görünüm: kaldığın yer bitmiş birimi atlar */
 /* onceki v693: Yeni görünüm (deneme): yeni.html */
 /* onceki v692: Ortak 10 cümlelik dersler ve uygulamalar arası tamamlama */

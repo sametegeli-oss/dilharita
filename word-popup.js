@@ -1473,7 +1473,7 @@
       if(en<=s) return null;
       var r=document.createRange(); r.setStart(node,s); r.setEnd(node,en);
       var rs=r.getClientRects();
-      for(var i=0;i<rs.length;i++){ var b=rs[i]; if(e.clientX>=b.left-2&&e.clientX<=b.right+2&&e.clientY>=b.top-2&&e.clientY<=b.bottom+2) return text.slice(s,en); }
+      for(var i=0;i<rs.length;i++){ var b=rs[i]; if(e.clientX>=b.left-2&&e.clientX<=b.right+2&&e.clientY>=b.top-2&&e.clientY<=b.bottom+2) return { w:text.slice(s,en), metin:text }; }
       return null;
     }catch(err){ return null; }
   }
@@ -1497,10 +1497,17 @@
     if(_sorChip && _sorChip.contains(t)) return;
     try{ var sel=global.getSelection&&global.getSelection(); if(sel && !sel.isCollapsed && String(sel).trim()) return; }catch(x){}
     if(etkilesimli(t)) return;
-    var word=kelimeUstunde(e); if(!word) return;
-    var cleaned=cleanTerm(word);
+    var hit=kelimeUstunde(e); if(!hit) return;
+    var cleaned=cleanTerm(hit.w);
     if(!cleaned || cleaned.length<2 || !/^[a-z' -]+$/.test(cleaned)) return;
-    loadDict().then(function(){ if(popEl) return; var entry=findEntry(cleaned); if(entry) open(entry); else sorChip(e, cleaned); });
+    loadDict().then(function(){
+      if(popEl) return;
+      /* Türkçe metni ayıkla: satırdaki kelimelerin çoğu İngilizce sözlükte olmalı ("Hata Defteri", "her gün" açmasın) */
+      var ws=(hit.metin.match(/[A-Za-z][A-Za-z'-]*/g)||[]).slice(0,40), bulunan=0;
+      ws.forEach(function(x){ if(findEntry(cleanTerm(x))) bulunan++; });
+      if(!ws.length || bulunan/ws.length < 0.6) return;
+      var entry=findEntry(cleaned); if(entry) open(entry); else sorChip(e, cleaned);
+    });
   }
   function selectedTermAtPoint(e){
     try{

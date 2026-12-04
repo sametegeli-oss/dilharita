@@ -19,7 +19,7 @@ ai-teacher-prompt-tts.js 3
 assets/app.js tm3
 atlas-effects.js 2
 atlas-theme.css 1
-auth-guard.js 27
+auth-guard.js 28
 avatar-blink-sync.js 1(9) / 2(1)
 bulk-ai-v33.js 3
 chat-core.js t195
@@ -142,6 +142,10 @@ youtube-swipe-navigation.js 1
 ```
 
 ## Sürüm notları (en yeni üstte)
+
+### v696 · 4 Aralık 2026 · Kelime penceresi: Türkçe satır ayıklama
+- Canlıda "Hata Defteri" başlığına dokununca "sözlükte yok" kutusu çıktı (Türkçe harf içermeyen Türkçe kelime). Tek dokunuş artık
+  yalnız satırdaki kelimelerin en az %60'ı İngilizce sözlükte varsa açar. word-popup tm5, auth-guard v28.
 
 ### v695 · 4 Aralık 2026 · Kelime penceresi her ekranda, tek dokunuşla
 - Kullanıcı isteği: herhangi bir kelimeye tıklanınca kelime açıklama penceresi, her yerde.

@@ -46,7 +46,7 @@
   }
   /* KELİME PENCERESİ: her ekranda İngilizce kelimeye tek dokunuşla açıklama (word-popup.js v3). */
   (function(){
-    function ekle(){ if(document.querySelector('script[src*="word-popup.js"]') || window.DHWordPop) return; var wp=document.createElement("script"); wp.src="./word-popup.js?v=tm4"; document.head.appendChild(wp); }
+    function ekle(){ if(document.querySelector('script[src*="word-popup.js"]') || window.DHWordPop) return; var wp=document.createElement("script"); wp.src="./word-popup.js?v=tm5"; document.head.appendChild(wp); }
     if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", ekle); else ekle();
   })();
   /* ODAK MODU (tam ekran mantığı): açıksa çubuklar ilk çizimden itibaren gizli (titreme olmasın); ayrıntı dh-odak.js */
