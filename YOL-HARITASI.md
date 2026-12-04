@@ -110,6 +110,11 @@ Sesli mesaj henüz yok.
   - sesdalga: Piper öğretmen sesi yalnız Konuşkan'da İngilizce model indirildiyse devreye giriyor; kullanıcı hiç denemedi.
   - tekrar: masaüstünde kolay görünüm düğmeleri yalnız simge yapıyor (Bildim ✓ → ✓); kullanıcı "düğme yazılarını düzeltme" dedi, dokunma.
   - tekrar: hakem düzeltmesi (v683) gerçek Gemini cevabıyla doğrulanmadı.
+- **Daha önceden bekleyen:** Konuşkan OKUL sahnesi taslağı — kullanıcı tahtayı yukarı + harita + dizüstü istedi, okul-deniz3 önizlemesi
+  gönderildi, cevap bekleniyor (ayrıntı SURUMLER.md v668 notunda; çalışma dosyaları qtest/ortam/okul silinmiş olabilir, kullanıcıda
+  Downloads/dh-avatar/ortam/okul).
+- Aynı dosyanın sayfalarda farklı sürümle yüklendiği yerler var (ör. sentences-loader.js 1/20, ux-boost.js 1/2, profile.js 1/2);
+  zararsız olabilir ama eski önbellek riski — SURUMLER.md tablosunda parantezli olanlar. Kullanıcıya sorulmadan dokunulmadı.
 - Kullanıcının Excel dosyası: Oxford kelime listesi ve konu tabloları eklenebilir; kişisel cümle bankası yapıldı
   (açık depoya değil, "dosyadan içe aktar" ile cihaza ve hesaba). Telifli içerik (Headway, çeviri kılavuzu, podcast dökümleri) eklenmez.
 - Piper sayacı iyileştirmeleri, karma ses (İngilizce tarayıcı sesi / Türkçe Piper), barge-in, kadın avatar,
