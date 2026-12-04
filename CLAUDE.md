@@ -25,6 +25,8 @@ CLAUDE.md'de yalnız kısa özet. **Bu dosyayı kısa tut** (her mesajda okunuyo
   döndürüyordu) "sitede hata" diye bildirdim, yanlıştı. Taklitler bilinmeyen işlevde gerçeğe düşmeli; şüphede gerçek işlevi ayrıca çağır.
 
 ## Yeni sohbette önce oku — son oturumlar
+- **4 Aralık gece: Öğretmene sor Dil Yolu + Konuşkan (v699):** `dh-ogretmene-sor.js`; açıklama ders defterinde ortak (`DHDefter.bul`),
+  teacher.html önce deftere bakar. Konuşkan içinde çerçeve `&izole=1` (sw COEP). Gerçek cihaz geri bildirimi bekleniyor.
 - **4 Aralık gece: Modül cümleleri düzeltildi (v698):** 2.361 kayıt (dilbilgisi, çeviri, yarım/not cümleler, kişisel içerik → genel).
   Küçük yanlış parçalar birleşti (B2-M12 Collocations vb.); eski birim adındaki ilerleme `dh-ilerleme.js` TAKMA ile taşınır.
   Betikler `qtest/duzelt/` (karar/*.jsonl, uygula.py, birlestir.py). Yedek: dal `claude/yedek-cumleler-2026-12-04`. Geri bildirim bekleniyor.
@@ -136,9 +138,9 @@ CLAUDE.md'de yalnız kısa özet. **Bu dosyayı kısa tut** (her mesajda okunuyo
 - Android'de tarayıcı sesi perde/hız 1 değilse dil geçişlerinde 2–6 sn bekliyor; perde ve hız 1'de sabit.
 
 ## Şu anki sürümler (4 Aralık 2026)
-- **sw `dh-sw-v698`.** Ayrıntılı sürüm notları, her özelliğin nasıl çalıştığı, testleri ve bütün dosya sürümleri: **`SURUMLER.md`**
+- **sw `dh-sw-v699`.** Ayrıntılı sürüm notları, her özelliğin nasıl çalıştığı, testleri ve bütün dosya sürümleri: **`SURUMLER.md`**
   (her oturumda okunmaz; gerekince aç). Yeni sürüm çıkınca notu SURUMLER.md'nin en üstüne yaz, burada yalnız numarayı güncelle.
 - Sık değişenler: coach-bubble.js t46 · gemini-bridge.js t24 · kolay-kullanim.js 32 (css 15) · auth-guard.js 30 · word-popup.js tm6 (her ekranda, tek dokunuş, sekmeli tasarım) · cloud-sync.js 58 · dh-ilerleme.js 5 · dh-gecis.js 2 · yeni.js 2 (css 1) ·
-  ai-providers.js t41 · dh-olay.js 5 · dh-koc-modu.js 7 · dh-koc-deniz.js 9 · dilyolu veri 6 / oynatici 4 / ekranlar 5 (css 6) · konuskan.js 36 (css 17) · dh-fsrs.js 1 · learning-error-system.js 12 · konuskan/goruntulu.js 122 (css 57) ·
+  ai-providers.js t41 · dh-olay.js 5 · dh-koc-modu.js 7 · dh-koc-deniz.js 9 · dilyolu veri 6 / oynatici 5 / ekranlar 5 (css 7) · dh-ders-defteri.js 5 · dh-ogretmene-sor.js 1 · konuskan.js 37 (css 17) · dh-fsrs.js 1 · learning-error-system.js 12 · konuskan/goruntulu.js 122 (css 57) ·
   konuskan/dh-piper.js 7 · sesdalga.html ve tekrar.html satır içi (sürüm numarası yok; sw ile yenilenir).
 - Son işler: 4 Aralık gece cümle düzeltmesi (v698); 4 Aralık üç uygulama birleşti (v687–v691); 4 Aralık Dil Yolu (v684, gerçek cihaz geri bildirimi bekleniyor); 3 Aralık sesdalga (v679–v681) ve tekrar (v682–v683).

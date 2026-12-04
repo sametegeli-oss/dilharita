@@ -13,7 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v698";  /* Modül cümleleri elden geçti: 2.361 cümle düzeltildi, kişisel/iş içerik genel cümlelere çevrildi, yanlış adlı küçük parçalar doğru birime taşındı (ilerleme takma adla aktarılır) */
+var SW_VERSION = "dh-sw-v699";  /* Öğretmene sor Dil Yolu ve Konuşkan'da; öğretmen açıklaması üç uygulamada ortak (ders defteri) */
+/* onceki v698: Modül cümleleri elden geçti (2.361 kayıt), küçük parçalar doğru birime taşındı */
 /* onceki v697: Kelime penceresi yeni tasarım: sekmeli kart, açık-koyu tema, tekrarsız örnekler, AI kendiliğinden çağrılmaz */
 /* onceki v695: Kelime penceresi her ekranda, tek dokunuşla */
 /* onceki v694: Yeni görünüm: kaldığın yer bitmiş birimi atlar */
@@ -298,6 +299,8 @@ async function networkFirst(req){
 
 function izoleYol(url){
   if (url.searchParams.get("izole") === "0") return false;
+  /* Konuşkan'ın içinde açılan öğretmen çerçevesi (dh-ogretmene-sor.js &izole=1) de aynı başlığı almalı, yoksa COEP engeller */
+  if (/\/teacher\.html$/.test(url.pathname) && url.searchParams.get("izole") === "1") return true;
   return /\/konuskan\.html$/.test(url.pathname) || /\/konuskan\/dh-piper-isci\.js$/.test(url.pathname);
 }
 function izoleEt(res){

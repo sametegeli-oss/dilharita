@@ -107,6 +107,7 @@ Sesli mesaj henüz yok.
 ## Diğer açık konular
 - **4 Aralık gece — Modül içerik denetimi (rapor, değişiklik yok):** https://claude.ai/artifact/JJRt7UyBa3tW7Ri5d7DuDE . 9138 cümle; 519 cümlelik örneklemde %6 açık hata (kısa şablon modüllerde %9,5). 77 cümle tek tek düzeltmeyle listelendi; yapısal sorunlar: yanlış birim adlı küçük parçalar (B2-M12 22 parçaya bölünmüş), çakışan modül numaraları, 674 yinelenen cümle, 273 iş/kişisel cümle (depo herkese açık). Düzeltme için kullanıcı onayı bekleniyor; denetim betikleri qtest/denetim/.
 - **4 Aralık gece — Cümle düzeltmesi yapıldı (v698):** kullanıcı "hepsini düzelt" dedi; 2.361 kayıt düzeltildi, kişisel içerik genelleştirildi, küçük yanlış parçalar birleştirildi (B2-M12 Collocations), ilerleme takma adla aktarılıyor. Açık: aynı numaralı iki konu (B1-M08, B2-M04/05/08/10, B1-M13/14/18) yeniden numaralanmadı; 674 yinelenen cümlenin bir kısmı hâlâ duruyor (derslerde tekrar süzülüyor). Gerçek cihaz geri bildirimi bekleniyor.
+- **4 Aralık gece — Öğretmene sor her uygulamada (v699):** Dil Yolu ve Konuşkan'a düğme; öğretmen açıklaması ders defterinden üç uygulamada ortak. Açık: Konuşkan içindeki çerçeve gerçek cihazda (SW izole başlığıyla) denenmeli.
 - **4 Aralık akşam — Kelime penceresi yeni tasarım (v697):** sekmeli kart, açık/koyu, AI kendiliğinden çağrılmaz. Telefonda geri bildirim bekleniyor
   (yazılar büyük mü, sekmeler anlaşılır mı). Beğenmezse `dh-kelime-pencere`=`eski`.
 - **4 Aralık akşam — Yeni görünüm denemesi (v693, `yeni.html`):** kullanıcı "mevcudu bozmadan yeni sayfada yap, beğenirsek devam"

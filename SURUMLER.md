@@ -25,9 +25,9 @@ bulk-ai-v33.js 3
 chat-core.js t195
 chat-style.css 19(6) / 20(1)
 cloud-sync.js 58
-dilyolu/dilyolu.css 6
+dilyolu/dilyolu.css 7
 dilyolu/ekranlar.js 5
-dilyolu/oynatici.js 4
+dilyolu/oynatici.js 5
 dilyolu/veri.js 6
 coach-bubble.js t46
 dh-amac.js 2
@@ -37,7 +37,8 @@ dh-button-guard.js 1
 dh-canli-yuz.js 92
 dh-daily-pdf.js 2
 dh-deniz-telegram.js 3
-dh-ders-defteri.js 4
+dh-ders-defteri.js 5
+dh-ogretmene-sor.js 1
 dh-ders-oturum.js 2
 dh-fsrs.js 1
 dh-gecis.js 2  (yalnız auth-guard ekler)
@@ -91,7 +92,7 @@ konuskan/google-asistan.js 4
 konuskan/goruntulu.css 57
 konuskan/goruntulu.js 122
 konuskan/konuskan.css 17
-konuskan/konuskan.js 36
+konuskan/konuskan.js 37
 konuskan/youtube.js 1
 konuskan/yz-kullanim.js 2
 learning-error-system.js 12
@@ -142,6 +143,21 @@ youtube-swipe-navigation.js 1
 ```
 
 ## Sürüm notları (en yeni üstte)
+
+### v699 · 4 Aralık 2026 gece · Öğretmene sor Dil Yolu ve Konuşkan'da; açıklama üç uygulamada ortak
+- Kullanıcı: "Dil Yolu ve Konuşkan'da da öğretmene sor olmalı; o cümlenin açıklaması Dil Harita'da varsa Konuşkan'da ve Dil Yolu'nda
+  da görünsün, tersi de."
+- Yeni `dh-ogretmene-sor.js` (DHOgretmeneSor: dugme/ac/kapat/isaretle): teacher.html?s=…&t=…&embed=1 aynı sayfada tam ekran açılır
+  (Dil Harita'daki gibi "← Çalışmaya dön"). Açıklaması olan cümlede düğme "📘 Öğretmen açıklaması" (yeşil), yoksa "🎓 Öğretmene sor".
+- Ortak kaynak ders defteri (`dh-ders-defteri.js` v5, cihaz IndexedDB + Firestore ders_defteri): yeni `DHDefter.bul(cumle)`.
+  teacher.html `explain()` cümleyle açılınca önce deftere bakar; açıklama varsa YZ çağrılmadan onu ve önceki soru-cevapları gösterir
+  ("Yeniden üret" yine YZ'ye gider). Dil Harita'nın kendi Öğretmene Sor düğmesi de teacher.html açtığı için tersi kendiliğinden çalışır.
+- Dil Yolu (oynatici v5, css v7): tanıtım kartında ve cevap sonrası geri bildirim alanında düğme; öğretmen penceresi açıkken
+  Android geri tuşu pencereyi kapatır (dersten çıkma sorusu gelmez), Enter dersi ilerletmez.
+- Konuşkan (konuskan.js 37): cümle alıştırmasında cevaptan sonra Dinle'nin yanında düğme. Konuşkan "cross-origin isolated"
+  olduğu için çerçeve `&izole=1` ile açılır; sw.js bu durumda teacher.html'e de COOP/COEP ekler.
+- Test: qtest/test/ogretmen-ortak.mjs (sahte YZ: Dil Harita'da üretilen açıklama Dil Yolu'nda ikinci YZ çağrısı olmadan geldi;
+  Dil Yolu/öğretmen tarafında açıklanan cümle Konuşkan'da 📘; açıklanmamış cümle 🎓). Gerçek cihazda ve SW'nin izole başlığıyla denenmedi.
 
 ### v698 · 4 Aralık 2026 gece · Modül cümleleri elden geçti (dh-ilerleme 5, auth-guard 30, dh-modul-tanim 4, modul-turkce 4, dh-ozel-ders 7)
 - Kullanıcı: "Bütün cümleleri tek tek hepsini düzelt". Seçimler: kişisel/iş içerik → aynı dilbilgisi yapısında genel cümle;

@@ -239,6 +239,17 @@
     listele: function () { return arsivHepsi().then(function (a) { return a.sort(function (x, y) { return (y.guncel || 0) - (x.guncel || 0); }); }); },
     /* arşivden bir defteri etkin yap (öğretmen/Deniz onunla açılır) */
     ac: function (id) { return arsivAl(id).then(function (d) { if (d) { try { localStorage.setItem(K, JSON.stringify(d)); } catch (e) {} } return d; }); },
+    /* bir cümlenin defteri (etkin defter ya da arşiv); yoksa null — öğretmen açıklaması üç uygulamada ortak görünsün diye */
+    bul: function (cumle) {
+      var id = kimlik(String(cumle || "").trim()), a = oku();
+      return arsivAl(id).then(function (d) {
+        if (a && a.id === id && (!d || (a.guncel || 0) >= (d.guncel || 0))) {
+          if (d && !a.aciklama && d.aciklama) return Object.assign({}, a, { aciklama: d.aciklama });
+          return a;
+        }
+        return d;
+      });
+    },
     kimlik: kimlik,
     konusulabilir: konusulabilir
   };

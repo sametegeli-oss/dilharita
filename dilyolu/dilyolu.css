@@ -348,6 +348,8 @@ body.dh-has-app-nav{padding-bottom:0!important}
 .oy-gb-cumle{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--dh-yuzey);max-width:640px}
 .oy-gb-cumle .oy-en{font-size:16px}
 .oy-gb-neden{margin:0;font-size:14px;max-width:640px}
+.oy-ogretmen{display:flex;justify-content:center;margin-top:12px}
+.oy-gb .oy-ogretmen{justify-content:flex-start;margin-top:2px}
 /* bitiş */
 .oy-bitis{text-align:center;padding-top:10px}
 .oy-bitis-resim{width:220px;height:150px}

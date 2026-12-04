@@ -325,9 +325,9 @@
       kok.querySelector(".oy-kapat").onclick = function () { cikisSor(st); };
       kok.querySelector(".oy-ipucu").onclick = function () { var k = st.sonKural; if (k) kuralPenceresi(k); };
       try { history.pushState({ dyOy: 1 }, ""); } catch (e) {}
-      st.popstate = function () { if (aktif === st) { try { history.pushState({ dyOy: 1 }, ""); } catch (e) {} cikisSor(st); } };
+      st.popstate = function () { if (aktif === st) { try { history.pushState({ dyOy: 1 }, ""); } catch (e) {} if (document.getElementById("dhOgrKatman") && global.DHOgretmeneSor) { DHOgretmeneSor.kapat(); return; } cikisSor(st); } };
       global.addEventListener("popstate", st.popstate);
-      st.tus = function (e) { if (e.key === "Enter") { var b = document.querySelector("#oyAlt .oy-devam:not([disabled])"); if (b) { e.preventDefault(); b.click(); } } };
+      st.tus = function (e) { if (document.getElementById("dhOgrKatman")) return; if (e.key === "Enter") { var b = document.querySelector("#oyAlt .oy-devam:not([disabled])"); if (b) { e.preventDefault(); b.click(); } } };
       document.addEventListener("keydown", st.tus);
       ciz(st);
     });
@@ -394,6 +394,7 @@
     }
     ic.innerHTML = html;
     baglaSes(ic); baglaResim(ic);
+    if (global.DHOgretmeneSor) DHOgretmeneSor.isaretle(ic);
     if (a.tur === "tanit" || a.tur === "kural") devamDugmesi(st, alt, "Devam");
     baglaAdim(st, a, ic, alt);
     var oto = ic.querySelector(".oy-ses[data-oto]"); if (oto) setTimeout(function () { sesCal(oto); }, 250);
@@ -409,6 +410,8 @@
 
   /* --- çizimler --- */
   function baslik(t) { return '<h2 class="oy-baslik">' + esc(t) + "</h2>"; }
+  /* öğretmen açıklaması: Dil Harita · Konuşkan ile ortak (dh-ogretmene-sor.js + ders defteri) */
+  function ogretmen(s) { return s && s.en && global.DHOgretmeneSor ? '<div class="oy-ogretmen">' + DHOgretmeneSor.dugme(s.en, s.tr) + "</div>" : ""; }
   function cizTanit(a) {
     var s = a.s, y = DY.durum().yerimi[s.id];
     var cip = [];
@@ -420,7 +423,7 @@
       sesCubugu(s.en, true) +
       '<div class="oy-tanit-metin"><p class="oy-en">' + vurgula(s.en, a.anahtar && a.anahtar.kelime) + '</p><p class="oy-tr">' + esc(s.tr) + "</p>" +
       (s.ipa ? '<p class="oy-ipa">' + esc(s.ipa) + "</p>" : "") +
-      (cip.length ? '<div class="oy-cipler">' + cip.join("") + "</div>" : "") + "</div></div>";
+      (cip.length ? '<div class="oy-cipler">' + cip.join("") + "</div>" : "") + ogretmen(s) + "</div></div>";
   }
   function cizDY(a) {
     return baslik("Doğru mu yoksa yanlış mı?") +
@@ -709,8 +712,9 @@
     var govde = "";
     if (s && !ek.eslestirme) govde = '<div class="oy-gb-cumle"><button type="button" class="oy-mini-ses" data-ses-b="' + esc(s.en) + '" aria-label="Dinle">' + IKON.ses + '</button><div><p class="oy-en">' + esc(s.en) + '</p><p class="oy-tr">' + esc(s.tr) + "</p></div></div>";
     if (ek.eslestirme) neden = ok ? "Bütün çiftleri ilk denemede eşleştirdin." : "Karıştırdığın cümleler ders sonunda tekrar listene eklendi.";
-    alt.innerHTML = '<div class="oy-gb"><div class="oy-gb-baslik">' + (ok ? IKON.tik : IKON.carpi) + "<b>" + esc(baslikYazi) + "</b></div>" + govde + (neden ? '<p class="oy-gb-neden">' + esc(neden) + "</p>" : "") + "</div>";
+    alt.innerHTML = '<div class="oy-gb"><div class="oy-gb-baslik">' + (ok ? IKON.tik : IKON.carpi) + "<b>" + esc(baslikYazi) + "</b></div>" + govde + (neden ? '<p class="oy-gb-neden">' + esc(neden) + "</p>" : "") + (s && !ek.eslestirme ? ogretmen(s) : "") + "</div>";
     baglaSes(alt);
+    if (global.DHOgretmeneSor) DHOgretmeneSor.isaretle(alt);
     devamDugmesi(st, alt, "Devam");
     if (s && !ek.eslestirme && !ok) setTimeout(function () { if (st.kilit && aktif === st) DY.konus(s.en); }, 200);
   }

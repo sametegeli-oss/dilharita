@@ -10,7 +10,7 @@
 <script src="./progress-engine.js?v=2"></script>
 <script src="./ai-providers.js?v=t41"></script>
 <script src="./gemini-bridge.js?v=t24"></script>
-<script src="./dh-ders-defteri.js?v=4"></script>
+<script src="./dh-ders-defteri.js?v=5"></script>
 <script src="./viseme-lang.js?v=3"></script>
 <script src="./dh-canli-yuz.js?v=92"></script>
 
@@ -1334,6 +1334,13 @@ async function explain(forceRefresh){
     return;
   }
 
+  /* Ortak defter: bu cümle Dil Harita, Dil Yolu ya da Konuşkan'da daha önce açıklandıysa aynı açıklama gelir */
+  if (!forceRefresh && window.DHDefter && DHDefter.bul){
+    try{
+      const dd = await DHDefter.bul(State.en);
+      if (dd && dd.aciklama){ DHDefter.baslat(State.en, State.tr); defterGoster(dd); return; }
+    }catch(e){}
+  }
   if (typeof window.__dhStorageReady !== "undefined" && !window.__dhStorageReady && !(window.DHProviders&&DHProviders.hasAnyKey&&DHProviders.hasAnyKey()) && !getKeys().length){
     setOut(`<div class="loading"><div class="spinner"></div> Hazırlanıyor…</div>`);
     await new Promise(function(resolve){
