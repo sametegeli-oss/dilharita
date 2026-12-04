@@ -105,6 +105,11 @@ Sesli mesaj henüz yok.
    Ölü dosyalar kaldırıldı.
 
 ## Diğer açık konular
+- **3 Aralık'tan kalan, kullanıcıdan cevap/geri bildirim bekleyenler:**
+  - sesdalga: v681 (kayma + sessizlik atma) gerçek cihazda denenmedi; "kelime yanlış çalıyor" yeniden gelirse cümleyi ve duyulanı iste.
+  - sesdalga: Piper öğretmen sesi yalnız Konuşkan'da İngilizce model indirildiyse devreye giriyor; kullanıcı hiç denemedi.
+  - tekrar: masaüstünde kolay görünüm düğmeleri yalnız simge yapıyor (Bildim ✓ → ✓); kullanıcı "düğme yazılarını düzeltme" dedi, dokunma.
+  - tekrar: hakem düzeltmesi (v683) gerçek Gemini cevabıyla doğrulanmadı.
 - Kullanıcının Excel dosyası: Oxford kelime listesi ve konu tabloları eklenebilir; kişisel cümle bankası yapıldı
   (açık depoya değil, "dosyadan içe aktar" ile cihaza ve hesaba). Telifli içerik (Headway, çeviri kılavuzu, podcast dökümleri) eklenmez.
 - Piper sayacı iyileştirmeleri, karma ses (İngilizce tarayıcı sesi / Türkçe Piper), barge-in, kadın avatar,
@@ -126,6 +131,10 @@ Sesli mesaj henüz yok.
 - (Gemini 11:02'de ölçüldü: gerçek veride 10 sn'de denetimi geçti, ikinci denemede 15 sn'yi aştı; Groq 1,1 sn ve iki denemede de geçti → Groq önce kalıyor.)
 
 ## Yapıldı
+- 3 Aralık: tekrar hakemi — karar ilk kelimeden; karar ile açıklama ya da iki kontrol çelişince kabul edilmiyor, karar kullanıcıda (sw v683, gemini-bridge t24).
+- 3 Aralık: tekrar.html — tek sayaç, iki satırlı fark, 🚫 için 5 sn geri al, birikme önerisi (+10), yazılı anlam düğmesi, plan kutusu bulunduğun adımı gösterir (sw v682, coach-bubble t46).
+- 3 Aralık: sesdalga — kayıt kayması sesten ölçülüyor, sessiz baş/son atılıyor (sw v681); kelime sınırları sesten, hassas ayar paneli (sw v680);
+  avatar katmanları + hızlı ağız ölçer, düet senkronu, DTW hizalama, kelime vurgusu, Piper öğretmen sesi, ekran düzeltmeleri (sw v679).
 - 24 Kasım: "Öğretmenine götür" aylık özeti (`ogretmen-ozeti.html`, panelden): son 30 gün, beceriler, en sık 5 hata türü ve
   örnekleri, birlikte çalışılacak 3 konu, kişisel hedefler; Yazdır / PDF (A4) (sw v582).
 - 24 Kasım: Koç modunda "Bunu biliyorum": adımın konusundan 3 soruluk yoklama (yapay zekâ üretir, kod denetler), 3/3 ise adım atlanır ve not düşülür (sw v581).

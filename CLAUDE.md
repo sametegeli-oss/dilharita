@@ -16,6 +16,24 @@ Her oturumun sonunda bu iki dosyayı güncel tut (sürüm numaraları, yapılanl
   Orada "Eller serbest" açık: dersi açarsan mikrofon dinler. İş bitince dersi ve sekmeyi kapat.
   Oradaki işlemler gerçek yapay zekâ anahtarlarını ve gerçek Firestore kotasını harcar.
 
+- **Önce tespit + plan, onaydan sonra iş.** "İncele" denince değişiklik yapma; bulguları ve planı sun, "yap/hepsini yap" bekle.
+  Kullanıcı planın bir kısmını reddedebilir (3 Aralık: "anlam kontrolü kullanıcı isterse", "düğme yazılarını düzeltme").
+- **Büyük değişiklikten önce yedek al:** `git push origin HEAD:refs/heads/claude/yedek-<sayfa>-<tarih>` (bu oturumda yalnız
+  `claude/` önekli dallara push izinli; başka dal/etiket 403 verir). Gerekirse eski sayfanın kopyası (`<sayfa>-eski.html`).
+- **Bulguyu söylemeden önce gerçek kodla doğrula.** 3 Aralık'ta test taklidinin yan etkisini (Proxy bilinmeyen işleve Promise
+  döndürüyordu) "sitede hata" diye bildirdim, yanlıştı. Taklitler bilinmeyen işlevde gerçeğe düşmeli; şüphede gerçek işlevi ayrıca çağır.
+
+## Yeni sohbette önce oku — son oturum (3 Aralık 2026) özeti
+- **sesdalga.html (Telaffuz Çalışması)** baştan elden geçti (v679–v681): avatar takılması, düet senkronu, kelime vurgusu,
+  Piper öğretmen sesi, kelime sınırları sesten, kayıt kayması sesten, sessiz baş/son atılıyor. Kullanıcı gerçek cihazda
+  "English'te is not good çalıyor" dedi → v681 düzeltti; **v681 sonrası gerçek cihaz geri bildirimi henüz gelmedi.**
+  Yedek: dal `claude/yedek-sesdalga-2026-12-03`, sayfa `sesdalga-eski.html`.
+- **tekrar.html** (v682–v683): tek sayaç, iki satırlı fark, 🚫 geri al, birikme önerisi, plan kutusu; hakem kararı ilk kelimeden,
+  karar/açıklama ya da iki kontrol çelişince "Bildim'e hazır" denmez. Yedek: dal `claude/yedek-tekrar-2026-12-03`.
+  Gerçek Gemini cevabıyla değil, taklit cevaplarla test edildi.
+- Testler `/home/claude/qtest/test/` (avatar, sinir, kayma, ayar, goruntu, tekrar, hakem, ayristir .mjs); oturum değişince
+  qtest silinmiş olabilir — gerekirse yeniden kur (ses dosyaları: qtest/gercek.py, tts.py; sherpa-onnx 1.10.46 pip).
+
 ## Depo ve yayın
 - GitHub: `sametegeli-oss/dilharita` (main), herkese açık. Site: https://sametegeli-oss.github.io/dilharita/
   Depoya gizli bilgi, kişisel veri ya da başkasının telifli içeriğini koyma.
