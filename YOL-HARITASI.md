@@ -117,6 +117,9 @@ Sesli mesaj henüz yok.
   yeni ünitelere doğru taşınıp taşınmadığı (ilk açılışta `S.kursGoc`), karşılık ekranların doğru açılması. Kullanıcı kararları:
   farklı türler öbür uygulamanın dersini "tamamlandı" yapmaz; ders sırasında düğmeler gizli; YouTube modülleri Videolarım'da;
   Konuşkan seviyesi açılışta profil seviyesine eşitlenir. Geri dönüş: `dh-ilerleme-mod`=`eski`.
+  **v692 (kullanıcı kararı, önceki "tamamlandı yapmaz" kararını değiştirdi):** dersler her yerde 10 cümle; bir yerde biten ders,
+  sohbet/rol yapma, konuşma, kontrol testi öbür uygulamalarda da ✓ ("Konuşkan'da yapıldı" gibi etiketle). 28 birimde 20'den az
+  cümle var (B2 "Real life: Decision" gibi 1 cümlelik birimler) — kullanıcıya söylendi, istenirse ayrıca bakılacak.
 - **4 Aralık Dil Yolu — kullanıcı telefonda deneyecek:** ilk açılış, bir kalıp dersi, resimlerin gelip gelmediği (NVIDIA anahtarı/Worker
   kayıtlı mı?), konuşma pratiğinde mikrofon, sohbet/yazma (gerçek YZ). Geri bildirime göre: Busuu'daki "ısınma" ve seri kalkanı
   istenirse eklenebilir; lig/yıldız/topluluk bilerek yapılmadı. Eski cümle modu (index-app) ve ders.html şimdilik duruyor; Dil Yolu

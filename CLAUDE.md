@@ -28,7 +28,9 @@ CLAUDE.md'de yalnız kısa özet. **Bu dosyayı kısa tut** (her mesajda okunuyo
 - **4 Aralık öğleden sonra: üç uygulama birleşti (v687–v691).** Ortak ilerleme `dh-ilerleme.js` (birim = Dil Harita modül serisi;
   %60 cümle bilgisi + %40 çalışma türleri), Konuşkan seviye kursları ortak dizinden (`?birim=`), Dil Yolu'nda Modüllerim/Videolarım,
   her ekranda Dil Harita · Dil Yolu · Konuşkan düğmeleri (`dh-gecis.js`, auth-guard ekler). Gerçek cihaz geri bildirimi bekleniyor.
-  Yedek: dal `claude/yedek-birlesik-2026-12-04`. Testler `qtest/test/` (ilerleme, konuskan-ortak, kulmod, gecis, konus-tel, hepsi).
+  Yedek: dal `claude/yedek-birlesik-2026-12-04`. Testler `qtest/test/` (ilerleme, konuskan-ortak, kulmod, gecis, konus-tel, hepsi, ortakders).
+  **v692:** dersler her yerde 10 cümle (`data/sentences/dersler.json`, üretici `tools/dersler-uret.py` — dizine modül eklenince çalıştır);
+  bir uygulamada biten ders/sohbet/konuşma/kontrol öbürlerinde de ✓ (kullanıcı kararı). Yedek: dal `claude/yedek-ortakders-2026-12-04`.
 - **4 Aralık: Dil Yolu (`dilyolu.html`, v684)** Busuu (kullanıcının Chrome'unda kendi hesabı) incelenip iki ders yapıldı; Busuu düzeninde,
   Dil Harita müfredatıyla yeni ayrı sayfa kuruldu (mimari özetinde). Gerçek cihazda, gerçek YZ/resimle denenmedi; geri bildirim bekleniyor.
   Yedek: dal `claude/yedek-dilyolu-2026-12-04`. Testler `qtest/test/dilyolu*.mjs`.
@@ -126,9 +128,9 @@ CLAUDE.md'de yalnız kısa özet. **Bu dosyayı kısa tut** (her mesajda okunuyo
 - Android'de tarayıcı sesi perde/hız 1 değilse dil geçişlerinde 2–6 sn bekliyor; perde ve hız 1'de sabit.
 
 ## Şu anki sürümler (4 Aralık 2026)
-- **sw `dh-sw-v691`.** Ayrıntılı sürüm notları, her özelliğin nasıl çalıştığı, testleri ve bütün dosya sürümleri: **`SURUMLER.md`**
+- **sw `dh-sw-v692`.** Ayrıntılı sürüm notları, her özelliğin nasıl çalıştığı, testleri ve bütün dosya sürümleri: **`SURUMLER.md`**
   (her oturumda okunmaz; gerekince aç). Yeni sürüm çıkınca notu SURUMLER.md'nin en üstüne yaz, burada yalnız numarayı güncelle.
-- Sık değişenler: coach-bubble.js t46 · gemini-bridge.js t24 · kolay-kullanim.js 32 (css 15) · auth-guard.js 24 · cloud-sync.js 58 · dh-ilerleme.js 3 · dh-gecis.js 1 ·
-  ai-providers.js t41 · dh-olay.js 5 · dh-koc-modu.js 7 · dh-koc-deniz.js 9 · dilyolu veri 5 / oynatici 3 / ekranlar 4 (css 5) · konuskan.js 35 (css 16) · dh-fsrs.js 1 · learning-error-system.js 12 · konuskan/goruntulu.js 122 (css 57) ·
+- Sık değişenler: coach-bubble.js t46 · gemini-bridge.js t24 · kolay-kullanim.js 32 (css 15) · auth-guard.js 25 · cloud-sync.js 58 · dh-ilerleme.js 4 · dh-gecis.js 1 ·
+  ai-providers.js t41 · dh-olay.js 5 · dh-koc-modu.js 7 · dh-koc-deniz.js 9 · dilyolu veri 6 / oynatici 3 / ekranlar 5 (css 6) · konuskan.js 36 (css 17) · dh-fsrs.js 1 · learning-error-system.js 12 · konuskan/goruntulu.js 122 (css 57) ·
   konuskan/dh-piper.js 7 · sesdalga.html ve tekrar.html satır içi (sürüm numarası yok; sw ile yenilenir).
 - Son işler: 4 Aralık üç uygulama birleşti (v687–v691); 4 Aralık Dil Yolu (v684, gerçek cihaz geri bildirimi bekleniyor); 3 Aralık sesdalga (v679–v681) ve tekrar (v682–v683).

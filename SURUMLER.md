@@ -19,16 +19,16 @@ ai-teacher-prompt-tts.js 3
 assets/app.js tm3
 atlas-effects.js 2
 atlas-theme.css 1
-auth-guard.js 24
+auth-guard.js 25
 avatar-blink-sync.js 1(9) / 2(1)
 bulk-ai-v33.js 3
 chat-core.js t195
 chat-style.css 19(6) / 20(1)
 cloud-sync.js 58
-dilyolu/dilyolu.css 5
-dilyolu/ekranlar.js 4
+dilyolu/dilyolu.css 6
+dilyolu/ekranlar.js 5
 dilyolu/oynatici.js 3
-dilyolu/veri.js 5
+dilyolu/veri.js 6
 coach-bubble.js t46
 dh-amac.js 2
 dh-app-shell.js 3
@@ -43,7 +43,7 @@ dh-fsrs.js 1
 dh-gecis.js 1  (yalnız auth-guard ekler)
 dh-gun-sonu.js 2
 dh-insights.js 4
-dh-ilerleme.js 3  (dilyolu, konuskan; diğer sayfalara auth-guard ekler)
+dh-ilerleme.js 4  (dilyolu, konuskan; diğer sayfalara auth-guard ekler)
 dh-koc-beyin.js 9
 dh-koc-deniz.js 9
 dh-koc-kilavuz.js 3
@@ -90,8 +90,8 @@ konuskan/dh-piper.js 7
 konuskan/google-asistan.js 4
 konuskan/goruntulu.css 57
 konuskan/goruntulu.js 122
-konuskan/konuskan.css 16
-konuskan/konuskan.js 35
+konuskan/konuskan.css 17
+konuskan/konuskan.js 36
 konuskan/youtube.js 1
 konuskan/yz-kullanim.js 2
 learning-error-system.js 12
@@ -142,6 +142,25 @@ youtube-swipe-navigation.js 1
 ```
 
 ## Sürüm notları (en yeni üstte)
+
+### v692 · 4 Aralık 2026 · Ortak 10 cümlelik dersler + uygulamalar arası tamamlama
+- Kullanıcı kararı: bir uygulamada biten ders öbürlerinde de "tamamlandı" olmalı; dersler her yerde 10 cümle.
+- `data/sentences/dersler.json` (`tools/dersler-uret.py`; dizine modül eklenince yeniden çalıştır): birim cümleleri parça sırasıyla,
+  temizKayit kuralı + İngilizce metin tekrarı atılarak 10'ar (sonda <5 kalırsa öncekine) → 146 birim, 890 ders, 8620 cümle.
+  Dosyada olmayan birim için `dh-ilerleme.js dersPlani()` dizinden aynı kuralla kurar (kimlik sırası, -V2 aslıyla tek).
+- Ders bitişi: defterde birim kaydına `d<no>` (`DHIlerleme.dersBitti`, kalıp türünü de işaretler). Ders ayrıca **bütün cümleleri
+  bir yerde çalışılmışsa** (srs/sentence/prog kaydı var: Dil Harita cümle çalışması dahil) bitti sayılır. `ozet()` her birim için
+  `dersler[{no, ids, bitti, k}]` ve `dersBitti` verir.
+- Dil Yolu: kalıp dersleri = ortak dersler (`<birim>|d|<no>`, "Ders n/N · 10 cümle"). `dersBittiMi` = burada bitti ya da başka yerde
+  (kalıp: ortak ders; sohbet/konuşma/kontrol: aynı tür başka uygulamada) → ✓ + "Konuşkan'da yapıldı / Dil Harita'da yapıldı /
+  cümleleri çalışıldı". Sıradaki ders bunu sayar. Dilbilgisi ve yazma yalnız Dil Yolu'nda. Koç `?mod=` parça adımı: o parçanın
+  cümlelerini içeren dersler (`modlar`). Kullanıcı modülü dersleri de 10'luk.
+- Konuşkan: ünite = Kelime modu + Cümle dersi 1…N (aynı 10'luk dersler, `dersCumleleri` parça dosyalarından kimlikle) + Rol yapma.
+  Rol yapma ↔ sohbet, kelime ↔ kelime defter türüyle ✓. `?birim=…&ex=sentence` ilk bitmemiş cümle dersini açar.
+- Dil Harita cümle çalışması kartı: "Ortak %X · ders a/N ✓".
+- Modül testi (Dil Harita) kontrol türünü yalnız %70 ve üstünde (≥8 cevap ya da ekran bitti) işaretler.
+- Canlı kontrol: kullanıcının A1-M01 birimindeki 9 dersin hepsi Dil Harita'daki cümle çalışmasından ✓ göründü.
+- Test: `qtest/test/ortakders.mjs`.
 
 ### v691 · 4 Aralık 2026 · Her ekranda üç uygulama düğmesi (dh-gecis.js)
 - `auth-guard.js` (v24) her korumalı sayfaya `dh-gecis.js` ekler: en üstte ince çubuk **Dil Harita · Dil Yolu · Konuşkan**;
