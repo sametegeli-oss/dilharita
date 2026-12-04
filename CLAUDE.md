@@ -25,6 +25,10 @@ CLAUDE.md'de yalnız kısa özet. **Bu dosyayı kısa tut** (her mesajda okunuyo
   döndürüyordu) "sitede hata" diye bildirdim, yanlıştı. Taklitler bilinmeyen işlevde gerçeğe düşmeli; şüphede gerçek işlevi ayrıca çağır.
 
 ## Yeni sohbette önce oku — son oturumlar
+- **4 Aralık öğleden sonra: üç uygulama birleşti (v687–v691).** Ortak ilerleme `dh-ilerleme.js` (birim = Dil Harita modül serisi;
+  %60 cümle bilgisi + %40 çalışma türleri), Konuşkan seviye kursları ortak dizinden (`?birim=`), Dil Yolu'nda Modüllerim/Videolarım,
+  her ekranda Dil Harita · Dil Yolu · Konuşkan düğmeleri (`dh-gecis.js`, auth-guard ekler). Gerçek cihaz geri bildirimi bekleniyor.
+  Yedek: dal `claude/yedek-birlesik-2026-12-04`. Testler `qtest/test/` (ilerleme, konuskan-ortak, kulmod, gecis, konus-tel, hepsi).
 - **4 Aralık: Dil Yolu (`dilyolu.html`, v684)** Busuu (kullanıcının Chrome'unda kendi hesabı) incelenip iki ders yapıldı; Busuu düzeninde,
   Dil Harita müfredatıyla yeni ayrı sayfa kuruldu (mimari özetinde). Gerçek cihazda, gerçek YZ/resimle denenmedi; geri bildirim bekleniyor.
   Yedek: dal `claude/yedek-dilyolu-2026-12-04`. Testler `qtest/test/dilyolu*.mjs`.
@@ -67,9 +71,12 @@ CLAUDE.md'de yalnız kısa özet. **Bu dosyayı kısa tut** (her mesajda okunuyo
 - Saf HTML/JS PWA, GitHub Pages'te. Android kabuğu: `android-app/` (Capacitor, siteyi yükler).
 - Giriş: Firebase Auth (`login.html`, `auth-guard.js`). Bulut: Firestore (`cloud-sync.js`), proje `sentencemode`, ücretsiz plan.
 - Yapay zekâ: `ai-providers.js` (Groq/Cerebras/Gemini), anahtarlar kullanıcıda.
-- Konuşkan (Deniz): `konuskan.html` + `konuskan/` (görüntülü ders `goruntulu.js`, Piper sesi `dh-piper*.js`).
+- Konuşkan (Deniz): `konuskan.html` + `konuskan/` (seviye kursları v689'dan beri ortak dizinden, alıştırma anahtarı `B:<birim>|ex`) (görüntülü ders `goruntulu.js`, Piper sesi `dh-piper*.js`).
   Dil Harita'ya bağlı: auth, cloud-sync, koç beyni/plan/koç modu, hata defteri, dh-olay (`dhKonuskanCevap`), modüller (DHModul).
   Ayrı olan: kendi durumu `dh-konuskan-v1` (senkronlu) ve Kartlar bölümünün kutu sistemi (`S.srs`, FSRS'e bağlı değil).
+- **Ortak ilerleme ve geçiş (v688–v691):** `dh-ilerleme.js` (DHIlerleme: isle/toplu/ozet/aktif; kayıt `dh-ilerleme-v1` bulutta
+  `mergeIlerleme`; aktif birim `dh-aktif-birim-v1`; geri dönüş `dh-ilerleme-mod`=`eski`) ve `dh-gecis.js` (üç uygulama çubuğu, karşılık ekran).
+  Yeni bir çalışma ekranı yazarken bitince `DHIlerleme.isle(birim, tür, {kaynak})` çağır; Dil Harita ekranı `?mod=` ile açılırsa kendiliğinden işaretlenir.
 - **Dil Yolu (4 Aralık):** `dilyolu.html` + `dilyolu/` (veri.js=DY, oynatici.js, ekranlar.js, css). Busuu düzeni, Dil Harita müfredatı;
   ilerleme ortak (srs:/DHFSRS, dhCevapYay, LearningErrorDB, dh-ekran-bitti), kendi kaydı yalnız `dh-dilyolu-v1` (mergeDilYolu).
   Koçun yeni/telafi adımları `dilyolu.html?mod=` açar (geri: localStorage `dh-yeni-ekran`=`index-app`). Ayrıntı SURUMLER.md v684.
@@ -119,9 +126,9 @@ CLAUDE.md'de yalnız kısa özet. **Bu dosyayı kısa tut** (her mesajda okunuyo
 - Android'de tarayıcı sesi perde/hız 1 değilse dil geçişlerinde 2–6 sn bekliyor; perde ve hız 1'de sabit.
 
 ## Şu anki sürümler (4 Aralık 2026)
-- **sw `dh-sw-v686`.** Ayrıntılı sürüm notları, her özelliğin nasıl çalıştığı, testleri ve bütün dosya sürümleri: **`SURUMLER.md`**
+- **sw `dh-sw-v691`.** Ayrıntılı sürüm notları, her özelliğin nasıl çalıştığı, testleri ve bütün dosya sürümleri: **`SURUMLER.md`**
   (her oturumda okunmaz; gerekince aç). Yeni sürüm çıkınca notu SURUMLER.md'nin en üstüne yaz, burada yalnız numarayı güncelle.
-- Sık değişenler: coach-bubble.js t46 · gemini-bridge.js t24 · kolay-kullanim.js 32 (css 15) · auth-guard.js 22 · cloud-sync.js 57 ·
-  ai-providers.js t41 · dh-olay.js 5 · dh-koc-modu.js 7 · dh-koc-deniz.js 9 · dilyolu veri/oynatici 2 (css 2, ekranlar 1) · dh-fsrs.js 1 · learning-error-system.js 12 · konuskan/goruntulu.js 122 (css 57) ·
+- Sık değişenler: coach-bubble.js t46 · gemini-bridge.js t24 · kolay-kullanim.js 32 (css 15) · auth-guard.js 24 · cloud-sync.js 58 · dh-ilerleme.js 3 · dh-gecis.js 1 ·
+  ai-providers.js t41 · dh-olay.js 5 · dh-koc-modu.js 7 · dh-koc-deniz.js 9 · dilyolu veri 5 / oynatici 3 / ekranlar 4 (css 5) · konuskan.js 35 (css 16) · dh-fsrs.js 1 · learning-error-system.js 12 · konuskan/goruntulu.js 122 (css 57) ·
   konuskan/dh-piper.js 7 · sesdalga.html ve tekrar.html satır içi (sürüm numarası yok; sw ile yenilenir).
-- Son işler: 4 Aralık Dil Yolu (v684, gerçek cihaz geri bildirimi bekleniyor); 3 Aralık sesdalga (v679–v681) ve tekrar (v682–v683).
+- Son işler: 4 Aralık üç uygulama birleşti (v687–v691); 4 Aralık Dil Yolu (v684, gerçek cihaz geri bildirimi bekleniyor); 3 Aralık sesdalga (v679–v681) ve tekrar (v682–v683).

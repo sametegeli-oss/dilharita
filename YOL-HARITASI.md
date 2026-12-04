@@ -110,6 +110,13 @@ Sesli mesaj henüz yok.
   - sesdalga: Piper öğretmen sesi yalnız Konuşkan'da İngilizce model indirildiyse devreye giriyor; kullanıcı hiç denemedi.
   - tekrar: masaüstünde kolay görünüm düğmeleri yalnız simge yapıyor (Bildim ✓ → ✓); kullanıcı "düğme yazılarını düzeltme" dedi, dokunma.
   - tekrar: hakem düzeltmesi (v683) gerçek Gemini cevabıyla doğrulanmadı.
+- **4 Aralık öğleden sonra — üç uygulama birleşti (v687–v691), kullanıcı deneyecek:** Dil Yolu konuşmada "Tekrar dene" ve
+  kelime renkleri; ortak ilerleme defteri (birim yüzdesi her yerde aynı: %60 cümle bilgisi + %40 çalışma türleri); Konuşkan seviye
+  kursları 146 birimle ortak müfredattan; Modüllerim Dil Yolu'nda (Videolarım katlanır); her ekranda Dil Harita · Dil Yolu ·
+  Konuşkan düğmeleri. Gerçek cihazda bakılacaklar: çubuğun telefonda başlıklarla çakışıp çakışmadığı, Konuşkan'ın eski ilerlemesinin
+  yeni ünitelere doğru taşınıp taşınmadığı (ilk açılışta `S.kursGoc`), karşılık ekranların doğru açılması. Kullanıcı kararları:
+  farklı türler öbür uygulamanın dersini "tamamlandı" yapmaz; ders sırasında düğmeler gizli; YouTube modülleri Videolarım'da;
+  Konuşkan seviyesi açılışta profil seviyesine eşitlenir. Geri dönüş: `dh-ilerleme-mod`=`eski`.
 - **4 Aralık Dil Yolu — kullanıcı telefonda deneyecek:** ilk açılış, bir kalıp dersi, resimlerin gelip gelmediği (NVIDIA anahtarı/Worker
   kayıtlı mı?), konuşma pratiğinde mikrofon, sohbet/yazma (gerçek YZ). Geri bildirime göre: Busuu'daki "ısınma" ve seri kalkanı
   istenirse eklenebilir; lig/yıldız/topluluk bilerek yapılmadı. Eski cümle modu (index-app) ve ders.html şimdilik duruyor; Dil Yolu
@@ -140,6 +147,9 @@ Sesli mesaj henüz yok.
 - (Gemini 11:02'de ölçüldü: gerçek veride 10 sn'de denetimi geçti, ikinci denemede 15 sn'yi aştı; Groq 1,1 sn ve iki denemede de geçti → Groq önce kalıyor.)
 
 ## Yapıldı
+- 4 Aralık (öğleden sonra): **Üç uygulama birleşti** (sw v687–v691): Dil Yolu telaffuz renkleri + tekrar dene; `dh-ilerleme.js` ortak
+  ilerleme defteri; Konuşkan ortak müfredat + `?birim=`; Dil Yolu'nda Modüllerim/Videolarım; `dh-gecis.js` üç uygulama düğmesi.
+  Yedek: dal `claude/yedek-birlesik-2026-12-04`. Ayrıntı SURUMLER.md v687–v691.
 - 4 Aralık: 🧭 **Dil Yolu** (`dilyolu.html`, sw v684) — Busuu incelemesi (iki ders yapıldı) + önceki öneriler birleşti: bölüm bölüm kısa
   dersler (kalıp / dilbilgisi önce örnek / konuşma / Deniz ile sohbet / yazma / kontrol noktası), dil bilgisi haritası, cümle bilgisi
   (3 kova), haftalık hedef halkası + hedef tarih, resim zinciri (NVIDIA → Pollinations → Openverse). İlerleme Dil Harita ile ortak

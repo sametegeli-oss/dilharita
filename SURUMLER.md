@@ -4,7 +4,7 @@ Bu dosya **her oturumda okunmaz**; yalnız bir özelliğin nasıl çalıştığ�
 ölçüldüğünü öğrenmek gerektiğinde açılır. CLAUDE.md'de yalnız kısa özet var.
 Yeni bir sürüm çıkınca notunu **en üste** ekle (en yeni üstte).
 
-## Dosya sürümleri (4 Aralık 2026, HTML'lerdeki `?v=` değerlerinden)
+## Dosya sürümleri (4 Aralık 2026 akşam, HTML'lerdeki `?v=` değerlerinden)
 Yeniden üretmek için:
 `grep -rhoE '(src|href)="[./]*[A-Za-z0-9_/.-]+\.(js|css)\?v=[A-Za-z0-9]+' --include=*.html . | sed -E 's/^(src|href)="(\.\/)?//' | sort | uniq -c`
 Parantezli sayılar: aynı dosya farklı sayfalarda farklı sürümle yükleniyor (kaç sayfada).
@@ -19,16 +19,16 @@ ai-teacher-prompt-tts.js 3
 assets/app.js tm3
 atlas-effects.js 2
 atlas-theme.css 1
-auth-guard.js 22
+auth-guard.js 24
 avatar-blink-sync.js 1(9) / 2(1)
 bulk-ai-v33.js 3
 chat-core.js t195
 chat-style.css 19(6) / 20(1)
-cloud-sync.js 57
-dilyolu/dilyolu.css 2
-dilyolu/ekranlar.js 1
-dilyolu/oynatici.js 2
-dilyolu/veri.js 2
+cloud-sync.js 58
+dilyolu/dilyolu.css 5
+dilyolu/ekranlar.js 4
+dilyolu/oynatici.js 3
+dilyolu/veri.js 5
 coach-bubble.js t46
 dh-amac.js 2
 dh-app-shell.js 3
@@ -40,8 +40,10 @@ dh-deniz-telegram.js 3
 dh-ders-defteri.js 4
 dh-ders-oturum.js 2
 dh-fsrs.js 1
+dh-gecis.js 1  (yalnız auth-guard ekler)
 dh-gun-sonu.js 2
 dh-insights.js 4
+dh-ilerleme.js 3  (dilyolu, konuskan; diğer sayfalara auth-guard ekler)
 dh-koc-beyin.js 9
 dh-koc-deniz.js 9
 dh-koc-kilavuz.js 3
@@ -88,8 +90,8 @@ konuskan/dh-piper.js 7
 konuskan/google-asistan.js 4
 konuskan/goruntulu.css 57
 konuskan/goruntulu.js 122
-konuskan/konuskan.css 15
-konuskan/konuskan.js 33
+konuskan/konuskan.css 16
+konuskan/konuskan.js 35
 konuskan/youtube.js 1
 konuskan/yz-kullanim.js 2
 learning-error-system.js 12
@@ -140,6 +142,62 @@ youtube-swipe-navigation.js 1
 ```
 
 ## Sürüm notları (en yeni üstte)
+
+### v691 · 4 Aralık 2026 · Her ekranda üç uygulama düğmesi (dh-gecis.js)
+- `auth-guard.js` (v24) her korumalı sayfaya `dh-gecis.js` ekler: en üstte ince çubuk **Dil Harita · Dil Yolu · Konuşkan**;
+  bulunulan uygulama vurgulu. Öbürüne basınca karşılık ekran açılır (tablo dosyanın başında): bağlam = `dh-aktif-birim-v1`
+  (son çalışılan birim/modül; Dil Yolu ders/birim açma, Konuşkan alıştırma, Dil Harita `?mod=` ekranları yazar) + ekranın türü
+  (kalıp, kelime, konuşma, sohbet, kontrol, tekrar, ilerleme, ana). Bağlam yoksa uygulamanın ana sayfası.
+- Gizli: Dil Yolu tam ekran ders (`html.oy-acik`), Konuşkan görüntülü ders (`vd-acik`) ve alıştırma paneli (#panel), odak modu.
+- Konuşkan'da çubuk `.app` yüksekliğinden düşülür (`html.dh-gecis-kk`); Dil Yolu'nda yapışkan, başlık altına iner (`--dh-gecis-h`).
+  Sabit "Menü" düğmesi çubuğa binerse çubuk kayar, sığmazsa simgeler gizlenir (`.dar`). Kolay kullanım betiği bağlantılara
+  48 px yükseklik ve 18 px yazı verdiği için Dil Harita sayfalarında çubuk ~65 px (bilerek bırakıldı: büyük dokunma alanı).
+- Dil Yolu yeni adresler: `?modul=<Modüllerim id>`, `?mod=<birim>&tur=kalip|konusma|sohbet|kontrol` (o türdeki ilk dersin balonu açılır).
+- Test: `qtest/test/gecis.mjs [mobil]`, `hepsi.mjs` (60 sayfada çubuk var, ilgili sayfa hatası yok).
+
+### v690 · 4 Aralık 2026 · Dil Yolu: Modüllerim ve Videolarım
+- `dilyolu.html` artık `dh-modul.js`'i yükler. `veri.js kullaniciModulleri`: konulu modül `kaynakModul`'u bir birime çıkıyorsa
+  o birimin içinde (kontrol noktasından önce) "Kendi modülün: <alan>" kalıp dersleri (`<birim>|u|<id>|n`); birime bağlı
+  olmayanlar "Modüllerim" (`M:<id>` sözde birim: kalıp + konuşma + kontrol), YouTube modülleri katlanır "Videolarım" (açık/kapalı
+  `dh-dilyolu-videolar-acik`). 3'ten az cümlesi olan modül gösterilmez. Kayıtlar `DY.kullaniciKayit` (DHModul.getir + temizKayit).
+- Ortak defter: `M:` dersleri `m[<id>]`'ye, birim içi modül dersi hem birime (kalıp) hem modüle yazılır.
+- Kullanıcının canlı verisi: 68 video modülü Videolarım'da; konulu modüllerin hepsi birimlerine bağlandı.
+- Test: `qtest/test/kulmod.mjs` (sahte üç modül: bağlı, serbest, YouTube).
+
+### v689 · 4 Aralık 2026 · Konuşkan ortak müfredat + birim adresi
+- Seviye kursları artık `data/sentences/index.json`'dan kurulur (`kursKur`): her Dil Harita birimi bir ünite (A1 13 · A2 21 · B1 28 ·
+  B2 58 · C1 26 = 146). Eskiden 109 ünite vardı (aynı adlı birimler birleşikti, B2'deki yeni birimler yoktu). Dizine eklenen birim
+  kendiliğinden gelir. `data.json`'daki eşleşen ünite (ad eşitliği, `unitNameOf`) kelime/rol için kullanılır; cümle modu birimin
+  kendi parçalarını açar (`levelUnitParts(L,t,birim)`). Aynı adlı iki birim "(M15)" ekiyle ayrılır.
+- Alıştırma anahtarı birim adına bağlı: `B:<birim>|word|sentence|roleplay` (`exKeyU`). Eski `L:B1|3|word` kayıtları bir kez
+  (`S.kursGoc`) yeni anahtara kopyalanır ve ortak deftere (`DHIlerleme.toplu`) yazılır; eski anahtarlar silinmez.
+- Alıştırma bitince ortak deftere: word→kelime, sentence→kalıp, roleplay/dialogue→sohbet; Modüllerim kursunda `m[<id>]`.
+- Ünite başlığında "Ortak ilerleme %X · cümleler · çalışma türleri"; seviye kursu yüzdesi ortak birim yüzdelerinin ortalaması.
+- Açılışta seviye Dil Harita profilindeki seviyeye eşitlenir (Konuşkan'da seviye değiştirmek profili DEĞİŞTİRMEZ).
+- Yeni adresler: `konuskan.html?birim=<birim>[&ex=word|sentence|roleplay]`, `?modul=<Modüllerim id>`.
+- Çalışma türlerine **kelime** eklendi (7 tür).
+- Test: `qtest/test/konuskan-ortak.mjs`, `konuskan-ex.mjs`.
+
+### v688 · 4 Aralık 2026 · Ortak ilerleme defteri (dh-ilerleme.js)
+- Tek birim anahtarı: Dil Harita modül serisi (`B1-M23 Past Cont.`). Birim yüzdesi her uygulamada aynı:
+  **%60 cümle bilgisi** (birimin cümleleri; öğrenildi = 1, görüldü = 0,5; -V2 aslıyla tek; profile.js learned/touched yorumu)
+  + **%40 çalışma türleri** (kalıp, dilbilgisi, kelime, konuşma, sohbet, yazma, kontrol; hangi uygulamada yapılırsa yapılsın).
+  Farklı uygulamadaki tür, öbür uygulamanın dersini "tamamlandı" yapmaz. Hepsi tam değilse en çok %99.
+- Kayıt `dh-ilerleme-v1` {b, m, aktarim}; bulut `mergeIlerleme` (tür başına en yeni t, en iyi s, en büyük n). Eski Dil Yolu kayıtları
+  bir kez aktarılır. Geri dönüş: localStorage `dh-ilerleme-mod`=`eski`.
+- Dil Harita: `?mod=` ile açılan çalışma ekranında 5 cevap ya da `dh-ekran-bitti` → tür işaretlenir (sayfa→tür tablosu
+  `SAYFA_TUR`); cümle çalışması kartlarında "Ortak %X" rozeti (0 ise yok).
+- Dil Yolu: birim yüzdesi ve seviye yüzdesi ortak defterden; kartta "Cümleler a/b öğrenildi · Çalışma türleri x/7 · başka yerde: …".
+  Kullanıcının canlı verisinde A1 birimleri Dil Harita'daki cümle çalışmasından %30–60 göründü.
+- Test: `qtest/test/ilerleme.mjs`, `ilerleme-app.mjs`.
+
+### v687 · 4 Aralık 2026 · Dil Yolu konuşma: tekrar dene + telaffuz renkleri
+- Konuştuktan sonra adım kilitlenmiyor: altta "Tekrar dene" + "Devam"; ilerlemeye yalnız en iyi deneme yazılır (Devam'da).
+- `DY.telaffuzFarki` (sesli-calis farkBul yöntemi, kısaltma/sayı açma): kelimeler yeşil/kırmızı, kısa not; kırmızı kelimeye dokununca
+  0,7 hızda okunur. Tarayıcı tanıması kelime düzeyinde (ses düzeyi değil).
+- Resim 6 sn'de gelmezse boş kutu kapanır, sonradan gelirse gösterilir.
+- Kullanıcının "resim/video gelmiyor" ekranı v686 öncesi koddandı (hata kaydında 09:49–09:56 "bas"); yeni kodla aynı cümlenin resmi geldi.
+- Test: `qtest/test/konus-tel.mjs [mobil]`.
 
 ### v686 · 4 Aralık 2026 · Dil Yolu: resimler cümle çalışmasındaki yapıyla
 Kullanıcı: "resimler gelmiyor; cümle çalışmada takılmadan geliyor". Ölçüm (kullanıcının Chrome'u, `dh-client-errors-v1`):
