@@ -360,3 +360,7 @@ html.dh-tam-acik .dh-wp-ov, html.dh-tam-acik .dh-wp-gk{z-index:2147483600!import
   .compose textarea{min-height:40px;padding:8px 12px}
   .compose .mic{width:42px;height:42px}
 }
+
+/* ortak ilerleme (v689) */
+.kk-ortak{margin-top:3px}
+.unit-h.kk-hedef h3{color:var(--accent)}

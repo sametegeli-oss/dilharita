@@ -8,8 +8,8 @@
          çalışılırsa çalışılsın: srs:/sentence:/prog: kayıtları; profile.js ile
          aynı yorum). Öğrenilen = 1, görülmüş ama henüz öğrenilmemiş = 0,5.
          -V2 kimlikli cümleler aslıyla tek sayılır.
-     %40 ÇALIŞMA TÜRLERİ — kalıp, dilbilgisi, konuşma, sohbet/rol yapma, yazma,
-         kontrol testi. Bir tür hangi uygulamada yapılırsa yapılsın sayılır;
+     %40 ÇALIŞMA TÜRLERİ — kalıp, dilbilgisi, kelime, konuşma, sohbet/rol yapma,
+         yazma, kontrol testi. Bir tür hangi uygulamada yapılırsa yapılsın sayılır;
          ama başka uygulamadaki dersi "tamamlandı" YAPMAZ (her uygulama kendi
          ders işaretlerini tutar).
 
@@ -33,8 +33,8 @@
   if (global.DHIlerleme) return;
 
   var K = "dh-ilerleme-v1", K_AKTIF = "dh-aktif-birim-v1", K_MOD = "dh-ilerleme-mod";
-  var TURLER = ["kalip", "gramer", "konusma", "sohbet", "yazma", "kontrol"];
-  var TUR_AD = { kalip: "Kalıp / cümle", gramer: "Dilbilgisi", konusma: "Konuşma", sohbet: "Sohbet / rol yapma", yazma: "Yazma", kontrol: "Kontrol testi" };
+  var TURLER = ["kalip", "gramer", "kelime", "konusma", "sohbet", "yazma", "kontrol"];
+  var TUR_AD = { kalip: "Kalıp / cümle", gramer: "Dilbilgisi", kelime: "Kelime", konusma: "Konuşma", sohbet: "Sohbet / rol yapma", yazma: "Yazma", kontrol: "Kontrol testi" };
   var AGIRLIK_CUMLE = 0.6;
 
   function lsOku(k, fb) { try { var v = localStorage.getItem(k); return v == null ? fb : JSON.parse(v); } catch (e) { return fb; } }
@@ -69,6 +69,19 @@
     hedef[tur] = girdi(hedef[tur], opt.skor, opt.kaynak, opt);
     yaz(d);
     return hedef[tur];
+  }
+  /* Toplu aktarım (eski kayıtlar): [{birim|modul, tur, t, s, k}] — daha yeni kayıt varsa dokunulmaz. */
+  function toplu(liste) {
+    var d = oku(), deg = false;
+    (liste || []).forEach(function (x) {
+      if (!x || TURLER.indexOf(x.tur) < 0) return;
+      var h = x.modul ? (d.m[x.modul] = d.m[x.modul] || {}) : (x.birim ? (d.b[birimAdi(x.birim)] = d.b[birimAdi(x.birim)] || {}) : null);
+      if (!h) return;
+      var e = h[x.tur];
+      if (!e) { h[x.tur] = { t: +x.t || Date.now(), s: +x.s || 0, k: x.k || "", n: 1 }; deg = true; }
+    });
+    if (deg) yaz(d);
+    return deg;
   }
   function turler(birim) { return Object.assign({}, oku().b[birimAdi(birim)] || {}); }
   function modulTurleri(id) { return Object.assign({}, oku().m[id] || {}); }
@@ -214,7 +227,7 @@
      "bitti" deyince o birimin ilgili türü işaretlenir. Dil Yolu ve Konuşkan
      kendi kayıtlarını doğrudan yazar. */
   var SAYFA_TUR = {
-    "index-app.html": "kalip", "practice.html": "kalip", "videopractice.html": "kalip", "kelime-ogren.html": "kalip",
+    "index-app.html": "kalip", "practice.html": "kalip", "videopractice.html": "kalip", "kelime-ogren.html": "kelime",
     "ders.html": "kalip", "ogren.html": "kalip", "sesli-calis.html": "konusma", "sesdalga.html": "konusma",
     "chatmodul.html": "sohbet", "modul-testi.html": "kontrol", "pv-practice.html": "kalip"
   };
@@ -243,7 +256,7 @@
   global.DHIlerleme = {
     TURLER: TURLER, TUR_AD: TUR_AD, AGIRLIK_CUMLE: AGIRLIK_CUMLE,
     birimAdi: birimAdi, acik: acik,
-    isle: isle, turler: turler, modulTurleri: modulTurleri,
+    isle: isle, toplu: toplu, turler: turler, modulTurleri: modulTurleri,
     ozet: ozet, yuzde: yuzde, modulOzet: modulOzet,
     aktif: aktif, aktifYap: aktifYap,
     _oku: oku, _hesapla: hesapla

@@ -489,7 +489,10 @@ function pHome(m){
 }
 function courseById(id){
   const [k,v]=String(id||'L:A2').split(':');
-  if(k==='L'){ const lv=LEVELS.includes(v)?v:'A2'; const units=DATA.course[lv]||[]; return {id:'L:'+lv, t:`${lv} · ${LEVEL_NAMES[lv]}`, level:lv, units:units.map((u,i)=>({t:u.t, i, ex:['word','sentence','roleplay']}))}; }
+  if(k==='L'){ const lv=LEVELS.includes(v)?v:'A2';
+    /* Seviye kursları ortak müfredattan (Dil Harita dizini): her Dil Harita birimi bir ünite; dizine eklenen yeni birim kendiliğinden gelir. */
+    if(KURS&&KURS[lv]&&KURS[lv].length) return {id:'L:'+lv, t:`${lv} · ${LEVEL_NAMES[lv]}`, level:lv, ortak:true, units:KURS[lv].map((u,i)=>({t:u.cift?`${u.t} (${u.kod.replace(/^[A-C]\d-/,'')})`:u.t, i, birim:u.birim, data:u.data, ex:['word','sentence','roleplay']}))};
+    const units=DATA.course[lv]||[]; return {id:'L:'+lv, t:`${lv} · ${LEVEL_NAMES[lv]}`, level:lv, units:units.map((u,i)=>({t:u.t, i, ex:['word','sentence','roleplay']}))}; }
   if(k==='C'&&S.custom[v]){ const cc=S.custom[v]; return {id:'C:'+v, t:cc.t, en:cc.en, custom:cc, clevel:cc.level, topic:{t:cc.t,en:cc.en}, units:(cc.units||[]).map((u,i)=>({t:u.tr?`${u.tr} · ${u.t}`:u.t, en:u.t, focus:u.focus||'', i, ex:['word','sentence','roleplay']}))}; }
   if(k==='C') return courseById('L:'+S.level);
   if(k==='M'){ const s=MOD_SERIES.find(x=>x.key===v); if(!s) return courseById('L:'+S.level); return {id:'M:'+v, t:s.t, en:s.t, mod:s, clevel:s.level, topic:{t:s.t,en:s.t}, units:s.parts.map((p,i)=>({t:p.part?`Parça ${p.part}`:String(p.ad||'').slice(0,60), en:s.t+(p.part?` (part ${p.part})`:''), modId:p.id, n:p.n, i, ex:['sentence','word','roleplay']}))}; }
@@ -497,7 +500,12 @@ function courseById(id){
   return {id:'T:'+tc.id, t:tc.t, en:tc.en, topic:tc, units:tc.u.map((t,i)=>({t, en:t, i, ex:['word','dialogue','roleplay']}))};
 }
 function exKey(cid,ui,ex){ return cid+'|'+ui+'|'+ex; }
-function courseProgress(c){ const tot=c.units.length*3; let n=0; c.units.forEach(u=>u.ex.forEach(ex=>{ if(S.done[exKey(c.id,u.i,ex)]) n++; })); return tot?Math.round(n/tot*100):0; }
+/* Ortak birimli ünitelerde anahtar birim adına bağlı (dizine yeni birim eklense de kaymaz) */
+function exKeyU(c,u,ex){ return u&&u.birim ? 'B:'+u.birim+'|'+ex : exKey(c.id,u.i,ex); }
+function courseProgress(c){
+  /* seviye kursu: üç uygulamanın ortak birim yüzdelerinin ortalaması (dh-ilerleme.js) */
+  if(c.ortak&&ORTAK&&c.units.length){ let t=0; c.units.forEach(u=>{ t+=(ORTAK[u.birim]&&ORTAK[u.birim].yuzde)||0; }); return Math.round(t/c.units.length); }
+  const tot=c.units.length*3; let n=0; c.units.forEach(u=>u.ex.forEach(ex=>{ if(S.done[exKeyU(c,u,ex)]) n++; })); return tot?Math.round(n/tot*100):0; }
 const EX_NAMES={word:'Kelime modu',sentence:'Cümle modu',roleplay:'Rol yapma',dialogue:'Diyalog modu'};
 const EX_ICON={word:'word',sentence:'sentence',roleplay:'role',dialogue:'dialogue'};
 function pLearn(m){
@@ -505,14 +513,16 @@ function pLearn(m){
   m.innerHTML=`<div class="wrap"><div class="row between"><div><span class="eyebrow">Öğrenme yolu</span><h1>${esc(c.t)}</h1><p class="muted" style="margin:4px 0 0">${c.custom?`Kendi kursun · ${c.clevel} seviyesi · `:c.mod?`Dil Harita modülü · ${c.clevel} · `:''}${c.units.length} ünite · her ünitede 3 alıştırma</p></div><div style="min-width:200px"><div class="bar"><i style="width:${p}%"></i></div><div class="small muted" style="margin-top:4px">%${p} tamamlandı</div></div></div>
   <div style="max-width:720px;width:100%" id="path"></div></div>`;
   const path=$('#path',m);
-  let firstOpen=c.units.findIndex(u=>u.ex.some(ex=>!S.done[exKey(c.id,u.i,ex)])); if(firstOpen<0) firstOpen=0;
+  let firstOpen=c.units.findIndex(u=>u.ex.some(ex=>!S.done[exKeyU(c,u,ex)])); if(firstOpen<0) firstOpen=0;
+  let hedefe=false; if(KK_HEDEF_BIRIM){ const hi=c.units.findIndex(u=>u.birim===KK_HEDEF_BIRIM); if(hi>=0){ firstOpen=hi; hedefe=true; } }
   c.units.forEach(u=>{
     const h=document.createElement('div'); h.className='unit-h'; h.id='u'+u.i;
-    h.innerHTML=`<div><span class="eyebrow">Ünite ${u.i+1}</span><h3>${esc(u.t)}</h3></div>`;
+    const oy=u.birim&&ORTAK&&ORTAK[u.birim];
+    h.innerHTML=`<div><span class="eyebrow">Ünite ${u.i+1}</span><h3>${esc(u.t)}</h3>${oy?`<div class="small muted kk-ortak" title="Ortak ilerleme (Dil Harita · Dil Yolu · Konuşkan): cümle bilgisi %60 + çalışma türleri %40">Ortak ilerleme %${oy.yuzde} · cümleler ${oy.cumle.ogrenilen}/${oy.cumle.toplam} · çalışma türleri ${oy.yapilan.length}/${window.DHIlerleme?DHIlerleme.TURLER.length:7}</div>`:''}</div>`;
     path.appendChild(h);
     const l=document.createElement('div'); l.className='list';
     u.ex.forEach((ex,j)=>{
-      const done=S.done[exKey(c.id,u.i,ex)];
+      const done=S.done[exKeyU(c,u,ex)];
       const b=document.createElement('button'); b.className='item';
       b.innerHTML=`<span class="dot ${done?'done':''}">${ic(done?'check':EX_ICON[ex])}</span><div class="grow"><b>Alıştırma ${j+1}</b><div class="small muted">${EX_NAMES[ex]}</div></div>${ic('arrow','width="18" height="18" style="color:var(--muted)"')}`;
       b.onclick=()=>openExercise(c,u,ex);
@@ -530,10 +540,10 @@ function pLearn(m){
     card.querySelectorAll('[data-x]').forEach(x=>x.onclick=()=>{ const a=x.dataset.x; if(a==='cert') openCert(L); else if(a==='exam') examIntro(L); else setLevel(LEVELS[LEVELS.indexOf(L)+1]); });
     path.appendChild(card);
   }
-  setTimeout(()=>{ const el=$('#u'+firstOpen,m); if(el&&firstOpen>1) el.scrollIntoView({block:'start'}); },30);
+  setTimeout(()=>{ const el=$('#u'+firstOpen,m); if(el&&(firstOpen>1||hedefe)) el.scrollIntoView({block:'start'}); if(hedefe&&el){ el.classList.add('kk-hedef'); setTimeout(()=>{ KK_HEDEF_BIRIM=''; },4000); } },30);
 }
 function pCourses(m){
-  const lvl=LEVELS.map(L=>({id:'L:'+L,t:`${L} · ${LEVEL_NAMES[L]}`,d:`${(DATA.course[L]||[]).length} ünite · Dil Harita müfredatının tamamı`}));
+  const lvl=LEVELS.map(L=>({id:'L:'+L,t:`${L} · ${LEVEL_NAMES[L]}`,d:`${((KURS&&KURS[L]&&KURS[L].length)?KURS[L]:(DATA.course[L]||[])).length} ünite · Dil Harita müfredatının tamamı`}));
   const card=(c)=>{ const cc=courseById(c.id), p=courseProgress(cc), on=S.course===c.id; return `<button class="item" data-c="${c.id}" style="${on?'border-color:var(--accent);background:var(--accent-soft)':''}"><span class="dot">${ic(c.id.startsWith('L')?'courses':c.id.startsWith('M')?'note':'book')}</span><div class="grow"><b>${esc(c.t)}</b><div class="small muted">${esc(c.d)}</div></div>${c.id.startsWith('L:')&&S.certs[c.id.slice(2)]?`<span class="pill warn">${ic('star','width="12" height="12"')} Sertifika</span>`:''}${p?`<span class="pill ${p===100?'ok':'acc'}">%${p}</span>`:''}${on?'<span class="pill acc">Seçili</span>':''}</button>`; };
   const life=TOPIC_COURSES.filter(c=>c.g==='life').map(c=>({id:'T:'+c.id,t:c.t,d:c.u.length+' ünite · '+c.en}));
   const pro=TOPIC_COURSES.filter(c=>c.g==='pro').map(c=>({id:'T:'+c.id,t:c.t,d:c.u.length+' ünite · '+c.en}));
@@ -1460,10 +1470,38 @@ function loadUserModules(){
 function moduleSentences(id){ try{ const arr=window.DHModul&&DHModul.getir(id); return Array.isArray(arr)?arr.filter(r=>r&&r.en&&r.tr).map(toSent):[]; }catch(e){ return []; } }
 /* Hazır modül dosyaları: seviye kursundaki ünite adı → parça dosyaları */
 let MOD_INDEX=null;
+function birimAdiK(mod){ return String(mod||'').replace(/\s*·\s*P\d+\s*$/,'').trim(); }
+/* ---------- Ortak müfredat (Dil Harita dizini) ve ortak ilerleme ---------- */
+let KURS=null, ORTAK=null, KK_HEDEF_BIRIM='';
+function kursKur(){
+  if(!MOD_INDEX||!DATA||!DATA.course) return null;
+  const out={}; LEVELS.forEach(L=>out[L]=[]); const gor={};
+  MOD_INDEX.forEach(m=>{ const L=m.lvl==='C2'?'C1':m.lvl; if(!out[L]) return; const b=birimAdiK(m.mod); if(!b||gor[b]) return; gor[b]=1;
+    const t=unitNameOf(m.mod), kod=(b.match(/^[A-C]\d-M\d+/)||[''])[0];
+    out[L].push({birim:b,t,kod,data:(DATA.course[L]||[]).find(u=>u.t===t)||null}); });
+  LEVELS.forEach(L=>{ const say={}; out[L].forEach(u=>{ say[u.t]=(say[u.t]||0)+1; }); out[L].forEach(u=>{ u.cift=say[u.t]>1; }); });
+  KURS=out; return out;
+}
+/* Eski seviye kursu kayıtları ("L:B1|3|word": sıra numarasıyla) birim adlı anahtara taşınır ve ortak deftere yazılır.
+   Eski anahtarlar silinmez. Bir kez çalışır (S.kursGoc). */
+function kursGoc(){
+  if(!KURS||S.kursGoc) return;
+  const tur={word:'kelime',sentence:'kalip',roleplay:'sohbet',dialogue:'sohbet'}, toplu=[];
+  Object.keys(S.done||{}).forEach(k=>{ const m=/^L:([A-C][12])\|(\d+)\|(\w+)$/.exec(k); if(!m) return;
+    const du=(DATA.course[m[1]]||[])[+m[2]]; if(!du) return;
+    (KURS[m[1]]||[]).filter(u=>u.t===du.t).forEach(u=>{ const nk='B:'+u.birim+'|'+m[3]; if(!S.done[nk]) S.done[nk]=S.done[k];
+      if(tur[m[3]]) toplu.push({birim:u.birim,tur:tur[m[3]],t:Date.parse(S.done[k])||Date.now(),k:'konuskan'}); }); });
+  S.kursGoc=Date.now(); touchSettings(); save();
+  try{ if(window.DHIlerleme&&DHIlerleme.toplu&&toplu.length) DHIlerleme.toplu(toplu); }catch(e){}
+}
+function ortakYukle(zorla){
+  if(!window.DHIlerleme||!DHIlerleme.acik()) return Promise.resolve(null);
+  return DHIlerleme.ozet(zorla).then(o=>{ ORTAK=o&&Object.keys(o).length?o:null; return ORTAK; }).catch(()=>null);
+}
 function unitNameOf(mod){ let n=String(mod).split(' · ')[0].replace(/^[A-C]\d-M\d+\s*/,'').trim(); if(n.startsWith('-')) n='Real life: '+n.slice(1); return n; }
-async function levelUnitParts(L,unitT){
+async function levelUnitParts(L,unitT,birim){
   if(!MOD_INDEX){ const r=await fetch('./data/sentences/index.json?v=1'); if(!r.ok) throw {code:'http',message:'Modül listesi yüklenemedi'}; MOD_INDEX=(await r.json()).modules||[]; }
-  return MOD_INDEX.filter(m=>m.lvl===L&&unitNameOf(m.mod)===unitT).map(m=>({f:m.f,n:+m.n||0,label:(String(m.mod).split(' · ')[1]||'Parça').replace(/^P(\d+)$/,'Parça $1')}));
+  return MOD_INDEX.filter(m=>birim ? birimAdiK(m.mod)===birim : (m.lvl===L&&unitNameOf(m.mod)===unitT)).map(m=>({f:m.f,n:+m.n||0,label:(String(m.mod).split(' · ')[1]||'Parça').replace(/^P(\d+)$/,'Parça $1')}));
 }
 async function levelPartSentences(f){ const r=await fetch('./data/sentences/mod/'+f+'.json'); if(!r.ok) throw {code:'http',message:'Modül dosyası yüklenemedi'}; const d=await r.json(); return (Array.isArray(d)?d:(d.rows||d.sentences||[])).filter(x=>x&&x.en&&x.tr).map(toSent); }
 /* Sözlük (data/dictionary.json) — modül kelimelerinin anlamı için, yapay zekâsız */
@@ -1691,8 +1729,9 @@ async function levelSentencePicker(L,unit,done){
   const b=openPanel('Cümle modu · '+unit.t);
   b.innerHTML=`<div class="inner"><p class="muted">Ünitenin cümleleri yükleniyor…</p><span class="typing"><i></i><i></i><i></i></span></div>`;
   let parts=[];
-  try{ parts=await levelUnitParts(L,unit.t); }catch(e){}
-  if(!parts.length) return runSentences(unit.s,unit.t,done);   /* çevrimdışı ya da eşleşme yok: gömülü 10 cümle */
+  try{ parts=await levelUnitParts(L,unit.t,unit.birim); }catch(e){}
+  if(!parts.length){ if(unit.s&&unit.s.length) return runSentences(unit.s,unit.t,done);   /* çevrimdışı ya da eşleşme yok: gömülü 10 cümle */
+    b.innerHTML=`<div class="inner"><div class="notice">Bu ünitenin cümleleri yüklenemedi. İnternet bağlantını kontrol edip tekrar dene.</div></div>`; return; }
   const total=parts.reduce((a,p)=>a+p.n,0);
   b.innerHTML=`<div class="inner"><div><span class="eyebrow">${L} · ${esc(unit.t)}</span><h2>Hangi cümlelerle çalışalım?</h2><p class="muted" style="margin:4px 0 0">Bu ünitede Dil Harita müfredatından ${total} cümle var.</p></div>
     <div class="list"><button class="item" data-p="mix"><span class="dot">${ic('sentence')}</span><div class="grow"><b>Karışık 10 cümle</b><div class="small muted">Tüm parçalardan rastgele</div></div>${ic('arrow','width="18" height="18" style="color:var(--muted)"')}</button>
@@ -1733,9 +1772,14 @@ async function startModuleTalk(name){
 
 /* ================= Kurs alıştırmaları ================= */
 async function openExercise(c,u,ex){
-  const key=exKey(c.id,u.i,ex); const done=()=>{ if(!S.done[key]) addXP(30); S.done[key]=today(); save(); };
+  const key=exKeyU(c,u,ex); const ORT_TUR={word:'kelime',sentence:'kalip',roleplay:'sohbet',dialogue:'sohbet'}[ex];
+  const done=()=>{ if(!S.done[key]) addXP(30); S.done[key]=today(); save();
+    /* ortak ilerleme defteri: Dil Harita ve Dil Yolu da görsün */
+    try{ if(window.DHIlerleme&&ORT_TUR){ if(u.birim) DHIlerleme.isle(u.birim,ORT_TUR,{kaynak:'konuskan'}); else if(u.modId) DHIlerleme.isle(null,ORT_TUR,{kaynak:'konuskan',modul:u.modId}); ortakYukle(true); } }catch(e){} };
+  try{ if(window.DHIlerleme){ if(u.birim) DHIlerleme.aktifYap(u.birim,{tur:ORT_TUR,kaynak:'konuskan'}); else if(u.modId) DHIlerleme.aktifYap('',{modul:u.modId,tur:ORT_TUR,kaynak:'konuskan'}); } }catch(e){}
   if(c.level){
-    const unit=DATA.course[c.level][u.i];
+    const unit=u.birim ? (u.data||{t:u.t,s:[],sc:[],birim:u.birim}) : DATA.course[c.level][u.i];
+    if(u.birim&&!unit.birim) unit.birim=u.birim;
     if(ex==='sentence') return levelSentencePicker(c.level,unit,done);
     if(ex==='word'){ const all=DATA.words[c.level]; const start=(u.i*12)%all.length; const ws=all.slice(start,start+12).map(w=>({w:w[0],o:w[1],tr:w[2]})); return runWords(ws,`${c.level} · ${unit.t}`,c.level,done); }
     if(ex==='roleplay'){ const sc=unit.sc[0]||unit.t; return startChat({kind:'roleplay',title:'Ünite '+(u.i+1)+' · '+unit.t,src:c.t+' kursu · Ünite '+(u.i+1)+' · '+unit.t,name:'Deniz',color:'#c4733a',persona:`Deniz, an English teacher who sets up a short real-life roleplay ("${sc}") and plays the other person in it`,scene:sc,tasks:['Use the grammar of this unit ('+unit.t+') at least twice','Ask a question','Give a longer answer (2+ sentences)'],material:unit.s.slice(0,6).map((s,i)=>`${i+1}) "${s.en}" pattern: ${s.g}`).join('\n'),onDone:done,doneKey:key}); }
@@ -1775,8 +1819,21 @@ async function openExercise(c,u,ex){
 
 /* ================= Başlat ================= */
 const modHazir=(window.DHModul&&DHModul.hazir?Promise.race([Promise.resolve(DHModul.hazir()).catch(()=>{}),new Promise(r=>setTimeout(r,4000))]):Promise.resolve()).then(loadUserModules);
-Promise.all([fetch('./konuskan/data.json?v=1').then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(d=>{ DATA=d; }).catch(()=>{ toast('Kurs verisi yüklenemedi; internet bağlantını kontrol et.'); }), modHazir])
-  .then(()=>{ if(String(S.course).startsWith('M:')&&!MOD_SERIES.some(s=>'M:'+s.key===S.course)) S.course='L:'+S.level; render();
+const dizinHazir=fetch('./data/sentences/index.json?v=1').then(r=>r.ok?r.json():null).then(j=>{ if(j&&j.modules) MOD_INDEX=j.modules; }).catch(()=>{});
+Promise.all([fetch('./konuskan/data.json?v=1').then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(d=>{ DATA=d; }).catch(()=>{ toast('Kurs verisi yüklenemedi; internet bağlantını kontrol et.'); }), modHazir, dizinHazir])
+  .then(()=>{ try{ kursKur(); kursGoc(); }catch(e){}
+    if(String(S.course).startsWith('M:')&&!MOD_SERIES.some(s=>'M:'+s.key===S.course)) S.course='L:'+S.level;
+    /* Üç uygulama geçişi: konuskan.html?birim=<Dil Harita birimi>[&ex=word|sentence|roleplay] ya da ?modul=<Modüllerim id> */
+    const qp=new URLSearchParams(location.search); let hb=qp.get('birim')||'', hm=qp.get('modul')||'', hx=qp.get('ex')||'';
+    if(hb||hm){ try{ history.replaceState(null,'',location.pathname+(location.hash&&location.hash!=='#home'?location.hash:'#learn')); }catch(e){} }
+    if(hb&&KURS){ const L=LEVELS.find(x=>(KURS[x]||[]).some(u=>u.birim===hb)); if(L){ S.course='L:'+L; S.level=L; KK_HEDEF_BIRIM=hb; if(!location.hash||location.hash==='#home') location.hash='#learn'; } }
+    else if(hm){ const sr=MOD_SERIES.find(x=>x.parts.some(p=>p.id===hm)); if(sr){ S.course='M:'+sr.key; if(!location.hash||location.hash==='#home') location.hash='#learn'; } }
+    else { /* seviye Dil Harita profilindeki seviyeyle aynı (açılışta) */
+      const pl=dhLevel(); try{ const p=JSON.parse(localStorage.getItem('dh-profile-v1')||'{}')||{}; if((p.seviye||p.level||p.cefr)&&pl!==S.level&&(!S.course||String(S.course).startsWith('L:'))){ S.level=pl; S.course='L:'+pl; } }catch(e){} }
+    render();
+    ortakYukle().then(o=>{ if(o) render(); });
+    window.addEventListener('dh-ilerleme',()=>{ clearTimeout(window.__kkOrt); window.__kkOrt=setTimeout(()=>ortakYukle(true).then(o=>{ if(o&&$('#panel').hidden&&!document.querySelector('.vd-kok,.vd-acik')) render(); }),500); });
+    if(hb&&hx&&KURS){ const c=courseById(S.course), u=c.units.find(x=>x.birim===hb); if(u&&u.ex.includes(hx)) setTimeout(()=>openExercise(c,u,hx),300); }
     /* Uygulama güncellemesi (service worker) ilk açılışta sayfayı yeniden
        yükleyebiliyor: modül adı, ekran gerçekten açılana kadar oturum
        hafızasında tutulur, yoksa yeniden yüklemede kayboluyordu. */
