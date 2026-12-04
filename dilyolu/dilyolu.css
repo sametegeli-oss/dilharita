@@ -440,3 +440,10 @@ body.dh-has-app-nav{padding-bottom:0!important}
   .oy-alt-ic .dy-btn{flex:1}
   .dy-seviye-liste button{grid-template-columns:auto 1fr 60px 40px}
 }
+
+/* telaffuz renkleri (v687) */
+.oy-tk.iyi{color:#13865D}
+.oy-tk.kotu{color:#C0392B;text-decoration:underline wavy #E06B5E;text-underline-offset:5px;cursor:pointer}
+@media (prefers-color-scheme: dark){ :root:not([data-dh-tema="acik"]) .oy-tk.iyi{color:#4ADE80} :root:not([data-dh-tema="acik"]) .oy-tk.kotu{color:#FCA5A5} }
+:root[data-dh-tema="koyu"] .oy-tk.iyi{color:#4ADE80} :root[data-dh-tema="koyu"] .oy-tk.kotu{color:#FCA5A5}
+.oy-tekrar-dene{margin-right:auto}

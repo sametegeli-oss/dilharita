@@ -495,10 +495,12 @@
   function baglaResim(kok) {
     kok.querySelectorAll("[data-resim]").forEach(function (el) {
       var id = el.getAttribute("data-resim"), s = aktifCumle(id); if (!s) return;
+      /* resim 6 sn'de gelmezse boş kutu yer kaplamasın; sonradan gelirse yine gösterilir */
+      var bekle = setTimeout(function () { if (!el.classList.contains("hazir")) el.classList.add("yok"); }, 6000);
       DY.resim(s).then(function (r) {
-        if (!r || !el.isConnected) { el.classList.add("yok"); return; }
+        if (!r || !el.isConnected) { clearTimeout(bekle); el.classList.add("yok"); return; }
         var im = new Image(); im.alt = ""; im.decoding = "async";
-        im.onload = function () { el.classList.add("hazir"); };
+        im.onload = function () { clearTimeout(bekle); el.classList.remove("yok"); el.classList.add("hazir"); };
         im.onerror = function () { el.classList.add("yok"); DY.resimBozuk(s); };
         im.src = r.src; el.appendChild(im);
         if (r.kaynak && !el.classList.contains("kucuk")) { var c = document.createElement("small"); c.className = "oy-resim-kaynak"; c.textContent = r.kaynak; el.appendChild(c); }
@@ -590,29 +592,37 @@
       return;
     }
     if (a.tur === "soyle") {
-      var mik = ic.querySelector("[data-mik]"), drm = ic.querySelector("[data-mikd]"), duy = ic.querySelector("[data-duy]");
+      var mik = ic.querySelector("[data-mik]"), drm = ic.querySelector("[data-mikd]"), duy = ic.querySelector("[data-duy]"), metinEl = ic.querySelector(".oy-metin");
       var gec = devamDugmesi(st, alt, DY.dinleVar ? "Şimdi konuşamıyorum" : "Söyledim");
       gec.classList.remove("birincil"); gec.classList.add("ikincil");
-      gec.__fn = function () { if (DY.dinleVar) { st.i++; ciz(st); } else sonuc(st, a, true, a.s.en, { beceri: "konusma", soyle: true }); };
+      gec.__fn = function () { if (DY.dinleVar) { st.i++; ciz(st); } else soyleKaydet(st, a, true); };
       var durdur = null, dinliyor = false;
-      mik.onclick = function () {
-        if (st.kilit) return;
-        if (!DY.dinleVar) { gec.__fn(); return; }
-        if (dinliyor) { if (durdur) durdur(); return; }
+      var dinle = function () {
+        if (st.kilit || dinliyor) return;
         try { speechSynthesis.cancel(); } catch (e) {}
-        dinliyor = true; mik.classList.add("dinliyor"); drm.textContent = "Dinliyorum… Bitince tekrar bas.";
+        dinliyor = true; mik.classList.add("dinliyor"); drm.textContent = "Dinliyorum… Bitince tekrar bas."; duy.textContent = "";
         DY.dinle({ ara: function (t) { duy.textContent = t; }, dur: function (f) { durdur = f; } }).then(function (r) {
           dinliyor = false; mik.classList.remove("dinliyor");
-          var adaylar = [r.metin].concat(r.alt || []), en = 0;
-          adaylar.forEach(function (t) { en = Math.max(en, DY.benzerlik(a.s.en, t)); });
-          if (!r.metin) { drm.textContent = "Ses duyamadım. Tekrar dene."; return; }
-          duy.textContent = "Duyduğum: “" + r.metin + "” · %" + en;
-          a.puan = en;
-          sonuc(st, a, en >= 70, r.metin, { beceri: "konusma", soyle: true });
+          if (aktif !== st || st.adimlar[st.i] !== a) return;
+          if (!r.metin) { drm.textContent = "Ses duyamadım. Mikrofona basıp tekrar dene."; return; }
+          var f = DY.telaffuzFarki(a.s.en, [r.metin].concat(r.alt || []));
+          a.deneme = (a.deneme || 0) + 1;
+          if (a.puan == null || f.puan > a.puan) { a.puan = f.puan; a.enIyiMetin = f.duyulan; }
+          metinEl.innerHTML = f.kelimeler.map(function (k) { return '<span class="oy-tk ' + (k.ok ? "iyi" : "kotu") + '"' + (k.ok ? "" : ' data-tk="' + esc(k.temiz) + '" role="button" tabindex="0" title="Dinle"') + ">" + esc(k.w) + "</span>"; }).join(" ");
+          metinEl.querySelectorAll("[data-tk]").forEach(function (x) { x.onclick = function () { DY.konus(x.getAttribute("data-tk"), { hiz: 0.7 }); }; });
+          duy.textContent = "Duyduğum: “" + f.duyulan + "”";
+          drm.textContent = "Tekrar denemek için mikrofona bas.";
+          soyleGeriBildirim(st, a, f, dinle);
         }).catch(function (e) {
           dinliyor = false; mik.classList.remove("dinliyor");
           drm.textContent = e && e.code === "not-allowed" ? "Mikrofon izni verilmedi. Tarayıcı ayarlarından izin ver ya da “Şimdi konuşamıyorum”a bas." : "Mikrofon başlatılamadı. Tekrar dene.";
         });
+      };
+      mik.onclick = function () {
+        if (st.kilit) return;
+        if (!DY.dinleVar) { gec.__fn(); return; }
+        if (dinliyor) { if (durdur) durdur(); return; }
+        dinle();
       };
       return;
     }
@@ -654,6 +664,34 @@
       var yeni = DY.kur.hatirla(a.s, st.i + 1); if (yeni && yeni.tur !== a.tur) { yeni.__tekrar = true; st.adimlar.push(yeni); }
     }
     geriBildirim(st, a, ok, ek);
+  }
+
+  /* Konuşma adımı: her denemeden sonra sonuç gösterilir ama adım kilitlenmez;
+     "Tekrar dene" ile yeniden söylenir. İlerlemeye yalnız en iyi deneme yazılır (Devam'da). */
+  function soyleGeriBildirim(st, a, f, dinle) {
+    var alt = document.getElementById("oyAlt"), ok = f.puan >= 70, iyi = a.puan >= 70;
+    alt.className = "oy-alt acik " + (ok ? "dogru" : "yanlis");
+    var not = DY.telaffuzNotu(f);
+    var baslikYazi = ok ? (f.puan >= 90 ? OVGU[Math.floor(Math.random() * OVGU.length)] : "Anlaşıldı") : "Biraz daha";
+    var satir = "Anlaşılma %" + f.puan + (a.deneme > 1 ? " · en iyi denemen %" + a.puan : "") + ".";
+    var kirmizi = f.kelimeler.some(function (k) { return !k.ok; });
+    alt.innerHTML = '<div class="oy-gb"><div class="oy-gb-baslik">' + (ok ? IKON.tik : IKON.carpi) + "<b>" + esc(baslikYazi) + "</b></div>" +
+      '<p class="oy-gb-neden">' + esc(satir) + (not ? " " + esc(not) : "") + (kirmizi ? " Kırmızı kelimelere dokunup yavaş dinleyebilirsin." : "") + "</p></div>";
+    var k = document.createElement("div"); k.className = "oy-alt-ic";
+    var t = document.createElement("button"); t.type = "button"; t.className = "dy-btn ikincil oy-tekrar-dene"; t.textContent = "Tekrar dene";
+    t.onclick = function () { alt.className = "oy-alt"; alt.innerHTML = ""; var d = devamDugmesi(st, alt, iyi ? "Devam" : "Geç"); d.__fn = function () { soyleKaydet(st, a); }; if (!iyi) { d.classList.remove("birincil"); d.classList.add("ikincil"); } dinle(); };
+    k.appendChild(t); alt.appendChild(k);
+    var d = devamDugmesi(st, alt, "Devam"); d.__fn = function () { soyleKaydet(st, a); };
+    alt.lastChild.remove(); k.appendChild(d);
+    if (!ok) setTimeout(function () { if (aktif === st && st.adimlar[st.i] === a && !st.kilit) DY.konus(a.s.en); }, 250);
+  }
+  function soyleKaydet(st, a, soylendi) {
+    if (st.kilit) return; st.kilit = true;
+    var ok = soylendi ? true : (a.puan || 0) >= 70;
+    if (sayilir(a) && !a.__tekrar) { if (ok) st.dogru++; else st.yanlis++; }
+    if (!ok && a.s) hataSay(st, a.s);
+    if (a.s) DY.cevap(ok, "konusma", { hedef: a.s.en, cevap: soylendi ? a.s.en : (a.enIyiMetin || ""), konular: a.s.grammar ? [a.s.grammar] : [] });
+    st.i++; ciz(st);
   }
 
   function geriBildirim(st, a, ok, ek) {

@@ -442,6 +442,75 @@
   }
   DY.kelimeler = kelimeler; DY.benzerlik = benzerlik;
 
+  /* ---------------- telaffuz farkı (kelime düzeyi) ----------------
+     sesli-calis.html farkBul ile aynı yöntem: hedef cümlenin her görünen kelimesi
+     birimlere açılır (I'm -> i am, 2 -> two), duyulanla en uzun ortak dizi (LCS)
+     bulunur. Eşleşmeyen hedef kelimeler kırmızı, aradaki boşluklar not olur:
+     "X değil, Y" / "Y atlandı" / "X fazla". Tarayıcı tanıması ses değil kelime
+     duyduğu için renk "anlaşılan / anlaşılmayan kelime" demektir. */
+  var KISALT = { "i'm": "i am", "you're": "you are", "he's": "he is", "she's": "she is", "it's": "it is", "we're": "we are", "they're": "they are",
+    "don't": "do not", "doesn't": "does not", "didn't": "did not", "isn't": "is not", "aren't": "are not", "wasn't": "was not", "weren't": "were not",
+    "haven't": "have not", "hasn't": "has not", "hadn't": "had not", "wouldn't": "would not", "couldn't": "could not", "shouldn't": "should not",
+    "can't": "can not", "cannot": "can not", "won't": "will not", "i'll": "i will", "you'll": "you will", "we'll": "we will", "they'll": "they will",
+    "i've": "i have", "you've": "you have", "we've": "we have", "they've": "they have", "i'd": "i would", "you'd": "you would",
+    "that's": "that is", "there's": "there is", "what's": "what is", "let's": "let us", "gonna": "going to", "wanna": "want to" };
+  var SAYI_K = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
+  function tNorm(t) {
+    return String(t || "").toLowerCase().replace(/[’‘`]/g, "'")
+      .replace(/\b[a-z]+'[a-z]+\b/g, function (m) { return KISALT[m] || m.replace(/'s$/, ""); })
+      .replace(/\b(gonna|wanna)\b/g, function (m) { return KISALT[m]; })
+      .replace(/\b\d{1,2}\b/g, function (m) { return +m <= 20 ? SAYI_K[+m] : m; })
+      .replace(/['-]/g, " ").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+  }
+  function telaffuzTek(hedef, duyulan) {
+    var gor = String(hedef || "").split(/\s+/).filter(Boolean), B = [];
+    gor.forEach(function (w, d) { tNorm(w).split(" ").filter(Boolean).forEach(function (k) { B.push({ k: k, d: d }); }); });
+    var H = tNorm(duyulan).split(" ").filter(Boolean), n = B.length, m = H.length, L = [], i, j;
+    for (i = 0; i <= n; i++) L.push(new Array(m + 1).fill(0));
+    for (i = n - 1; i >= 0; i--) for (j = m - 1; j >= 0; j--) L[i][j] = B[i].k === H[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+    var eslesen = {}, sorunlar = [], ek = [], fz = [];
+    function temiz(w) { return w.replace(/^[^A-Za-z0-9']+|[^A-Za-z0-9']+$/g, ""); }
+    function bosalt() {
+      if (!ek.length && !fz.length) return;
+      var hs = ek.map(function (b) { return temiz(gor[b.d]); }).filter(function (w, x, a) { return a.indexOf(w) === x; }).join(" ");
+      var ds = fz.join(" ");
+      sorunlar.push(ek.length && fz.length ? { tur: "yerine", hedef: hs, duy: ds } : ek.length ? { tur: "eksik", hedef: hs } : { tur: "fazla", duy: ds });
+      ek = []; fz = [];
+    }
+    i = 0; j = 0;
+    while (i < n && j < m) {
+      if (B[i].k === H[j]) { bosalt(); eslesen[i] = 1; i++; j++; }
+      else if (L[i + 1][j] >= L[i][j + 1]) { ek.push(B[i]); i++; }
+      else { fz.push(H[j]); j++; }
+    }
+    while (i < n) { ek.push(B[i]); i++; }
+    while (j < m) { fz.push(H[j]); j++; }
+    bosalt();
+    var yanlis = {}; B.forEach(function (b, x) { if (!eslesen[x]) yanlis[b.d] = 1; });
+    var es = Object.keys(eslesen).length;
+    var puan = n ? Math.round(100 * es / Math.max(n, m)) : 0;
+    return {
+      puan: puan, duyulan: duyulan,
+      kelimeler: gor.map(function (w, d) { return { w: w, ok: !yanlis[d], temiz: temiz(w) }; }),
+      sorunlar: sorunlar, oran: n ? es / n : 0
+    };
+  }
+  /* Birkaç tanıma adayından hedefe en yakın olanı seçer. */
+  function telaffuzFarki(hedef, adaylar) {
+    var en = null;
+    (adaylar || []).filter(Boolean).forEach(function (t) { var f = telaffuzTek(hedef, t); if (!en || f.puan > en.puan) en = f; });
+    return en || telaffuzTek(hedef, "");
+  }
+  function telaffuzNotu(f) {
+    if (!f || !f.sorunlar.length || f.sorunlar.length > 3 || f.oran < 0.5) return "";
+    return f.sorunlar.slice(0, 2).map(function (x) {
+      if (x.tur === "yerine") return "“" + x.hedef + "” yerine “" + x.duy + "” duyuldu.";
+      if (x.tur === "eksik") return "“" + x.hedef + "” duyulmadı (atlandı ya da anlaşılmadı).";
+      return "Fazladan “" + x.duy + "” duyuldu.";
+    }).join(" ");
+  }
+  DY.telaffuzFarki = telaffuzFarki; DY.telaffuzNotu = telaffuzNotu;
+
   /* ---------------- yapay zekâ ---------------- */
   function yzVar() { try { return !!(global.DHProviders && (global.DHProviders.realHasAnyKey ? global.DHProviders.realHasAnyKey() : true)); } catch (e) { return false; } }
   function yz(mesajlar, opt) {
