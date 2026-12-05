@@ -77,6 +77,9 @@
   var e = encodeURIComponent;
   function hedef(uyg) {
     var t = buTur(), c = baglam(), b = c.b || "", m = c.m || "";
+    /* son birim başka seviyedeyse (ör. Dil Harita'da göz atılan B1 modülü, seviye B2) karşı uygulama kendi seviyenden açılır */
+    var bs = /^([ABC][12])-M/.exec(b), sv = seviye(); if (sv === "C2") sv = "C1";
+    if (bs && sv && bs[1] !== sv) b = "";
     if (uyg === "dilyolu") {
       if (t === "tekrar") return Promise.resolve("./dilyolu.html#tekrar/cumle");
       if (t === "ilerleme") return Promise.resolve("./dilyolu.html#tekrar/dilbilgisi");
@@ -134,7 +137,7 @@
     ".dh-gecis-sv{display:inline-flex" + I + ";align-items:center;gap:4px;flex:none;margin:0 0 0 6px" + I + ";padding:5px 10px" + I + ";min-height:0" + I + ";min-width:0" + I + ";height:auto" + I + ";border:1px solid rgba(56,189,248,.5)" + I + ";border-radius:999px" + I + ";background:rgba(56,189,248,.16)" + I + ";color:#e0f2fe" + I + ";font:700 13px/1.1 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" + I + ";letter-spacing:0" + I + ";white-space:nowrap;cursor:pointer;box-shadow:none" + I + ";-webkit-tap-highlight-color:transparent}" +
     ".dh-gecis-sv small{font:600 11px/1 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" + I + ";color:#9fd8f5" + I + "}" +
     ".dh-gecis.dar .dh-gecis-sv{padding:5px 8px" + I + "}.dh-gecis.dar .dh-gecis-sv small{display:none" + I + "}" +
-    ".dh-gecis.dar2 a{padding:6px 7px" + I + ";font-size:12px" + I + "}.dh-gecis.dar2 .dh-gecis-sv{padding:4px 7px" + I + ";font-size:12px" + I + ";margin-left:4px" + I + "}" +
+    ".dh-gecis.dar2 a{padding:6px var(--dh-gpx,7px)" + I + ";font-size:var(--dh-gfs,12px)" + I + "}.dh-gecis.dar2 .dh-gecis-sv{padding:4px var(--dh-gpx,7px)" + I + ";font-size:var(--dh-gfs,12px)" + I + ";margin-left:4px" + I + "}" +
     ".dh-sv-pop{position:fixed;z-index:2147483000;left:50%;transform:translateX(-50%);width:min(340px,calc(100vw - 20px));box-sizing:border-box;padding:14px;border-radius:16px;background:#0f172a;color:#e2e8f0;border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 40px rgba(0,0,0,.45);font:14px/1.4 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;text-align:left}" +
     ".dh-sv-pop h4{margin:0 0 4px;font-size:16px;color:#fff}.dh-sv-pop p{margin:0 0 10px;color:#94a3b8;font-size:13px}" +
     ".dh-sv-pop .sv-l{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 0 10px}" +
@@ -168,8 +171,10 @@
     var b = document.querySelector(".dh-gecis-sv"); if (!b) return;
     var l = seviye();
     b.innerHTML = "<small>Seviye</small><span>" + (l || "?") + "</span>";
+    if (yerF) setTimeout(yerF, 0);
     b.title = l ? "Seviyen: " + l + " · " + SV_AD[l] + " (Dil Harita, Dil Yolu ve Konuşkan aynı seviye)" : "Seviye seçilmedi";
   }
+  var yerF = null;
   function svKapat() { var x = document.querySelector(".dh-sv-pop"); if (x) x.remove(); }
   function svAc(btn) {
     if (document.querySelector(".dh-sv-pop")) return svKapat();
@@ -239,16 +244,20 @@
         });
         document.documentElement.style.setProperty("--dh-gecis-h", Math.round(r.height) + "px");
         var ic = n.firstChild, svE = n.querySelector(".dh-gecis-sv"), svW = function () { return svE ? svE.getBoundingClientRect().width + 6 : 0; };
-        n.classList.remove("dar"); n.classList.remove("dar2");
-        if (ic.getBoundingClientRect().width + svW() > r.width - sag - sol - 16) n.classList.add("dar");
-        if (ic.getBoundingClientRect().width + svW() > r.width - sag - sol - 16) n.classList.add("dar2");
+        n.classList.remove("dar"); n.classList.remove("dar2"); n.style.removeProperty("--dh-gfs"); n.style.removeProperty("--dh-gpx");
+        var sigmaz = function () { return ic.getBoundingClientRect().width + svW() > r.width - sag - sol - 16; };
+        if (sigmaz()) n.classList.add("dar");
+        if (sigmaz()) n.classList.add("dar2");
+        /* telefonda büyük yazı tipiyle hâlâ sığmıyorsa (sağ üstteki Menü düğmesi rozeti örtüyordu) yazıyı adım adım küçült */
+        for (var fs = 11.5; fs >= 9.5 && sigmaz(); fs -= 0.5) { n.style.setProperty("--dh-gfs", fs + "px"); n.style.setProperty("--dh-gpx", Math.max(4, Math.round(fs - 5)) + "px"); }
         var w = ic.getBoundingClientRect().width + svW(), bos = r.width - w;
         n.style.setProperty("padding-right", (sag ? Math.max(8, sag) : 8) + "px", "important");
         n.style.setProperty("padding-left", (sol ? Math.max(8, sol) : 8) + "px", "important");
         n.style.setProperty("justify-content", sag && !sol && bos < sag * 2 + 16 ? "flex-start" : sol && !sag && bos < sol * 2 + 16 ? "flex-end" : "center", "important");
       } catch (e) {}
     };
-    [400, 1200, 2500, 4500, 8000].forEach(function (t) { setTimeout(yer, t); }); global.addEventListener("resize", function () { clearTimeout(yer._t); yer._t = setTimeout(yer, 200); });
+    yerF = yer;
+    [400, 1200, 2500, 4500, 8000, 15000].forEach(function (t) { setTimeout(yer, t); }); global.addEventListener("load", function () { setTimeout(yer, 300); }); global.addEventListener("resize", function () { clearTimeout(yer._t); yer._t = setTimeout(yer, 200); });
     /* Konuşkan: alıştırma paneli açıkken (ders) gizle */
     if (BU === "konuskan") {
       var p = document.getElementById("panel");

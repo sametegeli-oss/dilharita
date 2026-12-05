@@ -144,6 +144,18 @@ youtube-swipe-navigation.js 1
 
 ## Sürüm notları (en yeni üstte)
 
+### v703 · 5 Aralık 2026 · Seviyeler hâlâ farklıydı (telefon ekran görüntüleri)
+- Kullanıcı: rozet her yerde B2, Dil Yolu "Orta Üstü Seviye B2 · Seviyen", ama Konuşkan Öğren'de "B1 · Orta" kursu; Dil Harita'da B1-M0… modülü açık.
+- Neden: v702'de Konuşkan `?birim=` başka seviyedeki birimin kursunu açıyor (S.level profilde kalıyor) — Dil Harita'da göz atılan B1 modülü
+  çubuk üzerinden Konuşkan'a B1 kursunu açtırıyordu; kayıtlı `S.course` da L:B1'de kalıyordu.
+- Konuşkan (40): seviye kursu her zaman `L:<seviye>` (normalizeState); `?birim=` başka seviyedeyse kendi seviyenin kursu açılır ve
+  "Bu konu B1 seviyesinde; seviyen B2" bildirimi.
+- dh-gecis (4, auth-guard 33): son birim seviyenden farklıysa Dil Yolu/Konuşkan/Dil Harita düğmesi birimi taşımaz (uygulamanın kendi seviyesi açılır).
+  Telefonda rozet sağ üstteki "Menü" düğmesinin altında kalıyordu: sığmazsa yazı 11.5→9.5 px adım adım küçülür; 15 sn'ye ve `load`'a kadar yeniden ölçülür.
+- Test (qtest/test/seviye2.mjs): profil B2 + Konuşkan kaydı L:B1 → Öğren "B2 · Orta üstü"; aktif birim B1-M01 iken çubuk hedefleri `konuskan.html`, `dilyolu.html`;
+  `?birim=B1-M01` → B2 kursu; 360/340/320 px'te rozet Menü düğmesine değmiyor.
+- Açık: profil seviyesi B1'den B2'ye nereden geçti bilinmiyor (kullanıcıya soruldu).
+
 ### v702 · 5 Aralık 2026 · Seviye her ekranda görünür; Dil Yolu ile Konuşkan aynı seviyeyi gösterir
 - Kullanıcı: "Dil Yolu'ndaki seviye ile Konuşkan'daki farklı, bir yerde B1 bir yerde B2. Düzelt. Seviye menülerde hep gözüksün."
 - Neden: seviye ile *açılan birimin seviyesi* karışıyordu. Üç uygulama çubuğu (`dh-gecis.js`) son çalışılan birimi
