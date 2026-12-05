@@ -144,6 +144,18 @@ youtube-swipe-navigation.js 1
 
 ## Sürüm notları (en yeni üstte)
 
+### v704 · 5 Aralık 2026 · Dil Harita'da da seviye
+- Kullanıcı "Dil Harita'da da aynı seviye aktif oluyor mu" diye sordu, önerilenleri onayladı ("Önerdiğini yap").
+- Tespit: Dil Harita seviyeyi profilden okuyor (rozet, Deniz planı, `nextModule`, öğretmen). İki istisna: Cümle Çalış (index-app, React
+  assets/app.js) listesi A1'den başlıyordu; Deniz'in "Eksik kapat" (DHTelafi, alt seviyede ≥3 hata) adımı bilerek alt seviye modülü açar.
+  Not: `index-app-module-filter.js` hiçbir sayfada yüklenmiyor (ölü dosya; dokunulmadı).
+- dh-gecis (5, auth-guard 34), yalnız Dil Harita sayfalarında, 1,5 sn'de bir:
+  (1) index-app listesinde `.level-section`'lara CSS `order` + `data-dh-sv`: seviyen en üstte "Seviyen", alt seviyeler "tekrar", üstü "seviyenin üstü"
+  (React düğümleri taşınmaz, yalnız stil/öznitelik). (2) açık modül (`?mod=`/`module=`/`modul=` ya da `.study-title`) seviyenden farklıysa
+  çubuğun altında şerit: "Bu modül B1 seviyesinde (tekrar). Seviyen B2." Ders sırasında çubukla gizli.
+- "Eksik kapat" adımı değişmedi (kullanıcıya soruldu; cevap gelmeden kaldırılmadı), artık şeritle etiketli.
+- Test qtest/test/seviye3.mjs (360 px): profil B2 → B2 bölümü en üstte; `?mod=B1-M01 … · P1` → şerit görünüyor.
+
 ### v703 · 5 Aralık 2026 · Seviyeler hâlâ farklıydı (telefon ekran görüntüleri)
 - Kullanıcı: rozet her yerde B2, Dil Yolu "Orta Üstü Seviye B2 · Seviyen", ama Konuşkan Öğren'de "B1 · Orta" kursu; Dil Harita'da B1-M0… modülü açık.
 - Neden: v702'de Konuşkan `?birim=` başka seviyedeki birimin kursunu açıyor (S.level profilde kalıyor) — Dil Harita'da göz atılan B1 modülü

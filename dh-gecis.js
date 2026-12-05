@@ -145,7 +145,15 @@
     ".dh-sv-pop .sv-l button[aria-pressed=true]{background:#38bdf8;border-color:#38bdf8;color:#0f172a}" +
     ".dh-sv-pop .sv-alt{display:flex;justify-content:space-between;align-items:center;gap:8px}.dh-sv-pop a{color:#7dd3fc;font-size:13px}" +
     ".dh-sv-pop .sv-kapat{border:0;background:rgba(255,255,255,.08);color:#e2e8f0;border-radius:10px;padding:7px 12px;font:600 13px/1 system-ui,sans-serif;cursor:pointer}" +
-    "@media print{.dh-gecis,.dh-sv-pop{display:none" + I + "}}";
+    /* Dil Harita: açık modül seviyenden farklıysa ince bilgi şeridi; Cümle Çalış listesinde seviyen önce */
+    ".dh-gecis-not{display:block;margin:0 0 6px;padding:7px 12px;background:#422006;color:#fde68a;border-bottom:1px solid rgba(251,191,36,.35);font:600 13px/1.35 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;text-align:center}" +
+    ".dh-gecis-not[hidden]{display:none" + I + "}" +
+    "html.oy-acik .dh-gecis-not,html.vd-acik .dh-gecis-not,html.dh-odak .dh-gecis-not,html.dh-gecis-gizli .dh-gecis-not{display:none" + I + "}" +
+    ".level-section[data-dh-sv] .level-title::after{margin-left:2px;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:800}" +
+    ".level-section[data-dh-sv=sen] .level-title::after{content:'Seviyen';background:rgba(52,211,153,.18);color:#34d399}" +
+    ".level-section[data-dh-sv=alt] .level-title::after{content:'tekrar';background:rgba(148,163,184,.15);color:#94a3b8}" +
+    ".level-section[data-dh-sv=ust] .level-title::after{content:'seviyenin üstü';background:rgba(251,191,36,.14);color:#fbbf24}" +
+    "@media print{.dh-gecis,.dh-sv-pop,.dh-gecis-not{display:none" + I + "}}";
 
   /* ---------- seviye (tek kaynak: dh-profile-v1.seviye) ---------- */
   var SV = ["A1", "A2", "B1", "B2", "C1"], SV_AD = { A1: "Başlangıç", A2: "Temel", B1: "Orta", B2: "Orta üstü", C1: "İleri", C2: "Usta" };
@@ -175,6 +183,40 @@
     b.title = l ? "Seviyen: " + l + " · " + SV_AD[l] + " (Dil Harita, Dil Yolu ve Konuşkan aynı seviye)" : "Seviye seçilmedi";
   }
   var yerF = null;
+  /* ---------- Dil Harita ekranlarında açık modülün seviyesi (5 Aralık) ---------- */
+  var SIRA = ["A1", "A2", "B1", "B2", "C1"];
+  function acikModulSeviye() {
+    try {
+      var q = new URLSearchParams(location.search), m = q.get("mod") || q.get("module") || q.get("modul") || "";
+      var r = /^([ABC][12])-M/.exec(m); if (r) return r[1];
+      var t = document.querySelector(".study-title"); r = t && /\b([ABC][12])-M\d/.exec(t.textContent || ""); if (r) return r[1];
+    } catch (e) {}
+    return "";
+  }
+  function notCiz() {
+    if (BU !== "dilharita") return;
+    var n = document.querySelector(".dh-gecis"); if (!n) return;
+    var x = document.querySelector(".dh-gecis-not");
+    if (!x) { x = document.createElement("div"); x.className = "dh-gecis-not"; x.setAttribute("role", "status"); x.hidden = true; n.parentNode.insertBefore(x, n.nextSibling); }
+    var sv = seviye(); if (sv === "C2") sv = "C1";
+    var ms = acikModulSeviye(), a = SIRA.indexOf(ms), b = SIRA.indexOf(sv);
+    var metin = a < 0 || b < 0 || a === b ? "" : a < b ? "Bu modül " + ms + " seviyesinde (tekrar). Seviyen " + sv + "." : "Bu modül " + ms + " seviyesinde, seviyenin üstünde. Seviyen " + sv + ".";
+    if (x.textContent !== metin) x.textContent = metin;
+    x.hidden = !metin;
+  }
+  /* Cümle Çalış (index-app) modül listesi: seviyen en üstte, sonra alt seviyeler (tekrar), en sonda üst seviyeler; başlıkta etiket */
+  function listeSirala() {
+    if (sayfa !== "index-app.html") return;
+    var sv = seviye(); if (sv === "C2") sv = "C1"; var b = SIRA.indexOf(sv);
+    document.querySelectorAll(".home-main > .level-section").forEach(function (sec) {
+      var t = sec.querySelector(".level-badge"), l = t ? String(t.textContent || "").trim().toUpperCase() : "", a = SIRA.indexOf(l);
+      if (a < 0 || b < 0) { sec.removeAttribute("data-dh-sv"); sec.style.removeProperty("order"); return; }
+      var tur = a === b ? "sen" : a < b ? "alt" : "ust", o = a === b ? 0 : a < b ? 10 + (b - a) : 20 + a;
+      if (sec.getAttribute("data-dh-sv") !== tur) sec.setAttribute("data-dh-sv", tur);
+      if (sec.style.order !== String(o)) sec.style.order = String(o);
+    });
+  }
+  if (BU === "dilharita") setInterval(function () { notCiz(); listeSirala(); }, 1500);
   function svKapat() { var x = document.querySelector(".dh-sv-pop"); if (x) x.remove(); }
   function svAc(btn) {
     if (document.querySelector(".dh-sv-pop")) return svKapat();
@@ -196,7 +238,7 @@
     });
     document.body.appendChild(p);
   }
-  global.addEventListener("dh-seviye-degisti", function () { setTimeout(svCiz, 0); });
+  global.addEventListener("dh-seviye-degisti", function () { setTimeout(function () { svCiz(); notCiz(); listeSirala(); }, 0); });
   global.addEventListener("dh-cloud-synced", function () { setTimeout(svCiz, 0); });
   global.addEventListener("storage", function (e) { if (e.key === "dh-profile-v1") svCiz(); });
   document.addEventListener("click", function (ev) { var x = document.querySelector(".dh-sv-pop"); if (x && !x.contains(ev.target) && !(ev.target.closest && ev.target.closest(".dh-gecis-sv"))) svKapat(); }, true);
@@ -231,7 +273,7 @@
     if (sayfa === "yeni.html") document.documentElement.classList.add("dh-gecis-yn");
     if (YENI) document.documentElement.classList.add("dh-gecis-yeni");
     document.body.insertBefore(n, document.body.firstChild);
-    svCiz();
+    svCiz(); notCiz(); listeSirala();
     /* Üstte sabit duran düğmeler (ör. "Menü") çubuğun üstüne binmesin: çakışan kenara boşluk bırak */
     var yer = function () {
       try {
