@@ -25,7 +25,7 @@ CLAUDE.md'de yalnız kısa özet. **Bu dosyayı kısa tut** (her mesajda okunuyo
   döndürüyordu) "sitede hata" diye bildirdim, yanlıştı. Taklitler bilinmeyen işlevde gerçeğe düşmeli; şüphede gerçek işlevi ayrıca çağır.
 
 ## Yeni sohbette önce oku — son oturumlar
-- **5 Aralık: v704:** Dil Harita Cümle Çalış listesi seviyenle başlar; seviyenden farklı modülde "Bu modül B1 seviyesinde (tekrar)" şeridi (dh-gecis). "Eksik kapat" adımı duruyor.
+- **5 Aralık: v704:** Dil Harita Cümle Çalış listesi seviyenle başlar; seviyenden farklı modülde "Bu modül B1 seviyesinde (tekrar)" şeridi (dh-gecis). "Eksik kapat" adımı kalıyor (kullanıcı kararı).
 - **5 Aralık: v703:** Konuşkan Öğren her zaman seviyenin kursu (`S.course`=`L:<seviye>`); çubuk başka seviyedeki birimi taşımaz. Profil B2 oldu, nedeni bilinmiyor (kullanıcıya soruldu: B1 mi?).
 - **5 Aralık: Seviye her ekranda (v702):** `dh-gecis.js` çubuğunda seviye rozeti (dokununca A1–C1 seç → profil). Konuşkan `?birim=` artık
   `S.level`'ı değiştirmez; Dil Yolu Öğren başlığı göz atılan seviye ile "Seviyen"i ayırır. Yedek: dal `claude/yedek-seviye-gorunur-2026-12-05`.
