@@ -144,6 +144,19 @@ youtube-swipe-navigation.js 1
 
 ## Sürüm notları (en yeni üstte)
 
+### v712 · 5 Aralık 2026 · B2 ve C1: genel konular, daha az tekrar
+- Kullanıcı: "B2 ve C1'i de gözden geçir. Örnekler hep aynı konularda olmasın, genel konularda olsun. C1'de sürekli tekrar
+  hissediyorum, hep bilgisayarla ilgili konular çıkıyor."
+- Ölçüm (qtest/konu/tara.py): B2'nin dilbilgisi modüllerinde (M01–M10) tekil cümlelerin %60–85'i bilişim/şirket konulu ve
+  birbirinin neredeyse aynısı varyantlar (ör. "Only by recalculating the (operational) variables…" ×4). C1'de M24 Modals 40 kısa
+  tekrar ("It can't have been…"), Inversion/Cleft/Participle/Ellipsis/Review kısa ve tekrarlı, Cohesion/Hedging/Nominalisation iş/veri konulu.
+- 1.141 aday tek tek okundu; **1.014 kayıt** (846 tekil karar; B2 819, C1 195) aynı dilbilgisi yapısıyla genel konulara yazıldı
+  (aile, yemek, seyahat, doğa, spor, sağlık, okul, şehir, tarih, müzik, hayvanlar…). C1 kısa tekrarlar C1 düzeyinde bağlamlı cümlelere.
+  Dokunulmayan: konusu zaten iş olan modüller (B2 Work/Meeting/Email/Telephone büyük kısmı, C1 Leadership/Strategy/Innovation),
+  B2 Comparatives/Superlatives/Some-Any/Much-Many kısa cümleleri. Tekil cümlelerde bilişim|iş oranı: B2 %27 → %4, C1 %15 → %4.
+- Uygulama v711 ile aynı (qtest/konu/uygula.py: kimlik korunur; ipa/trPron/imgQuery yeniden, aiExplain boş); test-pool 170 kayıt;
+  dersler.json yeniden üretildi; validate-content OK. İnceleme sayfası: claude.ai artifact "B2 ve C1 konu değişiklikleri".
+
 ### v711 · 5 Aralık 2026 · Cümleler ve yapay zekâ sohbeti seviyeye uygun; sohbette Türkçe çeviri
 - Kullanıcı: A1-M02'de "I would rather not be late for the interview." (Dil Yolu konuşma) → "Çalışmalar seviyeye uygun olmalı" → "Hepsini yap".
   Sonra (iş sürerken): "A1 seviyesi için bu sohbet ağır. Yapay zekâ ile sohbet seviyeye göre olmalı" (Deniz: "How are you feeling today, and is

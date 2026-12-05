@@ -13,7 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v711";  /* Seviyeye uygunluk: 382 cümle (A1 280, A2 44, B1 58) değişti; YZ sohbeti seviyeye göre; Dil Yolu sohbetinde TR çeviri düğmesi */
+var SW_VERSION = "dh-sw-v712";  /* B2/C1 konu çeşitliliği: 1.014 kayıt (B2 819, C1 195) bilgisayar/şirket ve tekrar cümleleri genel konulara */
+/* onceki v711: Seviyeye uygunluk: 382 cümle (A1 280, A2 44, B1 58) değişti; YZ sohbeti seviyeye göre; Dil Yolu sohbetinde TR çeviri düğmesi */
 /* onceki v710: YZ sohbetinde noktalama / büyük harf asla hata değil: Dil Yolu sohbet+yazma, Dil Harita sohbetleri (chat-core), immersive, hata defteri */
 /* onceki v709: Resimler cümleye uysun: dh-resim-ara.js (başlık/etiket eşleşmesi, kitap gravürleri elenir), önbellek img:v2: */
 /* onceki v708: Modül sabit: üç uygulama düğmesi açık modülü (seviyeden bağımsız, Modüllerim dahil, Dil Harita'da aynı parça) taşır */
