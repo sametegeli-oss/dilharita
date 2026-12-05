@@ -2,6 +2,11 @@
    Öğren (zaman çizelgesi) · Tekrar (dil bilgisi haritası, cümle bilgisi) · Konuş ·
    haftalık hedef paneli · Deniz ile sohbet · yazma görevi · kontrol noktası sonucu */
 (function (global) {
+  /* 5 Aralık (kullanıcı): yapay zekâ sohbetinde noktalama ve büyük/küçük harf ASLA hata sayılmaz.
+     Yalnız bunlarda farklı olan düzeltmeler gösterilmez, hata defterine yazılmaz. */
+  function bicimsiz(t) { return String(t || "").toLowerCase().replace(/[\u2019\u2018`´]/g, "'").replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ").trim(); }
+  function yalnizBicim(a, b) { return bicimsiz(a) === bicimsiz(b); }
+
   "use strict";
   var DY = global.DY; if (!DY || DY.basla) return;
   var esc = DY.esc, IK = DY.IKON;
@@ -429,10 +434,10 @@
       var benim = mesajlar.filter(function (m) { return m.role === "user"; }).map(function (m) { return m.content; });
       if (!benim.length) { bildir("Önce en az bir cevap yaz."); return; }
       t.alt.innerHTML = '<div class="oy-alt-ic"><span class="dy-donen"></span> Deniz konuşmanı değerlendiriyor…</div>';
-      var istem = [{ role: "system", content: "You are an English teacher for a Turkish learner (CEFR " + b.seviye + "). Evaluate ONLY the learner's sentences. Return valid JSON only: {\"puan\":0-100,\"ozet\":\"2 sentences in Turkish\",\"iyi\":\"one thing done well, Turkish\",\"duzeltmeler\":[{\"yanlis\":\"learner's sentence\",\"dogru\":\"corrected English sentence\",\"neden\":\"short Turkish explanation\"}]}. Include only real errors (grammar, word choice); max 6. If a sentence is correct, do not list it. Target unit: " + b.en + "." },
+      var istem = [{ role: "system", content: "You are an English teacher for a Turkish learner (CEFR " + b.seviye + "). Evaluate ONLY the learner's sentences. Return valid JSON only: {\"puan\":0-100,\"ozet\":\"2 sentences in Turkish\",\"iyi\":\"one thing done well, Turkish\",\"duzeltmeler\":[{\"yanlis\":\"learner's sentence\",\"dogru\":\"corrected English sentence\",\"neden\":\"short Turkish explanation\"}]}. Include only real errors (grammar, word choice); max 6. If a sentence is correct, do not list it. Punctuation and capitalisation are NEVER mistakes (the learner often speaks and speech input has none): never list, correct or mention them. Target unit: " + b.en + "." },
         { role: "user", content: "Learner sentences:\n" + benim.map(function (x, i) { return (i + 1) + ". " + x; }).join("\n") }];
       DY.yz(istem, { json: true, max_tokens: 1200 }).then(function (cv) {
-        var j = DY.jsonAyikla(cv), dz = Array.isArray(j.duzeltmeler) ? j.duzeltmeler.filter(function (x) { return x && x.yanlis && x.dogru; }) : [];
+        var j = DY.jsonAyikla(cv), dz = Array.isArray(j.duzeltmeler) ? j.duzeltmeler.filter(function (x) { return x && x.yanlis && x.dogru && !yalnizBicim(x.yanlis, x.dogru); }) : [];
         var puan = Math.max(0, Math.min(100, +j.puan || 0));
         dz.forEach(function (x) { DY.hata({ en: x.dogru, tr: "", id: "", module: (b.parcalar[0] || {}).mod || b.ad, level: b.seviye, grammar: (b.gramerler || [])[0] || "", aiExplain: x.neden || "" }, x.yanlis, { source: "dilyolu", mode: "sohbet" }); });
         var d = DY.durum(); d.sohbet[b.ad] = { t: Date.now(), puan: puan, n: (d.sohbet[b.ad] ? d.sohbet[b.ad].n || 0 : 0) + 1 }; DY.kaydet(d);
@@ -465,10 +470,10 @@
       gond.onclick = function () {
         var metin = String($("ywMetin").value || "").trim(); if (!metin) return;
         gond.disabled = true; gond.textContent = "Düzeltiliyor…";
-        var istem = [{ role: "system", content: "You are an English writing teacher for a Turkish learner (CEFR " + b.seviye + "). The task was: write 3–5 sentences about \"" + konu + "\" using \"" + b.en + "\" (" + (b.gramerler || []).slice(0, 3).join("; ") + "). Return valid JSON only: {\"puan\":0-100,\"duzeltilmis\":\"the full corrected text\",\"yorum\":\"2 sentences of feedback in Turkish, mention whether the target structure was used\",\"hedefKullanildi\":true|false,\"hatalar\":[{\"yanlis\":\"original sentence or phrase\",\"dogru\":\"corrected\",\"neden\":\"short Turkish explanation\"}]}. List only real errors, max 8." },
+        var istem = [{ role: "system", content: "You are an English writing teacher for a Turkish learner (CEFR " + b.seviye + "). The task was: write 3–5 sentences about \"" + konu + "\" using \"" + b.en + "\" (" + (b.gramerler || []).slice(0, 3).join("; ") + "). Return valid JSON only: {\"puan\":0-100,\"duzeltilmis\":\"the full corrected text\",\"yorum\":\"2 sentences of feedback in Turkish, mention whether the target structure was used\",\"hedefKullanildi\":true|false,\"hatalar\":[{\"yanlis\":\"original sentence or phrase\",\"dogru\":\"corrected\",\"neden\":\"short Turkish explanation\"}]}. List only real errors, max 8. Punctuation and capitalisation are NEVER mistakes (the learner often speaks and speech input has none): never list, correct or mention them. Keep the learner's punctuation in the corrected text." },
           { role: "user", content: metin }];
         DY.yz(istem, { json: true, max_tokens: 1500 }).then(function (cv) {
-          var j = DY.jsonAyikla(cv), hs = Array.isArray(j.hatalar) ? j.hatalar.filter(function (h) { return h && h.yanlis && h.dogru; }) : [];
+          var j = DY.jsonAyikla(cv), hs = Array.isArray(j.hatalar) ? j.hatalar.filter(function (h) { return h && h.yanlis && h.dogru && !yalnizBicim(h.yanlis, h.dogru); }) : [];
           var puan = Math.max(0, Math.min(100, +j.puan || 0));
           hs.forEach(function (h) { DY.hata({ en: h.dogru, tr: "", id: "", module: (b.parcalar[0] || {}).mod || b.ad, level: b.seviye, grammar: (b.gramerler || [])[0] || "", aiExplain: h.neden || "" }, h.yanlis, { source: "dilyolu", mode: "yazma" }); });
           DY.cevap(hs.length === 0, "yazma", { hedef: j.duzeltilmis || "", cevap: metin });

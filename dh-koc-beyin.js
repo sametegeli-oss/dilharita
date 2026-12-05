@@ -127,7 +127,7 @@
         var m = await Promise.race([DHProfile.nextModule(), new Promise(function (r) { setTimeout(function () { r(null); }, 12000); })]);
         if (m) { sonuc.sonraki = m; sonuc.sonrakiKisa = modulKisa(m); }
       }
-      await betik("./learning-error-system.js?v=12", "LearningErrorDB");
+      await betik("./learning-error-system.js?v=13", "LearningErrorDB");
       await betik("./dh-telafi.js?v=2", "DHTelafi");
       if (global.DHTelafi && DHTelafi.bul) {
         var t = await Promise.race([DHTelafi.bul(), new Promise(function (r) { setTimeout(function () { r(null); }, 12000); })]);

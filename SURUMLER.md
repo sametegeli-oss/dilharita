@@ -144,6 +144,19 @@ youtube-swipe-navigation.js 1
 
 ## Sürüm notları (en yeni üstte)
 
+### v710 · 5 Aralık 2026 · Yapay zekâ sohbetinde noktalama hata değil
+- Kullanıcı (Dil Yolu "Deniz ile sohbet" değerlendirmesi: "fine thanks and you it is 9:00 now" → "Fine, thanks. And you? It is 9:00 now."
+  "Farklı cümleleri noktayla ayırmalı…"): "Yapay zekâ ile sohbette hiçbir zaman noktalama işaretlerini hata olarak görmemeli. Bütün menülerde düzelt."
+- Tarama: Konuşkan (konuskan.js trivialDiff, görüntülü ders) ve tekrar.html zaten noktalama/büyük harfi yok sayıyordu; LearningErrorDB.add
+  eqNorm ile yalnız noktalama farkını deftere yazmıyordu (ama ekranda gösteriliyordu).
+- Ortak kural cümlesi (İngilizce istem): "Punctuation and capitalisation are NEVER mistakes (the learner often speaks and speech input has none): never list, correct or mention them."
+  - Dil Yolu ekranlar 9: sohbet değerlendirmesi + yazma görevi istemlerine kural; gelen düzeltmelerden `yalnizBicim(yanlis, dogru)` (küçük harf, yalnız harf/rakam/kesme) olanlar atılır.
+  - chat-core.js t196 (Dil Harita sohbetleri: öğretmen, modül sohbeti, senaryolar): Türkçe yorum kuralı (dhYorumTrKurali) + genel sohbet kuralı + hata çıkarıcıya kural; çıkarılan hatalardan yalnız biçim farkı olanlar atılır.
+  - immersive.js t32: istem + `correction` yalnız biçim farkıysa null.
+  - learning-error-system.js 13: `bulkMerge` yeni gelen (updatedAt'siz) kayıtta eqNorm(doğru)=eqNorm(cevap) ise almaz (bulut birleştirmesine dokunmaz).
+- Test qtest/test/noktalama.mjs (taklit YZ): Dil Yolu sohbetinde iki düzeltmeden yalnız "if" hatası görünüyor ve deftere gidiyor; istemde kural var.
+- Yedek: dal `claude/yedek-noktalama-2026-12-05`.
+
 ### v709 · 5 Aralık 2026 · Resimler cümleyle ilgili olsun
 - Kullanıcı (ekran görüntüsü, Dil Yolu ders oynatıcısı "Şimdi de yeni bir kalıp gelsin!"; kullanıcı "Konuşkan" dedi): "The printer has been
   printing reports for hours." cümlesinde eski bir doğa kitabından kurbağa gravürü.

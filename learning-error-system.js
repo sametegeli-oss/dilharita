@@ -392,6 +392,9 @@ function summarize(records){
 // Buluttan gelen hata kayıtlarını yerel IndexedDB'ye ekler, kopya oluşturmaz.
 async function bulkMerge(records){
   if(!Array.isArray(records) || !records.length) return 0;
+  /* 5 Aralık: yeni gelen kayıtta doğru ile cevap yalnız noktalama / büyük harf (ve eşdeğer yazım) farkındaysa hata değildir */
+  records=records.filter(function(r){ if(!r) return false; var t=r.target||r.sentenceEN, a=r.answer; return !(t&&a&&!r.updatedAt&&eqNorm(t)===eqNorm(a)); });
+  if(!records.length) return 0;
   let existing=[];
   try{ existing=await idbAll(); }catch(e){ existing=fbAll(); }
   /* Aynı kayıt (id veya cümle) iki tarafta da varsa DAHA YENİ updatedAt

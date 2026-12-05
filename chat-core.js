@@ -817,7 +817,7 @@ function dhYorumTrKurali(){
     + "If it has a mistake, say in Turkish what was wrong and why, and give the corrected English sentence inside [[ ]] "
     + "(example: Küçük bir hata var: \"I working\" değil, yardımcı fiil gerekir: [[I am working.]]). "
     + "If it was correct, praise it briefly in Turkish and, if useful, say which structure they used correctly (example: Çok güzel, şimdiki zamanı doğru kullandınız.). "
-    + "All grammar explanations are ALWAYS in Turkish, never in English.\n"
+    + "All grammar explanations are ALWAYS in Turkish, never in English. Punctuation and capitalisation are NEVER mistakes (the learner often speaks and speech input has none): never list, correct or mention them. If the only difference is punctuation or capital letters, the sentence is CORRECT.\n"
     + "2) THEN continue the conversation in ENGLISH: 1-2 short level-appropriate sentences ending with a question. Put this English part inside [[ ]].\n"
     + "3) EVERY English word, phrase or sentence must be inside [[ ]]; Turkish text is never inside [[ ]]. Never translate your English line into Turkish. No emojis.\n"
     + "If there is no student message yet (opening), skip step 1.";
@@ -877,7 +877,7 @@ function systemPrompt(){
       ? "Length: your English line is 1-2 sentences; the Turkish teaching part is 2-4 sentences. Never longer."
       : Scenario.yorumTr ? "Length: Turkish comment 1-2 sentences, then English 1-2 sentences. Never longer."
       : "Keep replies short: 1 to 3 sentences."),
-    (dhOgretmeModu() || Scenario.yorumTr ? "" : "If the user makes a clear mistake, gently model the correct version without lecturing."),
+    (dhOgretmeModu() || Scenario.yorumTr ? "" : "If the user makes a clear mistake, gently model the correct version without lecturing. Punctuation and capitalisation are NEVER mistakes (the learner often speaks and speech input has none): never list, correct or mention them."),
     "Ask a follow-up question to keep the conversation going.", "No emojis.",
     (__dhProfile?("\n[STUDENT PROFILE — use this to personalize, in Turkish data]\n"+__dhProfile+"\nWhen the student repeats one of their known error patterns, gently correct it and briefly note it is a frequent mistake of theirs. Naturally create situations that make the student use the patterns they struggle with."):""),
     (__dhIsTeacher?"\n[COACH ROLE] You are not only a conversation partner but also the student's personal coach. The profile above includes their daily coach plan (BUGÜNÜN KOÇ PLANI) and weekly goal (HAFTALIK HEDEF). In your FIRST reply, acknowledge their streak, plan or goal in ONE short friendly sentence, then continue teaching. Steer the practice toward the weekly goal and the unfinished (⬜) plan steps. If they completed steps (✅), congratulate briefly.":""),
@@ -1368,10 +1368,13 @@ async function analyzeChatErrors(){
   if(!(window.DHProviders&&DHProviders.hasAnyKey&&DHProviders.hasAnyKey())){ dhNot("Hataları bulmak için yapay zekâ anahtarı gerekir. Profil sayfasından ayarlayabilirsin."); return null; }
   b.textContent="⏳";
   try{
-    const sys="You are an English error analyzer for a Turkish learner. Given the learner's chat messages, list ONLY real grammar/vocabulary errors as JSON array: [{\"wrong\":\"...\",\"correct\":\"...\",\"tr\":\"kısa Türkçe açıklama\"}]. Max 5. If no errors return []. JSON only, no prose.";
+    const sys="You are an English error analyzer for a Turkish learner. Given the learner's chat messages, list ONLY real grammar/vocabulary errors as JSON array: [{\"wrong\":\"...\",\"correct\":\"...\",\"tr\":\"kısa Türkçe açıklama\"}]. Punctuation and capitalisation are NEVER mistakes (the learner often speaks and speech input has none): never list, correct or mention them. Max 5. If no errors return []. JSON only, no prose.";
     const out=await DHProviders.chat([{role:"system",content:sys},{role:"user",content:userMsgs.join("\n")}]);
     let arr=[]; try{ arr=JSON.parse(String(out).replace(/```json|```/g,"").trim()); }catch(e){}
     if(!Array.isArray(arr)) arr=[];
+    /* 5 Aralık: yalnız noktalama / büyük harf farkı hata değildir */
+    const __bc=t=>String(t||"").toLowerCase().replace(/[\u2019\u2018]/g,"'").replace(/[^a-z0-9' ]+/g," ").replace(/\s+/g," ").trim();
+    arr=arr.filter(r=>r&&__bc(r.wrong)!==__bc(r.correct));
     if(arr.length && window.LearningErrorDB && LearningErrorDB.bulkMerge){
       const now=Date.now();
       const recs=arr.slice(0,5).map((r,i)=>({
