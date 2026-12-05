@@ -144,6 +144,28 @@ youtube-swipe-navigation.js 1
 
 ## Sürüm notları (en yeni üstte)
 
+### v711 · 5 Aralık 2026 · Cümleler ve yapay zekâ sohbeti seviyeye uygun; sohbette Türkçe çeviri
+- Kullanıcı: A1-M02'de "I would rather not be late for the interview." (Dil Yolu konuşma) → "Çalışmalar seviyeye uygun olmalı" → "Hepsini yap".
+  Sonra (iş sürerken): "A1 seviyesi için bu sohbet ağır. Yapay zekâ ile sohbet seviyeye göre olmalı" (Deniz: "How are you feeling today, and is
+  something making you not happy?") ve "Yapay zekâdaki sohbette Türkçeye çevir düğmesi de olmalı."
+- **Cümleler (veri):** qtest/seviye/tara.py ile seviye kuralı taraması: A1'de yalnız be/have/there is/geniş-şimdiki zaman/can/would like
+  (modüle göre izinler), A2'de perfect/koşul/edilgen/relative/used to/wish yok; kelime sıklığı (wordfreq zipf: A1<3.4, A2<3.0, B1<3.0 işaret),
+  uzunluk. 524 aday tek tek okundu; **382 kayıt** değişti (A1 280, A2 44, B1 58: B1'de çoğu bilişim jargonu — mainframe, glitched, onboarding,
+  pallets, warmup…). Kalanlar yanlış alarm (left/need/closed, "Were you…?" soru devrikliği) ya da seviyede kabul edilebilir. B2/C1'de bu
+  turda değişiklik yok (yalnız kelime/uzunluk bakıldı; iş jargonu B2 için bırakıldı).
+  Kimlikler korunur (srs ilerlemesi kaybolmaz). Değişen kayıtta en, tr, ipa (eng_to_ipa), trPron (veriden kelime sözlüğü + IPA→Türkçe),
+  imgQuery (içerik kelimeleri); aiExplain boş, commonMistake/collocations/synonyms/antonyms "-". Güncellenen: data/sentences.json,
+  mod/*.json (111 dosya), examples.json, test-pool.json (122), img-queries.json; dersler.json yeniden üretildi (874 ders).
+  Betikler: qtest/seviye/ (tara.py, aday.json, karar_*.txt, uygula.py, rapor.json). İnceleme sayfası: claude.ai artifact "Seviyeye uymayan cümleler".
+- **YZ sohbeti seviyeye göre:** ortak ayrıntılı seviye rehberi (A1: 3-8 kelime, yalnız be/have/there is/can + geniş zaman, en sık kelimeler,
+  tek kısa soru, iki soru birleştirme yok, "how are you feeling" yok; A2/B1/B2/C1 ayrı):
+  Dil Yolu sohbeti (ekranlar 10; "seviye hedef yapıdan önemli" kuralı; görev başlığı Türkçe birim adı), Konuşkan LEVEL_GUIDE A1/A2 (42),
+  chat-core levelGuide (t197; seviye artık profilden, sohbette seviye seçilirse profil de değişir), immersive (t33; profil seviyesi).
+- **Türkçe çeviri:** Dil Yolu sohbetinde Deniz'in her balonunda "TR" düğmesi (YZ çevirisi, aç/kapat; css 9). Dil Harita sohbetlerinde
+  ("🇹🇷 Türkçesi") ve Konuşkan'da ("Türkçesini göster") zaten vardı; immersive'de yok.
+- Test: qtest/test/noktalama.mjs (A1 kuralı istemde, TR düğmesi çeviri gösteriyor), tools/validate-content.mjs OK.
+- Yedek: dal `claude/yedek-seviye-cumle-2026-12-05`.
+
 ### v710 · 5 Aralık 2026 · Yapay zekâ sohbetinde noktalama hata değil
 - Kullanıcı (Dil Yolu "Deniz ile sohbet" değerlendirmesi: "fine thanks and you it is 9:00 now" → "Fine, thanks. And you? It is 9:00 now."
   "Farklı cümleleri noktayla ayırmalı…"): "Yapay zekâ ile sohbette hiçbir zaman noktalama işaretlerini hata olarak görmemeli. Bütün menülerde düzelt."

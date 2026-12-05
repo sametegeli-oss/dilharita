@@ -6,6 +6,8 @@
      Yalnız bunlarda farklı olan düzeltmeler gösterilmez, hata defterine yazılmaz. */
   function bicimsiz(t) { return String(t || "").toLowerCase().replace(/[\u2019\u2018`´]/g, "'").replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ").trim(); }
   function yalnizBicim(a, b) { return bicimsiz(a) === bicimsiz(b); }
+  /* 5 Aralık (kullanıcı): yapay zekâ sohbeti seviyeye göre — A1'de kısa, basit cümle, temel kelime, tek kolay soru */
+  var SEVIYE_REHBER = {"A1": "LEVEL A1 (absolute beginner). Every English sentence you write: 3-8 words, only present simple, 'be', 'have', 'there is' and 'can', only the most common everyday words (family, food, home, colours, numbers, days, weather, feelings like happy/sad/tired). No past or future tenses, no idioms, no phrasal verbs, no 'if/because/that/which' clauses, no 'how are you feeling'. Ask ONE short easy question (for example 'Are you tired today?', 'Is your house big?'). Never put two questions in one sentence.", "A2": "LEVEL A2 (elementary). Sentences of 5-12 words; present simple, present continuous, past simple, 'going to', 'can/could'; common everyday words; no idioms, no perfect tenses, no conditionals, no passive. Ask ONE simple question.", "B1": "LEVEL B1 (intermediate). Clear everyday English, sentences up to about 15 words; present perfect, first and second conditional, common phrasal verbs are fine; avoid rare words and idioms. One question at a time.", "B2": "LEVEL B2 (upper intermediate). Natural English with a range of tenses; occasional common idioms; keep replies concise.", "C1": "LEVEL C1 (advanced). Rich, natural, idiomatic English; still concise."};
 
   "use strict";
   var DY = global.DY; if (!DY || DY.basla) return;
@@ -389,9 +391,9 @@
       var konu = (ornek.map(function (s) { return s.topic; }).filter(function (x) { return x && x !== "General"; })[0]) || (b.tr || b.en);
       var sistem = "You are Deniz, a warm, encouraging English conversation partner for a Turkish learner at CEFR level " + b.seviye + ". " +
         "Today's unit is \"" + b.en + "\" (" + (b.tr || "") + "). Target structures: " + (b.gramerler || []).slice(0, 4).join("; ") + ". Example sentences: " + ornek.map(function (s) { return s.en; }).join(" | ") + ". " +
-        "Run a short, natural role-play about \"" + konu + "\" that makes the learner use the target structures. Rules: reply ONLY in English, 1–3 short sentences, always end with one question, keep vocabulary at " + b.seviye + " level, do not correct mistakes during the chat (feedback comes at the end), never use markdown.";
+        "Run a short, natural role-play about \"" + konu + "\" that makes the learner use the target structures. " + (SEVIYE_REHBER[b.seviye] || "") + " Rules: reply ONLY in English, 1–3 short sentences, always end with one question, do not correct mistakes during the chat (feedback comes at the end), never use markdown. The learner's level matters more than the target structures: never use a structure above " + b.seviye + ".";
       mesajlar.push({ role: "system", content: sistem });
-      $("sbBilgi").innerHTML = '<p><b>Görev:</b> ' + esc(konu) + " hakkında Deniz'le konuş. Bu bölümün yapısını kullanmaya çalış: <i>" + esc((b.gramerler || []).slice(0, 2).join(", ")) + "</i></p><p class=\"dy-silik\">" + HEDEF + " cevap verdikten sonra düzeltmelerini göreceksin. Türkçe yazarsan Deniz İngilizce devam eder.</p>";
+      $("sbBilgi").innerHTML = '<p><b>Görev:</b> ' + esc(b.tr || konu) + " hakkında Deniz'le konuş. Bu bölümün yapısını kullanmaya çalış: <i>" + esc((b.gramerler || []).slice(0, 2).join(", ")) + "</i></p><p class=\"dy-silik\">" + HEDEF + " cevap verdikten sonra düzeltmelerini göreceksin. Türkçe yazarsan Deniz İngilizce devam eder.</p>";
       altCiz();
       yzSoyle("Start the role-play with a friendly greeting and your first question.");
     });
@@ -405,8 +407,18 @@
       DY.yz(m, { max_tokens: 300, fast: true }).then(function (cv) {
         cv = String(cv || "").trim() || "Sorry, could you say that again?";
         mesajlar.push({ role: "assistant", content: cv });
-        yaz.classList.remove("yaziyor"); yaz.innerHTML = '<p>' + esc(cv) + '</p><button type="button" class="oy-mini-ses" data-ses-b="' + esc(cv) + '" aria-label="Dinle">' + IK.ses + "</button>";
+        yaz.classList.remove("yaziyor"); yaz.innerHTML = '<p>' + esc(cv) + '</p><button type="button" class="oy-mini-ses" data-ses-b="' + esc(cv) + '" aria-label="Dinle">' + IK.ses + '</button><button type="button" class="dy-cevir" aria-label="Türkçesini göster">TR</button><p class="dy-cevir-metin" hidden></p>';
         DY.baglaSes(yaz); if (sesli) DY.konus(cv);
+        /* 5 Aralık (kullanıcı): sohbette "Türkçeye çevir" düğmesi */
+        var cb = yaz.querySelector(".dy-cevir"), ct = yaz.querySelector(".dy-cevir-metin");
+        cb.onclick = function () {
+          if (ct.textContent) { ct.hidden = !ct.hidden; cb.classList.toggle("acik", !ct.hidden); return; }
+          cb.disabled = true; cb.textContent = "…";
+          DY.yz([{ role: "system", content: "Translate the user's English text into natural, simple Turkish. Output only the Turkish translation, nothing else." }, { role: "user", content: cv }], { max_tokens: 300, fast: true })
+            .then(function (t) { ct.textContent = String(t || "").trim().replace(/^["“]|["”]$/g, ""); ct.hidden = false; cb.classList.add("acik"); })
+            .catch(function () { bildir("Çeviri alınamadı. Biraz sonra tekrar dene."); })
+            .then(function () { cb.disabled = false; cb.textContent = "TR"; });
+        };
       }).catch(function (e) { yaz.classList.remove("yaziyor"); yaz.innerHTML = "<p>Yapay zekâya ulaşılamadı (" + esc(e && (e.message || e.code) || "hata") + "). Biraz sonra tekrar dene.</p>"; });
     }
     function altCiz() {

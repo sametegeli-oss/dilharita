@@ -290,7 +290,7 @@ function __dhOpener(){
   return Scenario.opener;
 }
 const State = {
-  level: localStorage.getItem("chat:level:" + safeId(Scenario.title + ":" + (Scenario.avatarDir||""))) || Scenario.level || "A2",
+  level: (function(){ try{ var p=JSON.parse(localStorage.getItem("dh-profile-v1")||"{}")||{}; var l=String(p.seviye&&p.seviye!=="auto"?p.seviye:(p.seviyeTesti&&p.seviyeTesti.level)||"").toUpperCase(); if(l==="C2") l="C1"; if(/^(A1|A2|B1|B2|C1)$/.test(l)) return l; }catch(e){} return null; })() || localStorage.getItem("chat:level:" + safeId(Scenario.title + ":" + (Scenario.avatarDir||""))) || Scenario.level || "A2",
   currentPartner: __dhOpener(),
   busy:false,
   speaking:false,
@@ -645,8 +645,9 @@ function addBubble(role, text, options){
 }
 function scrollHistory(){ const hist = $("chatHistory"); if(hist) hist.scrollTop = hist.scrollHeight; }
 function removeTyping(){ const t = $("typingBubble"); if(t) t.remove(); }
+/* 5 Aralık (kullanıcı): sohbet seviyeye göre; seviye profildeki (üç uygulamada tek seviye) */
 function levelGuide(){
-  return ({A1:"The user is beginner A1. Use very short and easy sentences.",A2:"The user is elementary A2. Use simple and common words.",B1:"The user is intermediate B1. Use natural but clear English.",B2:"The user is upper intermediate B2. Speak naturally but keep it concise.",C1:"The user is advanced C1. Use fluent natural English, still keep replies concise."})[State.level] || "Use clear natural English.";
+  return ({"A1": "LEVEL A1 (absolute beginner). Every English sentence you write: 3-8 words, only present simple, 'be', 'have', 'there is' and 'can', only the most common everyday words (family, food, home, colours, numbers, days, weather, feelings like happy/sad/tired). No past or future tenses, no idioms, no phrasal verbs, no 'if/because/that/which' clauses, no 'how are you feeling'. Ask ONE short easy question (for example 'Are you tired today?', 'Is your house big?'). Never put two questions in one sentence.", "A2": "LEVEL A2 (elementary). Sentences of 5-12 words; present simple, present continuous, past simple, 'going to', 'can/could'; common everyday words; no idioms, no perfect tenses, no conditionals, no passive. Ask ONE simple question.", "B1": "LEVEL B1 (intermediate). Clear everyday English, sentences up to about 15 words; present perfect, first and second conditional, common phrasal verbs are fine; avoid rare words and idioms. One question at a time.", "B2": "LEVEL B2 (upper intermediate). Natural English with a range of tenses; occasional common idioms; keep replies concise.", "C1": "LEVEL C1 (advanced). Rich, natural, idiomatic English; still concise."})[State.level] || "Use clear natural English.";
 }
 
 /* ---- ÖĞRENCİ PROFİLİ: uygulama verisinden AI'ya kısa özet (≤150 kelime) ---- */
@@ -1573,6 +1574,8 @@ function setupEvents(){
   document.querySelectorAll(".levelOpt").forEach(btn=>btn.onclick=()=>{
     State.level=btn.dataset.level;
     localStorage.setItem("chat:level:"+safeId(Scenario.title + ":" + (Scenario.avatarDir||"")), State.level);
+    /* tek seviye: sohbette seçilen seviye profili (üç uygulama) de değiştirir */
+    try{ if(window.DHIlerleme&&DHIlerleme.seviyeYaz) DHIlerleme.seviyeYaz(State.level); else if(window.DHProfile&&DHProfile.setLevel) DHProfile.setLevel(State.level); }catch(e){}
     $("levelBtn").textContent=State.level;
     $("subtitle").textContent=Scenario.subtitle + " · " + State.level;
     $("levelSheet").classList.remove("open");

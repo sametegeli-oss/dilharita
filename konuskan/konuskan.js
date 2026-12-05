@@ -353,9 +353,10 @@ function micButton(target){
 function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.remove('hide'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.add('hide'),3200); }
 
 /* ================= Yapay zekâ (Dil Harita anahtarları) ================= */
+/* 5 Aralık (kullanıcı): sohbet seviyeye göre — A1/A2 ayrıntılı kural */
 const LEVEL_GUIDE = {
-  A1:'Use only very common words and very short present-tense sentences (5-8 words).',
-  A2:'Use simple everyday words, short sentences, mostly present and past simple.',
+  A1:"LEVEL A1 (absolute beginner). Every English sentence you write: 3-8 words, only present simple, 'be', 'have', 'there is' and 'can', only the most common everyday words (family, food, home, colours, numbers, days, weather, feelings like happy/sad/tired). No past or future tenses, no idioms, no phrasal verbs, no 'if/because/that/which' clauses, no 'how are you feeling'. Ask ONE short easy question (for example 'Are you tired today?', 'Is your house big?'). Never put two questions in one sentence.",
+  A2:"LEVEL A2 (elementary). Sentences of 5-12 words; present simple, present continuous, past simple, 'going to', 'can/could'; common everyday words; no idioms, no perfect tenses, no conditionals, no passive. Ask ONE simple question.",
   B1:'Use clear everyday English with some phrasal verbs; sentences up to about 15 words.',
   B2:'Use natural English with a range of tenses, idioms occasionally.',
   C1:'Use rich, natural, idiomatic English.'
