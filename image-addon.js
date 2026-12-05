@@ -9,7 +9,7 @@
 "use strict";
 
 /* ---------- IndexedDB cache (resim URL'leri) ---------- */
-const DB_NAME = "sentence-mode", STORE = "kv", IMG_PREFIX = "img:";
+const DB_NAME = "sentence-mode", STORE = "kv", IMG_PREFIX = "img:v2:", ESKI_PREFIX = "img:";
 let _db = null;
 function openDB(){
   if (_db) return Promise.resolve(_db);
@@ -29,6 +29,14 @@ async function cacheGet(key){
   }catch{
     try{ return window.localStorage.getItem(IMG_PREFIX+key); }catch{ return null; }
   }
+}
+/* eski "img:" kaydı yalnız data: ise (yapay zekâ / kullanıcı resmi) geçerli */
+async function eskiGet(key){
+  try{
+    const db = await openDB();
+    const v = await new Promise((res,rej)=>{ const rq=db.transaction(STORE,"readonly").objectStore(STORE).get(ESKI_PREFIX+key); rq.onsuccess=()=>res(rq.result||null); rq.onerror=()=>rej(rq.error); });
+    return v && /^data:/.test(v) ? v : null;
+  }catch{ return null; }
 }
 async function cacheSet(key, val){
   try{
@@ -98,7 +106,19 @@ async function fromWikipedia(q){
     return null;
   }catch{ return null; }
 }
-// sırayla dene: Openverse -> Commons -> Wikipedia
+// 5 Aralık: cümleye uyan arama dh-resim-ara.js'te (Dil Yolu ile aynı). Yüklenemezse eski sıra.
+let _araYuk = null;
+function araYukle(){
+  if (window.DHResimAra) return Promise.resolve();
+  if (!_araYuk) _araYuk = new Promise(res => { const sc=document.createElement("script"); sc.src="./dh-resim-ara.js?v=1"; sc.onload=sc.onerror=()=>res(); document.head.appendChild(sc); });
+  return _araYuk;
+}
+async function akilliBul(imgQuery, en){
+  await araYukle();
+  if (window.DHResimAra) return window.DHResimAra.bul(imgQuery, en);
+  return findImage(imgQuery || en);
+}
+// sırayla dene: Openverse -> Commons -> Wikipedia (eski yöntem; yalnız yedek)
 async function findImage(query){
   for (const fn of [fromOpenverse, fromCommons, fromWikipedia]){
     const url = await fn(query);
@@ -135,10 +155,11 @@ async function ensureImageFor(card){
   // cache'te var mı?
   let url = null;
   try{ url = await cacheGet(key); }catch{}
+  if (!url){ try{ url = await eskiGet(key); }catch{} }
   if (url === "NONE"){ _busyFor=null; return; }   // daha önce bulunamadı, tekrar deneme
 
   if (!url){
-    url = await findImage(query);
+    url = await akilliBul(q || "", enText);
     await cacheSet(key, url || "NONE");
   }
   _busyFor = null;

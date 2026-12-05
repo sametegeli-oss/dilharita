@@ -456,16 +456,25 @@
     _yzSira = is.then(function () {}, function () {});
     return is;
   }
+  /* 5 Aralık: cümleye uyan resim araması dh-resim-ara.js'te (ilk sonucu almıyor, başlık/etiketle eşleştiriyor); önbellek "img:v2:".
+     Eski "img:" kaydı yalnız data: ise (yapay zekâ / kullanıcı resmi) kullanılır; eski aramaların alakasız adresleri atlanır. */
+  var _araYuk = null;
+  function akilliAra(s) {
+    if (!_araYuk) _araYuk = global.DHResimAra ? Promise.resolve() : new Promise(function (res) { var sc = document.createElement("script"); sc.src = "./dh-resim-ara.js?v=1"; sc.onload = sc.onerror = function () { res(); }; document.head.appendChild(sc); });
+    return _araYuk.then(function () { return global.DHResimAra ? global.DHResimAra.bul(s.imgQuery, s.en) : ara(String(s.imgQuery || "").trim() || s.en); });
+  }
   function resim(s) {
     if (!s || !s.en) return Promise.resolve(null);
     var ay = durum().ayar; if (!ay.resim) return Promise.resolve(null);
-    var anahtar = "img:" + normEn(s.en); if (anahtar === "img:") return Promise.resolve(null);
+    var anahtar = "img:v2:" + normEn(s.en); if (anahtar === "img:v2:") return Promise.resolve(null);
     if (_resimBellek[anahtar]) return _resimBellek[anahtar];
     var p = kvOku(anahtar).then(function (u) {
+      if (u) return u;
+      return kvOku("img:" + normEn(s.en)).then(function (e) { return e && /^data:/.test(e) ? e : null; });
+    }).then(function (u) {
       if (u && u !== "NONE") return { src: u, kaynak: /^data:/.test(u) ? "Yapay zekâ" : "" };
-      var sorgu = String(s.imgQuery || "").trim() || s.en;
       var aranmis = u === "NONE";
-      return (aranmis ? Promise.resolve(null) : ara(sorgu)).then(function (url) {
+      return (aranmis ? Promise.resolve(null) : akilliAra(s)).then(function (url) {
         if (url) return kvYaz(anahtar, url).then(function () { return { src: url, kaynak: "" }; });
         if (!aranmis) kvYaz(anahtar, "NONE");
         if (ay.yzResim && nvidiaHazir()) return yzUret(s, anahtar);
@@ -477,7 +486,7 @@
     return p;
   }
   /* resim yüklenemezse (bozuk adres): önbellekten düş, bir dahakine yeniden aranır */
-  function resimBozuk(s) { if (!s || !s.en) return; var k = "img:" + normEn(s.en); delete _resimBellek[k]; kvYaz(k, "NONE"); }
+  function resimBozuk(s) { if (!s || !s.en) return; var k = "img:v2:" + normEn(s.en); delete _resimBellek[k]; kvYaz(k, "NONE"); }
   DY.resim = resim; DY.resimBozuk = resimBozuk;
 
   /* ---------------- ses ---------------- */

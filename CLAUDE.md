@@ -25,6 +25,7 @@ CLAUDE.md'de yalnız kısa özet. **Bu dosyayı kısa tut** (her mesajda okunuyo
   döndürüyordu) "sitede hata" diye bildirdim, yanlıştı. Taklitler bilinmeyen işlevde gerçeğe düşmeli; şüphede gerçek işlevi ayrıca çağır.
 
 ## Yeni sohbette önce oku — son oturumlar
+- **5 Aralık: v709 Resimler:** Dil Yolu + Cümle Çalış resim araması `dh-resim-ara.js` (ilk sonuç değil, başlık/etiket eşleşmesi; kitap gravürleri elenir), önbellek `img:v2:`. Gerçek API ile denenmedi; geri bildirim bekleniyor. Yedek: dal `claude/yedek-resim-2026-12-05`.
 - **5 Aralık: v708 Modül sabit:** üç uygulama düğmesi açık modülü taşır (seviyeden bağımsız; Modüllerim dahil; Dil Harita'ya aynı parça, `dh-son-parca-v1`). v703'ün "başka seviyedeki birimi taşıma" kuralı kaldırıldı (kullanıcı kararı). Yedek: dal `claude/yedek-modul-sabit-2026-12-05`.
 - **5 Aralık: v705–v707:** Cümle Çalış modül listesi akordeon (`dh-modul-akordeon.js`): seviye → konu → parça; Benim: alan → kaynak konu → parça (YouTube: video adı); v707: modül açılınca liste kaldırılır (kalıyordu, "açılmıyor" sanıldı); geri dönüş `dh-modul-liste`=`eski`. Yedek: dal `claude/yedek-modul-akordeon-2026-12-05`. Geri bildirim bekleniyor.
 - **5 Aralık: v704:** Dil Harita Cümle Çalış listesi seviyenle başlar; seviyenden farklı modülde "Bu modül B1 seviyesinde (tekrar)" şeridi (dh-gecis). "Eksik kapat" adımı kalıyor (kullanıcı kararı).
@@ -153,9 +154,9 @@ CLAUDE.md'de yalnız kısa özet. **Bu dosyayı kısa tut** (her mesajda okunuyo
 - Android'de tarayıcı sesi perde/hız 1 değilse dil geçişlerinde 2–6 sn bekliyor; perde ve hız 1'de sabit.
 
 ## Şu anki sürümler (4 Aralık 2026)
-- **sw `dh-sw-v708`.** Ayrıntılı sürüm notları, her özelliğin nasıl çalıştığı, testleri ve bütün dosya sürümleri: **`SURUMLER.md`**
+- **sw `dh-sw-v709`.** Ayrıntılı sürüm notları, her özelliğin nasıl çalıştığı, testleri ve bütün dosya sürümleri: **`SURUMLER.md`**
   (her oturumda okunmaz; gerekince aç). Yeni sürüm çıkınca notu SURUMLER.md'nin en üstüne yaz, burada yalnız numarayı güncelle.
 - Sık değişenler: coach-bubble.js t46 · gemini-bridge.js t24 · kolay-kullanim.js 33 (css 15) · auth-guard.js 35 · word-popup.js tm6 (her ekranda, tek dokunuş, sekmeli tasarım) · cloud-sync.js 58 · dh-ilerleme.js 6 · profile.js 3 · dh-gecis.js 6 · yeni.js 3 (css 1) ·
-  ai-providers.js t41 · dh-olay.js 5 · dh-koc-modu.js 7 · dh-koc-deniz.js 10 · dilyolu veri 7 / oynatici 5 / ekranlar 8 (css 8) · dh-ders-defteri.js 5 · dh-ogretmene-sor.js 1 · konuskan.js 41 (css 17) · dh-fsrs.js 1 · learning-error-system.js 12 · konuskan/goruntulu.js 122 (css 57) ·
+  ai-providers.js t41 · dh-olay.js 5 · dh-koc-modu.js 7 · dh-koc-deniz.js 10 · dilyolu veri 8 / oynatici 5 / ekranlar 8 (css 8) · dh-ders-defteri.js 5 · dh-ogretmene-sor.js 1 · konuskan.js 41 (css 17) · dh-fsrs.js 1 · learning-error-system.js 12 · konuskan/goruntulu.js 122 (css 57) ·
   konuskan/dh-piper.js 7 · sesdalga.html ve tekrar.html satır içi (sürüm numarası yok; sw ile yenilenir).
 - Son işler: 4 Aralık gece cümle düzeltmesi (v698); 4 Aralık üç uygulama birleşti (v687–v691); 4 Aralık Dil Yolu (v684, gerçek cihaz geri bildirimi bekleniyor); 3 Aralık sesdalga (v679–v681) ve tekrar (v682–v683).

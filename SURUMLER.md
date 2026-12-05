@@ -144,6 +144,22 @@ youtube-swipe-navigation.js 1
 
 ## Sürüm notları (en yeni üstte)
 
+### v709 · 5 Aralık 2026 · Resimler cümleyle ilgili olsun
+- Kullanıcı (ekran görüntüsü, Dil Yolu ders oynatıcısı "Şimdi de yeni bir kalıp gelsin!"; kullanıcı "Konuşkan" dedi): "The printer has been
+  printing reports for hours." cümlesinde eski bir doğa kitabından kurbağa gravürü.
+- Neden: Dil Yolu (dilyolu/veri.js) ve Cümle Çalış (image-addon.js) imgQuery ile Openverse → Commons → Wikipedia'da İLK sonucu alıyordu;
+  "printing" kelimesi kitap taramalarıyla (BHL gravürleri) eşleşiyor. Konuşkan'da resim yok (openverse araması yalnız bu iki yerde ve
+  sesli-calis, hata-defteri, ogren, kelime-ogren, dh-ortam-fon'da — onlara dokunulmadı).
+- Yeni `dh-resim-ara.js` (DHResimAra.bul(imgQuery, en)): anahtar kelimeler imgQuery virgüllerinden (yoksa cümlenin içerik kelimeleri);
+  sorgular hepsi → ilk ikisi → ilki; Openverse `category=photograph` + 20 sonuç (hata verirse kategorisiz), Commons 10 sonuç, Wikipedia
+  makale adı eşleşmeli. Sonuçlar başlık + etiketle puanlanır, en az bir anahtar kelime eşleşmeli; kitap sayfası/plaka/gravür/harita/logo,
+  BHL/biodiversity etiketleri ve 1800'lü yıl geçen Commons dosyaları elenir. Uygun sonuç yoksa resim yok (NVIDIA bağlıysa Dil Yolu YZ resmi dener).
+- Önbellek `img:v2:<cümle>` ("img:" ile başladığı için bulut/yedek/dışa aktarma dışında kalır). Eski `img:` kaydı yalnız data: ise (YZ/kullanıcı resmi) kullanılır.
+- Dil Yolu veri 8; image-addon.js index-app restore4, tekrar restore2, practice ?v=2 (dh-resim-ara.js'i gerekince kendisi yükler).
+- Test (taklit API): qtest/test/resim-ara.mjs (gravür elenir, ofis yazıcısı seçilir; eşleşme yoksa null), resim-dy.mjs (eski img: gravür adresi
+  önbellekteyken Dil Yolu yine yazıcı resmini getiriyor). Gerçek API buradan erişilemiyor (vekil 403) — gerçek cihazda denenmeli.
+- Yedek: dal `claude/yedek-resim-2026-12-05`.
+
 ### v708 · 5 Aralık 2026 · Modül sabit kalır (üç uygulama arasında)
 - Kullanıcı: "Dil Harita'da bir modülde çalışırken Dil Yolu ya da Konuşkan düğmesine tıklayınca o modülde devam etmeliyim; tersi de. Modül sabit kalmalı."
 - v703'teki seviye süzgeci (çubuk başka seviyedeki birimi taşımıyordu) kaldırıldı: modül seviyenden farklı olsa da taşınır.
