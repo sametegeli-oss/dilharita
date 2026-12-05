@@ -25,7 +25,7 @@ CLAUDE.md'de yalnız kısa özet. **Bu dosyayı kısa tut** (her mesajda okunuyo
   döndürüyordu) "sitede hata" diye bildirdim, yanlıştı. Taklitler bilinmeyen işlevde gerçeğe düşmeli; şüphede gerçek işlevi ayrıca çağır.
 
 ## Yeni sohbette önce oku — son oturumlar
-- **5 Aralık: v705:** Cümle Çalış modül listesi akordeon (`dh-modul-akordeon.js`): seviye → konu → parça; geri dönüş `dh-modul-liste`=`eski`. Yedek: dal `claude/yedek-modul-akordeon-2026-12-05`. Geri bildirim bekleniyor.
+- **5 Aralık: v705–v706:** Cümle Çalış modül listesi akordeon (`dh-modul-akordeon.js`): seviye → konu → parça; Benim: alan → kaynak konu → parça; geri dönüş `dh-modul-liste`=`eski`. Yedek: dal `claude/yedek-modul-akordeon-2026-12-05`. Geri bildirim bekleniyor.
 - **5 Aralık: v704:** Dil Harita Cümle Çalış listesi seviyenle başlar; seviyenden farklı modülde "Bu modül B1 seviyesinde (tekrar)" şeridi (dh-gecis). "Eksik kapat" adımı kalıyor (kullanıcı kararı).
 - **5 Aralık: v703:** Konuşkan Öğren her zaman seviyenin kursu (`S.course`=`L:<seviye>`); çubuk başka seviyedeki birimi taşımaz. Profil B2 oldu, nedeni bilinmiyor (kullanıcıya soruldu: B1 mi?).
 - **5 Aralık: Seviye her ekranda (v702):** `dh-gecis.js` çubuğunda seviye rozeti (dokununca A1–C1 seç → profil). Konuşkan `?birim=` artık
@@ -152,7 +152,7 @@ CLAUDE.md'de yalnız kısa özet. **Bu dosyayı kısa tut** (her mesajda okunuyo
 - Android'de tarayıcı sesi perde/hız 1 değilse dil geçişlerinde 2–6 sn bekliyor; perde ve hız 1'de sabit.
 
 ## Şu anki sürümler (4 Aralık 2026)
-- **sw `dh-sw-v705`.** Ayrıntılı sürüm notları, her özelliğin nasıl çalıştığı, testleri ve bütün dosya sürümleri: **`SURUMLER.md`**
+- **sw `dh-sw-v706`.** Ayrıntılı sürüm notları, her özelliğin nasıl çalıştığı, testleri ve bütün dosya sürümleri: **`SURUMLER.md`**
   (her oturumda okunmaz; gerekince aç). Yeni sürüm çıkınca notu SURUMLER.md'nin en üstüne yaz, burada yalnız numarayı güncelle.
 - Sık değişenler: coach-bubble.js t46 · gemini-bridge.js t24 · kolay-kullanim.js 33 (css 15) · auth-guard.js 34 · word-popup.js tm6 (her ekranda, tek dokunuş, sekmeli tasarım) · cloud-sync.js 58 · dh-ilerleme.js 6 · profile.js 3 · dh-gecis.js 5 · yeni.js 3 (css 1) ·
   ai-providers.js t41 · dh-olay.js 5 · dh-koc-modu.js 7 · dh-koc-deniz.js 10 · dilyolu veri 7 / oynatici 5 / ekranlar 7 (css 8) · dh-ders-defteri.js 5 · dh-ogretmene-sor.js 1 · konuskan.js 40 (css 17) · dh-fsrs.js 1 · learning-error-system.js 12 · konuskan/goruntulu.js 122 (css 57) ·

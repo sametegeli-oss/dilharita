@@ -144,6 +144,15 @@ youtube-swipe-navigation.js 1
 
 ## Sürüm notları (en yeni üstte)
 
+### v706 · 5 Aralık 2026 · Benim (Modüllerim) de gruplu
+- Kullanıcı (ekran görüntüsü: "Benim 69 modül" düz liste): "Benim de gruplu olsun, grupların altında gene konularına göre grup oluştur."
+- dh-modul-akordeon.js 2: genel grup ağacı (düğüm: ad/alt/sira/tiles/top/bitti/n). "Benim" bölümü akordeonun en üstünde (ilk açılışta açık):
+  alan (DHModul dizini `alan`, yoksa addaki "· Pn ·" sonrası; ör. "islami ibadetler") → kaynak konu (`kaynakModul` ya da addaki "· Pn" öncesi;
+  ör. "A2-M18 Airport") → parçalar (P sırasıyla). Alanı olmayanlar (ör. video "【FULL】…Burger · P15") kendi adıyla tek grup → parçalar.
+  "＋ Yeni modül üret" kutusu Benim'in sonunda. Vitrin bölümü (#dhModullerimBolum) `html.dh-akordeon-benim` ile gizli, kutular kopya.
+  Açık/kapalı anahtarı yola göre (`BENIM/alan/konu`, `B2/konu`) → kayıt `dh-modul-akordeon-v2`.
+- Test qtest/test/akordeon-benim.mjs (sahte vitrin bölümü): ağaç doğru, parça sırası P1, P3; kopyaya dokununca asıl kutu tıklanıyor; akordeon.mjs yine geçiyor.
+
 ### v705 · 5 Aralık 2026 · Cümle Çalış modül listesi akordeon
 - Kullanıcı: "haritadaki modüller akordeon tarzı gözüksün, gruplansın, gruba basınca açılsın" → plan sunuldu, "Yap". (Hangi ekran sorusu
   cevapsız kaldı; plan Cümle Çalış listesi içindi, o yapıldı. İlerleme haritası `harita.html` değişmedi.)
