@@ -13,7 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v704";  /* Dil Harita: Cümle Çalış listesi seviyenle başlar (etiketli); seviyenden farklı modülde "Bu modül B1 seviyesinde (tekrar)" şeridi */
+var SW_VERSION = "dh-sw-v705";  /* Cümle Çalış modül listesi akordeon: seviye → konu → parçalar (dh-modul-akordeon.js) */
+/* onceki v704: Dil Harita: Cümle Çalış listesi seviyenle başlar (etiketli); seviyenden farklı modülde "Bu modül B1 seviyesinde (tekrar)" şeridi */
 /* onceki v703: Seviye tek: Konuşkan Öğren her zaman seviyenin kursu; uygulama düğmesi başka seviyedeki birimi taşımaz; rozet Menü düğmesinin altında kalmaz */
 /* onceki v702: Seviye her ekranda: üç uygulama çubuğunda seviye rozeti (dokununca seç); Konuşkan başka seviyedeki birimi açınca seviyeyi değiştirmez; Dil Yolu göz atılan seviyeyi "Seviyen"den ayırır */
 /* onceki v701: Tek seviye: Dil Harita profili, Dil Yolu Hedefim ve Konuşkan aynı seviye; sıradaki modül seviyenin üstüne çıkmaz */
@@ -152,6 +153,7 @@ var SHELL = [
   "./ai-bulk-json-parser.js",
   "./ai-choice.js",
   "./index-app-module-filter.js",
+  "./dh-modul-akordeon.js",
   "./gemini-bridge.js",
   "./gemini-quality-tools.js",
   "./bulk-ai-v33.js",

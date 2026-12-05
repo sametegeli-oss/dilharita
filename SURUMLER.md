@@ -144,6 +144,21 @@ youtube-swipe-navigation.js 1
 
 ## Sürüm notları (en yeni üstte)
 
+### v705 · 5 Aralık 2026 · Cümle Çalış modül listesi akordeon
+- Kullanıcı: "haritadaki modüller akordeon tarzı gözüksün, gruplansın, gruba basınca açılsın" → plan sunuldu, "Yap". (Hangi ekran sorusu
+  cevapsız kaldı; plan Cümle Çalış listesi içindi, o yapıldı. İlerleme haritası `harita.html` değişmedi.)
+- `dh-modul-akordeon.js` (index-app.html, module-list-actions'tan sonra): React'in `.level-section`'ları `html.dh-akordeon` sınıfıyla gizlenir,
+  `.home-main`'in hemen arkasına `#dhAkordeon` çizilir: seviye grubu (rozet, "31 konu · 121 parça · %", Seviyen/tekrar/seviyenin üstü etiketi;
+  seviyen üstte, sonra alt seviyeler, en sonda üst) → konu grubu (birim adı = parça adından " · Pn" atılmış; modül no'suna göre sıralı;
+  "n parça · n cümle", cümle yüzdesi `module-prog-txt`'ten) → parça kutuları (React kutusunun kopyası; dokununca gizli asıl kutu `.click()`).
+  Açık/kapalı `dh-modul-akordeon-v1`'de; ilk açılışta seviyen açık; son çalışılan birim (`dh-aktif-birim-v1`) her açılışta açık ve yeşil kenarlı.
+  Modüllerim bölümü (dh-modul-vitrin) olduğu gibi üstte. İmza (ad + ilerleme) değişmedikçe yeniden çizilmez; kendi listemizdeki
+  değişiklikler (rozet eklemeleri) gözlemciyi tetiklemez. Hata olursa sınıf kalkar, eski liste görünür. Geri dönüş: localStorage `dh-modul-liste`=`eski`.
+- Not: `index-app-module-filter.js` hâlâ hiçbir sayfada yüklenmiyor.
+- Test qtest/test/akordeon.mjs (360 px, profil B2): sıra B2+ (31 konu), B1, A2, A1, C1; React bölümleri gizli; son birim açık; A1 → konu →
+  parça dokununca "A1-M01 Be Verb · P1" açılıyor; "Modüller"e dönünce B2 ve A1 açık kalıyor.
+- Yedek: dal `claude/yedek-modul-akordeon-2026-12-05`.
+
 ### v704 · 5 Aralık 2026 · Dil Harita'da da seviye
 - Kullanıcı "Dil Harita'da da aynı seviye aktif oluyor mu" diye sordu, önerilenleri onayladı ("Önerdiğini yap").
 - Tespit: Dil Harita seviyeyi profilden okuyor (rozet, Deniz planı, `nextModule`, öğretmen). İki istisna: Cümle Çalış (index-app, React
