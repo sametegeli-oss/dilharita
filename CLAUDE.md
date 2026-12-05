@@ -25,12 +25,13 @@ CLAUDE.md'de yalnız kısa özet. **Bu dosyayı kısa tut** (her mesajda okunuyo
   döndürüyordu) "sitede hata" diye bildirdim, yanlıştı. Taklitler bilinmeyen işlevde gerçeğe düşmeli; şüphede gerçek işlevi ayrıca çağır.
 
 ## Yeni sohbette önce oku — son oturumlar
-- **AÇIK SORU (5 Aralık, cevaplanmadı):** "Ben seviyeyi nereden değiştireceğim?" Kodda doğrulanan cevap:
+- **5 Aralık: Seviye her ekranda (v702):** `dh-gecis.js` çubuğunda seviye rozeti (dokununca A1–C1 seç → profil). Konuşkan `?birim=` artık
+  `S.level`'ı değiştirmez; Dil Yolu Öğren başlığı göz atılan seviye ile "Seviyen"i ayırır. Yedek: dal `claude/yedek-seviye-gorunur-2026-12-05`.
+- **Seviye nereden değişir (5 Aralık sorusu; v702'den beri en kolayı üstteki rozet):**
   Dil Yolu → sağ üstteki halka (`#dyHalkaBtn`) → "Bu hafta" paneli → **Hedef** sekmesi → Hedefim "✎ Düzenle" → **Seviyem** → Kaydet;
   Konuşkan → ana sayfadaki "Seviyeni seç" çipleri (ya da kurs listesinden seviye kursu); Dil Harita → seviye testi (`seviye-testi.html`;
   menu.html, index.html, ders.html'den bağlantı). Üçü aynı seviyeyi paylaşır (`dh-profile-v1.seviye`). Dil Yolu Öğren'deki
-  "☰ Orta Seviye B1" listesi yalnız göz atmak içindir, seviyeyi değiştirmez. Dil Harita menüsünde doğrudan seviye seçici yok →
-  kullanıcıya "Menü > Seviyem seçicisi ekleyeyim mi?" diye öner (onay gelmeden yapma).
+  "☰ Orta Seviye B1" listesi yalnız göz atmak içindir, seviyeyi değiştirmez. v702'de üç uygulama çubuğuna rozet eklendi (her ekranda).
 - Bekleyen: menü yeniden tasarımı soruları (tema, pilot ekranlar) ve v684–v701 gerçek cihaz geri bildirimi.
 - **5 Aralık: Tek seviye (v701):** seviye yalnız `dh-profile-v1.seviye`; Dil Yolu Hedefim "Seviyem" ve Konuşkan seviye düğmesi profili yazar,
   `DHProfile.nextModule` üst seviyeye çıkmaz. Kullanıcının profili C1 (eski test) → B1 (Dil Yolu seçimi) bir kerelik auth-guard'da. Yedek: dal `claude/yedek-seviye-2026-12-05`.
@@ -148,9 +149,9 @@ CLAUDE.md'de yalnız kısa özet. **Bu dosyayı kısa tut** (her mesajda okunuyo
 - Android'de tarayıcı sesi perde/hız 1 değilse dil geçişlerinde 2–6 sn bekliyor; perde ve hız 1'de sabit.
 
 ## Şu anki sürümler (4 Aralık 2026)
-- **sw `dh-sw-v701`.** Ayrıntılı sürüm notları, her özelliğin nasıl çalıştığı, testleri ve bütün dosya sürümleri: **`SURUMLER.md`**
+- **sw `dh-sw-v702`.** Ayrıntılı sürüm notları, her özelliğin nasıl çalıştığı, testleri ve bütün dosya sürümleri: **`SURUMLER.md`**
   (her oturumda okunmaz; gerekince aç). Yeni sürüm çıkınca notu SURUMLER.md'nin en üstüne yaz, burada yalnız numarayı güncelle.
-- Sık değişenler: coach-bubble.js t46 · gemini-bridge.js t24 · kolay-kullanim.js 33 (css 15) · auth-guard.js 31 · word-popup.js tm6 (her ekranda, tek dokunuş, sekmeli tasarım) · cloud-sync.js 58 · dh-ilerleme.js 6 · profile.js 3 · dh-gecis.js 2 · yeni.js 3 (css 1) ·
-  ai-providers.js t41 · dh-olay.js 5 · dh-koc-modu.js 7 · dh-koc-deniz.js 10 · dilyolu veri 7 / oynatici 5 / ekranlar 6 (css 7) · dh-ders-defteri.js 5 · dh-ogretmene-sor.js 1 · konuskan.js 38 (css 17) · dh-fsrs.js 1 · learning-error-system.js 12 · konuskan/goruntulu.js 122 (css 57) ·
+- Sık değişenler: coach-bubble.js t46 · gemini-bridge.js t24 · kolay-kullanim.js 33 (css 15) · auth-guard.js 32 · word-popup.js tm6 (her ekranda, tek dokunuş, sekmeli tasarım) · cloud-sync.js 58 · dh-ilerleme.js 6 · profile.js 3 · dh-gecis.js 3 · yeni.js 3 (css 1) ·
+  ai-providers.js t41 · dh-olay.js 5 · dh-koc-modu.js 7 · dh-koc-deniz.js 10 · dilyolu veri 7 / oynatici 5 / ekranlar 7 (css 8) · dh-ders-defteri.js 5 · dh-ogretmene-sor.js 1 · konuskan.js 39 (css 17) · dh-fsrs.js 1 · learning-error-system.js 12 · konuskan/goruntulu.js 122 (css 57) ·
   konuskan/dh-piper.js 7 · sesdalga.html ve tekrar.html satır içi (sürüm numarası yok; sw ile yenilenir).
 - Son işler: 4 Aralık gece cümle düzeltmesi (v698); 4 Aralık üç uygulama birleşti (v687–v691); 4 Aralık Dil Yolu (v684, gerçek cihaz geri bildirimi bekleniyor); 3 Aralık sesdalga (v679–v681) ve tekrar (v682–v683).

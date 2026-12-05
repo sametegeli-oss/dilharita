@@ -51,13 +51,16 @@
   function ogrenEkrani() {
     if (!mf) return bekle();
     var lv = secSeviye || "A1", birimler = mf.seviyeler[lv] || [];
-    var yz = DY.seviyeYuzde(mf, lv);
+    var yz = DY.seviyeYuzde(mf, lv), pSev = DY.profilSeviye ? DY.profilSeviye() : null;
     var html = '<div class="dy-sutun"><h1 class="dy-h1">Dil Yolu</h1>' +
-      '<button type="button" class="dy-seviye" id="dySeviyeBtn"><span class="dy-seviye-ikon">☰</span> <b>' + esc(DY.SEVIYE_AD[lv]) + " Seviye " + lv + "</b> · %" + yz + '<span class="dy-ok">▾</span></button>' +
-      '<div class="dy-seviye-liste" id="dySeviyeListe" hidden>' + DY.SEVIYELER.map(function (s) { var y = DY.seviyeYuzde(mf, s); return '<button type="button" data-lv="' + s + '" class="' + (s === lv ? "on" : "") + '"><b>' + s + "</b> " + esc(DY.SEVIYE_AD[s]) + '<span class="dy-mini-bar"><i style="width:' + y + '%"></i></span><span>%' + y + "</span></button>"; }).join("") + "</div>" +
+      /* 5 Aralık: liste yalnız göz atmak için; "Seviyen" her zaman profildeki seviyedir (üç uygulamada aynı) */
+      '<button type="button" class="dy-seviye" id="dySeviyeBtn"><span class="dy-seviye-ikon">☰</span> <b>' + (lv === pSev ? esc(DY.SEVIYE_AD[lv]) + " Seviye " + lv : lv + " dersleri") + "</b> · %" + yz + (lv === pSev ? ' <span class="dy-seviyen">Seviyen</span>' : "") + '<span class="dy-ok">▾</span></button>' +
+      (pSev && lv !== pSev ? '<p class="dy-gozat">Seviyen <b>' + pSev + "</b>; şu an " + lv + ' derslerine göz atıyorsun. <button type="button" class="dy-link" id="dySeviyeDon">' + pSev + " derslerine dön</button></p>" : "") +
+      '<div class="dy-seviye-liste" id="dySeviyeListe" hidden>' + DY.SEVIYELER.map(function (s) { var y = DY.seviyeYuzde(mf, s); return '<button type="button" data-lv="' + s + '" class="' + (s === lv ? "on" : "") + '"><b>' + s + "</b><span>" + esc(DY.SEVIYE_AD[s]) + (s === pSev ? ' <span class="dy-seviyen">Seviyen</span>' : "") + '</span><span class="dy-mini-bar"><i style="width:' + y + '%"></i></span><span>%' + y + "</span></button>"; }).join("") + "</div>" +
       '<div class="dy-birimler">' + birimler.map(function (b) { return birimKarti(b); }).join("") + "</div>" + kullaniciBolumleri() + "</div>";
     $("dyAna").innerHTML = html;
     $("dySeviyeBtn").onclick = function () { var l = $("dySeviyeListe"); l.hidden = !l.hidden; };
+    if ($("dySeviyeDon")) $("dySeviyeDon").onclick = function () { secSeviye = pSev; try { localStorage.setItem("dh-dilyolu-seviye", secSeviye); } catch (e) {} acikBirim = {}; ilkAc(); ogrenEkrani(); window.scrollTo(0, 0); };
     $("dySeviyeListe").querySelectorAll("[data-lv]").forEach(function (b) { b.onclick = function () { secSeviye = b.getAttribute("data-lv"); try { localStorage.setItem("dh-dilyolu-seviye", secSeviye); } catch (e) {} acikBirim = {}; ilkAc(); ogrenEkrani(); window.scrollTo(0, 0); }; });
     birimler.concat(mf.moduller || [], mf.videolar || []).forEach(function (b) { if (acikBirim[b.ad]) birimIcerik(b); });
     var vd = $("dyVideolar"); if (vd) vd.addEventListener("toggle", function () { try { localStorage.setItem("dh-dilyolu-videolar-acik", vd.open ? "1" : ""); } catch (e) {} });
@@ -566,6 +569,8 @@
     $("dyHalkaBtn").onclick = function (e) { e.stopPropagation(); panelAc(); };
     document.addEventListener("click", function (e) { var p = $("dyPanel"); if (!p.hidden && !p.contains(e.target) && !e.target.closest("#dyHalkaBtn")) p.hidden = true; });
     window.addEventListener("hashchange", rota);
+    /* seviye başka yerde (Konuşkan, bulut) değişirse Öğren başlığındaki "Seviyen" de yenilenir */
+    ["dh-seviye-degisti", "dh-cloud-synced"].forEach(function (ev) { window.addEventListener(ev, function () { setTimeout(function () { if (mf && (!location.hash || /^#ogren/.test(location.hash))) ogrenEkrani(); }, 0); }); });
     bekle();
     DY.mufredat().then(function (m) {
       mf = m;

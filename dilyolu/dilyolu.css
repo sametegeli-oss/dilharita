@@ -68,6 +68,9 @@ body.dh-has-app-nav{padding-bottom:0!important}
 /* seviye seçici */
 .dy-seviye{width:100%;display:flex;align-items:center;gap:8px;padding:14px 18px;border:1px solid var(--dh-cizgi);background:var(--dh-yuzey);border-radius:14px;font-size:16px;box-shadow:var(--dy-golge);text-align:left}
 .dy-seviye .dy-ok{margin-left:auto;color:var(--dh-text-2)}
+.dy-seviyen{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:99px;background:var(--dh-marka-zemin);color:var(--dh-marka);font-size:12px;font-weight:700;vertical-align:middle}
+.dy-gozat{margin:8px 2px 0;font-size:14px;color:var(--dh-text-2)}
+.dy-gozat .dy-link{font-size:14px}
 .dy-seviye-liste{margin-top:6px;border:1px solid var(--dh-cizgi);border-radius:14px;background:var(--dh-yuzey);overflow:hidden;box-shadow:var(--dy-golge)}
 .dy-seviye-liste button{width:100%;display:grid;grid-template-columns:auto 1fr 110px 44px;align-items:center;gap:10px;padding:12px 16px;border:0;border-bottom:1px solid var(--dh-cizgi);background:none;text-align:left}
 .dy-seviye-liste button:last-child{border-bottom:0}

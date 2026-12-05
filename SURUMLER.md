@@ -144,6 +144,24 @@ youtube-swipe-navigation.js 1
 
 ## Sürüm notları (en yeni üstte)
 
+### v702 · 5 Aralık 2026 · Seviye her ekranda görünür; Dil Yolu ile Konuşkan aynı seviyeyi gösterir
+- Kullanıcı: "Dil Yolu'ndaki seviye ile Konuşkan'daki farklı, bir yerde B1 bir yerde B2. Düzelt. Seviye menülerde hep gözüksün."
+- Neden: seviye ile *açılan birimin seviyesi* karışıyordu. Üç uygulama çubuğu (`dh-gecis.js`) son çalışılan birimi
+  (`dh-aktif-birim-v1`, ör. Dil Harita'da göz atılan bir B2 modülü) karşı uygulamaya `?birim=`/`?mod=` ile geçiriyor.
+  Konuşkan bu birimin kursunu açarken `S.level`'ı da birimin seviyesine (B2) çekiyordu; Dil Yolu Öğren başlığı ise
+  göz atılan listeyi ("Orta Seviye B1" / "Orta Üstü Seviye B2") seviye gibi gösteriyordu.
+- Konuşkan (konuskan.js 39): `?birim=` başka seviyedeyse o seviyenin kursu açılır, `S.level` profildeki kalır. Seviye başka yerde
+  (`dh-seviye-degisti`, `dh-cloud-synced`, başka sekmede `storage`) değişirse Konuşkan hemen ona geçer.
+- Dil Yolu (ekranlar 7, css 8): Öğren başlığı kendi seviyende "Orta Seviye B1 · Seviyen"; başka seviyeye göz atarken "B2 dersleri"
+  ve altında "Seviyen B1; şu an B2 derslerine göz atıyorsun · B1 derslerine dön". Listede profil seviyesi "Seviyen" etiketli.
+- Seviye rozeti (dh-gecis.js 3, auth-guard 32): üç uygulama çubuğunun sağında "Seviye B1" (dar ekranda yalnız "B1"; yer kalmazsa
+  `dar2` yazıları küçültür). Dokununca küçük pencere: A1–C1 seçilir (`DHIlerleme.seviyeYaz` → profil; sayfa yenilenir) ve
+  seviye testi bağlantısı. Yeni görünümde (yeni.html sekmeleri) de var. Ders sırasında çubukla birlikte gizli.
+- Test (`qtest/test/seviye.mjs`, 360 px): profil B1 + Konuşkan kaydı B2 + B2 birimi açılınca Konuşkan B1; Dil Yolu B2 birimiyle
+  açılınca başlık "B2 dersleri" + "Seviyen B1", "dön" B1'e getiriyor; menu/index/yeni/Konuşkan/Dil Yolu'nda rozet görünür,
+  taşma yok (Konuşkan'da sağ üstteki Menü düğmesiyle çakışmıyor); rozetten B2 seçince profil B2.
+- Yedek: dal `claude/yedek-seviye-gorunur-2026-12-05`.
+
 ### v701 · 5 Aralık 2026 · Tek seviye: üç uygulama aynı seviyeden ders verir
 - Kullanıcı (telefon, Dil Yolu Hedefim ekranı): "B1 seviye seçili ama C1 seviye dersler aktif; tüm çalışmalar seçilen seviyeye uygun olmalı."
 - Tespit (bilgisayar Chrome'unda gerçek kayıtlar, yalnız okuma): profil `dh-profile-v1.seviye` = C1 (Ağustos seviye testi, 10 soru),

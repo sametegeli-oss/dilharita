@@ -1863,11 +1863,15 @@ Promise.all([fetch('./konuskan/data.json?v=1').then(r=>{ if(!r.ok) throw 0; retu
     /* Üç uygulama geçişi: konuskan.html?birim=<Dil Harita birimi>[&ex=word|sentence|roleplay] ya da ?modul=<Modüllerim id> */
     const qp=new URLSearchParams(location.search); let hb=qp.get('birim')||'', hm=qp.get('modul')||'', hx=qp.get('ex')||'';
     if(hb||hm){ try{ history.replaceState(null,'',location.pathname+(location.hash&&location.hash!=='#home'?location.hash:'#learn')); }catch(e){} }
-    if(hb&&KURS){ const L=LEVELS.find(x=>(KURS[x]||[]).some(u=>u.birim===hb)); if(L){ S.course='L:'+L; S.level=L; KK_HEDEF_BIRIM=hb; try{ window.DHIlerleme&&DHIlerleme.aktifYap(hb,{kaynak:'konuskan'}); }catch(e){} if(!location.hash||location.hash==='#home') location.hash='#learn'; } }
+    if(hb&&KURS){ const L=LEVELS.find(x=>(KURS[x]||[]).some(u=>u.birim===hb)); if(L){ /* birim başka seviyede olabilir: kursu açılır, seviye (S.level) profildeki kalır (5 Aralık: Dil Yolu B1, Konuşkan B2 görünüyordu) */ S.course='L:'+L; { const pl=dhLevel(true); if(pl) S.level=pl; } KK_HEDEF_BIRIM=hb; try{ window.DHIlerleme&&DHIlerleme.aktifYap(hb,{kaynak:'konuskan'}); }catch(e){} if(!location.hash||location.hash==='#home') location.hash='#learn'; } }
     else if(hm){ const sr=MOD_SERIES.find(x=>x.parts.some(p=>p.id===hm)); if(sr){ S.course='M:'+sr.key; if(!location.hash||location.hash==='#home') location.hash='#learn'; } }
     else { /* seviye Dil Harita profilindeki seviyeyle aynı (açılışta) */
       const pl=dhLevel(); try{ const p=JSON.parse(localStorage.getItem('dh-profile-v1')||'{}')||{}; if((p.seviye||p.level||p.cefr)&&pl!==S.level&&(!S.course||String(S.course).startsWith('L:'))){ S.level=pl; S.course='L:'+pl; } }catch(e){} }
     render();
+    /* seviye başka uygulamada ya da bulut senkronunda değişirse Konuşkan da hemen ona geçer (tek seviye) */
+    const seviyeEsitle=()=>{ const pl=dhLevel(true); if(!pl||pl===S.level) return; if(String(S.course)==='L:'+S.level) S.course='L:'+pl; S.level=pl; save(); if($('#panel').hidden&&!document.querySelector('.vd-kok,.vd-acik')) render(); };
+    ['dh-seviye-degisti','dh-cloud-synced'].forEach(ev=>window.addEventListener(ev,()=>setTimeout(seviyeEsitle,0)));
+    window.addEventListener('storage',e=>{ if(e.key==='dh-profile-v1') seviyeEsitle(); });
     ortakYukle().then(o=>{ if(o) render(); });
     window.addEventListener('dh-ilerleme',()=>{ clearTimeout(window.__kkOrt); window.__kkOrt=setTimeout(()=>ortakYukle(true).then(o=>{ if(o&&$('#panel').hidden&&!document.querySelector('.vd-kok,.vd-acik')) render(); }),500); });
     if(hb&&hx&&KURS){ const c=courseById(S.course), u=c.units.find(x=>x.birim===hb);
