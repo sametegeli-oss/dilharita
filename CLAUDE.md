@@ -25,6 +25,13 @@ CLAUDE.md'de yalnız kısa özet. **Bu dosyayı kısa tut** (her mesajda okunuyo
   döndürüyordu) "sitede hata" diye bildirdim, yanlıştı. Taklitler bilinmeyen işlevde gerçeğe düşmeli; şüphede gerçek işlevi ayrıca çağır.
 
 ## Yeni sohbette önce oku — son oturumlar
+- **AÇIK SORU (5 Aralık, cevaplanmadı):** "Ben seviyeyi nereden değiştireceğim?" Kodda doğrulanan cevap:
+  Dil Yolu → sağ üstteki halka (`#dyHalkaBtn`) → "Bu hafta" paneli → **Hedef** sekmesi → Hedefim "✎ Düzenle" → **Seviyem** → Kaydet;
+  Konuşkan → ana sayfadaki "Seviyeni seç" çipleri (ya da kurs listesinden seviye kursu); Dil Harita → seviye testi (`seviye-testi.html`;
+  menu.html, index.html, ders.html'den bağlantı). Üçü aynı seviyeyi paylaşır (`dh-profile-v1.seviye`). Dil Yolu Öğren'deki
+  "☰ Orta Seviye B1" listesi yalnız göz atmak içindir, seviyeyi değiştirmez. Dil Harita menüsünde doğrudan seviye seçici yok →
+  kullanıcıya "Menü > Seviyem seçicisi ekleyeyim mi?" diye öner (onay gelmeden yapma).
+- Bekleyen: menü yeniden tasarımı soruları (tema, pilot ekranlar) ve v684–v701 gerçek cihaz geri bildirimi.
 - **5 Aralık: Tek seviye (v701):** seviye yalnız `dh-profile-v1.seviye`; Dil Yolu Hedefim "Seviyem" ve Konuşkan seviye düğmesi profili yazar,
   `DHProfile.nextModule` üst seviyeye çıkmaz. Kullanıcının profili C1 (eski test) → B1 (Dil Yolu seçimi) bir kerelik auth-guard'da. Yedek: dal `claude/yedek-seviye-2026-12-05`.
 - **5 Aralık: Menü > Görünüm > ⛶ Tam ekran (v700)** geri eklendi (Odak modu, dh-odak.js; kaybolmuştu).
