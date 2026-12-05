@@ -13,7 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v706";  /* Modül akordeonu: Benim (Modüllerim) de gruplu: alan → kaynak konu → parçalar */
+var SW_VERSION = "dh-sw-v707";  /* Akordeon: modül açılınca liste çalışma ekranının arasında kalıyordu (açılmıyor gibi görünüyordu); kopuk kutuda ?mod= ile açılır; YouTube modülleri video adıyla gruplanır */
+/* onceki v706: Modül akordeonu: Benim (Modüllerim) de gruplu: alan → kaynak konu → parçalar */
 /* onceki v705: Cümle Çalış modül listesi akordeon: seviye → konu → parçalar (dh-modul-akordeon.js) */
 /* onceki v704: Dil Harita: Cümle Çalış listesi seviyenle başlar (etiketli); seviyenden farklı modülde "Bu modül B1 seviyesinde (tekrar)" şeridi */
 /* onceki v703: Seviye tek: Konuşkan Öğren her zaman seviyenin kursu; uygulama düğmesi başka seviyedeki birimi taşımaz; rozet Menü düğmesinin altında kalmaz */

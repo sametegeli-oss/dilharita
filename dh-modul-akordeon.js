@@ -98,8 +98,10 @@
       for (var i = seg.length - 1; i > 0; i--) if (/^P\d+$/i.test(seg[i])) { pi = i; break; }
       var temel = pi > 0 ? seg.slice(0, pi).join(" · ") : ad;
       var alan = String(x.alan || (pi > 0 ? seg.slice(pi + 1).join(" · ") : "")).trim();
-      var kaynak = konuAdi(String(x.kaynakModul || "").trim()) || temel;
-      ekle(kok, alan ? [alan, kaynak] : [temel], t);
+      /* video modüllerinde kaynak "YouTube:<id>:P5" gibi bir kimlik: konu olarak videonun adı kullanılır */
+      var km = String(x.kaynakModul || "").trim(); if (/^youtube:/i.test(km) || /:P\d+$/i.test(km)) km = "";
+      var kaynak = konuAdi(km) || temel;
+      ekle(kok, alan && alan !== kaynak ? [alan, kaynak] : [kaynak], t);
     });
     if (!kok.n) return null;
     sirala(kok, false);
@@ -116,10 +118,29 @@
     try { var a = global.DHIlerleme && DHIlerleme.aktif ? DHIlerleme.aktif() : JSON.parse(localStorage.getItem("dh-aktif-birim-v1") || "null"); return a && a.b ? String(a.b) : ""; } catch (e) { return ""; }
   }
   function yuzde(d) { return d.top ? Math.round(d.bitti / d.top * 100) : 0; }
+  /* Kopyaya dokununca asıl kutu tıklanır. Asıl kutu sayfadan kopmuş olabilir (Modüllerim vitrini bölümünü yeniden kurarken
+     React kutularını yerinden söküyor; 5 Aralık: telefonda "modüle tıklıyorum açılmıyor"). Bu yüzden asıl kutu dokunma anında
+     adından yeniden bulunur; bulunamazsa ya da 1,5 sn içinde modül açılmazsa index-app.html?mod=<ad> ile açılır (mod-autopen). */
+  function asilBul(t, ad) {
+    if (t && t.isConnected) return t;
+    var l = document.querySelectorAll(".module-tile:not([data-dhak-kopya])");
+    for (var i = 0; i < l.length; i++) if (tileAd(l[i]) === ad && !(l[i].closest && l[i].closest("#" + KAP))) return l[i];
+    return null;
+  }
   function kopya(t) {
-    var c = t.cloneNode(true); c.removeAttribute("id"); c.setAttribute("data-dhak-kopya", "1");
+    var c = t.cloneNode(true), ad = tileAd(t), href = t.getAttribute && t.getAttribute("href");
+    c.removeAttribute("id"); c.setAttribute("data-dhak-kopya", "1");
     if (c.tagName === "A") c.removeAttribute("href");
-    c.addEventListener("click", function (ev) { ev.preventDefault(); ev.stopPropagation(); try { t.click(); } catch (e) {} });
+    c.addEventListener("click", function (ev) {
+      ev.preventDefault(); ev.stopPropagation();
+      if (href) { location.href = href; return; }
+      var hedef = "./index-app.html?mod=" + encodeURIComponent(ad), a = asilBul(t, ad);
+      if (!a) { location.href = hedef; return; }
+      try { a.click(); } catch (e) {}
+      setTimeout(function () {
+        if (!document.querySelector(".study-title") && document.getElementById(KAP) && document.getElementById(KAP).isConnected) location.href = hedef;
+      }, 1500);
+    });
     return c;
   }
   /* bir grup kutusu (konu ya da alt grup); içinde alt gruplar varsa onlar, yoksa parça kutuları */
@@ -149,7 +170,12 @@
   }
 
   function ciz() {
-    var main = document.querySelector(".home-main"); if (!main) return;
+    var main = document.querySelector(".home-main");
+    if (!main) {
+      /* modül açıldı (React liste yerine çalışma ekranını çizdi): listemiz çalışma ekranının arasında kalmasın */
+      var eski = document.getElementById(KAP); if (eski) eski.remove();
+      document.documentElement.classList.remove("dh-akordeon", "dh-akordeon-benim"); return;
+    }
     var yeniImza = imzaOf();
     var kap = document.getElementById(KAP);
     if (kap && kap.previousElementSibling === main && yeniImza === imza) return;

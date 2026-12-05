@@ -144,6 +144,16 @@ youtube-swipe-navigation.js 1
 
 ## Sürüm notları (en yeni üstte)
 
+### v707 · 5 Aralık 2026 · "Modüle tıklıyorum fakat açılmıyor"
+- Kullanıcı ekran görüntüsü: Benim > YouTube altında her parça ayrı "YouTube:15-ys6oqYNw:P5" grubu; parçaya dokununca açılmıyor.
+- Neden 1 (asıl): React modülü açınca `.app` içinde `.home-main`'i çalışma ekranıyla değiştiriyor ama `#dhAkordeon` `.app`'te kalıyordu
+  (study-header | progress-bar | dhAkordeon | study-main): modül açılıyor ama binlerce piksellik liste kartın üstünde kaldığı için
+  açılmamış görünüyordu (yerel ölçüm: liste yüksekliği 2342 px). Artık `.home-main` yoksa liste kaldırılır, dönünce yeniden çizilir.
+- Neden 2 (olası): kopyanın tuttuğu asıl kutu sayfadan kopabiliyor (vitrin bölümünü söküp yeniden kuruyor). Dokunma anında asıl kutu
+  adından yeniden bulunur; yoksa ya da 1,5 sn'de modül açılmazsa `index-app.html?mod=<ad>` (mod-autopen) ile açılır.
+- YouTube modülleri: `kaynakModul` "YouTube:<id>:Pn" konu sayılmıyor; konu = videonun adı (addaki "· Pn" öncesi). Alan ile konu aynıysa ara katman atlanır.
+- Test: /tmp/yapi.mjs (modül açılınca #dhAkordeon yok), qtest/test/benim-gercek.mjs (gerçek DHModul kaydıyla vitrin; asıl kutu koparılınca ?mod= ile açılıyor), akordeon.mjs.
+
 ### v706 · 5 Aralık 2026 · Benim (Modüllerim) de gruplu
 - Kullanıcı (ekran görüntüsü: "Benim 69 modül" düz liste): "Benim de gruplu olsun, grupların altında gene konularına göre grup oluştur."
 - dh-modul-akordeon.js 2: genel grup ağacı (düğüm: ad/alt/sira/tiles/top/bitti/n). "Benim" bölümü akordeonun en üstünde (ilk açılışta açık):
