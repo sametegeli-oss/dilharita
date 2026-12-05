@@ -122,7 +122,7 @@
     var sonuc = { sonraki: null, sonrakiKisa: null, bugunCumle: bugunYeniCumle(), gunlukSinir: 25, telafi: null };
     try {
       await betik("./sentences-loader.js?v=1", "DHSent");
-      await betik("./profile.js?v=2", "DHProfile");
+      await betik("./profile.js?v=3", "DHProfile");
       if (global.DHProfile && DHProfile.nextModule) {
         var m = await Promise.race([DHProfile.nextModule(), new Promise(function (r) { setTimeout(function () { r(null); }, 12000); })]);
         if (m) { sonuc.sonraki = m; sonuc.sonrakiKisa = modulKisa(m); }

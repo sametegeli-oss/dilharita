@@ -315,7 +315,25 @@
   /* onAra(kuralSonucu): model denenirken ekranda hemen gösterilecek kural planı */
   async function gunluk(zorla, onAra) {
     var K = "dh-koc-gun-" + gunAnahtari(), eski = js(K, null);
-    if (eski && !zorla) { eskiPlanaYaz(eski, js("dh-koc-hesap-v1", null)); return eski; }
+    if (eski && !zorla) {
+      /* Seviye sonradan düşürüldüyse (5 Aralık) bugünkü planın modül adımları seviyenin üstünde kalmasın:
+         model yeniden çağrılmaz, yalnız yeni/telafi adımlarının modülü güncel müfredattan yazılır. */
+      var lvS = ["A1", "A2", "B1", "B2", "C1", "C2"], lv = null;
+      try { lv = global.DHProfile && DHProfile.level ? DHProfile.level() : null; } catch (e) {}
+      var ustte = function (mod) { return lv && mod && lvS.indexOf(String(mod).slice(0, 2)) > lvS.indexOf(lv); };
+      if (lv && Array.isArray(eski.plan) && eski.plan.some(function (a) { return a && (a.ekran === "yeni" || a.ekran === "telafi") && ustte(a.mod); })) {
+        try {
+          var h0 = await global.DHKocBeyin.hesapla(true), m0 = (h0 && h0.mufredat) || {};
+          zenginlestir(eski.plan, h0);
+          eski.plan.forEach(function (a) { if (a && a.ekran === "telafi" && ustte(a.mod) && m0.sonraki) { a.mod = m0.sonraki; a.modKisa = m0.sonrakiKisa; } });
+          eski.seviyeTazelendi = Date.now();
+          localStorage.setItem(K, JSON.stringify(eski));
+          eskiPlanaYaz(eski, h0);
+          return eski;
+        } catch (e) {}
+      }
+      eskiPlanaYaz(eski, js("dh-koc-hesap-v1", null)); return eski;
+    }
     var B = global.DHKocBeyin, h = await B.hesapla(true), t = B.tercihler(), mdMetin = await B.md(), sonuc = null, denemeler = [];
     if (typeof onAra === "function") { try { var ka = kuralPlani(h, t); onAra({ ozet: ka.ozet, plan: zenginlestir(ka.plan, h), kaynak: "kural", ara: true, t: Date.now() }); } catch (e) {} }
     var ol = olgular(h, t);

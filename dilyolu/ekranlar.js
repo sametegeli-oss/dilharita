@@ -528,14 +528,20 @@
   }
   function hedefDuzenle() {
     var hd = DY.durum().hedef;
-    var p = DY.pencere('<h3>Hedefim</h3><label class="dy-form">Hedef seviye <select id="hdSev">' + DY.SEVIYELER.map(function (s) { return '<option value="' + s + '"' + (s === hd.seviye ? " selected" : "") + ">" + s + " · " + DY.SEVIYE_AD[s] + "</option>"; }).join("") + '</select></label><label class="dy-form">Hedef tarih <input type="date" id="hdTar" value="' + esc(hd.tarih) + '"></label><label class="dy-form">Günlük hedef (dakika) <input type="number" id="hdGun" min="5" max="180" value="' + hd.gunDk + '"></label><label class="dy-form">Haftalık hedef (dakika) <input type="number" id="hdHafta" min="10" max="1200" value="' + hd.haftaDk + '"></label>', [
+    var p = DY.pencere('<h3>Hedefim</h3><label class="dy-form">Seviyem <select id="hdSev">' + DY.SEVIYELER.map(function (s) { return '<option value="' + s + '"' + (s === hd.seviye ? " selected" : "") + ">" + s + " · " + DY.SEVIYE_AD[s] + "</option>"; }).join("") + '</select><small class="dy-silik">Dil Harita, Dil Yolu ve Konuşkan bu seviyeden ders verir; üst seviyeye kendiliğinden geçilmez.</small></label><label class="dy-form">Hedef tarih <input type="date" id="hdTar" value="' + esc(hd.tarih) + '"></label><label class="dy-form">Günlük hedef (dakika) <input type="number" id="hdGun" min="5" max="180" value="' + hd.gunDk + '"></label><label class="dy-form">Haftalık hedef (dakika) <input type="number" id="hdHafta" min="10" max="1200" value="' + hd.haftaDk + '"></label>', [
       { yazi: "Kaydet", birincil: true, fn: function () {} }, { yazi: "Vazgeç" }
     ]);
     var kaydetBtn = p.querySelector(".dy-btn.birincil");
     var sev = $("hdSev"), tar = $("hdTar"), gun = $("hdGun"), hafta = $("hdHafta");
     kaydetBtn.onclick = function () {
-      var d = DY.durum(); d.hedef = { seviye: sev.value, tarih: tar.value || hd.tarih, gunDk: Math.max(5, +gun.value || 10), haftaDk: Math.max(10, +hafta.value || 60) }; d.setAt = Date.now(); DY.kaydet(d);
-      p.remove(); ustCiz(); bildir("Hedefin kaydedildi.");
+      var d = DY.durum(), eskiSev = d.hedef.seviye; d.hedef = { seviye: sev.value, tarih: tar.value || hd.tarih, gunDk: Math.max(5, +gun.value || 10), haftaDk: Math.max(10, +hafta.value || 60) }; d.setAt = Date.now(); DY.kaydet(d);
+      /* tek seviye: Dil Harita profili + Konuşkan da bu seviyeye geçer */
+      if (sev.value !== eskiSev) {
+        try { if (global.DHIlerleme && DHIlerleme.seviyeYaz) DHIlerleme.seviyeYaz(sev.value); else if (global.DHProfile && DHProfile.setLevel) DHProfile.setLevel(sev.value); } catch (e) {}
+        secSeviye = sev.value; try { localStorage.setItem("dh-dilyolu-seviye", secSeviye); } catch (e) {}
+        acikBirim = {}; ilkAc();
+      }
+      p.remove(); ustCiz(); rota(); bildir(sev.value !== eskiSev ? "Seviyen " + sev.value + " oldu: Dil Harita, Dil Yolu ve Konuşkan bu seviyeden ders verecek." : "Hedefin kaydedildi.");
     };
   }
   function sonrakiAlistirma() {
@@ -570,7 +576,11 @@
       var lvP = global.DHProfile && global.DHProfile.level ? global.DHProfile.level() : null;
       var sonra = function (nm) {
         var nb = hedefBirim || birimBul(nm);
-        secSeviye = nb && !nb.kullanici ? nb.seviye : (kayitli || lvP || "A1");
+        /* tek seviye: profil seviyesi esas; adresle (?mod=) açıkça istenen birim ya da seviyenin altındaki eksik birim de açılabilir, üstü açılmaz */
+        var lvD = DY.profilSeviye ? DY.profilSeviye() : null, sx = DY.SEVIYELER.indexOf(lvD);
+        var nbOk = nb && !nb.kullanici && (hedefBirim || sx < 0 || DY.SEVIYELER.indexOf(nb.seviye) <= sx);
+        if (nb && !nb.kullanici && !nbOk) nb = null;
+        secSeviye = nbOk ? nb.seviye : (lvD || kayitli || lvP || "A1");
         if (DY.SEVIYELER.indexOf(secSeviye) < 0) secSeviye = "B1";
         if (nb) {
           acikBirim[nb.ad] = true;

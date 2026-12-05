@@ -174,6 +174,20 @@
     return deg;
   }
 
+  /* ---------- tek seviye (5 Aralık) ----------
+     Dil Harita profili, Dil Yolu "Hedefim" ve Konuşkan artık aynı seviyeyi kullanır: dh-profile-v1.seviye.
+     Bir kerelik eşitleme auth-guard.js'te (sayfa betiklerinden önce çalışsın diye). */
+  var SEVIYELER = ["A1", "A2", "B1", "B2", "C1", "C2"];
+  function seviyeYaz(sv) {
+    if (SEVIYELER.indexOf(sv) < 0) return false;
+    if (global.DHProfile && global.DHProfile.setLevel) return global.DHProfile.setLevel(sv);
+    var p = lsOku("dh-profile-v1", {}) || {}, t = Date.now();
+    p.seviye = sv; p.seviyeTarih = t; p.guncellendi = t; lsYaz("dh-profile-v1", p);
+    try { localStorage.setItem("dh-level", sv); } catch (e) {}
+    var pol = lsOku("dh-teacher-policy-v1", null); if (pol && typeof pol === "object") { pol.seviye = sv; lsYaz("dh-teacher-policy-v1", pol); }
+    try { global.dispatchEvent(new CustomEvent("dh-seviye-degisti", { detail: { seviye: sv } })); } catch (e) {}
+    return true;
+  }
   function aktarimlar() {
     try {
       var d = oku(), deg = false;
@@ -361,7 +375,7 @@
 
   global.DHIlerleme = {
     TURLER: TURLER, TUR_AD: TUR_AD, AGIRLIK_CUMLE: AGIRLIK_CUMLE,
-    birimAdi: birimAdi, acik: acik, TAKMA: TAKMA, yeniAd: yeniAd,
+    birimAdi: birimAdi, acik: acik, TAKMA: TAKMA, yeniAd: yeniAd, seviyeYaz: seviyeYaz,
     isle: isle, toplu: toplu, dersBitti: dersBitti, dersPlani: dersPlani, DERS_BOY: DERS_BOY, turler: turler, modulTurleri: modulTurleri,
     ozet: ozet, yuzde: yuzde, modulOzet: modulOzet,
     aktif: aktif, aktifYap: aktifYap,

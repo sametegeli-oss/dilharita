@@ -155,14 +155,25 @@ function normalizeState(){
   if(!TIERS.some(t=>t[0]===S.tierChat)) S.tierChat='fast';
   if(!TIERS.some(t=>t[0]===S.tierDeep)) S.tierDeep='quality';
   if(!S.level) S.level=dhLevel();
+  /* Tek seviye (5 Aralık): Dil Harita profilindeki seviye esas; Konuşkan'da seçilen de profile yazılır (setLevel) */
+  { const pl=dhLevel(true); if(pl&&pl!==S.level){ if(!S.course||String(S.course)==='L:'+S.level) S.course='L:'+pl; S.level=pl; } }
   if(!S.course) S.course='L:'+S.level;
   S.certs=S.certs||{}; S.exams=S.exams||{}; S.custom=S.custom||{}; S.customDel=S.customDel||{};
   if(String(S.course).startsWith('C:')&&!S.custom[S.course.slice(2)]) S.course='L:'+S.level;
 }
 /* Dil Harita profilindeki seviye ilk açılışta varsayılan olur. */
-function dhLevel(){
+function dhLevel(yoksaBos){
   try{ const p=JSON.parse(localStorage.getItem('dh-profile-v1')||'{}')||{}; const lv=String(p.seviye||p.level||p.cefr||'').toUpperCase().match(/[ABC][12]/); if(lv&&LEVELS.includes(lv[0])) return lv[0]; if(lv&&lv[0]==='C2') return 'C1'; }catch(e){}
-  return 'A2';
+  return yoksaBos?'':'A2';
+}
+/* seçilen seviyeyi Dil Harita profiline (ve Dil Yolu'na) yaz */
+function profilSeviyeYaz(L){
+  try{
+    if(window.DHIlerleme&&DHIlerleme.seviyeYaz) return DHIlerleme.seviyeYaz(L);
+    if(window.DHProfile&&DHProfile.setLevel) return DHProfile.setLevel(L);
+    const p=JSON.parse(localStorage.getItem('dh-profile-v1')||'{}')||{}, t=Date.now(); p.seviye=L; p.seviyeTarih=t; p.guncellendi=t;
+    localStorage.setItem('dh-profile-v1',JSON.stringify(p)); localStorage.setItem('dh-level',L);
+  }catch(e){}
 }
 function load(){ try{ const raw=localStorage.getItem(STORE_KEY); if(raw) S=JSON.parse(raw); }catch(e){} normalizeState(); }
 let saveTimer=null;
@@ -418,7 +429,8 @@ function learnerContext(){ const errs=S.errors.slice(-12).map(e=>`"${e.wrong}" -
 function setLevel(L){
   if(!LEVELS.includes(L)||L===S.level&&S.course==='L:'+L) { if(L===S.level) location.hash=location.hash||'#home'; return; }
   S.level=L; if(String(S.course).startsWith('L:')) S.course='L:'+L; touchSettings();
-  toast('Seviye '+L+' · '+LEVEL_NAMES[L]+' seçildi'); render();
+  if(dhLevel(true)!==L) profilSeviyeYaz(L);
+  toast('Seviye '+L+' · '+LEVEL_NAMES[L]+' seçildi (Dil Harita ve Dil Yolu da bu seviyede)'); render();
 }
 function levelProgress(L){ return courseProgress(courseById('L:'+L)); }
 function levelChips(compact){
@@ -569,7 +581,7 @@ function pCourses(m){
   <div class="stack"><h2>Seviye kursları</h2><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr))">${lvl.map(card).join('')}</div></div>
   <div class="stack"><h2>Günlük hayat</h2><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr))">${life.map(card).join('')}</div></div>
   <div class="stack"><h2>Meslek kursları</h2><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr))">${pro.map(card).join('')}</div></div></div>`;
-  m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ S.course=b.dataset.c; if(S.course.startsWith('L:')) S.level=S.course.slice(2); touchSettings(); location.hash='#learn'; });
+  m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ S.course=b.dataset.c; if(S.course.startsWith('L:')){ S.level=S.course.slice(2); if(dhLevel(true)!==S.level) profilSeviyeYaz(S.level); } touchSettings(); location.hash='#learn'; });
   $('#newCourse',m).onclick=()=>startCourseBuilder();
   m.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ const id=b.dataset.del, c=S.custom[id]; if(!c) return;
     if(b.dataset.sure!=='1'){ b.dataset.sure='1'; b.textContent='Emin misin? "'+c.t+'" silinecek'; b.style.color='var(--bad)'; setTimeout(()=>{ if(b.isConnected){ b.dataset.sure=''; b.textContent='Sil'; b.style.color='var(--muted)'; } },4000); return; }

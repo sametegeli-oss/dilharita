@@ -97,6 +97,7 @@
     if (!lvl || ORDER.indexOf(lvl) < 0) return false;
     set({ seviye: lvl, seviyeTarih: Date.now(), seviyeTesti: meta || get().seviyeTesti });
     lsSet(K_LEVEL, lvl);                       // gemini-lesson.js bunu okuyor
+    try { window.dispatchEvent(new CustomEvent("dh-seviye-degisti", { detail: { seviye: lvl } })); } catch (e) {}
     try {
       if (window.DHTeacherPolicy) {
         window.DHTeacherPolicy.set("seviye", lvl);
@@ -186,9 +187,11 @@
         var mods = ix.modules.slice();
         var lvl = level(), from = lvl ? ORDER.indexOf(lvl) : -1;
         if (from >= 0) {
-          var ust = mods.filter(function (m) { return ORDER.indexOf(m.lvl) >= from; });
-          var alt = mods.filter(function (m) { return ORDER.indexOf(m.lvl) <  from; });
-          mods = ust.concat(alt);   // seviyesi ve üstü önce; altı tekrar için erişilebilir kalır
+          /* 5 Aralık (kullanıcı: "bütün çalışmalar seçilen seviyeye uygun olmalı"): seçili seviyenin ÜSTÜ hiç verilmez.
+             Önce kendi seviyesi, sonra eksik kalan alt seviyeler (tekrar). Seviyeyi yükseltmek kullanıcının seçimi. */
+          var ayni = mods.filter(function (m) { return ORDER.indexOf(m.lvl) === from; });
+          var alt = mods.filter(function (m) { return ORDER.indexOf(m.lvl) < from; });
+          if (ayni.length) mods = ayni.concat(alt);
         }
         var vis = lsGet(K_VISITED, {}) || {}, gun = today();
 
@@ -207,7 +210,7 @@
           if (vis[mods[i].mod] === gun && varUnseen(mods[i])) return mods[i].mod;
         for (i = 0; i < mods.length; i++) if (varUnseen(mods[i])) return mods[i].mod;
         for (i = 0; i < mods.length; i++) if (varEksik(mods[i])) return mods[i].mod;
-        return mods[0].mod;
+        return mods[0].mod;   // seviye bittiyse kendi seviyesinin başı (tekrar)
       });
   }
 

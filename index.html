@@ -20,13 +20,13 @@
 <link rel="prefetch" as="image" href="./assets/avatars_v3/teacher/mouth-open.webp">
 
 <!-- KOC ZINCIRININ BAGIMLILIKLARI — koc.js en sonda yuklenir -->
-<script src="./auth-guard.js?v=30"></script>
+<script src="./auth-guard.js?v=31"></script>
 <script src="./storage-bridge.js?v=4"></script>
 <script src="./sentences-loader.js?v=1"></script>
 <!-- Karma gün sonu pratiği: o gün çalışılan cümle + kalıp + kelimeleri
      harmanlayıp öğretmen sohbetine devreder. -->
 <script src="./dh-gun-sonu.js?v=2"></script>
-<script src="./profile.js?v=2"></script>
+<script src="./profile.js?v=3"></script>
 <script src="./ai-choice.js?v=t22"></script>
 <script src="./onboarding-guard.js?v=1"></script>
 <script src="./study-tracker.js?v=1"></script>
@@ -429,8 +429,8 @@
   function denizYukle(){
     if (!DENIZ) return;
     betik("./dh-koc-kilavuz.js?v=3", "DHKocKilavuz")
-      .then(function(){ return betik("./dh-koc-beyin.js?v=9", "DHKocBeyin"); })
-      .then(function(){ return betik("./dh-koc-deniz.js?v=9", "DHKocDeniz"); })
+      .then(function(){ return betik("./dh-koc-beyin.js?v=10", "DHKocBeyin"); })
+      .then(function(){ return betik("./dh-koc-deniz.js?v=10", "DHKocDeniz"); })
       .then(function(){
         denizCiz();
         if (!window.DHKocDeniz) return;
@@ -1277,7 +1277,7 @@
 <!-- koc.js EN SONDA: kanca (window.DHKocRender) tanimli olmali -->
 <script src="./koc.js?v=7"></script>
 <script src="./dh-amac.js?v=2"></script>
-<script src="./dh-ozel-ders.js?v=7"></script>
+<script src="./dh-ozel-ders.js?v=8"></script>
 <script>
 /* Bana özel ders: kart + arka planda sıradaki dersi hazırlama (Aşama 4).
    Kullanıcının dokunmasını gerektirmeyen yollarda (kendi anahtarı / araç)

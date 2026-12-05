@@ -13,7 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v700";  /* Menü > Görünüm: Tam ekran (Odak modu) düğmesi geri geldi (kaybolmuştu) */
+var SW_VERSION = "dh-sw-v701";  /* Tek seviye: Dil Harita profili, Dil Yolu Hedefim ve Konuşkan aynı seviye; sıradaki modül seviyenin üstüne çıkmaz */
+/* onceki v700: Menü > Görünüm: Tam ekran (Odak modu) düğmesi geri geldi */
 /* onceki v699: Öğretmene sor Dil Yolu ve Konuşkan'da; öğretmen açıklaması üç uygulamada ortak (ders defteri) */
 /* onceki v698: Modül cümleleri elden geçti (2.361 kayıt), küçük parçalar doğru birime taşındı */
 /* onceki v697: Kelime penceresi yeni tasarım: sekmeli kart, açık-koyu tema, tekrarsız örnekler, AI kendiliğinden çağrılmaz */

@@ -227,11 +227,21 @@
   /* ---------------- Dil Yolu durumu (dh-dilyolu-v1) ---------------- */
   var K = "dh-dilyolu-v1";
   var VARSAYILAN_HEDEF = { gunDk: 10, haftaDk: 60, seviye: "C1", tarih: "2028-01-24" };
+  function profilSeviye() {
+    try {
+      var l = global.DHProfile && global.DHProfile.level ? global.DHProfile.level() : (JSON.parse(localStorage.getItem("dh-profile-v1") || "{}") || {}).seviye;
+      if (l === "C2") l = "C1";   /* Dil Yolu'nda C2 yok */
+      return SEVIYELER.indexOf(l) >= 0 ? l : null;
+    } catch (e) { return null; }
+  }
+  DY.profilSeviye = profilSeviye;
   function durum() {
     var d = null; try { d = JSON.parse(localStorage.getItem(K) || "null"); } catch (e) {}
     if (!d || typeof d !== "object") d = {};
     d.v = 1; d.ders = d.ders || {}; d.kontrol = d.kontrol || {}; d.yazma = d.yazma || []; d.sohbet = d.sohbet || {}; d.konusma = d.konusma || {}; d.yerimi = d.yerimi || {};
     d.hedef = Object.assign({}, VARSAYILAN_HEDEF, d.hedef || {});
+    /* Tek seviye (5 Aralık): seviye Dil Harita profilinden gelir; Hedefim'de değişince profil de değişir (ekranlar.js). */
+    var pl = profilSeviye(); if (pl) d.hedef.seviye = pl;
     d.ayar = Object.assign({ resim: true, yzResim: true, hiz: 1 }, d.ayar || {});
     return d;
   }

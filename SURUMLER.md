@@ -19,16 +19,16 @@ ai-teacher-prompt-tts.js 3
 assets/app.js tm3
 atlas-effects.js 2
 atlas-theme.css 1
-auth-guard.js 30
+auth-guard.js 31
 avatar-blink-sync.js 1(9) / 2(1)
 bulk-ai-v33.js 3
 chat-core.js t195
 chat-style.css 19(6) / 20(1)
 cloud-sync.js 58
 dilyolu/dilyolu.css 7
-dilyolu/ekranlar.js 5
+dilyolu/ekranlar.js 6
 dilyolu/oynatici.js 5
-dilyolu/veri.js 6
+dilyolu/veri.js 7
 coach-bubble.js t46
 dh-amac.js 2
 dh-app-shell.js 3
@@ -44,9 +44,9 @@ dh-fsrs.js 1
 dh-gecis.js 2  (yalnız auth-guard ekler)
 dh-gun-sonu.js 2
 dh-insights.js 4
-dh-ilerleme.js 5  (dilyolu, konuskan; diğer sayfalara auth-guard ekler)
-dh-koc-beyin.js 9
-dh-koc-deniz.js 9
+dh-ilerleme.js 6  (dilyolu, konuskan; diğer sayfalara auth-guard ekler)
+dh-koc-beyin.js 10
+dh-koc-deniz.js 10
 dh-koc-kilavuz.js 3
 dh-koc-modu.js 7
 dh-konusma.js 2(5) / 3(2) / 1(1)
@@ -57,7 +57,7 @@ dh-modul-vitrin.js 20
 dh-modul.js 10
 dh-olay.js 5
 dh-ortam-fon.js 6
-dh-ozel-ders.js 7
+dh-ozel-ders.js 8
 dh-pdf.js 1
 dh-plan-kopru.js 1
 dh-plan.js 3(8) / 2(1) / 1(1)
@@ -92,7 +92,7 @@ konuskan/google-asistan.js 4
 konuskan/goruntulu.css 57
 konuskan/goruntulu.js 122
 konuskan/konuskan.css 17
-konuskan/konuskan.js 37
+konuskan/konuskan.js 38
 konuskan/youtube.js 1
 konuskan/yz-kullanim.js 2
 learning-error-system.js 12
@@ -112,7 +112,7 @@ notifications.js 1
 onboarding-guard.js 1
 product-improvements.css 2
 product-improvements.js 2(53) / tm2(1)
-profile.js 2(14) / 1(2)
+profile.js 3
 progress-engine.js 2
 sentence-analyzer.js 2(1) / 1(1)
 sentences-loader.js 1(9) / 20(7)
@@ -143,6 +143,26 @@ youtube-swipe-navigation.js 1
 ```
 
 ## Sürüm notları (en yeni üstte)
+
+### v701 · 5 Aralık 2026 · Tek seviye: üç uygulama aynı seviyeden ders verir
+- Kullanıcı (telefon, Dil Yolu Hedefim ekranı): "B1 seviye seçili ama C1 seviye dersler aktif; tüm çalışmalar seçilen seviyeye uygun olmalı."
+- Tespit (bilgisayar Chrome'unda gerçek kayıtlar, yalnız okuma): profil `dh-profile-v1.seviye` = C1 (Ağustos seviye testi, 10 soru),
+  Dil Yolu `hedef.seviye` = B1 (varsayılanı C1, yani kullanıcı seçmiş; ama hiçbir yerde okunmuyordu), Konuşkan `level` = B1.
+  DHProfile.nextModule seviye ve ÜSTÜNÜ veriyordu → "C1-M01 Advanced Conditionals"; Dil Yolu açılışta bu birimin seviyesine geçiyordu.
+- Kaynak artık tek: `dh-profile-v1.seviye` (DHProfile.level).
+  - profile.js v3: nextModule yalnız seçili seviye + eksik kalan alt seviyeler; üst seviye hiç verilmez (seviye bitince kendi başına döner).
+    setLevel `dh-seviye-degisti` olayı yayar.
+  - auth-guard.js v31: bir kerelik (`dh-seviye-tek-v1`) Dil Yolu'da seçilmiş seviye (C1 dışı) profilden farklıysa profil + dh-level +
+    öğretmen anayasası o seviye olur (sayfa betiklerinden önce çalışır). Yeni seviyeTarih buluttaki eski C1'i mergeProfile'da yener.
+  - dh-ilerleme.js v6: `DHIlerleme.seviyeYaz(sv)` (DHProfile yoksa doğrudan yazar).
+  - Dil Yolu (veri 7, ekranlar 6): Hedefim seviyesi profilden okunur, "Seviyem" olarak kaydedilince profil de değişir; açılışta
+    profil seviyesi esas, adresle açıkça istenen birim ya da alt seviyedeki eksik birim dışında üst seviye birim açılmaz.
+    Öğren'deki seviye listesi göz atmak için kalıyor (genel seviyeyi değiştirmez).
+  - Konuşkan (konuskan.js 38): açılışta profil seviyesi S.level'ı ezer; seviye düğmesi ya da seviye kursu seçimi profili de değiştirir.
+  - dh-koc-deniz.js v10: önbellekteki bugünkü planda seviyenin üstünde yeni/telafi modülü varsa (model çağrılmadan) güncel müfredattan yazılır.
+- Test qtest/test/seviye-tek.mjs (kullanıcının durumu: profil C1, Dil Yolu B1, Konuşkan B1, bugünkü planda C1 modülü):
+  açılışta B1 + sıradaki B1-M01 + plan B1; Hedefim A2 → profil A2, sıradaki A2-M01; Konuşkan A2 açılır; Konuşkan B2 → profil ve Dil Yolu B2.
+- Yedek: dal `claude/yedek-seviye-2026-12-05`.
 
 ### v700 · 5 Aralık 2026 · Menüde Tam ekran düğmesi geri geldi (kolay-kullanim.js 33)
 - Kullanıcı: "Tam ekrana geçiş düğmesi menüde nerde". v653'te Menü > Görünüm'e konan "⛶ Odak modu" öğesi sonraki bir

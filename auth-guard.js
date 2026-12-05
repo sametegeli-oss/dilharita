@@ -21,6 +21,23 @@
    ==================================================================== */
 (function(){
   "use strict";
+  /* TEK SEVİYE (5 Aralık, kullanıcı: "B1 seçili ama C1 dersler aktif; bütün çalışmalar seçilen seviyeye uygun olmalı").
+     Dil Harita profili, Dil Yolu "Hedefim" ve Konuşkan artık aynı seviyeyi (dh-profile-v1.seviye) kullanır.
+     Bir kerelik: Dil Yolu'da kullanıcının seçtiği seviye (Dil Yolu varsayılanı C1 dışında) profilden farklıysa profil o olur.
+     Sayfa betiklerinden ÖNCE çalışsın diye burada (auth-guard her sayfada eşzamanlı yüklenir). */
+  try{
+    if(!localStorage.getItem("dh-seviye-tek-v1")){
+      var __y=JSON.parse(localStorage.getItem("dh-dilyolu-v1")||"null"), __sv=__y&&__y.hedef&&__y.hedef.seviye;
+      var __p=JSON.parse(localStorage.getItem("dh-profile-v1")||"{}")||{};
+      if(/^(A1|A2|B1|B2|C2)$/.test(String(__sv||"")) && __p.seviye!==__sv){
+        var __t=Date.now(); __p.seviye=__sv; __p.seviyeTarih=__t; __p.guncellendi=__t;
+        localStorage.setItem("dh-profile-v1",JSON.stringify(__p)); localStorage.setItem("dh-level",__sv);
+        var __pol=JSON.parse(localStorage.getItem("dh-teacher-policy-v1")||"null");
+        if(__pol&&typeof __pol==="object"){ __pol.seviye=__sv; localStorage.setItem("dh-teacher-policy-v1",JSON.stringify(__pol)); }
+      }
+      localStorage.setItem("dh-seviye-tek-v1","1");
+    }
+  }catch(e){}
 
   /* Kimlik doğrulama kullanan eski sayfalarda ortak erişilebilirlik, çevrimdışı
      durum, hata günlüğü ve PWA güncelleme katmanını da garanti et. */
@@ -38,7 +55,7 @@
   }
   /* ORTAK İLERLEME DEFTERİ: Dil Harita · Dil Yolu · Konuşkan aynı birim ilerlemesini okur/yazar (dh-ilerleme.js). */
   if(!document.querySelector('script[src*="dh-ilerleme.js"]')){
-    var il=document.createElement("script"); il.src="./dh-ilerleme.js?v=5"; document.head.appendChild(il);
+    var il=document.createElement("script"); il.src="./dh-ilerleme.js?v=6"; document.head.appendChild(il);
   }
   /* ÜÇ UYGULAMA DÜĞMESİ: her ekranın üstünde Dil Harita · Dil Yolu · Konuşkan; karşılık ekrana geçer (dh-gecis.js). */
   if(!document.querySelector('script[src*="dh-gecis.js"]')){

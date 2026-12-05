@@ -129,8 +129,8 @@
   function plan() {
     var onbellek = lsOku("dh-koc-gun-" + yerelGun(), null);
     betik("./dh-koc-kilavuz.js?v=3", "DHKocKilavuz")
-      .then(function () { return betik("./dh-koc-beyin.js?v=9", "DHKocBeyin"); })
-      .then(function () { return betik("./dh-koc-deniz.js?v=9", "DHKocDeniz"); })
+      .then(function () { return betik("./dh-koc-beyin.js?v=10", "DHKocBeyin"); })
+      .then(function () { return betik("./dh-koc-deniz.js?v=10", "DHKocDeniz"); })
       .then(function () { return betik("./dh-koc-modu.js?v=7", "DHKocModu"); })
       .then(function () {
         if (onbellek) planCiz(onbellek);
