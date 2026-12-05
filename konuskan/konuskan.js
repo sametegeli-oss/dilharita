@@ -1865,9 +1865,12 @@ Promise.all([fetch('./konuskan/data.json?v=1').then(r=>{ if(!r.ok) throw 0; retu
     /* Üç uygulama geçişi: konuskan.html?birim=<Dil Harita birimi>[&ex=word|sentence|roleplay] ya da ?modul=<Modüllerim id> */
     const qp=new URLSearchParams(location.search); let hb=qp.get('birim')||'', hm=qp.get('modul')||'', hx=qp.get('ex')||'';
     if(hb||hm){ try{ history.replaceState(null,'',location.pathname+(location.hash&&location.hash!=='#home'?location.hash:'#learn')); }catch(e){} }
-    if(hb&&KURS){ const L=LEVELS.find(x=>(KURS[x]||[]).some(u=>u.birim===hb)); const pl=dhLevel(true); if(L&&pl&&L!==pl){ /* birim başka seviyede: seviyen değişmez, kendi seviyenin kursu açılır (5 Aralık) */ S.level=pl; if(!S.course||String(S.course).startsWith('L:')) S.course='L:'+pl; if(!location.hash||location.hash==='#home') location.hash='#learn'; setTimeout(()=>toast('Bu konu '+L+' seviyesinde; seviyen '+pl+'. '+pl+' kursu açıldı.'),600); hb=''; }
-    else if(L){ S.course='L:'+L; if(pl) S.level=pl; KK_HEDEF_BIRIM=hb; try{ window.DHIlerleme&&DHIlerleme.aktifYap(hb,{kaynak:'konuskan'}); }catch(e){} if(!location.hash||location.hash==='#home') location.hash='#learn'; } }
-    else if(hm){ const sr=MOD_SERIES.find(x=>x.parts.some(p=>p.id===hm)); if(sr){ S.course='M:'+sr.key; if(!location.hash||location.hash==='#home') location.hash='#learn'; } }
+    if(hb&&KURS){ const L=LEVELS.find(x=>(KURS[x]||[]).some(u=>u.birim===hb)); const pl=dhLevel(true);
+      /* 5 Aralık (kullanıcı): modül sabit kalır — birim seviyenden farklı olsa da o birim açılır; seviyen (S.level) değişmez,
+         sonraki normal açılışta kurs yine seviyeninki olur (normalizeState) */
+      if(L){ S.course='L:'+L; if(pl) S.level=pl; KK_HEDEF_BIRIM=hb; try{ window.DHIlerleme&&DHIlerleme.aktifYap(hb,{kaynak:'konuskan'}); }catch(e){} if(!location.hash||location.hash==='#home') location.hash='#learn';
+        if(pl&&L!==pl) setTimeout(()=>toast('Bu modül '+L+' seviyesinde'+(LEVELS.indexOf(L)<LEVELS.indexOf(pl)?' (tekrar)':'')+'. Seviyen '+pl+'.'),700); } }
+    else if(hm){ try{ window.DHIlerleme&&DHIlerleme.aktifYap('',{modul:hm,kaynak:'konuskan'}); }catch(e){} const sr=MOD_SERIES.find(x=>x.parts.some(p=>p.id===hm)); if(sr){ S.course='M:'+sr.key; if(!location.hash||location.hash==='#home') location.hash='#learn'; } }
     else { /* seviye Dil Harita profilindeki seviyeyle aynı (açılışta) */
       const pl=dhLevel(); try{ const p=JSON.parse(localStorage.getItem('dh-profile-v1')||'{}')||{}; if((p.seviye||p.level||p.cefr)&&pl!==S.level&&(!S.course||String(S.course).startsWith('L:'))){ S.level=pl; S.course='L:'+pl; } }catch(e){} }
     render();

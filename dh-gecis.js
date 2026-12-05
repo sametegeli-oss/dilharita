@@ -62,13 +62,36 @@
     if (BU === "konuskan") { if (h === "progress") return "ilerleme"; if (h === "learn") return "kalip"; return "ana"; }
     return DH_TUR[sayfa] || "ana";
   }
+  /* ---------- açık modül (5 Aralık: "modül sabit kalmalı" — uygulama değişince aynı modülde devam) ---------- */
+  var K_SON_PARCA = "dh-son-parca-v1";
+  function modulDizin() {
+    try { if (global.DHModul && global.DHModul.liste) return global.DHModul.liste() || []; } catch (e) {}
+    try { return JSON.parse(localStorage.getItem("dh-modul-dizin") || "[]") || []; } catch (e) { return []; }
+  }
+  function modulAdi(id) { var l = modulDizin(); for (var i = 0; i < l.length; i++) if (l[i] && l[i].id === id) return String(l[i].ad || ""); return ""; }
+  function modulId(ad) { ad = String(ad || "").trim(); var l = modulDizin(); for (var i = 0; i < l.length; i++) if (l[i] && String(l[i].ad || "").trim() === ad) return l[i].id; return ""; }
+  function birimOf(parca) { return String(parca || "").replace(/\s*·\s*P\d+\s*$/, "").trim(); }
+  /* Dil Harita'da şu an açık olan modül parçası: ?mod= / ?module= ya da cümle çalışmasının başlığı */
+  function dhAcikParca() {
+    try { var q = new URLSearchParams(location.search), m = q.get("mod") || q.get("module") || ""; if (m) return m.trim(); } catch (e) {}
+    var t = document.querySelector(".study-title"); return t ? String(t.textContent || "").trim() : "";
+  }
   function baglam() {
     var a = null; try { a = global.DHIlerleme && global.DHIlerleme.aktif ? global.DHIlerleme.aktif() : JSON.parse(localStorage.getItem("dh-aktif-birim-v1") || "null"); } catch (e) {}
-    /* Dil Harita'da ?mod= ile açılmış ekranın modülü en güncel bağlamdır */
-    if (BU === "dilharita") { try { var m = new URLSearchParams(location.search).get("mod"); if (m && /^[A-C][12]-M/.test(m)) a = { b: m.replace(/\s*·\s*P\d+\s*$/, "").trim(), m: "" }; } catch (e) {} }
+    /* Dil Harita'da açık modül en güncel bağlamdır (listeden açılınca URL'de ?mod= olmaz; başlıktan okunur) */
+    if (BU === "dilharita") {
+      var p = dhAcikParca();
+      if (p && /^[A-C][12]-M\d/.test(p) && !modulId(p)) {
+        a = { b: birimOf(p), m: "" };
+        try { var sp = JSON.parse(localStorage.getItem(K_SON_PARCA) || "{}") || {}; sp[birimOf(p)] = p; localStorage.setItem(K_SON_PARCA, JSON.stringify(sp)); } catch (e) {}
+      } else if (p) { var id = modulId(p); if (id) a = { b: "", m: id }; }
+      if (p && a && (a.b || a.m)) try { global.DHIlerleme && global.DHIlerleme.aktifYap && global.DHIlerleme.aktifYap(a.b, { modul: a.m, kaynak: "dilharita" }); } catch (e) {}
+    }
     return a || {};
   }
   function ilkParca(birim) {
+    /* Dil Harita'da bu birimde en son açık olan parça (P3'teysen P3'e döner), yoksa ilk parça */
+    try { var sp = JSON.parse(localStorage.getItem(K_SON_PARCA) || "{}") || {}; if (sp[birim]) return Promise.resolve(sp[birim]); } catch (e) {}
     var I = global.DHIlerleme;
     var dz = I && I._dizin ? I._dizin() : fetch("data/sentences/index.json").then(function (r) { return r.json(); }).then(function (ix) {
       var o = { birimler: {} }; (ix.modules || []).forEach(function (m) { var b = String(m.mod).replace(/\s*·\s*P\d+\s*$/, "").trim(); (o.birimler[b] = o.birimler[b] || { parcalar: [] }).parcalar.push(m.mod); }); return o; });
@@ -77,13 +100,11 @@
   var e = encodeURIComponent;
   function hedef(uyg) {
     var t = buTur(), c = baglam(), b = c.b || "", m = c.m || "";
-    /* son birim başka seviyedeyse (ör. Dil Harita'da göz atılan B1 modülü, seviye B2) karşı uygulama kendi seviyenden açılır */
-    var bs = /^([ABC][12])-M/.exec(b), sv = seviye(); if (sv === "C2") sv = "C1";
-    if (bs && sv && bs[1] !== sv) b = "";
+    /* 5 Aralık (kullanıcı): modül sabit kalır; seviyeden farklı olsa da aynı modül açılır (v703'teki seviye süzgeci kaldırıldı) */
     if (uyg === "dilyolu") {
       if (t === "tekrar") return Promise.resolve("./dilyolu.html#tekrar/cumle");
       if (t === "ilerleme") return Promise.resolve("./dilyolu.html#tekrar/dilbilgisi");
-      if (m && !b) return Promise.resolve("./dilyolu.html?modul=" + e(m));
+      if (m) return Promise.resolve("./dilyolu.html?modul=" + e(m));
       if (!b) return Promise.resolve(t === "konusma" ? "./dilyolu.html#konus" : "./dilyolu.html");
       var dt = { kalip: "kalip", kelime: "kalip", konusma: "konusma", sohbet: "sohbet", kontrol: "kontrol" }[t];
       return Promise.resolve("./dilyolu.html?mod=" + e(b) + (dt ? "&tur=" + dt : ""));
@@ -91,7 +112,7 @@
     if (uyg === "konuskan") {
       if (t === "ilerleme") return Promise.resolve("./konuskan.html#progress");
       if (t === "tekrar") return Promise.resolve("./konuskan.html#home");
-      if (m && !b) return Promise.resolve("./konuskan.html?modul=" + e(m));
+      if (m) return Promise.resolve("./konuskan.html?modul=" + e(m));
       if (!b) return Promise.resolve("./konuskan.html");
       var ex = { kalip: "sentence", kelime: "word", sohbet: "roleplay" }[t];
       return Promise.resolve("./konuskan.html?birim=" + e(b) + (ex ? "&ex=" + ex : ""));
@@ -99,7 +120,7 @@
     /* Dil Harita */
     if (t === "tekrar") return Promise.resolve("./tekrar.html");
     if (t === "ilerleme") return Promise.resolve("./ilerleme.html");
-    if (m && !b) return Promise.resolve("./modullerim.html");
+    if (m) { var ma = modulAdi(m); return Promise.resolve(ma ? "./index-app.html?mod=" + e(ma) : "./modullerim.html"); }
     if (!b) return Promise.resolve(t === "konusma" ? "./sesli-calis.html" : t === "kelime" ? "./kelime-ogren.html" : "./index.html");
     if (t === "kelime") return Promise.resolve("./kelime-ogren.html");
     return ilkParca(b).then(function (p) {

@@ -55,7 +55,7 @@
     var html = '<div class="dy-sutun"><h1 class="dy-h1">Dil Yolu</h1>' +
       /* 5 Aralık: liste yalnız göz atmak için; "Seviyen" her zaman profildeki seviyedir (üç uygulamada aynı) */
       '<button type="button" class="dy-seviye" id="dySeviyeBtn"><span class="dy-seviye-ikon">☰</span> <b>' + (lv === pSev ? esc(DY.SEVIYE_AD[lv]) + " Seviye " + lv : lv + " dersleri") + "</b> · %" + yz + (lv === pSev ? ' <span class="dy-seviyen">Seviyen</span>' : "") + '<span class="dy-ok">▾</span></button>' +
-      (pSev && lv !== pSev ? '<p class="dy-gozat">Seviyen <b>' + pSev + "</b>; şu an " + lv + ' derslerine göz atıyorsun. <button type="button" class="dy-link" id="dySeviyeDon">' + pSev + " derslerine dön</button></p>" : "") +
+      (pSev && lv !== pSev ? '<p class="dy-gozat">' + lv + " dersleri" + (DY.SEVIYELER.indexOf(lv) < DY.SEVIYELER.indexOf(pSev) ? " (tekrar)" : "") + ". Seviyen <b>" + pSev + '</b>. <button type="button" class="dy-link" id="dySeviyeDon">' + pSev + " derslerine dön</button></p>" : "") +
       '<div class="dy-seviye-liste" id="dySeviyeListe" hidden>' + DY.SEVIYELER.map(function (s) { var y = DY.seviyeYuzde(mf, s); return '<button type="button" data-lv="' + s + '" class="' + (s === lv ? "on" : "") + '"><b>' + s + "</b><span>" + esc(DY.SEVIYE_AD[s]) + (s === pSev ? ' <span class="dy-seviyen">Seviyen</span>' : "") + '</span><span class="dy-mini-bar"><i style="width:' + y + '%"></i></span><span>%' + y + "</span></button>"; }).join("") + "</div>" +
       '<div class="dy-birimler">' + birimler.map(function (b) { return birimKarti(b); }).join("") + "</div>" + kullaniciBolumleri() + "</div>";
     $("dyAna").innerHTML = html;
@@ -594,7 +594,7 @@
             nb.dersler.filter(function (x) { return x.tur === "kalip" && (x.modlar || [x.mod]).indexOf(parcaMod) >= 0 && !dersBittiMi(x); })[0] || siradakiDers(nb);
           if (urlModul && !nb.kullanici) hd = nb.dersler.filter(function (x) { return x.kullanici === urlModul; })[0] || hd;
           if (nb.kullanici) { try { if (nb.tip === "video") localStorage.setItem("dh-dilyolu-videolar-acik", "1"); } catch (e) {} }
-          if (urlMod || urlModul) try { if (global.DHIlerleme) { if (nb.kullanici) global.DHIlerleme.aktifYap("", { modul: nb.kullanici, kaynak: "dilyolu" }); else global.DHIlerleme.aktifYap(nb.ad, { kaynak: "dilyolu", tur: urlTur || "" }); } } catch (e) {}
+          if (urlMod || urlModul) try { if (global.DHIlerleme) { if (nb.kullanici) global.DHIlerleme.aktifYap("", { modul: nb.kullanici, kaynak: "dilyolu" }); else global.DHIlerleme.aktifYap(nb.ad, { kaynak: "dilyolu", tur: urlTur || "", modul: urlModul || "" }); } } catch (e) {}
           if (hd && hd.tur === "kalip") hd = { id: hd.id, birim: hd.birim, tur: hd.tur, mod: hd.mod };
           if (hd) hedefDers = hd;
         } else ilkAc();

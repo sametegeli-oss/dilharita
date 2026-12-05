@@ -144,6 +144,20 @@ youtube-swipe-navigation.js 1
 
 ## Sürüm notları (en yeni üstte)
 
+### v708 · 5 Aralık 2026 · Modül sabit kalır (üç uygulama arasında)
+- Kullanıcı: "Dil Harita'da bir modülde çalışırken Dil Yolu ya da Konuşkan düğmesine tıklayınca o modülde devam etmeliyim; tersi de. Modül sabit kalmalı."
+- v703'teki seviye süzgeci (çubuk başka seviyedeki birimi taşımıyordu) kaldırıldı: modül seviyenden farklı olsa da taşınır.
+- dh-gecis 6 (auth-guard 35): Dil Harita'da açık modül URL'den (`mod`/`module`) ya da cümle çalışmasının başlığından (`.study-title`;
+  listeden açılınca URL'de ?mod= yok) okunur, `DHIlerleme.aktifYap` ile yazılır. Açık parça `dh-son-parca-v1`'e (birim → parça) yazılır;
+  başka uygulamadan Dil Harita'ya dönünce aynı parça açılır (P2'deysen P2). Modüllerim modülü (adı DHModul dizininde) `m` olarak taşınır:
+  Dil Yolu `?modul=<id>`, Konuşkan `?modul=<id>`, Dil Harita `index-app.html?mod=<ad>` (eskiden modullerim.html). `m` varsa her hedefte önce o.
+- Konuşkan 41: `?birim=` başka seviyedeyse o birimin kursu açılır (S.level profildeki kalır, sonraki normal açılışta kurs yine seviyeninki),
+  bildirim "Bu modül B1 seviyesinde (tekrar). Seviyen B2."; `?modul=` aktif birimi yazar.
+- Dil Yolu ekranlar 8: `?modul=` ile açılınca aktif kayda birimle birlikte modül de yazılır; başka seviyedeki birimde not "B1 dersleri (tekrar). Seviyen B2. B2 derslerine dön".
+- Test qtest/test/modul-sabit.mjs: Dil Harita'da listeden B1-M01 · P2 → Dil Yolu ?mod=B1-M01 → Konuşkan ?birim=B1-M01 (B1 kursu, bildirim) → Dil Harita B1-M01 · P2.
+  modul-sabit2.mjs: Modüllerim modülü Dil Harita → Dil Yolu ?modul=id → Dil Harita aynı modül; Konuşkan ?modul=id → Dil Harita/Dil Yolu aynı modül.
+- Yedek: dal `claude/yedek-modul-sabit-2026-12-05`.
+
 ### v707 · 5 Aralık 2026 · "Modüle tıklıyorum fakat açılmıyor"
 - Kullanıcı ekran görüntüsü: Benim > YouTube altında her parça ayrı "YouTube:15-ys6oqYNw:P5" grubu; parçaya dokununca açılmıyor.
 - Neden 1 (asıl): React modülü açınca `.app` içinde `.home-main`'i çalışma ekranıyla değiştiriyor ama `#dhAkordeon` `.app`'te kalıyordu
