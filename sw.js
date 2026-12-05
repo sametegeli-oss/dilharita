@@ -13,7 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v699";  /* Öğretmene sor Dil Yolu ve Konuşkan'da; öğretmen açıklaması üç uygulamada ortak (ders defteri) */
+var SW_VERSION = "dh-sw-v700";  /* Menü > Görünüm: Tam ekran (Odak modu) düğmesi geri geldi (kaybolmuştu) */
+/* onceki v699: Öğretmene sor Dil Yolu ve Konuşkan'da; öğretmen açıklaması üç uygulamada ortak (ders defteri) */
 /* onceki v698: Modül cümleleri elden geçti (2.361 kayıt), küçük parçalar doğru birime taşındı */
 /* onceki v697: Kelime penceresi yeni tasarım: sekmeli kart, açık-koyu tema, tekrarsız örnekler, AI kendiliğinden çağrılmaz */
 /* onceki v695: Kelime penceresi her ekranda, tek dokunuşla */

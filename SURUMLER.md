@@ -86,7 +86,7 @@ index-app-ogretmen-analiz-buttons.js 7
 index-app-word-double-click.js 1
 koc.js 7
 kolay-kullanim.css 15
-kolay-kullanim.js 32
+kolay-kullanim.js 33
 konuskan/dh-piper.js 7
 konuskan/google-asistan.js 4
 konuskan/goruntulu.css 57
@@ -143,6 +143,13 @@ youtube-swipe-navigation.js 1
 ```
 
 ## Sürüm notları (en yeni üstte)
+
+### v700 · 5 Aralık 2026 · Menüde Tam ekran düğmesi geri geldi (kolay-kullanim.js 33)
+- Kullanıcı: "Tam ekrana geçiş düğmesi menüde nerde". v653'te Menü > Görünüm'e konan "⛶ Odak modu" öğesi sonraki bir
+  kolay-kullanim sürümünde (v31/32) kaybolmuştu; dh-odak.js duruyordu ama açacak düğme yoktu.
+- Menü > Görünüm'de Yazı Boyutu'nun altında `data-kk-odak`: kapalıyken "⛶ Tam ekran", açıkken "Tam ekrandan çık";
+  DHOdak.degistir() (yoksa dh-odak-v1 yazıp yeniler). Açıkken sol kenardaki ⛶ tutamaçta Ana Sayfa / Menü / çık.
+- Test qtest/test/odak-menu.mjs (ders-defteri.html, 390 px): aç → html.dh-odak, alt çubuk gizli, tutamaç var; kapat → geri.
 
 ### v699 · 4 Aralık 2026 gece · Öğretmene sor Dil Yolu ve Konuşkan'da; açıklama üç uygulamada ortak
 - Kullanıcı: "Dil Yolu ve Konuşkan'da da öğretmene sor olmalı; o cümlenin açıklaması Dil Harita'da varsa Konuşkan'da ve Dil Yolu'nda

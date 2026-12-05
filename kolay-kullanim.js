@@ -754,6 +754,7 @@
   }
 
   var menuPerde, yaziPerde, sonOdak = null;
+  function odakAcik(){ try{ return localStorage.getItem("dh-odak-v1") === "1"; }catch(e){ return false; } }
 
   function pencereAc(p, tetik){
     sonOdak = tetik || doc.activeElement;
@@ -790,6 +791,13 @@
       + '<li><button type="button" class="kk-oge kk-oge-btn" data-kk-yazi-ac>'
       + '<span class="kk-i" aria-hidden="true">🔠</span>'
       + '<span><b>Yazı Boyutu</b><small>Yazıları büyüt veya küçült</small></span>'
+      + '<span class="kk-ok" aria-hidden="true">›</span></button></li>'
+      /* Tam ekran = Odak modu (dh-odak.js): alt/üst çubuklar gizlenir; çıkmak için sol kenardaki ⛶ ya da buradan */
+      + '<li><button type="button" class="kk-oge kk-oge-btn" data-kk-odak>'
+      + '<span class="kk-i" aria-hidden="true">⛶</span>'
+      + (odakAcik()
+          ? '<span><b>Tam ekrandan çık</b><small>Alt ve üst çubuklar geri gelir</small></span>'
+          : '<span><b>Tam ekran</b><small>Çubuklar gizlenir; çıkmak için sol kenardaki ⛶</small></span>')
       + '<span class="kk-ok" aria-hidden="true">›</span></button></li></ul>';
     html += '</div></div>';
     menuPerde = el("div", "kk-ui kk-perde", html);
@@ -898,6 +906,12 @@
       if ((x = t.closest("[data-kk-yazi-ac]"))){
         e.preventDefault(); pencereKapat(menuPerde);
         pencereAc(yaziPerde, doc.querySelector(".kk-alt [data-kk-yazi-ac]") || x); return;
+      }
+      if (t.closest("[data-kk-odak]")){
+        e.preventDefault(); pencereKapat(menuPerde);
+        if (window.DHOdak) window.DHOdak.degistir();
+        else { try{ localStorage.setItem("dh-odak-v1", odakAcik() ? "0" : "1"); }catch(_){} location.reload(); }
+        return;
       }
       if (t.closest("[data-kk-geri]")){ e.preventDefault(); geri(); return; }
       if (t.closest("[data-kk-ev]")){ e.preventDefault(); if (!EV) location.href = "./index.html"; return; }
