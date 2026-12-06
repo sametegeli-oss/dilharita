@@ -183,11 +183,63 @@ body:has(.sheet-overlay) .t-composer{display:none!important}
 .azar-result-area{margin-top:16px;background:var(--surface);border:1px solid var(--accent);border-radius:14px;padding:16px}
 .clickable-item{cursor:pointer;transition:all .2s ease;border:1px solid transparent;}
 .clickable-item:hover{border-color:#60a5fa!important;background:#263554!important;transform:translateY(-2px);}
+/* ===== v713 Profesyonel düğmeler: sade yüzey, ince çizgi, tek renk çizgi simgeler (emoji yok).
+   Kolay kullanım katmanı bu kapları büyütüp renklerini değiştirmesin diye data-kk-atla taşırlar;
+   dokunma alanları en az 44 px, yazı boyutu kolay kullanımın yazı ayarıyla (--kk-fs) ölçeklenir. ===== */
+.t-ic{width:18px;height:18px;flex:0 0 auto;display:block;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:root{--t-fs:clamp(14px,calc(var(--kk-fs,16px)*.84),18px);--t-cizgi:rgba(148,163,184,.18);--t-yuzey:rgba(255,255,255,.035);--t-yuzey-h:rgba(255,255,255,.07)}
+/* geri / cümleye dön */
+.top .back,.top .teacher-return-link{width:44px!important;height:44px!important;min-height:44px!important;min-width:44px!important;padding:0!important;border-radius:12px!important;background:var(--t-yuzey)!important;border:1px solid var(--t-cizgi)!important;color:var(--text)!important;font-size:0!important}
+.top .back .t-ic,.top .teacher-return-link .t-ic{width:20px;height:20px}
+.top .teacher-return-link.teacher-return-active{width:auto!important;gap:4px;padding:0 14px 0 8px!important;font:700 var(--t-fs) Nunito,sans-serif!important;color:#5eead4!important;border-color:rgba(94,234,212,.35)!important;background:rgba(20,184,166,.08)!important}
+.top .ava{width:40px;height:40px;border-radius:12px;box-shadow:none;border-color:var(--t-cizgi)}
+@media(max-width:600px){.top .tinfo{padding-right:74px!important}}.top .tinfo{min-width:0}.top .tinfo h1{font-family:Nunito,system-ui,sans-serif;font-weight:800;font-size:16px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* üst araç çubuğu: ince çipler */
+.top .t-ustbar{gap:6px;padding:2px 0;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+.top .t-ustbar .t-ub{gap:7px;height:48px!important;min-height:48px!important;padding:0 14px!important;border-radius:12px!important;background:var(--t-yuzey)!important;border:1px solid var(--t-cizgi)!important;color:var(--text)!important;font:700 var(--t-fs) Nunito,sans-serif!important;letter-spacing:.005em;box-shadow:none!important;transition:background .15s,border-color .15s}
+.top .t-ustbar .t-ub .t-ic{color:var(--muted)}
+.top .t-ustbar .t-ub:hover{background:var(--t-yuzey-h)!important}
+.top .t-ustbar .t-ub:last-child{margin-right:22px}
+.top .t-ustbar .t-ub-deniz{background:rgba(56,189,248,.12)!important;border-color:rgba(56,189,248,.38)!important;color:#bae6fd!important}
+.top .t-ustbar .t-ub-deniz .t-ic{color:#38bdf8}
+/* ikincil oynatma düğmeleri */
+.subject-play,.explain-play{display:inline-flex!important;align-items:center;gap:8px;height:48px!important;min-height:48px!important;padding:0 14px 0 12px!important;border-radius:12px!important;background:var(--t-yuzey)!important;border:1px solid var(--t-cizgi)!important;color:var(--accent)!important;font:700 var(--t-fs) Nunito,sans-serif!important;box-shadow:none!important;cursor:pointer}
+.subject-play:hover,.explain-play:hover{background:rgba(96,165,250,.1)!important;color:var(--accent)!important}
+.explain-actions{gap:8px;margin-top:12px}
+.explain-actions .qaDeniz{color:#7dd3fc!important}
+/* Deniz: tek ana eylem, kart biçiminde */
+.t-deniz{display:flex!important;align-items:center;gap:14px;width:100%;margin:18px 0 0!important;min-height:64px!important;padding:12px 14px!important;text-align:left;border-radius:16px!important;border:1px solid rgba(56,189,248,.35)!important;background:linear-gradient(135deg,rgba(14,165,233,.16),rgba(99,102,241,.16))!important;color:var(--text)!important;box-shadow:none!important;cursor:pointer;transition:border-color .15s,background .15s}
+.t-deniz:hover{border-color:rgba(56,189,248,.6)!important}
+.t-deniz-ik{flex:0 0 auto;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#0ea5e9,#6366f1);color:#fff}
+.t-deniz-ik .t-ic{width:20px;height:20px}
+.t-deniz-yazi{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.t-deniz-yazi b{font:800 calc(var(--t-fs) + 1px) Nunito,sans-serif;color:#f1f5f9}
+.t-deniz-yazi small{font:600 calc(var(--t-fs) - 1.5px) Nunito,sans-serif;color:var(--muted)}
+.t-deniz>.t-ic,.t-tool>.t-ic:last-child{color:var(--muted);opacity:.7}
+/* diğer işlemler: gruplu liste */
+.t-tools{display:block!important;margin:18px 0 4px!important;padding:0!important;border:1px solid var(--t-cizgi)!important;border-radius:16px;background:var(--t-yuzey);overflow:hidden}
+.t-tools-bas{padding:11px 16px 9px;font:800 11.5px Nunito,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--t-cizgi)}
+.t-tools .t-tool{display:flex!important;align-items:center;gap:12px;width:100%!important;max-width:none!important;margin:0!important;min-height:52px!important;height:auto!important;padding:8px 14px!important;border:0!important;border-radius:0!important;border-bottom:1px solid var(--t-cizgi)!important;background:transparent!important;color:var(--text)!important;text-align:left;font:700 var(--t-fs) Nunito,sans-serif!important;white-space:nowrap!important;box-shadow:none!important;cursor:pointer}
+.t-tools .t-tool:last-child{border-bottom:0!important}
+.t-tools .t-tool:hover,.t-tools .t-tool:active{background:var(--t-yuzey-h)!important}
+.t-tool-ad{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.t-tool-ik{flex:0 0 auto;width:32px;height:32px;border-radius:9px;display:grid;place-items:center}
+.t-tool-ik.sari{background:rgba(251,191,36,.13);color:#fbbf24}
+.t-tool-ik.mor{background:rgba(167,139,250,.14);color:#a78bfa}
+.t-tool-ik.mavi{background:rgba(56,189,248,.13);color:#38bdf8}
+.t-tool-ik.civit{background:rgba(129,140,248,.14);color:#818cf8}
+.t-tool-ik.yesil{background:rgba(52,211,153,.13);color:#34d399}
+/* soru kutusu */
+.t-composer{display:flex;align-items:center;gap:8px}
+html .t-composer #fuInput{height:48px!important;min-height:48px!important;border-radius:14px!important;border:1px solid var(--t-cizgi)!important;background:#131c30!important;padding:0 16px!important;font:600 var(--t-fs) Nunito,sans-serif!important;color:var(--text)!important;box-shadow:none!important}
+html .t-composer #fuInput:focus{border-color:rgba(52,211,153,.55)!important;outline:none}
+html .t-composer #fuSend{flex:0 0 auto;width:48px!important;height:48px!important;min-height:48px!important;min-width:48px!important;padding:0!important;border-radius:14px!important;display:grid!important;place-items:center;background:#10b981!important;color:#04291d!important;border:0!important;box-shadow:none!important}
+html .t-composer #fuSend .t-ic{width:20px;height:20px;stroke-width:2.4}
 </style>
 <link rel="stylesheet" href="./atlas-theme.css?v=1">
   <link rel="stylesheet" href="product-improvements.css">
 <link rel="stylesheet" href="./kolay-kullanim.css?v=15">
-<script src="./kolay-kullanim.js?v=33"></script>
+<script src="./kolay-kullanim.js?v=34"></script>
 </head>
 <body>
 <div class="wrap" id="root"></div>
@@ -1096,19 +1148,39 @@ async function generateSimilarSentencesList() {
 }
 window.generateSimilarSentencesList = generateSimilarSentencesList;
 
+/* v713: tek renk çizgi simgeler (emoji yerine) */
+var T_IKON={
+  geri:'<path d="m15 18-6-6 6-6"/>',
+  ileri:'<path d="m9 18 6-6-6-6"/>',
+  video:'<path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/>',
+  tam:'<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
+  defter:'<path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M16 2v20"/>',
+  ses:'<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>',
+  ayar:'<path d="M21 4h-7"/><path d="M10 4H3"/><path d="M21 12h-9"/><path d="M8 12H3"/><path d="M21 20h-5"/><path d="M12 20H3"/><path d="M14 2v4"/><path d="M8 10v4"/><path d="M16 18v4"/>',
+  anahtar:'<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5"/>',
+  benzer:'<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>',
+  baska:'<path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-7.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/>',
+  yenile:'<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>',
+  soru:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+  kilavuz:'<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+  gonder:'<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>'
+};
+function tIc(ad){ return '<svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+(T_IKON[ad]||"")+'</svg>'; }
+window.tIc = tIc;
+
 function render(){
   root.innerHTML = `
   <div class="top">
-    <a href="./index.html" class="back" id="teacherBack" title="Geri">←</a>
-    <div class="ava" title="Fotoğraflı öğretmen"><img id="teacherAvaImg" alt="Öğretmen avatarı"></div>
-    <div class="tinfo"><h1>İngilizce Öğretmeni</h1><p>Türkçe anlatımlı İngilizce öğretmeni</p></div>
-    <div class="t-ustbar">
-      <button class="t-ub t-ub-deniz" id="teacherDenizBtn" type="button" title="Bu konuyu Deniz'le sesli ve görüntülü çalış">🎥 Deniz'le çalış</button>
-      <button class="t-ub" id="teacherTamBtn" type="button" title="Tam ekran: yüz + metin, Söyle / Bekle / Dur">⛶ Tam ekran</button>
-      <a class="t-ub" id="teacherDefterBtn" href="./ders-defteri.html" title="Bütün çalışmaların (öğretmen + Deniz)">📒 Defter</a>
-      <button class="t-ub" id="teacherVoiceBtn" type="button" title="Okuma sesleri">🔊 Ses</button>
-      <button class="t-ub" id="teacherPromptBtn" type="button" title="AI Prompt ayarı">⚙️ Ayar</button>
-      <button class="t-ub" id="teacherKeyBtn" type="button" title="API anahtarları">🔑 Anahtar</button>
+    <a href="./index.html" class="back" id="teacherBack" title="Geri" aria-label="Geri" data-kk-atla data-kk-yazili-kalsin data-kk-h>${tIc("geri")}</a>
+    <div class="ava" title="Fotoğraflı öğretmen"><img id="teacherAvaImg" alt="" data-kirpma-yok src="./assets/avatars_v4/teacher/duygu-mutlu.webp"></div>
+    <div class="tinfo" data-kk-atla><h1>İngilizce Öğretmeni</h1><p>Türkçe anlatımlı İngilizce öğretmeni</p></div>
+    <div class="t-ustbar" data-kk-atla data-kk-yazili-kalsin>
+      <button class="t-ub t-ub-deniz" id="teacherDenizBtn" type="button" title="Bu konuyu Deniz'le sesli ve görüntülü çalış" data-kk-h>${tIc("video")}<span>Deniz'le çalış</span></button>
+      <button class="t-ub" id="teacherTamBtn" type="button" title="Tam ekran: yüz + metin, Söyle / Bekle / Dur" data-kk-h>${tIc("tam")}<span>Tam ekran</span></button>
+      <a class="t-ub" id="teacherDefterBtn" href="./ders-defteri.html" title="Bütün çalışmaların (öğretmen + Deniz)" data-kk-h>${tIc("defter")}<span>Defter</span></a>
+      <button class="t-ub" id="teacherVoiceBtn" type="button" title="Okuma sesleri" data-kk-h>${tIc("ses")}<span>Ses</span></button>
+      <button class="t-ub" id="teacherPromptBtn" type="button" title="AI Prompt ayarı" data-kk-h>${tIc("ayar")}<span>Ayar</span></button>
+      <button class="t-ub" id="teacherKeyBtn" type="button" title="API anahtarları" data-kk-h>${tIc("anahtar")}<span>Anahtar</span></button>
     </div>
   </div>
   <div class="body">
@@ -1118,7 +1190,7 @@ function render(){
     <div class="subject"${State.en ? "" : " hidden"}>
       <div class="subject-en" id="subEn">${renderRich('[['+esc(State.en)+']]')}</div>
       ${State.tr ? `<div class="subject-tr">${esc(State.tr)}</div>` : ""}
-      <button class="subject-play" id="playBtn">🔊 Cümleyi dinle</button>
+      <button class="subject-play" id="playBtn" data-kk-atla data-kk-yazili-kalsin data-kk-h>${tIc("ses")}<span>Cümleyi dinle</span></button>
     </div>
     <div id="out"></div>
   </div>`;
@@ -1137,7 +1209,7 @@ function render(){
     var p2 = new URLSearchParams(location.search);
     var isEmbed = p2.get("embed") === "1";
     if (isEmbed){
-      backEl.setAttribute("href", "#"); backEl.textContent = "←"; backEl.title = "Çalışmaya dön";
+      backEl.setAttribute("href", "#"); backEl.innerHTML = tIc("geri"); backEl.title = "Çalışmaya dön"; backEl.setAttribute("aria-label", "Çalışmaya dön");
       backEl.onclick = function(ev){ ev.preventDefault(); try{ parent.postMessage("dh-teacher-close", "*"); }catch(e){} };
     } else {
       var ret = p2.get("return") || "";
@@ -1158,7 +1230,7 @@ function render(){
       if (!ret && /\/index-app\.html(?:[?#]|$)/i.test(document.referrer || "")){ ret = document.referrer; }
       if (ret){
         backEl.setAttribute("href", ret);
-        backEl.textContent = "← Cümleye dön";
+        backEl.innerHTML = tIc("geri") + "<span>Cümleye dön</span>"; backEl.removeAttribute("aria-label");
         backEl.title = "Modülde çalışılan cümleye dön";
         backEl.classList.remove("back");
         backEl.classList.add("teacher-return-link", "teacher-return-active");
@@ -1406,26 +1478,27 @@ function renderExplanation(reply, defterden){
     ${cacheNote}
     <div class="explain" style="white-space:normal">${(window.DHGemini&&DHGemini.markdown)?DHGemini.markdown(mainText):renderRich(mainText)}</div>
     ${quizHTML}
-    <div class="explain-actions">
-      <button class="explain-play" id="explainListenBtn">🔊 Oku</button>
-      <button class="explain-play" id="sentenceListenBtn">🔊 Cümleyi dinle</button>
+    <div class="explain-actions" data-kk-atla data-kk-yazili-kalsin>
+      <button class="explain-play" id="explainListenBtn" data-kk-h>${tIc("ses")}<span>Oku</span></button>
+      <button class="explain-play" id="sentenceListenBtn" data-kk-h>${tIc("ses")}<span>Cümleyi dinle</span></button>
     </div>
-    <button class="t-deniz" id="dhDenizBtn" type="button">🎥 Deniz'le sesli ve görüntülü çalış</button>
-    <!-- ARAÇLAR: tek satırda derli toplu (eski uzun düğme yığını yerine) -->
-    <div class="t-tools" aria-label="Diğer işlemler">
-      <button class="t-tool" id="dhSimilarBtn" title="Bu cümleye benzer cümle üret" aria-label="Bu cümleye benzer cümle üret">✨ Benzer cümle</button>
-      <button class="t-tool" id="dhExcelBtn" title="Başka bir cümle getir" aria-label="Başka bir cümle getir">🎲 Başka cümle</button>
-      <button class="t-tool" id="regenBtn" title="Yeniden açıkla" aria-label="Yeniden açıkla">↻ Yeniden açıkla</button>
-      <button class="t-tool" id="dhGeminiAskBtn" title="Gemini'ye sor" aria-label="Gemini'ye sor">💎 Gemini'ye sor</button>
-      <button class="t-tool" id="dhGuideAskBtn" title="Türkçe çeviri kılavuzunda ara" aria-label="Türkçe çeviri kılavuzunda ara">📖 Çeviri kılavuzu</button>
+    <button class="t-deniz" id="dhDenizBtn" type="button" data-kk-atla data-kk-yazili-kalsin><span class="t-deniz-ik">${tIc("video")}</span><span class="t-deniz-yazi"><b>Deniz'le çalış</b><small>Sesli ve görüntülü ders</small></span>${tIc("ileri")}</button>
+    <!-- ARAÇLAR: gruplu liste (v713) -->
+    <div class="t-tools" role="group" aria-label="Diğer işlemler" data-kk-atla data-kk-yazili-kalsin>
+      <div class="t-tools-bas" aria-hidden="true">Diğer işlemler</div>
+      <button class="t-tool" id="dhSimilarBtn" title="Bu cümleye benzer cümle üret"><span class="t-tool-ik sari">${tIc("benzer")}</span><span class="t-tool-ad">Benzer cümle üret</span>${tIc("ileri")}</button>
+      <button class="t-tool" id="dhExcelBtn" title="Başka bir cümle getir"><span class="t-tool-ik mor">${tIc("baska")}</span><span class="t-tool-ad">Başka cümle getir</span>${tIc("ileri")}</button>
+      <button class="t-tool" id="regenBtn" title="Yeniden açıkla"><span class="t-tool-ik mavi">${tIc("yenile")}</span><span class="t-tool-ad">Yeniden açıkla</span>${tIc("ileri")}</button>
+      <button class="t-tool" id="dhGeminiAskBtn" title="Gemini'ye sor"><span class="t-tool-ik civit">${tIc("soru")}</span><span class="t-tool-ad">Gemini'ye sor</span>${tIc("ileri")}</button>
+      <button class="t-tool" id="dhGuideAskBtn" title="Türkçe çeviri kılavuzunda ara"><span class="t-tool-ik yesil">${tIc("kilavuz")}</span><span class="t-tool-ad">Çeviri kılavuzunda ara</span>${tIc("ileri")}</button>
     </div>
     <!-- 🔍 ARAÇ SONUÇLARI -->
     <div id="azar-result-container"></div>
     <!-- SORU-CEVAP AKIŞI: sorular ve cevaplar burada, soru kutusunun hemen üstünde -->
     <div class="qa-thread" id="qaThread"></div>
-    <div class="followup t-composer">
+    <div class="followup t-composer" data-kk-atla data-kk-yazili-kalsin>
       <input id="fuInput" type="text" placeholder="Öğretmene soru sor…" enterkeyhint="send" autocomplete="off" />
-      <button id="fuSend" aria-label="Gönder">Sor ➤</button>
+      <button id="fuSend" aria-label="Gönder" title="Gönder">${tIc("gonder")}</button>
     </div>`);
 
   var dzBtn = document.getElementById("dhDenizBtn"); if (dzBtn) dzBtn.onclick = denizeTasi;
@@ -1601,7 +1674,7 @@ async function askFollowup(q){
     const reply = await groqChat(State.history);
     State.history.push({ role:"assistant", content:reply });
     try{ if (window.DHDefter && State.en){ DHDefter.baslat(State.en, State.tr); DHDefter.ekle("Sen", q, "Öğretmen"); DHDefter.ekle("Öğretmen", reply, "Öğretmen"); } }catch(e){}
-    qa.innerHTML = `<div class="qa-q">${esc(q)}</div><div class="qa-a"><div class="explain qaExplain">${(window.DHGemini&&DHGemini.markdown)?DHGemini.markdown(normalizeTeacherMarkdown(reply)):renderRich(reply)}</div><div class="explain-actions"><button class="explain-play qaListen">🔊 Oku</button><button class="explain-play qaDeniz" type="button">🎥 Deniz'le çalış</button></div></div>`;
+    qa.innerHTML = `<div class="qa-q">${esc(q)}</div><div class="qa-a"><div class="explain qaExplain">${(window.DHGemini&&DHGemini.markdown)?DHGemini.markdown(normalizeTeacherMarkdown(reply)):renderRich(reply)}</div><div class="explain-actions" data-kk-atla data-kk-yazili-kalsin><button class="explain-play qaListen" data-kk-h>${tIc("ses")}<span>Oku</span></button><button class="explain-play qaDeniz" type="button" data-kk-h>${tIc("video")}<span>Deniz'le çalış</span></button></div></div>`;
     const dzb = qa.querySelector(".qaDeniz"); if (dzb) dzb.onclick = () => denizeTasi({ soru:q, cevap:reply });
     gorunur();
     const btn = qa.querySelector(".qaListen");
@@ -1643,7 +1716,7 @@ render();   /* cümle verilmediyse BOŞ açılır (eskiden data/excelveri.json'�
 </script>
 <script src="./ai-teacher-prompt-tts.js?v=3"></script>
 <script src="./tts-avatar-long-sync-fix.js?v=5"></script>
-<script src="./avatar-blink-sync.js?v=2"></script>
+<script src="./avatar-blink-sync.js?v=3"></script>
 <script src="./study-tracker.js?v=2"></script>
 <script src="./cloud-sync.js?v=58"></script>
 <script src="./word-popup.js?v=tm6"></script>

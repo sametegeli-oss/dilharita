@@ -144,6 +144,26 @@ youtube-swipe-navigation.js 1
 
 ## Sürüm notları (en yeni üstte)
 
+### v713 · 6 Aralık 2026 · Öğretmen sayfasında profesyonel düğmeler
+- Kullanıcı (İngilizce Öğretmeni ekran görüntüsü): "Düğmeler çok kaba kalıyor. Profesyonel bir şekilde dönüştür."
+- Neden kabaydı: teacher.html düğmeleri 13 px tasarlanmıştı ama kolay kullanım katmanı (varsayılan açık, "büyük") hepsine satır içi
+  `font-size ≥18px !important` ve 48–52 px yükseklik basıyor, renkli zeminleri düzleştiriyordu; emoji + ortalanmış, kırılan yazılar.
+- Yeni düzen (teacher.html, yalnız görünüm; düğme kimlikleri ve işlevleri aynı):
+  emoji yerine tek renk çizgi simgeler (`tIc(ad)`, `T_IKON`, lucide biçimi); üst çubuk ince çipler (Deniz çipi açık mavi);
+  "Oku / Cümleyi dinle" sade ikincil düğmeler; büyük degrade Deniz düğmesi yerine tek kart (simge kutusu + "Deniz'le çalış /
+  Sesli ve görüntülü ders" + ›); araçlar 2 sütunlu kaba ızgara yerine "DİĞER İŞLEMLER" gruplu listesi (renkli simge kutusu, ›);
+  soru kutusu: 48 px giriş + yeşil ok düğmesi ("Sor ➤" yerine); geri düğmesi chevron; başlık Nunito, tek satır.
+  Yazı boyu kolay kullanım ayarıyla ölçeklenir: `--t-fs: clamp(14px, var(--kk-fs)*.84, 18px)`; dokunma alanı 48 px korunur.
+- Kapsayıcılar `data-kk-atla` (yazı/kontrast dokunulmaz) + yeni `data-kk-yazili-kalsin` taşır: kolay-kullanim.js (v34)
+  bilgisayarda düğmeyi yalnız simgeye çevirmeyi bu özniteliğin içinde atlar (yoksa listedeki yazılar kayboluyordu).
+- Kırık öğretmen resmi: avatar-blink-sync.js (v3) her "avatar" resmini aynı klasördeki blink.webp ile kırpıyordu;
+  avatars_v4/teacher/blink.webp yok → hata olunca önceki kareye dönmüyor, resim kırık kalıyordu (ekrandaki "Öğre…" yazısı).
+  Artık hata olunca önceki kare geri konur; `data-kirpma-yok` olan resim kırpılmaz (başlıktaki küçük öğretmen resmi).
+- dh-ogretmene-sor.js (v2): Dil Yolu/Konuşkan içindeki "Çalışmaya dön" düğmesi aynı sade biçimde.
+- Test: qtest/test/ogretmen-ss.mjs (dokunmatik 360 px, açıklama + araçlar), ogretmen-ss-masa.mjs (bilgisayar, return=);
+  /tmp/ogr-islev.mjs: soru gönderme ve çeviri kılavuzu çalışıyor. Yedek: dal `claude/yedek-ogretmen-2026-12-06`.
+- Dokunulmayan: üstteki üç uygulama çubuğu ve kolay kullanımın mavi "Menü" düğmesi (her sayfada ortak).
+
 ### v712 · 5 Aralık 2026 · B2 ve C1: genel konular, daha az tekrar
 - Kullanıcı: "B2 ve C1'i de gözden geçir. Örnekler hep aynı konularda olmasın, genel konularda olsun. C1'de sürekli tekrar
   hissediyorum, hep bilgisayarla ilgili konular çıkıyor."

@@ -103,6 +103,7 @@ function doBlink(img){
   if(!blink || before === blink) return;
 
   st.blinkSrc = blink;
+  st.onceki = before;
   preload(blink);
 
   // Kırpma anında mevcut ağız frame'i korunur; blink kısa süre görünür, sonra geri bırakılır.
@@ -141,6 +142,7 @@ function loop(img){
 
 function attach(img){
   if(!img || seen.has(img)) return;
+  if(img.hasAttribute && img.hasAttribute("data-kirpma-yok")) return;
   const src = srcOf(img);
   const blink = blinkSrcFor(src);
   if(!blink) return;
@@ -154,6 +156,8 @@ function attach(img){
     if(img.dataset.avatarBlinking === "1"){
       st.disabled = true;
       delete img.dataset.avatarBlinking;
+      /* v3: kırpma karesi yoksa resmi kırık bırakma, önceki kareye dön */
+      if(st.onceki){ try { img.src = st.onceki; } catch(e){} }
     }
   }, true);
 

@@ -454,6 +454,7 @@
   }
   function dugmeSadelestir(b){
     if (b.closest(".kk-ui") && !b.closest(".kk-alt")) return;
+    if (b.closest("[data-kk-yazili-kalsin]")) return;   /* sayfa kendi sade düğmelerini çiziyor (ör. öğretmen sayfası v713) */
     if (b.matches("input,select") || b.isContentEditable) return;
     var duz = (b.textContent || "").replace(/\s+/g, " ").trim();
     var gorsel = b.querySelector("svg,img");
