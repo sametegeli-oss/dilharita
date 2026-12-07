@@ -144,6 +144,27 @@ youtube-swipe-navigation.js 1
 
 ## Sürüm notları (en yeni üstte)
 
+### v714 · 7 Aralık 2026 · Not defterim her yerde
+- Kullanıcı: "not defterine istediğim zaman not ekleyebilmeliyim ancak not defteri görünmüyor"; "ders sırasında da görünsün ama kibar bir şey olsun".
+- Neden: not defteri yalnız Konuşkan'daydı (ana sayfa kartı + sohbet balonundaki not düğmesi); Dil Harita ve Dil Yolu'nda girişi yoktu.
+- `dh-not-defteri.js` (v1, yeni, kökte; sw önbellek listesinde): Konuşkan'daki not defteri buraya taşındı. Kayıt AYNI
+  (`dh-kk-not:<id>`, dizin `dh-kk-notlar-v1`, bulut `users/{uid}/konuskan_notlar` = `DHCloudSync.notlar`), eski notlar korunur.
+  API: `DHNotDefteri.ac({yeni:true} | {cumle,tr,src,kim,metin} | {})`, `kapat`, `acik`, `liste`, `baglam`, `birlestir`.
+  Pencere Shadow DOM içinde + popover (üst katman): sayfa stilleri ve kolay kullanım sızmaz, Cümle Çalış'ın üst katmandaki
+  "Geri / Liste" çubuğu üstüne binmez. Telefonda (≤720 px) liste ya da yazma alanı ("Notlarım" ↔ "Nota dön").
+  Yeni not taslağı yalnız cihazda (`TASLAK`), ilk harfle buluta gider; hiç yazılmadan kapanırsa iz bırakmadan silinir.
+  O anki cümle (`baglam()`): `window.dhNotBaglam()` → görünen `.card-en/.card-tr` (Cümle Çalış) → görünen `[data-ogretmen-en]`
+  (Dil Yolu, Konuşkan alıştırmaları). Varsa yeni not o cümleye bağlı başlar, "Bu cümle olmadan yaz" ile çıkarılır.
+  Pencere içinde tuşlar sayfaya geçmez (Dil Yolu'nda Enter = Devam çalışmaz); Esc kapatır.
+- `dh-gecis.js` (v7): çubukta not düğmesi (`.dh-gecis-nd`, seviye rozetinden sonra); ders sırasında (oy-acik, vd-acik, dh-odak,
+  dh-gecis-gizli) solda yarı saydam ince sekme (`.dh-nd-sekme`, 48 px dokunma alanının yarısı ekran dışında). Çubuk sığmazsa
+  (Dil Harita'da kolay kullanım büyük yazı) düğme çubuktan çıkar, sekme görünür (`html.dh-nd-tasma`). Not dosyası ilk basışta
+  yüklenir (`ND_SURUM`; dh-not-defteri.js sürümü değişince burada da artır). `[data-not-defteri]` bağlantıları açar ("yeni" = yeni not).
+- konuskan.js 43: not defteri kodu kaldırıldı, `notDefteriAc` → `DHNotDefteri.ac`; `window.dhNotSesle=speak`. konuskan.html dosyayı baştan yükler.
+- Dil Yolu: Tekrar sekmelerinde "Notlarım"; geri tuşu not defteri açıkken dersi değil not defterini kapatır (oynatici 6, ekranlar 11).
+- Menü (menu.html) "İlerleme ve analiz"de "Not defterim"; yeni görünüm Tekrar sekmesinde "Not defterim" (yeni.js 4). auth-guard 36 (dh-gecis v7).
+- Test: qtest/test/not1–3.mjs, bulut.mjs, cubuk.mjs (360 px dokunmatik + masaüstü). Yedek: dal `claude/yedek-notdefteri-2026-12-07`.
+
 ### v713 · 6 Aralık 2026 · Öğretmen sayfasında profesyonel düğmeler
 - Kullanıcı (İngilizce Öğretmeni ekran görüntüsü): "Düğmeler çok kaba kalıyor. Profesyonel bir şekilde dönüştür."
 - Neden kabaydı: teacher.html düğmeleri 13 px tasarlanmıştı ama kolay kullanım katmanı (varsayılan açık, "büyük") hepsine satır içi

@@ -226,7 +226,7 @@
   /* ================= TEKRAR ================= */
   function tekrarEkrani(sekme) {
     if (!mf) return bekle();
-    $("dyAna").innerHTML = '<div class="dy-sutun genis"><div class="dy-sekmeler"><a href="#tekrar/dilbilgisi" class="' + (sekme === "dilbilgisi" ? "on" : "") + '">Dil Bilgisi</a><a href="#tekrar/cumle" class="' + (sekme !== "dilbilgisi" ? "on" : "") + '">Cümle Bilgisi</a></div><div id="dyTekrar"><div class="dy-bekle"><span class="dy-donen"></span></div></div></div>';
+    $("dyAna").innerHTML = '<div class="dy-sutun genis"><div class="dy-sekmeler"><a href="#tekrar/dilbilgisi" class="' + (sekme === "dilbilgisi" ? "on" : "") + '">Dil Bilgisi</a><a href="#tekrar/cumle" class="' + (sekme !== "dilbilgisi" ? "on" : "") + '">Cümle Bilgisi</a><a href="#" data-not-defteri>Notlarım</a></div><div id="dyTekrar"><div class="dy-bekle"><span class="dy-donen"></span></div></div></div>';
     if (sekme === "dilbilgisi") dilbilgisiEkrani(); else cumleEkrani();
   }
 
@@ -372,7 +372,7 @@
     var kok = $("oynatici"); kok.hidden = false; document.documentElement.classList.add("oy-acik");
     kok.innerHTML = '<div class="oy"><header class="oy-ust"><button type="button" class="oy-kapat" aria-label="Kapat">' + IK.kapat + '</button><div class="oy-ust-baslik">' + esc(baslik) + '</div><span></span></header><main class="oy-govde"><div class="oy-ic genis" id="tamIc">' + ici + '</div></main><footer class="oy-alt" id="tamAlt"></footer></div>';
     var kapat = function () { kok.hidden = true; kok.innerHTML = ""; document.documentElement.classList.remove("oy-acik"); DY.aktifBeceri(null); try { speechSynthesis.cancel(); } catch (e) {} window.removeEventListener("popstate", pop); try { if (history.state && history.state.dyTam) history.back(); } catch (e) {} rota(); };
-    var pop = function () { kapat(); };
+    var pop = function () { if (window.DHNotDefteri && DHNotDefteri.acik()) { try { history.pushState({ dyTam: 1 }, ""); } catch (e) {} DHNotDefteri.kapat(); return; } kapat(); };
     try { history.pushState({ dyTam: 1 }, ""); } catch (e) {}
     window.addEventListener("popstate", pop);
     kok.querySelector(".oy-kapat").onclick = kapat;

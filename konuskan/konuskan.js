@@ -914,82 +914,13 @@ function startSohbetlerim(){
   skBirlestir().then(ok=>{ if(ok&&$('#skPanel')) skCizListe($('#skPanel')); });
 }
 
-/* ================= Not defteri ve "Deniz'le analiz et" =================
-   Her not ayrı yerel anahtarda (dh-kk-not:<id>) ve bulutta
-   users/{uid}/konuskan_notlar/<id> ayrı belgesinde. Silinen not mezar taşı
-   bırakır (başka cihaz geri yüklemesin). Not: {id, created, at, cumle?, tr?, src?, kim?, metin} */
-const ND_IDX='dh-kk-notlar-v1', ND_PRE='dh-kk-not:', ND_MEZAR_MS=90*864e5;
-let ndBirlesiyor=false; const ndBekleyen=new Set(); let ndZaman=null;
-function ndIdx(){ try{ const a=JSON.parse(localStorage.getItem(ND_IDX)||'[]'); return Array.isArray(a)?a.filter(x=>x&&x.id):[]; }catch(e){ return []; } }
-function ndIdxYaz(a){ try{ localStorage.setItem(ND_IDX,JSON.stringify(a)); }catch(e){} }
-function ndOku(id){ try{ return JSON.parse(localStorage.getItem(ND_PRE+id)||'null'); }catch(e){ return null; } }
-function ndListe(){ return ndIdx().filter(x=>!x.del).map(x=>ndOku(x.id)).filter(Boolean).sort((a,b)=>(b.at||0)-(a.at||0)); }
-function ndYerelYaz(n){ try{ localStorage.setItem(ND_PRE+n.id,JSON.stringify(n)); }catch(e){ toast('Not kaydedilemedi: cihaz deposu dolu'); return false; } const a=ndIdx().filter(x=>x.id!==n.id); a.push({id:n.id,at:n.at}); ndIdxYaz(a); return true; }
-function ndMezar(id,at){ try{ localStorage.removeItem(ND_PRE+id); }catch(e){} const a=ndIdx().filter(x=>x.id!==id); a.push({id,at:at||Date.now(),del:true}); ndIdxYaz(a); }
-function ndKaydet(n){ n.at=Date.now(); n=skTemiz(n); if(ndYerelYaz(n)) ndBulutaYaz(n.id); return n; }
-function ndSil(id){ ndMezar(id); ndBulutaYaz(id); }
-function ndBulutaYaz(id){ ndBekleyen.add(id); clearTimeout(ndZaman); ndZaman=setTimeout(ndBulutGonder,1500); }
-async function ndBulutGonder(){
-  const C=window.DHCloudSync&&DHCloudSync.notlar; if(!C||!C.hazir()) return;
-  const ids=[...ndBekleyen]; ndBekleyen.clear();
-  for(const id of ids){ const e=ndIdx().find(x=>x.id===id); if(!e) continue; const v=e.del?{id,at:e.at,del:true}:ndOku(id); if(!v) continue;
-    try{ await C.kaydet(id,skTemiz(v)); }catch(err){ ndBekleyen.add(id); try{ console.warn('[konuskan] not buluta yazılamadı',err); }catch(x){} } }
-}
-async function ndBirlestir(){
-  const C=window.DHCloudSync&&DHCloudSync.notlar; if(!C||!C.hazir()||ndBirlesiyor) return false; ndBirlesiyor=true;
-  try{
-    const uzak=await C.getir(); if(!uzak) return false;
-    const um={}; uzak.forEach(r=>{ if(r&&r.id) um[r.id]=r; }); const yerel={}; ndIdx().forEach(x=>{ yerel[x.id]=x; }); let degisti=false;
-    for(const id in um){ const r=um[id], l=yerel[id]; if(!l||(r.at||0)>(l.at||0)){ degisti=true; if(r.del) ndMezar(id,r.at); else ndYerelYaz(r); } }
-    for(const id in yerel){ const l=yerel[id], r=um[id]; if(!r||(l.at||0)>(r.at||0)) ndBekleyen.add(id); }
-    const simdi=Date.now(); for(const id in um){ const r=um[id]; if(r.del&&simdi-(r.at||0)>ND_MEZAR_MS) C.sil(id).catch(()=>{}); }
-    ndIdxYaz(ndIdx().filter(x=>!(x.del&&simdi-x.at>ND_MEZAR_MS)));
-    await ndBulutGonder(); if(degisti&&window.__ndYenile) window.__ndYenile();
-    return true;
-  }catch(err){ try{ console.warn('[konuskan] notlar buluttan okunamadı',err); }catch(x){} return false; }
-  finally{ ndBirlesiyor=false; }
-}
-window.addEventListener('dh-cloud-synced',()=>ndBirlestir());
-(function ndIlk(){ let n=0; const t=setInterval(()=>{ n++; const C=window.DHCloudSync&&DHCloudSync.notlar; if(C&&C.hazir()){ clearInterval(t); ndBirlestir(); } else if(n>40) clearInterval(t); },3000); })();
-
-/* Not defteri penceresi (her ekranın üstünde açılır; görüntülü derste de) */
-function ndBaslik(n){ const t=String(n.metin||'').trim().split('\n')[0]; return (n.cumle?n.cumle:t)||'Boş not'; }
+/* ================= Not defteri =================
+   7 Aralık: not defteri üç uygulamada ortak → dh-not-defteri.js (DHNotDefteri). Kayıt aynı
+   (dh-kk-not:<id>, dh-kk-notlar-v1, bulutta users/{uid}/konuskan_notlar); bulut birleştirmesi de orada. */
+window.dhNotSesle=t=>speak(t);
 function notDefteriAc(yeni){
-  const eski=document.querySelector('.nd-perde'); if(eski) eski.remove();
-  let secili=null;
-  if(yeni&&(yeni.cumle||yeni.metin)){ secili=ndKaydet({id:skYeniId(),created:Date.now(),cumle:yeni.cumle||'',tr:yeni.tr||'',src:yeni.src||'',kim:yeni.kim||'',metin:yeni.metin||''}); }
-  const p=document.createElement('div'); p.className='nd-perde'; p.setAttribute('role','dialog'); p.setAttribute('aria-modal','true'); p.setAttribute('aria-label','Not defteri');
-  p.innerHTML=`<div class="nd-kutu"><header class="nd-ust"><b>${ic('note','width="18" height="18"')} Not defterim</b><span class="nd-durum small muted" aria-live="polite"></span><button type="button" class="btn sm" data-a="yeni">+ Yeni not</button><button type="button" class="icon-btn" data-a="kapat" aria-label="Kapat">${ic('close')}</button></header>
-    <div class="nd-govde"><aside class="nd-liste"><input type="search" class="nd-ara" placeholder="Notlarda ara…" aria-label="Notlarda ara"><div class="nd-ogeler"></div></aside><section class="nd-yaz"></section></div></div>`;
-  document.body.appendChild(p);
-  const liste=$('.nd-ogeler',p), yaz=$('.nd-yaz',p), ara=$('.nd-ara',p), durum=$('.nd-durum',p);
-  let kayZ=null;
-  function listeCiz(){
-    const q=ara.value.trim().toLowerCase(), l=ndListe().filter(n=>!q||[n.cumle,n.tr,n.metin,n.src].join(' ').toLowerCase().includes(q));
-    liste.innerHTML=l.length?l.map(n=>`<button type="button" class="nd-oge ${secili&&secili.id===n.id?'on':''}" data-id="${esc(n.id)}"><b>${esc(ndBaslik(n).slice(0,70))}</b><small>${esc(skZamanYaz(n.at))}${n.src?' · '+esc(n.src.slice(0,40)):''}</small></button>`).join(''):`<p class="small muted" style="padding:8px">${q?'Eşleşen not yok.':'Henüz not yok. Sohbetlerde bir cümlenin yanındaki not düğmesine bas ya da "+ Yeni not" ile yaz.'}</p>`;
-    liste.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{ kaydetSimdi(); sec(ndOku(b.dataset.id)); });
-  }
-  function kaydetSimdi(){ clearTimeout(kayZ); const ta=$('textarea',yaz); if(!secili||!ta) return; if(ta.value!==(secili.metin||'')){ secili.metin=ta.value; secili=ndKaydet(secili); durum.textContent='Kaydedildi ✓'; listeCiz(); } }
-  function sec(n){
-    secili=n; if(!n){ yaz.innerHTML=`<div class="empty"><h3>Not defteri</h3><p>Soldan bir not seç ya da "+ Yeni not" ile yazmaya başla.</p></div>`; listeCiz(); return; }
-    yaz.innerHTML=`${n.cumle?`<blockquote class="nd-cumle"><div class="row between" style="gap:8px;align-items:flex-start"><span>${ingVurgula(n.cumle)}</span><button type="button" class="icon-btn" data-a="dinle" aria-label="Seslendir">${ic('speaker')}</button></div>${n.tr?`<small>${ingVurgula(n.tr)}</small>`:''}${n.src||n.kim?`<small class="muted">${esc([n.kim,n.src].filter(Boolean).join(' · '))}</small>`:''}</blockquote>`:''}
-      <textarea class="nd-metin" placeholder="Buraya istediğini yaz: anlamı, kural, kendi örneklerin, hatırlatmalar…">${esc(n.metin||'')}</textarea>
-      <div class="row between small"><span class="muted">Yazdıkça kendiliğinden kaydedilir · ${esc(skZamanYaz(n.created||n.at))}</span><span class="nd-sil-yer"><button type="button" class="btn sm ghost" data-a="sil">Notu sil</button></span></div>`;
-    const ta=$('textarea',yaz); ta.oninput=()=>{ durum.textContent='Yazılıyor…'; clearTimeout(kayZ); kayZ=setTimeout(kaydetSimdi,600); };
-    const d=$('[data-a=dinle]',yaz); if(d) d.onclick=()=>speak(n.cumle);
-    $('[data-a=sil]',yaz).onclick=e=>{ const y=e.currentTarget.parentNode; y.innerHTML=`<span>Silinsin mi?</span> <button type="button" class="btn sm" data-a="evet" style="background:var(--bad,#c0392b);color:#fff;border-color:transparent">Evet, sil</button> <button type="button" class="btn sm ghost" data-a="hayir">Vazgeç</button>`;
-      $('[data-a=evet]',y).onclick=()=>{ clearTimeout(kayZ); ndSil(n.id); secili=null; toast('Not silindi'); sec(ndListe()[0]||null); }; $('[data-a=hayir]',y).onclick=()=>sec(ndOku(n.id)||n); };
-    listeCiz(); setTimeout(()=>{ ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); },30);
-  }
-  function kapat(){ kaydetSimdi(); /* hiç yazılmamış boş not kalmasın */ if(secili&&!secili.cumle&&!String(secili.metin||'').trim()) ndSil(secili.id); p.remove(); window.__ndYenile=null; document.removeEventListener('keydown',esc_); }
-  const esc_=e=>{ if(e.key==='Escape'){ e.stopPropagation(); kapat(); } };
-  document.addEventListener('keydown',esc_,true);
-  $('[data-a=kapat]',p).onclick=kapat; p.addEventListener('pointerdown',e=>{ if(e.target===p) kapat(); });
-  $('[data-a=yeni]',p).onclick=()=>{ kaydetSimdi(); sec(ndKaydet({id:skYeniId(),created:Date.now(),metin:''})); };
-  ara.oninput=listeCiz;
-  window.__ndYenile=()=>{ if(secili) secili=ndOku(secili.id)||secili; listeCiz(); };
-  sec(secili||ndListe()[0]||null);
-  ndBirlestir();
+  if(window.DHNotDefteri) return DHNotDefteri.ac(yeni||{});
+  toast('Not defteri yüklenemedi; sayfayı yenile.');
 }
 
 /* Yapay zekâ açıklamaları önbelleği: aynı cümle/düzeltme için tekrar istek gitmez (en çok 300 kayıt, bu cihazda) */

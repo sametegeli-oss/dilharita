@@ -25,6 +25,7 @@ CLAUDE.md'de yalnız kısa özet. **Bu dosyayı kısa tut** (her mesajda okunuyo
   döndürüyordu) "sitede hata" diye bildirdim, yanlıştı. Taklitler bilinmeyen işlevde gerçeğe düşmeli; şüphede gerçek işlevi ayrıca çağır.
 
 ## Yeni sohbette önce oku — son oturumlar
+- **7 Aralık: v714 Not defterim:** not defteri üç uygulamada ortak `dh-not-defteri.js` (DHNotDefteri; kayıt Konuşkan'ınkiyle aynı, Shadow DOM + popover); `dh-gecis.js` çubukta not düğmesi, derste/sığmayınca soldaki ince sekme; `[data-not-defteri]` bağlantıları. Yedek: dal `claude/yedek-notdefteri-2026-12-07`.
 - **6 Aralık: v713 Öğretmen düğmeleri:** teacher.html düğmeleri sade (çizgi simgeler `tIc`, gruplu "Diğer işlemler" listesi, tek Deniz kartı); kolay kullanım `data-kk-atla` + `data-kk-yazili-kalsin` ile atlanır. avatar-blink-sync v3: blink.webp yoksa resim kırık kalmaz. Yedek: dal `claude/yedek-ogretmen-2026-12-06`.
 - **5 Aralık: v712 Konu:** B2/C1'de 1.014 kayıt bilgisayar/şirket ve tekrar cümlelerinden genel konulara (aynı dilbilgisi). Kural: yeni cümle üretirken konuları çeşitlendir; bilişim/iş yalnız iş modüllerinde. Betikler qtest/konu/.
 - **5 Aralık: v711 Seviye:** 382 cümle seviyesine uygun hâle getirildi (A1 280, A2 44, B1 58; B2/C1 dokunulmadı); YZ sohbetleri ayrıntılı seviye rehberiyle (Dil Yolu, Konuşkan, chat-core, immersive); Dil Yolu sohbetinde TR çeviri düğmesi. Betikler qtest/seviye/. Yedek: dal `claude/yedek-seviye-cumle-2026-12-05`.
@@ -158,9 +159,9 @@ CLAUDE.md'de yalnız kısa özet. **Bu dosyayı kısa tut** (her mesajda okunuyo
 - Android'de tarayıcı sesi perde/hız 1 değilse dil geçişlerinde 2–6 sn bekliyor; perde ve hız 1'de sabit.
 
 ## Şu anki sürümler (4 Aralık 2026)
-- **sw `dh-sw-v713`.** Ayrıntılı sürüm notları, her özelliğin nasıl çalıştığı, testleri ve bütün dosya sürümleri: **`SURUMLER.md`**
+- **sw `dh-sw-v714`.** Ayrıntılı sürüm notları, her özelliğin nasıl çalıştığı, testleri ve bütün dosya sürümleri: **`SURUMLER.md`**
   (her oturumda okunmaz; gerekince aç). Yeni sürüm çıkınca notu SURUMLER.md'nin en üstüne yaz, burada yalnız numarayı güncelle.
-- Sık değişenler: coach-bubble.js t46 · gemini-bridge.js t24 · kolay-kullanim.js 34 (css 15) · auth-guard.js 35 · word-popup.js tm6 (her ekranda, tek dokunuş, sekmeli tasarım) · cloud-sync.js 58 · dh-ilerleme.js 6 · profile.js 3 · dh-gecis.js 6 · yeni.js 3 (css 1) ·
-  ai-providers.js t41 · dh-olay.js 5 · dh-koc-modu.js 7 · dh-koc-deniz.js 10 · dilyolu veri 8 / oynatici 5 / ekranlar 10 (css 9) · dh-ders-defteri.js 5 · dh-ogretmene-sor.js 2 · avatar-blink-sync.js 3 · konuskan.js 42 (css 17) · dh-fsrs.js 1 · learning-error-system.js 13 · konuskan/goruntulu.js 122 (css 57) ·
+- Sık değişenler: coach-bubble.js t46 · gemini-bridge.js t24 · kolay-kullanim.js 34 (css 15) · auth-guard.js 36 · word-popup.js tm6 (her ekranda, tek dokunuş, sekmeli tasarım) · cloud-sync.js 58 · dh-ilerleme.js 6 · profile.js 3 · dh-gecis.js 7 · dh-not-defteri.js 1 · yeni.js 4 (css 1) ·
+  ai-providers.js t41 · dh-olay.js 5 · dh-koc-modu.js 7 · dh-koc-deniz.js 10 · dilyolu veri 8 / oynatici 6 / ekranlar 11 (css 9) · dh-ders-defteri.js 5 · dh-ogretmene-sor.js 2 · avatar-blink-sync.js 3 · konuskan.js 43 (css 17) · dh-fsrs.js 1 · learning-error-system.js 13 · konuskan/goruntulu.js 122 (css 57) ·
   konuskan/dh-piper.js 7 · sesdalga.html ve tekrar.html satır içi (sürüm numarası yok; sw ile yenilenir).
 - Son işler: 4 Aralık gece cümle düzeltmesi (v698); 4 Aralık üç uygulama birleşti (v687–v691); 4 Aralık Dil Yolu (v684, gerçek cihaz geri bildirimi bekleniyor); 3 Aralık sesdalga (v679–v681) ve tekrar (v682–v683).

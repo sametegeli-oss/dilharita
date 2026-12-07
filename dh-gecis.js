@@ -174,7 +174,37 @@
     ".level-section[data-dh-sv=sen] .level-title::after{content:'Seviyen';background:rgba(52,211,153,.18);color:#34d399}" +
     ".level-section[data-dh-sv=alt] .level-title::after{content:'tekrar';background:rgba(148,163,184,.15);color:#94a3b8}" +
     ".level-section[data-dh-sv=ust] .level-title::after{content:'seviyenin üstü';background:rgba(251,191,36,.14);color:#fbbf24}" +
-    "@media print{.dh-gecis,.dh-sv-pop,.dh-gecis-not{display:none" + I + "}}";
+    /* NOT DEFTERİ (7 Aralık): çubukta düğme; ders sırasında (çubuk gizliyken) solda küçük, yarı saydam bir sekme */
+    ".dh-gecis-nd{display:inline-flex" + I + ";align-items:center;justify-content:center;flex:none;margin:0 0 0 6px" + I + ";padding:0" + I + ";width:30px" + I + ";height:30px" + I + ";min-height:0" + I + ";min-width:0" + I + ";border:1px solid rgba(255,255,255,.16)" + I + ";border-radius:999px" + I + ";background:rgba(255,255,255,.06)" + I + ";color:#e2e8f0" + I + ";cursor:pointer;box-shadow:none" + I + ";-webkit-tap-highlight-color:transparent}" +
+    ".dh-gecis-nd:hover{background:rgba(255,255,255,.14)" + I + "}.dh-gecis-nd svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}" +
+    ".dh-nd-sekme{display:none" + I + ";position:fixed;left:-16px;top:46%;z-index:2147482990;width:48px;height:48px;padding:0 0 0 16px;box-sizing:border-box;margin:0;border:1px solid rgba(255,255,255,.18);border-left:0;border-radius:0 12px 12px 0;background:rgba(15,23,42,.42);color:#fff;opacity:.55;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);transition:opacity .2s,left .2s;-webkit-tap-highlight-color:transparent}" +
+    ".dh-nd-sekme:hover,.dh-nd-sekme:focus-visible{opacity:1;left:-8px}.dh-nd-sekme svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}" +
+    "html.oy-acik .dh-nd-sekme,html.vd-acik .dh-nd-sekme,html.dh-odak .dh-nd-sekme,html.dh-gecis-gizli .dh-nd-sekme,html.dh-nd-tasma .dh-nd-sekme{display:inline-flex" + I + "}" +
+    "html.dh-nd-tasma .dh-gecis-nd{display:none" + I + "}" +
+    "@media print{.dh-gecis,.dh-sv-pop,.dh-gecis-not,.dh-nd-sekme{display:none" + I + "}}";
+  var ND_SURUM = "1", ND_IKON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M8.5 12.5h7M8.5 16h5"/></svg>';
+  /* not defteri dosyası ilk basışta yüklenir (Konuşkan baştan yükler) */
+  var ndYukP = null;
+  function ndYukle() {
+    if (global.DHNotDefteri) return Promise.resolve(global.DHNotDefteri);
+    if (ndYukP) return ndYukP;
+    ndYukP = new Promise(function (ok, red) {
+      var s = document.createElement("script"); s.src = "./dh-not-defteri.js?v=" + ND_SURUM;
+      s.onload = function () { global.DHNotDefteri ? ok(global.DHNotDefteri) : red(new Error("yok")); };
+      s.onerror = function () { ndYukP = null; red(new Error("yüklenemedi")); };
+      document.head.appendChild(s);
+    });
+    return ndYukP;
+  }
+  function notAc(o) {
+    return ndYukle().then(function (N) { return N.ac(o || {}); }, function () { alert("Not defteri açılamadı. İnternet bağlantını kontrol edip tekrar dene."); });
+  }
+  /* menülerdeki bağlantılar: <a href="#" data-not-defteri> (data-not-defteri="yeni" → yeni not) */
+  document.addEventListener("click", function (ev) {
+    var a = ev.target.closest && ev.target.closest("[data-not-defteri]"); if (!a) return;
+    ev.preventDefault(); ev.stopPropagation(); notAc(a.getAttribute("data-not-defteri") === "yeni" ? { yeni: true } : {});
+  }, true);
+  if (/[#&]not-defteri\b/.test(location.hash)) setTimeout(function () { notAc({}); try { history.replaceState(history.state, "", location.href.replace(/[#&]not-defteri\b/, "")); } catch (e) {} }, 600);
 
   /* ---------- seviye (tek kaynak: dh-profile-v1.seviye) ---------- */
   var SV = ["A1", "A2", "B1", "B2", "C1"], SV_AD = { A1: "Başlangıç", A2: "Temel", B1: "Orta", B2: "Orta üstü", C1: "İleri", C2: "Usta" };
@@ -278,6 +308,12 @@
     var svb = document.createElement("button"); svb.type = "button"; svb.className = "dh-gecis-sv"; svb.setAttribute("aria-haspopup", "dialog");
     n.appendChild(svb);
     svb.addEventListener("click", function (ev) { ev.preventDefault(); ev.stopPropagation(); svAc(svb); });
+    var ndb = document.createElement("button"); ndb.type = "button"; ndb.className = "dh-gecis-nd"; ndb.title = "Not defterim: istediğin an not al"; ndb.setAttribute("aria-label", "Not defterim");
+    ndb.innerHTML = ND_IKON; n.appendChild(ndb);
+    ndb.addEventListener("click", function (ev) { ev.preventDefault(); ev.stopPropagation(); notAc({ yeni: true }); });
+    var nds = document.createElement("button"); nds.type = "button"; nds.className = "dh-nd-sekme"; nds.title = "Not al"; nds.setAttribute("aria-label", "Not al");
+    nds.innerHTML = ND_IKON; document.body.appendChild(nds);
+    nds.addEventListener("click", function (ev) { ev.preventDefault(); ev.stopPropagation(); notAc({ yeni: true }); });
     n.addEventListener("click", function (ev) {
       if (YENI) return;   /* sekmeler düz bağlantı */
       var a = ev.target.closest && ev.target.closest("a[data-u]"); if (!a) return;
@@ -306,13 +342,18 @@
           if (q.left > r.left + r.width / 2) sag = Math.max(sag, r.right - q.left + 6); else sol = Math.max(sol, q.right - r.left + 6);
         });
         document.documentElement.style.setProperty("--dh-gecis-h", Math.round(r.height) + "px");
-        var ic = n.firstChild, svE = n.querySelector(".dh-gecis-sv"), svW = function () { return svE ? svE.getBoundingClientRect().width + 6 : 0; };
-        n.classList.remove("dar"); n.classList.remove("dar2"); n.style.removeProperty("--dh-gfs"); n.style.removeProperty("--dh-gpx");
+        var ic = n.firstChild, svE = n.querySelector(".dh-gecis-sv"), ndE = n.querySelector(".dh-gecis-nd"), svW = function () { return (svE ? svE.getBoundingClientRect().width + 6 : 0) + (ndE && ndE.offsetWidth ? ndE.getBoundingClientRect().width + 6 : 0); };
         var sigmaz = function () { return ic.getBoundingClientRect().width + svW() > r.width - sag - sol - 16; };
-        if (sigmaz()) n.classList.add("dar");
-        if (sigmaz()) n.classList.add("dar2");
-        /* telefonda büyük yazı tipiyle hâlâ sığmıyorsa (sağ üstteki Menü düğmesi rozeti örtüyordu) yazıyı adım adım küçült */
-        for (var fs = 11.5; fs >= 9.5 && sigmaz(); fs -= 0.5) { n.style.setProperty("--dh-gfs", fs + "px"); n.style.setProperty("--dh-gpx", Math.max(4, Math.round(fs - 5)) + "px"); }
+        var sigdir = function () {
+          n.classList.remove("dar"); n.classList.remove("dar2"); n.style.removeProperty("--dh-gfs"); n.style.removeProperty("--dh-gpx");
+          if (sigmaz()) n.classList.add("dar");
+          if (sigmaz()) n.classList.add("dar2");
+          /* telefonda büyük yazı tipiyle hâlâ sığmıyorsa (sağ üstteki Menü düğmesi rozeti örtüyordu) yazıyı adım adım küçült */
+          for (var fs = 11.5; fs >= 9.5 && sigmaz(); fs -= 0.5) { n.style.setProperty("--dh-gfs", fs + "px"); n.style.setProperty("--dh-gpx", Math.max(4, Math.round(fs - 5)) + "px"); }
+        };
+        /* not düğmesi çubuğa sığmıyorsa (büyük yazı) çubuktan çıkar; yerine soldaki küçük "Not al" sekmesi görünür */
+        document.documentElement.classList.remove("dh-nd-tasma"); sigdir();
+        if (sigmaz()) { document.documentElement.classList.add("dh-nd-tasma"); sigdir(); }
         var w = ic.getBoundingClientRect().width + svW(), bos = r.width - w;
         n.style.setProperty("padding-right", (sag ? Math.max(8, sag) : 8) + "px", "important");
         n.style.setProperty("padding-left", (sol ? Math.max(8, sol) : 8) + "px", "important");
@@ -340,6 +381,6 @@
   }, true);
   function isaretle() { var n = document.querySelector(".dh-gecis.yeni"); if (!n) return; var s = sekmeOf(); n.querySelectorAll("a[data-s]").forEach(function (a) { if (a.getAttribute("data-s") === s) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }); }
   global.addEventListener("hashchange", isaretle);
-  global.DHGecis = { hedef: hedef, buTur: buTur, kur: kur, isaretle: isaretle, yeni: YENI };
+  global.DHGecis = { hedef: hedef, buTur: buTur, kur: kur, isaretle: isaretle, yeni: YENI, notAc: notAc };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", kur); else kur();
 })(window);

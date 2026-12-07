@@ -164,7 +164,8 @@
   }
   function tekrar(kap) {
     kap.innerHTML = baslik("Tekrar", "Unutmak üzere olduklarını doğru zamanda tekrar et") + '<div id="ynTekrar"><div class="yn-buyuk yn-iskelet"></div></div>' +
-      grup("", [satir("./hata-defteri.html", "Hata defteri", "Yaptığın hatalar ve doğruları"),
+      grup("", [satir("#", "Not defterim", "Kendi notların; her ekranda üstteki not simgesiyle de açılır").replace("<a ", "<a data-not-defteri "),
+        satir("./hata-defteri.html", "Hata defteri", "Yaptığın hatalar ve doğruları"),
         satir("./dilyolu.html#tekrar/dilbilgisi", "Dilbilgisi haritası", "Hangi konuda güçlüsün, hangisini geliştirmelisin"),
         satir("./dilyolu.html#tekrar/cumle", "Cümle bilgisi", "Zayıf, orta ve güçlü cümlelerin")]);
     tekrarBekleyen().then(function (n) {

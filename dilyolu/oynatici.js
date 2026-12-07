@@ -325,7 +325,7 @@
       kok.querySelector(".oy-kapat").onclick = function () { cikisSor(st); };
       kok.querySelector(".oy-ipucu").onclick = function () { var k = st.sonKural; if (k) kuralPenceresi(k); };
       try { history.pushState({ dyOy: 1 }, ""); } catch (e) {}
-      st.popstate = function () { if (aktif === st) { try { history.pushState({ dyOy: 1 }, ""); } catch (e) {} if (document.getElementById("dhOgrKatman") && global.DHOgretmeneSor) { DHOgretmeneSor.kapat(); return; } cikisSor(st); } };
+      st.popstate = function () { if (aktif === st) { try { history.pushState({ dyOy: 1 }, ""); } catch (e) {} if (document.getElementById("dhOgrKatman") && global.DHOgretmeneSor) { DHOgretmeneSor.kapat(); return; } if (global.DHNotDefteri && DHNotDefteri.acik()) { DHNotDefteri.kapat(); return; } cikisSor(st); } };
       global.addEventListener("popstate", st.popstate);
       st.tus = function (e) { if (document.getElementById("dhOgrKatman")) return; if (e.key === "Enter") { var b = document.querySelector("#oyAlt .oy-devam:not([disabled])"); if (b) { e.preventDefault(); b.click(); } } };
       document.addEventListener("keydown", st.tus);

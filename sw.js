@@ -13,7 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v713";  /* Öğretmen sayfası düğmeleri sade ve profesyonel (çizgi simgeler, gruplu liste, tek Deniz kartı); avatar kırpma kırık resim düzeltmesi */
+var SW_VERSION = "dh-sw-v714";  /* Not defterim üç uygulamada ortak (dh-not-defteri.js): üst çubukta not düğmesi, ders sırasında soldaki küçük sekme, menü bağlantıları */
+/* onceki v713: Öğretmen sayfası düğmeleri sade */
 /* onceki v711: Seviyeye uygunluk: 382 cümle (A1 280, A2 44, B1 58) değişti; YZ sohbeti seviyeye göre; Dil Yolu sohbetinde TR çeviri düğmesi */
 /* onceki v710: YZ sohbetinde noktalama / büyük harf asla hata değil: Dil Yolu sohbet+yazma, Dil Harita sohbetleri (chat-core), immersive, hata defteri */
 /* onceki v709: Resimler cümleye uysun: dh-resim-ara.js (başlık/etiket eşleşmesi, kitap gravürleri elenir), önbellek img:v2: */
@@ -82,6 +83,7 @@ var SHELL = [
   "./dilyolu/dilyolu.css",
   "./dh-ilerleme.js",
   "./dh-gecis.js",
+  "./dh-not-defteri.js",
   "./yeni.html",
   "./yeni/yeni.js",
   "./yeni/yeni.css",
