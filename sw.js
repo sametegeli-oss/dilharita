@@ -13,7 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v715";  /* Bölüm yüzdesi = tikli adımlar (hepsi tikliyse %100); cümle tekrarı ayrı gösterge */
+var SW_VERSION = "dh-sw-v716";  /* Konuşkan: sol menüdeki seviye listesi kaldırıldı */
+/* onceki v715: Bölüm yüzdesi tikli adımlardan; cümle tekrarı ayrı */
 /* onceki v714: Not defterim üç uygulamada ortak */
 /* onceki v713: Öğretmen sayfası düğmeleri sade */
 /* onceki v711: Seviyeye uygunluk: 382 cümle (A1 280, A2 44, B1 58) değişti; YZ sohbeti seviyeye göre; Dil Yolu sohbetinde TR çeviri düğmesi */

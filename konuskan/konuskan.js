@@ -450,8 +450,7 @@ function render(){
   const r=route();
   $('#nav').innerHTML=PAGES.map(([id,t,icn],i)=>(i===5?'<span class="sp"></span>':'')+`<a href="#${id}" class="${r===id?'on':''}">${ic(icn,'width="20" height="20"')}<span>${t}</span></a>`).join('')
     +`<a href="./index.html" title="Dil Harita ana sayfası">${ic('dh','width="20" height="20"')}<span>Dil Harita</span></a>`;
-  let sl=$('#sideLv'); if(!sl){ sl=document.createElement('div'); sl.id='sideLv'; $('.brand').after(sl); }
-  sl.innerHTML='<div class="eyebrow" style="padding:0 10px 6px">Seviye</div>'+levelChips(true); bindLevels(sl);
+  /* 7 Aralık: sol menüdeki seviye listesi kaldırıldı (kullanıcı: ana ekranda zaten var; üst çubukta Seviye rozeti her ekranda) */
   const m=$('#main'); m.innerHTML=''; m.scrollTop=0;
   ({home:pHome,learn:pLearn,courses:pCourses,explore:pExplore,progress:pProgress,account:pAccount})[r](m);
 }

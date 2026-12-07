@@ -144,6 +144,11 @@ youtube-swipe-navigation.js 1
 
 ## Sürüm notları (en yeni üstte)
 
+### v716 · 7 Aralık 2026 · Konuşkan sol menüsünde seviye listesi yok
+- Kullanıcı: "konuşkanda soldaki seviyeleri kaldır. ana ekranda zaten var."
+- konuskan.js 45: `render()` artık `#sideLv` (sol menüde "Seviye" + A1–C1 çipleri, yalnız masaüstü; telefonda CSS ile zaten gizliydi) çizmiyor.
+  Seviye seçimi: ana sayfadaki "Seviyeni seç" kartları ve her ekrandaki üst çubuk "Seviye" rozeti. Test: qtest/test/kkside.mjs.
+
 ### v715 · 7 Aralık 2026 · Bölüm yüzdesi tiklerden, cümle tekrarı ayrı
 - Kullanıcı (Dil Yolu ekran görüntüsü, A1 Bölüm 4): belge 10/10 derken bölüm %69; "bölümün hepsi tikli, gene de 69 mu olacak?"
   → karar: "tikler bitince bölüm %100 olsun, cümle tekrarı ayrı bir gösterge olsun".
