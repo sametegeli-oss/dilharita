@@ -13,7 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v716";  /* Konuşkan: sol menüdeki seviye listesi kaldırıldı */
+var SW_VERSION = "dh-sw-v717";  /* Konuşkan: alıştırma bitince sıradakini sorar, listeye dönünce kaldığı yerde */
+/* onceki v716: Konuşkan sol menüsündeki seviye listesi kaldırıldı */
 /* onceki v715: Bölüm yüzdesi tikli adımlardan; cümle tekrarı ayrı */
 /* onceki v714: Not defterim üç uygulamada ortak */
 /* onceki v713: Öğretmen sayfası düğmeleri sade */

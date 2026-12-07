@@ -364,4 +364,7 @@ html.dh-tam-acik .dh-wp-ov, html.dh-tam-acik .dh-wp-gk{z-index:2147483600!import
 /* ortak ilerleme (v689) */
 .kk-ortak{margin-top:3px}
 .unit-h.kk-hedef h3{color:var(--accent)}
+/* 7 Aralık: sıradaki alıştırma vurgusu (alıştırmadan dönünce) */
+.item.kk-sonraki{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.kk-sonraki-rozet{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:var(--accent);color:#fff;font-size:.72rem;font-weight:700;vertical-align:2px}
 .kk-dis-tik{color:var(--accent);font-weight:600}

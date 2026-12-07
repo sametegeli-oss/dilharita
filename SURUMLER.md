@@ -144,6 +144,16 @@ youtube-swipe-navigation.js 1
 
 ## Sürüm notları (en yeni üstte)
 
+### v717 · 7 Aralık 2026 · Konuşkan: sıradaki alıştırma
+- Kullanıcı (Konuşkan Öğren, A1 Ünite 1): "bitirdiğim her bölümden sonra en başlangıç menüye geliyor. halbuki kaldığı dersten bir sonrakini seçmeli devam edecek mi sormalı".
+- Neden: sonuç ekranında "Kapat" → `closePanel()` → `render()` Öğren sayfasını baştan çiziyordu; kaydırma yalnız ilk bitmemiş üniteye
+  (2. üniteden sonraysa) gidiyordu; ünite 1'de hep en üst.
+- konuskan.js 46: `KK_ODAK` {cid, ui, ex}: alıştırma açılınca o, bitince sıradaki (`kkSiradaki`: aynı ünitede sonraki bitmemiş, sonra
+  sonraki üniteler, en son baştan). Sonuç ekranında `kkDevamSor`: "Sıradaki: Ünite N · Alıştırma M (…). Devam edelim mi?" + **Devam et**
+  (sıradakini açar) + "Listeye dön" (eski Kapat); `#cl` yoksa (sohbet) kart eklenir; panel kapanırken bitenlerde (sohbet) yalnız liste vurgusu.
+  Öğren sayfası `KK_ODAK` alıştırmasına kayar (ortada), "Sıradaki" rozeti + çerçeve (`.kk-sonraki`, css 18). Oturum içinde kalır.
+  Cümle sonuç ekranında "Ünite bitti" → "Tamamlandı". Test: qtest/test/kksonraki.mjs. Yedek: dal `claude/yedek-konuskan-sonraki-2026-12-07`.
+
 ### v716 · 7 Aralık 2026 · Konuşkan sol menüsünde seviye listesi yok
 - Kullanıcı: "konuşkanda soldaki seviyeleri kaldır. ana ekranda zaten var."
 - konuskan.js 45: `render()` artık `#sideLv` (sol menüde "Seviye" + A1–C1 çipleri, yalnız masaüstü; telefonda CSS ile zaten gizliydi) çizmiyor.

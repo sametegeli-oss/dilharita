@@ -550,8 +550,10 @@ function pLearn(m){
     const l=document.createElement('div'); l.className='list';
     u.ex.forEach((ex,j)=>{
       const kay=exKaynak(c,u,ex), done=!!kay, dis=kaynakAd(kay);
-      const b=document.createElement('button'); b.className='item';
-      b.innerHTML=`<span class="dot ${done?'done':''}">${ic(done?'check':exIkon(ex))}</span><div class="grow"><b>Alıştırma ${j+1}</b><div class="small muted">${esc(exAd(u,ex))}${dis?` · <span class="kk-dis-tik">✓ ${esc(dis)}</span>`:''}</div></div>${ic('arrow','width="18" height="18" style="color:var(--muted)"')}`;
+      const b=document.createElement('button'); b.className='item'; b.dataset.ui=c.units.indexOf(u); b.dataset.ex=ex;
+      const sira=KK_ODAK&&KK_ODAK.cid===c.id&&KK_ODAK.ui===c.units.indexOf(u)&&KK_ODAK.ex===ex&&!done;
+      if(sira) b.classList.add('kk-sonraki');
+      b.innerHTML=`<span class="dot ${done?'done':''}">${ic(done?'check':exIkon(ex))}</span><div class="grow"><b>Alıştırma ${j+1}</b>${sira?' <span class="kk-sonraki-rozet">Sıradaki</span>':''}<div class="small muted">${esc(exAd(u,ex))}${dis?` · <span class="kk-dis-tik">✓ ${esc(dis)}</span>`:''}</div></div>${ic('arrow','width="18" height="18" style="color:var(--muted)"')}`;
       b.onclick=()=>openExercise(c,u,ex);
       l.appendChild(b);
     });
@@ -567,6 +569,9 @@ function pLearn(m){
     card.querySelectorAll('[data-x]').forEach(x=>x.onclick=()=>{ const a=x.dataset.x; if(a==='cert') openCert(L); else if(a==='exam') examIntro(L); else setLevel(LEVELS[LEVELS.indexOf(L)+1]); });
     path.appendChild(card);
   }
+  /* 7 Aralık: alıştırmadan dönünce en başa değil, kaldığın/sıradaki alıştırmaya git */
+  const odak=!hedefe&&KK_ODAK&&KK_ODAK.cid===c.id?path.querySelector(`.item[data-ui="${KK_ODAK.ui}"][data-ex="${KK_ODAK.ex}"]`):null;
+  if(odak){ setTimeout(()=>{ odak.scrollIntoView({block:'center'}); },30); return; }
   setTimeout(()=>{ const el=$('#u'+firstOpen,m); if(el&&(firstOpen>1||hedefe)) el.scrollIntoView({block:'start'}); if(hedefe&&el){ el.classList.add('kk-hedef'); setTimeout(()=>{ KK_HEDEF_BIRIM=''; },4000); } },30);
 }
 function pCourses(m){
@@ -1245,7 +1250,7 @@ function runSentences(list,title,onDone){
   let i=0, okN=0;
   const draw=()=>{
     if(i>=list.length){ addXP(okN*8); markDone('sentence'); if(onDone) onDone();
-      b.innerHTML=`<div class="inner" style="text-align:center;align-items:center"><span class="eyebrow">Ünite bitti</span><h2>${okN} / ${list.length} cümle doğru</h2><div class="row"><button class="btn" id="ag">Tekrar</button><button class="btn primary" id="cl">Kapat</button></div></div>`;
+      b.innerHTML=`<div class="inner" style="text-align:center;align-items:center"><span class="eyebrow">Tamamlandı</span><h2>${okN} / ${list.length} cümle doğru</h2><div class="row"><button class="btn" id="ag">Tekrar</button><button class="btn primary" id="cl">Kapat</button></div></div>`;
       $('#ag',b).onclick=()=>runSentences(list,title,onDone); $('#cl',b).onclick=()=>closePanel(); return; }
     const s=list[i]; const toks=tokens(s.en); let chosen=[]; let bank=shuffle(toks.map((t,k)=>({t,k}))); let answered=false;
     b.innerHTML=`<div class="inner"><div class="row between"><span class="eyebrow">Cümle ${i+1}/${list.length}</span><div class="bar" style="width:160px"><i style="width:${i/list.length*100}%"></i></div></div>
@@ -1737,9 +1742,36 @@ async function startModuleTalk(name){
 }
 
 /* ================= Kurs alıştırmaları ================= */
+/* 7 Aralık (kullanıcı: "bitirdiğim her bölümden sonra en başa geliyor; kaldığı dersten bir sonrakini seçmeli, devam edecek mi sormalı"):
+   KK_ODAK = Öğren sayfasında dönülecek alıştırma {cid, ui, ex}; bitince sıradakine geçer, sonuç ekranında "Devam" sorulur. */
+let KK_ODAK=null;
+function kkSiradaki(c,u,ex){
+  const us=c.units||[], i0=Math.max(0,us.indexOf(u)); let gecti=false;
+  for(let i=i0;i<us.length;i++) for(const e of us[i].ex){
+    if(i===i0&&!gecti){ if(e===ex) gecti=true; continue; }
+    if(!exBitti(c,us[i],e)) return {u:us[i],ex:e};
+  }
+  for(let i=0;i<us.length;i++) for(const e of us[i].ex) if(!(i===i0&&e===ex)&&!exBitti(c,us[i],e)) return {u:us[i],ex:e};
+  return null;
+}
+function kkSiradakiAd(c,nx){ return `Ünite ${c.units.indexOf(nx.u)+1} · Alıştırma ${nx.u.ex.indexOf(nx.ex)+1} (${exAd(nx.u,nx.ex)})`; }
+/* sonuç ekranına "Sıradaki … Devam edelim mi?" + Devam düğmesi (panel açıksa) */
+function kkDevamSor(c,nx){
+  const p=$('#panel'); if(!p||p.hidden||!nx) return;
+  const b=$('#pBody'); if(!b||$('#kkSonraki',b)) return;
+  const soru=`<p class="muted kk-devam-soru" style="margin:0">Sıradaki: <b>${esc(kkSiradakiAd(c,nx))}</b>. Devam edelim mi?</p>`;
+  const dug=`<button class="btn primary" id="kkSonraki">Devam et</button>`;
+  const cl=$('#cl',b);
+  if(cl){ cl.classList.remove('primary'); cl.textContent='Listeye dön'; const row=cl.parentNode; row.insertAdjacentHTML('beforebegin',soru); cl.insertAdjacentHTML('beforebegin',dug); }
+  else b.insertAdjacentHTML('beforeend',`<div class="inner"><div class="card stack kk-devam-kart" style="gap:10px">${soru}<div class="row">${dug}<button class="btn" id="kkListe">Listeye dön</button></div></div></div>`);
+  $('#kkSonraki',b).onclick=()=>openExercise(c,nx.u,nx.ex);
+  const kl=$('#kkListe',b); if(kl) kl.onclick=()=>closePanel();
+}
 async function openExercise(c,u,ex){
+  KK_ODAK={cid:c.id,ui:c.units.indexOf(u),ex};
   const key=exKeyU(c,u,ex), dm=/^d(\d+)$/.exec(ex); const ORT_TUR=dm?'kalip':{word:'kelime',sentence:'kalip',roleplay:'sohbet',dialogue:'sohbet'}[ex];
   const done=()=>{ if(!S.done[key]) addXP(30); S.done[key]=today(); save();
+    try{ const nx=kkSiradaki(c,u,ex); if(nx){ KK_ODAK={cid:c.id,ui:c.units.indexOf(nx.u),ex:nx.ex}; setTimeout(()=>kkDevamSor(c,nx),0); } }catch(e){}
     /* ortak ilerleme defteri: Dil Harita ve Dil Yolu da görsün (ortak ders → o ders üç uygulamada tamamlandı) */
     try{ if(window.DHIlerleme&&ORT_TUR){ if(dm&&u.birim&&DHIlerleme.dersBitti) DHIlerleme.dersBitti(u.birim,+dm[1],{kaynak:'konuskan'}); else if(u.birim) DHIlerleme.isle(u.birim,ORT_TUR,{kaynak:'konuskan'}); else if(u.modId) DHIlerleme.isle(null,ORT_TUR,{kaynak:'konuskan',modul:u.modId}); ortakYukle(true); } }catch(e){} };
   try{ if(window.DHIlerleme){ if(u.birim) DHIlerleme.aktifYap(u.birim,{tur:ORT_TUR,kaynak:'konuskan'}); else if(u.modId) DHIlerleme.aktifYap('',{modul:u.modId,tur:ORT_TUR,kaynak:'konuskan'}); } }catch(e){}
