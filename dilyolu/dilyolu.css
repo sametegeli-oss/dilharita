@@ -453,6 +453,13 @@ body.dh-has-app-nav{padding-bottom:0!important}
 :root[data-dh-tema="koyu"] .oy-tk.iyi{color:#4ADE80} :root[data-dh-tema="koyu"] .oy-tk.kotu{color:#FCA5A5}
 .oy-tekrar-dene{margin-right:auto}
 .dy-ortak{margin:-10px 20px 12px;font-size:12.5px;color:var(--dh-metin-2,#667)}
+/* 7 Aralık: cümle tekrarı ayrı gösterge (bölüm yüzdesi tiklerden) */
+.dy-tekrar{margin:-6px 20px 12px}
+.dy-tekrar-ust{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:var(--dh-metin-2,#667)}
+.dy-tekrar-ust b{font-weight:700}
+.dy-tekrar-cubuk{height:4px;border-radius:3px;background:rgba(127,127,127,.18);margin:4px 0 6px;overflow:hidden}
+.dy-tekrar-cubuk i{display:block;height:100%;border-radius:3px;background:#8b5cf6}
+.dy-tekrar .dy-ortak{margin:0}
 .dy-ortak-dis{color:var(--dh-marka-metin)}
 /* Modüllerim / Videolarım (v690) */
 .dy-h2{font-size:20px;margin:28px 0 4px}

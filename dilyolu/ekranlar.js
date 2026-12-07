@@ -41,16 +41,9 @@
   /* ================= ÖĞREN: ZAMAN ÇİZELGESİ ================= */
   function birimBul(mod) { if (!mf || !mod) return null; return mf.birimler[DY.birimAdi(mod)] || null; }
   function siradakiDers(b) { for (var i = 0; i < b.dersler.length; i++) if (!dersBittiMi(b.dersler[i])) return b.dersler[i]; return null; }
-  /* Ders burada bitirildiyse ya da karşılığı başka uygulamada yapıldıysa bitti sayılır (ortak defter):
-     kalıp dersi = ortak 10 cümlelik ders (Konuşkan cümle dersi ya da Dil Harita'da cümleleri çalışılmış);
-     sohbet/konuşma/kontrol = aynı tür başka uygulamada yapılmış. Dilbilgisi ve yazma yalnız Dil Yolu'nda. */
-  function kendiBitti(x) { var d = DY.durum(); return x.tur === "kontrol" ? !!(d.kontrol[x.birim] && d.kontrol[x.birim].gecti) : !!(d.ders[x.id] && d.ders[x.id].t); }
-  function disKaynak(x) {
-    var o = DY.ortak && DY.ortak[x.birim]; if (!o || !global.DHIlerleme || !global.DHIlerleme.acik()) return "";
-    if (x.tur === "kalip" && x.ders) { var y = (o.dersler || [])[x.ders - 1]; return y && y.bitti ? (y.k || "?") : ""; }
-    if (x.tur === "sohbet" || x.tur === "konusma" || x.tur === "kontrol") { var e = o.turler && o.turler[x.tur]; return e && e.t && e.k && e.k !== "dilyolu" ? e.k : ""; }
-    return "";
-  }
+  /* tik hesabı veri.js'te (DY.kendiBitti / DY.disKaynak / DY.adimBitti); bölüm yüzdesi de aynı tiklerden */
+  function kendiBitti(x) { return DY.kendiBitti(x); }
+  function disKaynak(x) { return DY.disKaynak(x); }
   function dersBittiMi(x) { return kendiBitti(x) || !!disKaynak(x); }
   var KAYNAK_YAZI = { konuskan: "Konuşkan'da yapıldı", cumle: "cümleleri çalışıldı", dilyolu: "" };
   function kaynakYazi(x) { if (kendiBitti(x)) return ""; var k = disKaynak(x); if (!k) return ""; return KAYNAK_YAZI[k] != null ? KAYNAK_YAZI[k] : "Dil Harita'da yapıldı"; }
@@ -102,9 +95,14 @@
     var o = DY.ortak && DY.ortak[b.ad]; if (!o || !global.DHIlerleme) return "";
     var dis = [];
     o.yapilan.forEach(function (t) { var k = (o.turler[t] || {}).k || ""; if (k && k !== "dilyolu") dis.push(global.DHIlerleme.TUR_AD[t].split(" /")[0].toLowerCase() + " (" + (KAYNAK_AD[k] || "Dil Harita") + ")"); });
-    return '<p class="dy-ortak" title="Ortak ilerleme: cümle bilgisi %60 + çalışma türleri %40 (Dil Harita, Dil Yolu ve Konuşkan birlikte)">Cümleler ' + o.cumle.ogrenilen + "/" + o.cumle.toplam + " öğrenildi" +
-      (o.cumle.goruldu ? " (+" + o.cumle.goruldu + " görüldü)" : "") + " · Çalışma türleri " + o.yapilan.length + "/" + global.DHIlerleme.TURLER.length +
-      (dis.length ? '<span class="dy-ortak-dis"> · başka yerde: ' + esc(dis.join(", ")) + "</span>" : "") + "</p>";
+    /* 7 Aralık: üstteki yüzde = tikli adımlar; cümle tekrarı ayrı gösterge (öğrenildi = tekrarda farklı zamanlarda en az 2 kez doğru) */
+    var t = o.tekrar == null ? 0 : o.tekrar;
+    if (!o.cumle.ogrenilen && !o.cumle.goruldu) return dis.length ? '<p class="dy-ortak"><span class="dy-ortak-dis">Başka yerde: ' + esc(dis.join(", ")) + "</span></p>" : "";
+    return '<div class="dy-tekrar" title="Cümle tekrarı: bir cümle tekrarlarda farklı zamanlarda en az iki kez doğru bilinince öğrenilmiş sayılır; bir kez çalışılan cümle yarım sayılır. Bölüm yüzdesini etkilemez.">' +
+      '<div class="dy-tekrar-ust"><span>Cümle tekrarı</span><b>%' + t + "</b></div>" +
+      '<div class="dy-tekrar-cubuk"><i style="width:' + t + '%"></i></div>' +
+      '<p class="dy-ortak">' + o.cumle.ogrenilen + "/" + o.cumle.toplam + " cümle öğrenildi" + (o.cumle.goruldu ? " · " + o.cumle.goruldu + " cümle bir kez görüldü, tekrarla artar" : "") +
+      (dis.length ? '<span class="dy-ortak-dis"> · başka yerde: ' + esc(dis.join(", ")) + "</span>" : "") + "</p></div>";
   }
   function birimIcerik(b) {
     var kap = document.querySelector('[data-dersler="' + CSS.escape(b.ad) + '"]'); if (!kap) return;

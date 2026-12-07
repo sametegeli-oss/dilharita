@@ -546,7 +546,7 @@ function pLearn(m){
   c.units.forEach(u=>{
     const h=document.createElement('div'); h.className='unit-h'; h.id='u'+u.i;
     const oy=u.birim&&ORTAK&&ORTAK[u.birim];
-    h.innerHTML=`<div><span class="eyebrow">Ünite ${u.i+1}</span><h3>${esc(u.t)}</h3>${oy?`<div class="small muted kk-ortak" title="Ortak ilerleme (Dil Harita · Dil Yolu · Konuşkan): cümle bilgisi %60 + çalışma türleri %40">Ortak ilerleme %${oy.yuzde} · cümleler ${oy.cumle.ogrenilen}/${oy.cumle.toplam} · çalışma türleri ${oy.yapilan.length}/${window.DHIlerleme?DHIlerleme.TURLER.length:7}</div>`:''}</div>`;
+    h.innerHTML=`<div><span class="eyebrow">Ünite ${u.i+1}</span><h3>${esc(u.t)}</h3>${oy?`<div class="small muted kk-ortak" title="Bölüm yüzdesi: Dil Yolu'daki adımlardan (dersler, dilbilgisi, konuşma, sohbet, yazma, kontrol) kaçı bitti; üç uygulamada ortak. Cümle tekrarı ayrı gösterge.">Bölüm %${oy.yuzde} · adımlar ${oy.adim?oy.adim.yapilan+'/'+oy.adim.toplam:'-'} · cümle tekrarı %${oy.tekrar==null?0:oy.tekrar} (${oy.cumle.ogrenilen}/${oy.cumle.toplam} öğrenildi)</div>`:''}</div>`;
     path.appendChild(h);
     const l=document.createElement('div'); l.className='list';
     u.ex.forEach((ex,j)=>{

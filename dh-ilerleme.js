@@ -3,7 +3,12 @@
    Ortak birim = Dil Harita müfredatındaki modül serisi ("B1-M23 Past Cont.";
    parça eki " · P1" atılır). Üç uygulama da ilerlemeyi bu anahtarla yazar/okur.
 
-   BİRİM YÜZDESİ (her ekranda aynı):
+   BİRİM YÜZDESİ (7 Aralık, kullanıcı kararı: "tikler bitince bölüm %100 olsun, cümle tekrarı ayrı gösterge"):
+     yuzde  = ADIMLAR: ortak 10 cümlelik dersler + dilbilgisi, konuşma, sohbet, yazma, kontrol testi
+              (Dil Yolu bölüm listesindeki adımlar; kelime türü zorunlu değil, Dil Yolu'nda adımı yok).
+              Kullanıcı modülü (ders planı yok): kalıp, konuşma, kontrol.  adim:{yapilan, toplam}
+     tekrar = CÜMLE TEKRARI (ayrı gösterge): öğrenilen + görülen×0,5 / cümle sayısı (aşağıdaki tanımla).
+   ESKİ BİRİM YÜZDESİ (v714'e kadar; artık yalnız "tekrar" + türler bilgisi olarak duruyor):
      %60 CÜMLE BİLGİSİ — birimin cümlelerinden öğrenilenler (hangi uygulamada
          çalışılırsa çalışılsın: srs:/sentence:/prog: kayıtları; profile.js ile
          aynı yorum). Öğrenilen = 1, görülmüş ama henüz öğrenilmemiş = 0,5.
@@ -35,7 +40,7 @@
   var K = "dh-ilerleme-v1", K_AKTIF = "dh-aktif-birim-v1", K_MOD = "dh-ilerleme-mod";
   var TURLER = ["kalip", "gramer", "kelime", "konusma", "sohbet", "yazma", "kontrol"];
   var TUR_AD = { kalip: "Kalıp / cümle", gramer: "Dilbilgisi", kelime: "Kelime", konusma: "Konuşma", sohbet: "Sohbet / rol yapma", yazma: "Yazma", kontrol: "Kontrol testi" };
-  var AGIRLIK_CUMLE = 0.6;
+  var ADIM_TURLER = ["gramer", "konusma", "sohbet", "yazma", "kontrol"], MODUL_TURLER = ["kalip", "konusma", "kontrol"];
 
   function lsOku(k, fb) { try { var v = localStorage.getItem(k); return v == null ? fb : JSON.parse(v); } catch (e) { return fb; } }
   function lsYaz(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
@@ -299,7 +304,7 @@
     });
   }
 
-  function hesapla(b, R, kayit) {
+  function hesapla(b, R, kayit, dersler) {
     var gr = Object.keys(b.gruplar), og = 0, go = 0;
     gr.forEach(function (g) {
       var ids = b.gruplar[g];
@@ -308,10 +313,13 @@
     });
     var C = gr.length ? (og + go * 0.5) / gr.length : 0;
     var tk = kayit || {}, yapilan = TURLER.filter(function (t) { return tk[t] && tk[t].t; });
-    var E = yapilan.length / TURLER.length;
-    var y = Math.round(100 * (AGIRLIK_CUMLE * C + (1 - AGIRLIK_CUMLE) * E));
-    if (y === 100 && (og < gr.length || yapilan.length < TURLER.length)) y = 99;
-    return { yuzde: y, cumle: { ogrenilen: og, goruldu: go, toplam: gr.length }, turler: tk, yapilan: yapilan, tamam: y === 100 };
+    /* bölüm yüzdesi = biten adımlar / bütün adımlar (tiklerle aynı) */
+    var gerekli = dersler ? ADIM_TURLER : MODUL_TURLER, top = gerekli.length + (dersler ? dersler.length : 0);
+    var bit = gerekli.filter(function (t) { return tk[t] && tk[t].t; }).length + (dersler ? dersler.filter(function (x) { return x.bitti; }).length : 0);
+    var y = top ? Math.round(100 * bit / top) : 0;
+    if (y === 100 && bit < top) y = 99;
+    var tekrar = Math.round(100 * C); if (tekrar === 100 && og < gr.length) tekrar = 99;
+    return { yuzde: y, adim: { yapilan: bit, toplam: top }, tekrar: tekrar, cumle: { ogrenilen: og, goruldu: go, toplam: gr.length }, turler: tk, yapilan: yapilan, tamam: y === 100 };
   }
 
   function ozet(zorla) {
@@ -321,8 +329,9 @@
     _ozet = Promise.all([dizin(), hamOku(), dersPlani().catch(function () { return {}; })]).then(function (a) {
       var D = a[0], R = a[1], P = a[2] || {}, d = oku(), out = {};
       D.sira.forEach(function (b) {
-        var x = out[b.ad] = hesapla(b, R, d.b[b.ad]); x.seviye = b.seviye;
-        x.dersler = dersDurum(P[b.ad], R, d.b[b.ad]);
+        var dl = dersDurum(P[b.ad], R, d.b[b.ad]);
+        var x = out[b.ad] = hesapla(b, R, d.b[b.ad], dl.length ? dl : null); x.seviye = b.seviye;
+        x.dersler = dl;
         x.dersBitti = x.dersler.filter(function (y) { return y.bitti; }).length;
       });
       return out;
@@ -374,7 +383,7 @@
   }
 
   global.DHIlerleme = {
-    TURLER: TURLER, TUR_AD: TUR_AD, AGIRLIK_CUMLE: AGIRLIK_CUMLE,
+    TURLER: TURLER, TUR_AD: TUR_AD, ADIM_TURLER: ADIM_TURLER,
     birimAdi: birimAdi, acik: acik, TAKMA: TAKMA, yeniAd: yeniAd, seviyeYaz: seviyeYaz,
     isle: isle, toplu: toplu, dersBitti: dersBitti, dersPlani: dersPlani, DERS_BOY: DERS_BOY, turler: turler, modulTurleri: modulTurleri,
     ozet: ozet, yuzde: yuzde, modulOzet: modulOzet,
@@ -396,12 +405,12 @@
       for (var i = 0; i < l.length; i++) {
         var n = l[i].querySelector(".module-name"); if (!n) continue;
         var x = O[birimAdi(n.textContent)], r = l[i].querySelector(":scope > .dh-ortak-rozet");
-        if (!x || (!x.yuzde && !x.dersBitti)) { if (r) r.remove(); continue; }
-        var yazi = "Ortak %" + x.yuzde + (x.dersler && x.dersler.length ? " · ders " + x.dersBitti + "/" + x.dersler.length + (x.dersBitti ? " ✓" : "") : "");
-        if (r && r.getAttribute("data-y") === x.yuzde + "-" + x.dersBitti) continue;
+        if (!x || (!x.yuzde && !x.dersBitti && !x.tekrar)) { if (r) r.remove(); continue; }
+        var yazi = "Bölüm %" + x.yuzde + (x.dersler && x.dersler.length ? " · ders " + x.dersBitti + "/" + x.dersler.length + (x.dersBitti ? " ✓" : "") : "") + " · tekrar %" + x.tekrar;
+        if (r && r.getAttribute("data-y") === x.yuzde + "-" + x.dersBitti + "-" + x.tekrar) continue;
         if (!r) { r = document.createElement("span"); r.className = "dh-ortak-rozet"; l[i].appendChild(r); }
-        r.setAttribute("data-y", x.yuzde + "-" + x.dersBitti);
-        r.title = "Ortak ilerleme: cümleler " + x.cumle.ogrenilen + "/" + x.cumle.toplam + " öğrenildi, çalışma türleri " + x.yapilan.length + "/" + TURLER.length;
+        r.setAttribute("data-y", x.yuzde + "-" + x.dersBitti + "-" + x.tekrar);
+        r.title = "Bölüm adımları " + x.adim.yapilan + "/" + x.adim.toplam + " · cümle tekrarı %" + x.tekrar + " (" + x.cumle.ogrenilen + "/" + x.cumle.toplam + " öğrenildi)";
         r.innerHTML = yazi + '<i><b style="width:' + x.yuzde + '%"></b></i>';
       }
     };

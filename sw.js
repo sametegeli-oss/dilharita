@@ -13,7 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v714";  /* Not defterim üç uygulamada ortak (dh-not-defteri.js): üst çubukta not düğmesi, ders sırasında soldaki küçük sekme, menü bağlantıları */
+var SW_VERSION = "dh-sw-v715";  /* Bölüm yüzdesi = tikli adımlar (hepsi tikliyse %100); cümle tekrarı ayrı gösterge */
+/* onceki v714: Not defterim üç uygulamada ortak */
 /* onceki v713: Öğretmen sayfası düğmeleri sade */
 /* onceki v711: Seviyeye uygunluk: 382 cümle (A1 280, A2 44, B1 58) değişti; YZ sohbeti seviyeye göre; Dil Yolu sohbetinde TR çeviri düğmesi */
 /* onceki v710: YZ sohbetinde noktalama / büyük harf asla hata değil: Dil Yolu sohbet+yazma, Dil Harita sohbetleri (chat-core), immersive, hata defteri */

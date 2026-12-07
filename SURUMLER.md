@@ -144,6 +144,22 @@ youtube-swipe-navigation.js 1
 
 ## Sürüm notları (en yeni üstte)
 
+### v715 · 7 Aralık 2026 · Bölüm yüzdesi tiklerden, cümle tekrarı ayrı
+- Kullanıcı (Dil Yolu ekran görüntüsü, A1 Bölüm 4): belge 10/10 derken bölüm %69; "bölümün hepsi tikli, gene de 69 mu olacak?"
+  → karar: "tikler bitince bölüm %100 olsun, cümle tekrarı ayrı bir gösterge olsun".
+- Neden %69'du: eski birim yüzdesi = %60 cümle bilgisi (öğrenildi=1, görüldü=0,5) + %40 yedi çalışma türü; Dil Yolu'nda
+  "kelime" adımı yok, tikler tamamken türler en fazla 6/7; cümle "öğrenildi" ancak tekrarda ≥2 doğru (rep≥2 / status 2).
+- dh-ilerleme.js v7: `yuzde` = biten adımlar / bütün adımlar; adımlar = ortak 10 cümlelik dersler (`dersDurum`) +
+  `ADIM_TURLER` (gramer, konuşma, sohbet, yazma, kontrol); ders planı yoksa (kullanıcı modülü) kalıp, konuşma, kontrol.
+  Kelime zorunlu değil (bilgi olarak `turler`/`yapilan`'da duruyor). Yeni alanlar: `adim:{yapilan,toplam}`, `tekrar` (eski C×100).
+  `AGIRLIK_CUMLE` kaldırıldı. Dil Harita modül kartı rozeti: "Bölüm %X · ders a/b · tekrar %Y".
+- Dil Yolu: `DY.birimYuzde` = listedeki tikler (`DY.adimBitti` = kendiBitti || disKaynak; ikisi ekranlar.js'ten veri.js'e taşındı),
+  hepsi tikliyse %100 (bölüme bağlı Modüllerim dersleri de sayılır). Kartta yeşil çubuğun altında mor "Cümle tekrarı %Y" çubuğu +
+  "a/b cümle öğrenildi · c cümle bir kez görüldü, tekrarla artar"; hiç çalışılmamış bölümde gösterilmez. (veri 9, ekranlar 12, css 10)
+- Konuşkan ünite başlığı: "Bölüm %X · adımlar a/b · cümle tekrarı %Y" (konuskan.js 44); yeni görünüm: "bölüm %X · tekrar %Y" (yeni.js 5).
+  auth-guard 37 (dh-ilerleme v7). Belge (kontrol testi) değişmedi.
+- Test: qtest/test/yuzde.mjs (A1-M04: yarısı %47, hepsi %100, ortak özet 15/15), kkyuzde.mjs. Yedek: dal `claude/yedek-bolum-yuzde-2026-12-07`.
+
 ### v714 · 7 Aralık 2026 · Not defterim her yerde
 - Kullanıcı: "not defterine istediğim zaman not ekleyebilmeliyim ancak not defteri görünmüyor"; "ders sırasında da görünsün ama kibar bir şey olsun".
 - Neden: not defteri yalnız Konuşkan'daydı (ana sayfa kartı + sohbet balonundaki not düğmesi); Dil Harita ve Dil Yolu'nda girişi yoktu.

@@ -85,7 +85,7 @@
     var b = devamBirimi(O);
     if (!b) return buyuk("./dilyolu.html", "DİL YOLU", "Öğrenmeye başla", "Seviyene uygun ilk birimden başlarsın.", "Başla", "yesil");
     var x = O[b], ad = birimAd(b), sira = (x.dersler || []).filter(function (d) { return !d.bitti; })[0];
-    var alt = (ad.tr ? ad.tr + " · " : "") + (x.dersler ? x.dersBitti + "/" + x.dersler.length + " ders bitti · " : "") + "birim %" + x.yuzde;
+    var alt = (ad.tr ? ad.tr + " · " : "") + (x.dersler ? x.dersBitti + "/" + x.dersler.length + " ders bitti · " : "") + "bölüm %" + x.yuzde + " · tekrar %" + (x.tekrar || 0);
     return buyuk("./dilyolu.html?mod=" + encodeURIComponent(b) + "&tur=kalip", bos ? "KALDIĞIN YER" : "DİL YOLU · KALDIĞIN YER", ad.en, alt, sira ? "Devam et · Ders " + sira.no : "Birimi tekrar et", "yesil");
   }
 

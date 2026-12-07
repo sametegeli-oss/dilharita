@@ -270,7 +270,7 @@
   DY.dersBitti = dersBitti; DY.dersKaydet = dersKaydet;
 
   /* Birim yüzdesi: ortak defter (dh-ilerleme.js) açıksa üç uygulamada aynı hesap
-     (cümle bilgisi %60 + çalışma türleri %40); DY.ortakYenile() ile önceden yüklenir.
+     (7 Aralık: bölüm % = tikli adımlar, cümle tekrarı ayrı); DY.ortakYenile() ile önceden yüklenir.
      "dh-ilerleme-mod"="eski" ya da defter yoksa eski hesap: bu uygulamada bitirilen ders oranı. */
   DY.ortak = null;
   function ortakAcik() { return !!(global.DHIlerleme && global.DHIlerleme.acik() && DY.ortak); }
@@ -283,9 +283,25 @@
     b.dersler.forEach(function (x) { if (x.tur === "kontrol" ? (d.kontrol[b.ad] && d.kontrol[b.ad].gecti) : (d.ders[x.id] && d.ders[x.id].t)) n++; });
     return Math.round(n / b.dersler.length * 100);
   }
+  /* Adım bitti mi (tik): burada bitirildiyse ya da karşılığı başka uygulamada yapıldıysa (ortak defter).
+     kalıp dersi = ortak 10 cümlelik ders (Konuşkan cümle dersi ya da Dil Harita'da cümleleri çalışılmış);
+     sohbet/konuşma/kontrol = aynı tür başka uygulamada yapılmış. Dilbilgisi ve yazma yalnız Dil Yolu'nda. */
+  function kendiBitti(x) { var d = durum(); return x.tur === "kontrol" ? !!(d.kontrol[x.birim] && d.kontrol[x.birim].gecti) : !!(d.ders[x.id] && d.ders[x.id].t); }
+  function disKaynak(x) {
+    var o = DY.ortak && DY.ortak[x.birim]; if (!o || !global.DHIlerleme || !global.DHIlerleme.acik()) return "";
+    if (x.tur === "kalip" && x.ders) { var y = (o.dersler || [])[x.ders - 1]; return y && y.bitti ? (y.k || "?") : ""; }
+    if (x.tur === "sohbet" || x.tur === "konusma" || x.tur === "kontrol") { var e = o.turler && o.turler[x.tur]; return e && e.t && e.k && e.k !== "dilyolu" ? e.k : ""; }
+    return "";
+  }
+  function adimBitti(x) { return kendiBitti(x) || !!disKaynak(x); }
+  DY.kendiBitti = kendiBitti; DY.disKaynak = disKaynak; DY.adimBitti = adimBitti;
+  /* 7 Aralık (kullanıcı kararı): bölüm yüzdesi = tikli adımlar / bütün adımlar; hepsi tikliyse %100.
+     Cümle tekrarı ayrı gösterge (DY.ortak[b].tekrar). */
   function birimYuzde(b) {
-    if (ortakAcik() && DY.ortak[b.ad]) return DY.ortak[b.ad].yuzde;
-    return eskiBirimYuzde(b);
+    if (!ortakAcik()) return eskiBirimYuzde(b);
+    var l = b.dersler || []; if (!l.length) return 0;
+    var n = l.filter(adimBitti).length, y = Math.round(100 * n / l.length);
+    return y === 100 && n < l.length ? 99 : y;
   }
   DY.birimYuzde = birimYuzde; DY.eskiBirimYuzde = eskiBirimYuzde;
   function seviyeYuzde(mf, lv) {
