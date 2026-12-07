@@ -542,12 +542,21 @@ function pLearn(m){
   const path=$('#path',m);
   let firstOpen=c.units.findIndex(u=>u.ex.some(ex=>!exBitti(c,u,ex))); if(firstOpen<0) firstOpen=0;
   let hedefe=false; if(KK_HEDEF_BIRIM){ const hi=c.units.findIndex(u=>u.birim===KK_HEDEF_BIRIM); if(hi>=0){ firstOpen=hi; hedefe=true; } }
+  /* 7 Aralık: üniteler açılır kapanır (kullanıcı isteği). Açık olanlar: bu oturumda açtıkların + sıradaki/ilk bitmemiş/hedef ünite */
+  const odakUi=KK_ODAK&&KK_ODAK.cid===c.id?KK_ODAK.ui:-1;
+  const acik=KK_ACIK[c.id]||(KK_ACIK[c.id]=new Set([odakUi>=0?odakUi:firstOpen]));
+  if(odakUi>=0) acik.add(odakUi); if(hedefe) acik.add(firstOpen);
   c.units.forEach(u=>{
-    const h=document.createElement('div'); h.className='unit-h'; h.id='u'+u.i;
+    const ui=c.units.indexOf(u), ac=acik.has(ui), bitenN=u.ex.filter(ex=>exBitti(c,u,ex)).length;
+    const h=document.createElement('div'); h.className='unit-h kk-unite'+(ac?' acik':''); h.id='u'+u.i;
+    h.setAttribute('role','button'); h.tabIndex=0; h.setAttribute('aria-expanded',ac?'true':'false');
     const oy=u.birim&&ORTAK&&ORTAK[u.birim];
     h.innerHTML=`<div><span class="eyebrow">Ünite ${u.i+1}</span><h3>${esc(u.t)}</h3>${oy?`<div class="small muted kk-ortak" title="Bölüm yüzdesi: Dil Yolu'daki adımlardan (dersler, dilbilgisi, konuşma, sohbet, yazma, kontrol) kaçı bitti; üç uygulamada ortak. Cümle tekrarı ayrı gösterge.">Bölüm %${oy.yuzde} · adımlar ${oy.adim?oy.adim.yapilan+'/'+oy.adim.toplam:'-'} · cümle tekrarı %${oy.tekrar==null?0:oy.tekrar} (${oy.cumle.ogrenilen}/${oy.cumle.toplam} öğrenildi)</div>`:''}</div>`;
+    h.insertAdjacentHTML('beforeend',`<div class="kk-unite-sag"><span class="small muted">${bitenN}/${u.ex.length}${bitenN===u.ex.length?' ✓':''}</span><svg class="kk-unite-ok" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`);
     path.appendChild(h);
-    const l=document.createElement('div'); l.className='list';
+    const l=document.createElement('div'); l.className='list'; l.hidden=!ac;
+    const ackapa=()=>{ const yeni=l.hidden; l.hidden=!yeni; h.classList.toggle('acik',yeni); h.setAttribute('aria-expanded',yeni?'true':'false'); if(yeni) acik.add(ui); else acik.delete(ui); };
+    h.onclick=ackapa; h.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); ackapa(); } };
     u.ex.forEach((ex,j)=>{
       const kay=exKaynak(c,u,ex), done=!!kay, dis=kaynakAd(kay);
       const b=document.createElement('button'); b.className='item'; b.dataset.ui=c.units.indexOf(u); b.dataset.ex=ex;
@@ -1744,7 +1753,7 @@ async function startModuleTalk(name){
 /* ================= Kurs alıştırmaları ================= */
 /* 7 Aralık (kullanıcı: "bitirdiğim her bölümden sonra en başa geliyor; kaldığı dersten bir sonrakini seçmeli, devam edecek mi sormalı"):
    KK_ODAK = Öğren sayfasında dönülecek alıştırma {cid, ui, ex}; bitince sıradakine geçer, sonuç ekranında "Devam" sorulur. */
-let KK_ODAK=null;
+let KK_ODAK=null, KK_ACIK={};
 function kkSiradaki(c,u,ex){
   const us=c.units||[], i0=Math.max(0,us.indexOf(u)); let gecti=false;
   for(let i=i0;i<us.length;i++) for(const e of us[i].ex){

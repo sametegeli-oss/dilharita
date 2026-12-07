@@ -144,6 +144,13 @@ youtube-swipe-navigation.js 1
 
 ## Sürüm notları (en yeni üstte)
 
+### v718 · 7 Aralık 2026 · Konuşkan: açılır kapanır üniteler
+- Kullanıcı: "üniteler açılır kapanır olmalı ünite tıklanınca altındaki dersler görünmeli".
+- konuskan.js 47 / css 19: `pLearn` ünite başlığı (`.unit-h.kk-unite`, role=button, Enter/Boşluk) kart gibi; sağda "biten/toplam ✓" ve
+  chevron; tıklanınca altındaki alıştırma listesi açılır/kapanır. Açık üniteler oturumda `KK_ACIK[kurs]` (Set): ilk açılışta sıradaki
+  (`KK_ODAK`) ya da ilk bitmemiş ünite; hedef birim (`?birim=`) ve sıradaki alıştırmanın ünitesi her zaman açılır. Test: qtest/test/kkakordeon.mjs.
+  Yedek: dal `claude/yedek-konuskan-akordeon-2026-12-07`.
+
 ### v717 · 7 Aralık 2026 · Konuşkan: sıradaki alıştırma
 - Kullanıcı (Konuşkan Öğren, A1 Ünite 1): "bitirdiğim her bölümden sonra en başlangıç menüye geliyor. halbuki kaldığı dersten bir sonrakini seçmeli devam edecek mi sormalı".
 - Neden: sonuç ekranında "Kapat" → `closePanel()` → `render()` Öğren sayfasını baştan çiziyordu; kaydırma yalnız ilk bitmemiş üniteye
