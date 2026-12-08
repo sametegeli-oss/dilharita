@@ -13,7 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v718";  /* Konuşkan Öğren: üniteler açılır kapanır */
+var SW_VERSION = "dh-sw-v719";  /* Ana sayfada "Yeni görünümü dene" kartı yok; telefonda senkron rozeti birkaç sn görünüp gizlenir */
+/* onceki v718: Konuşkan Öğren üniteleri açılır kapanır */
 /* onceki v717: Konuşkan alıştırma bitince sıradakini sorar */
 /* onceki v716: Konuşkan sol menüsündeki seviye listesi kaldırıldı */
 /* onceki v715: Bölüm yüzdesi tikli adımlardan; cümle tekrarı ayrı */

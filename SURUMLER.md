@@ -144,6 +144,13 @@ youtube-swipe-navigation.js 1
 
 ## Sürüm notları (en yeni üstte)
 
+### v719 · 8 Aralık 2026 · "Yeni görünümü dene" kartı kaldırıldı; senkron rozeti telefonda engellemiyor
+- Kullanıcı: "yeni görünümü dene'yi kaldır. ayrıca bulut senkronizasyonu gösteren … düğme çalışırken harflerin üzerine gelip tıklamamı engelliyor cep telefonunda bunu önle."
+- index.html: `#yeniGorunumKart` kaldırıldı (yeni.html sayfası duruyor; yalnız ana sayfa girişi yok).
+- cloud-sync.js 59: `#dhSyncBadge` ("☁ HH:MM", sol alt) telefonda/dokunmatikte (≤760 px ya da hover:none+pointer:coarse) yalnız güncellenince
+  görünür, 4 sn sonra (hata varsa 10 sn) `.dh-sb-gizli` (opacity 0, visibility hidden, pointer-events none). Bilgisayarda hep görünür.
+  Test: qtest/test/rozet.mjs. Yedek: dal `claude/yedek-anasayfa-senkron-2026-12-08`.
+
 ### v718 · 7 Aralık 2026 · Konuşkan: açılır kapanır üniteler
 - Kullanıcı: "üniteler açılır kapanır olmalı ünite tıklanınca altındaki dersler görünmeli".
 - konuskan.js 47 / css 19: `pLearn` ünite başlığı (`.unit-h.kk-unite`, role=button, Enter/Boşluk) kart gibi; sağda "biten/toplam ✓" ve

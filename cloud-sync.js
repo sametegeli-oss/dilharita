@@ -1657,9 +1657,25 @@
     pushNow();
   }
 
-  /* ── 11b) DURUM ROZETİ: sağ-alt "☁ HH:MM" — tıkla = senkron ── */
+  /* ── 11b) DURUM ROZETİ: sol-alt "☁ HH:MM" — tıkla = senkron ──
+     8 Aralık (kullanıcı: telefonda rozet yazıların üstüne gelip tıklamayı engelliyor): dar ekranda / dokunmatikte
+     rozet yalnız durum değişince birkaç saniye görünür, sonra gizlenir (görünmez + dokunmayı engellemez).
+     Hata varsa 10 sn, normalde 4 sn. Bilgisayarda (geniş ekran + fare) eskisi gibi hep görünür. */
+  var __rozetZ=null;
+  function rozetStil(){
+    if(document.getElementById("dhSyncBadgeCss")) return;
+    var st=document.createElement("style"); st.id="dhSyncBadgeCss";
+    st.textContent="#dhSyncBadge{transition:opacity .35s ease,visibility .35s}"+
+      "@media (max-width:760px),(hover:none) and (pointer:coarse){#dhSyncBadge.dh-sb-gizli{opacity:0!important;visibility:hidden!important;pointer-events:none!important}}";
+    (document.head||document.documentElement).appendChild(st);
+  }
+  function rozetGoster(b,ok){
+    try{ b.classList.remove("dh-sb-gizli"); clearTimeout(__rozetZ);
+      __rozetZ=setTimeout(function(){ try{ b.classList.add("dh-sb-gizli"); }catch(e){} }, ok===false?10000:4000); }catch(e){}
+  }
   function updateBadge(ok){
     try{
+      rozetStil();
       var b=document.getElementById("dhSyncBadge");
       if(!b){
         b=document.createElement("button");
@@ -1681,6 +1697,7 @@
         b.title="İlerlemen bu cihazda korunuyor · hesapla eşitlemek için dokun";
         b.onclick=function(){ location.href="./login.html?next="+encodeURIComponent(location.pathname.split("/").pop()||"index.html"); };
         b.style.color="#9fb3d9";
+        rozetGoster(b);
         return;
       }
       var hhmm=ts?new Date(ts).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"}):"—";
@@ -1691,6 +1708,7 @@
       };
       b.textContent="☁ "+hhmm;
       b.style.color=(ok===false)?"#f87171":"#9fb3d9";
+      rozetGoster(b,ok);
     }catch(e){}
   }
 
