@@ -9,7 +9,7 @@
 "use strict";
 
 /* ---------- IndexedDB cache (resim URL'leri) ---------- */
-const DB_NAME = "sentence-mode", STORE = "kv", IMG_PREFIX = "img:v3:", ESKI_PREFIXLER = ["img:v2:", "img:"];
+const DB_NAME = "sentence-mode", STORE = "kv", IMG_PREFIX = "img:v4:", ESKI_PREFIXLER = ["img:v3:", "img:v2:", "img:"];
 let _db = null;
 function openDB(){
   if (_db) return Promise.resolve(_db);
@@ -30,7 +30,7 @@ async function cacheGet(key){
     try{ return window.localStorage.getItem(IMG_PREFIX+key); }catch{ return null; }
   }
 }
-/* eski "img:v2:" / "img:" kaydı yalnız data: ise (yapay zekâ / kullanıcı resmi) geçerli (8 Aralık: önbellek v3) */
+/* eski "img:v3:" / "img:v2:" / "img:" kaydı yalnız data: ise (yapay zekâ / kullanıcı resmi) geçerli (8 Aralık: önbellek v4) */
 async function eskiGet(key){
   try{
     const db = await openDB();
@@ -113,7 +113,7 @@ async function fromWikipedia(q){
 let _araYuk = null;
 function araYukle(){
   if (window.DHResimAra) return Promise.resolve();
-  if (!_araYuk) _araYuk = new Promise(res => { const sc=document.createElement("script"); sc.src="./dh-resim-ara.js?v=2"; sc.onload=sc.onerror=()=>res(); document.head.appendChild(sc); });
+  if (!_araYuk) _araYuk = new Promise(res => { const sc=document.createElement("script"); sc.src="./dh-resim-ara.js?v=3"; sc.onload=sc.onerror=()=>res(); document.head.appendChild(sc); });
   return _araYuk;
 }
 async function akilliBul(imgQuery, en){

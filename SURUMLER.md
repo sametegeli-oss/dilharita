@@ -144,6 +144,17 @@ youtube-swipe-navigation.js 1
 
 ## Sürüm notları (en yeni üstte)
 
+### v721 · 8 Aralık 2026 · Resim: asıl nesne eşleşmeli
+- Kullanıcı (Dil Yolu): "alakasız" — "Her phone is new." (imgQuery "woman holding new smartphone") → kimonolu çocukların eski fotoğrafı.
+- Neden (v720'de de): genel kelimeler ("new" → New Year, "holding" → holding hands, "woman") eşiği dolduruyordu; kök ilk 5 harfti
+  ("smart" = smartphone); bileşik kuralı Flickr'ın çekim etiketi "iphone"u "phone" sayabiliyordu.
+- dh-resim-ara.js v3: `ZAYIF` genel kelimeler (sıfatlar, -ing eylemler, kişi/sayı/renk sözcükleri) kabulde sayılmaz; `guclu` = kalanlar
+  (hepsi zayıfsa hepsi); `gerekli` güçlülere göre (≤2 → hepsi, 3+ → %60). `kok`: -ies/-ing/-ed/-s atma. `jetonlar`: `CEKIM` etiketleri
+  (iphone, nikon, instagram, img…) atılır. `eslesir`: aynı kök; kök+≤2 harf; 5+ harfli kök bileşiğin sonunda. Sıralama güçlü×10 + bütün
+  eşleşen. Sorgular: hepsi → yalnız güçlü → güçlü alt kümeler. Önbellek `img:v4:` (image-addon 4, dilyolu veri 11; v3/v2/v1 data: korunur).
+- Test: qtest/test/resim3.mjs (sahte Openverse: kimono elendi, akıllı telefon seçildi, yalnız kimonoda null; öğrenci/telefon doğru).
+  Yedek: dal `claude/yedek-resim3-2026-12-08`.
+
 ### v720 · 8 Aralık 2026 · Resim araması daha seçici
 - Kullanıcı (Dil Yolu kalıp kartı): "resim alakasız" — "Which student's phone is ringing?" (imgQuery "student with ringing phone") → sertifika tutan öğrenciler.
 - Neden: dh-resim-ara.js v1'de anahtar kelimelerden TEK biri eşleşen sonuç kabul ediliyordu (eşik 1 puan): "student" yetti.

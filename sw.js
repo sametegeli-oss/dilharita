@@ -13,7 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v720";  /* Resim araması: anlamlı kelimelerin çoğu eşleşmeli (tek kelime yetmez); önbellek img:v3: */
+var SW_VERSION = "dh-sw-v721";  /* Resim: asıl nesne kelimesi eşleşmeli (new/holding/woman yetmez), iphone vb. etiketler yok sayılır; önbellek img:v4: */
+/* onceki v720: Resim araması daha seçici; önbellek img:v3: */
 /* onceki v719: Yeni görünümü dene kartı kaldırıldı; senkron rozeti telefonda gizlenir */
 /* onceki v718: Konuşkan Öğren üniteleri açılır kapanır */
 /* onceki v717: Konuşkan alıştırma bitince sıradakini sorar */
