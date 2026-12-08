@@ -6,8 +6,13 @@
      - Openverse: yalnız fotoğraf (category=photograph), 20 sonuç; Commons: 10 sonuç; Wikipedia: makale adı eşleşmeli
      - her sonuç başlık + etiketlerle puanlanır: anahtar kelime eşleşmesi şart; kitap sayfası/gravür/plaka/harita/logo vb. elenir
      - hiçbirinde uygun sonuç yoksa null (boş kutu, ya da NVIDIA bağlıysa yapay zekâ resmi) — alakasız resim göstermekten iyidir
-   Önbellek anahtarı "img:v2:" ("img:" ile başladığı için buluta, yedeğe gitmez) (eski "img:" kayıtlarındaki alakasız adresler kullanılmaz; eski kayıt data: ise —yapay zekâ/kullanıcı
-   resmi— korunur). API: DHResimAra.bul(imgQuery, en) → Promise<url|null>, DHResimAra.ONEK = "img:v2:" */
+   Önbellek anahtarı "img:v3:" (8 Aralık; önce v2) ("img:" ile başladığı için buluta, yedeğe gitmez) (eski "img:" kayıtlarındaki alakasız adresler kullanılmaz; eski kayıt data: ise —yapay zekâ/kullanıcı
+   resmi— korunur). API: DHResimAra.bul(imgQuery, en) → Promise<url|null>, DHResimAra.ONEK = "img:v3:"
+   8 Aralık (v2, kullanıcı: "resim alakasız" — "Which student's phone is ringing?" → sertifikalı öğrenciler):
+     eskiden anahtar kelimelerden TEK biri eşleşse sonuç kabul ediliyordu ("student" yetti). Artık puan = eşleşen ayrı
+     içerik kelimesi sayısı; kabul için gereken: 1 kelimede 1, 2 kelimede 2, 3+ kelimede %60 (3→2, 4→3, 5→3).
+     Yedek sorgular kelime çiftleriyle ("phone ringing", "student phone"…), en çok 5 sorgu. Önbellek "img:v3:" (v2'deki
+     alakasız seçimler yeniden aranır; data: olan yapay zekâ/kullanıcı resimleri v2/v1'den okunur). */
 (function (global) {
   "use strict";
   if (global.DHResimAra) return;
@@ -20,15 +25,18 @@
     if (!l.length) l = String(en || "").toLowerCase().replace(/[^a-z' ]/g, " ").split(/\s+/).filter(function (w) { return w.length > 2 && !DUR_O[w] && !/'/.test(w); }).slice(0, 3);
     return l.slice(0, 4);
   }
+  /* anahtar ifadelerdeki ayrı içerik kelimeleri (kökü aynı olan bir kez) */
+  function icerik(kelimeler) {
+    var o = [], g = {};
+    kelimeler.forEach(function (k) { String(k).split(/\s+/).forEach(function (w) { w = w.replace(/[^a-z]/g, ""); var r = kok(w); if (w.length > 2 && !DUR_O[w] && !g[r]) { g[r] = 1; o.push(w); } }); });
+    return o;
+  }
+  function gerekli(kelimeler) { var n = icerik(kelimeler).length; return n <= 1 ? 1 : n === 2 ? 2 : Math.ceil(n * 0.6); }
+  /* puan = başlık/etiketlerde geçen ayrı içerik kelimesi sayısı */
   function puan(metin, kelimeler) {
     metin = " " + String(metin || "").toLowerCase().replace(/[^a-z ]/g, " ") + " ";
-    var p = 0;
-    kelimeler.forEach(function (k) {
-      var parca = k.split(/\s+/).filter(function (w) { return w.length > 2 && !DUR_O[w]; });
-      if (parca.length && parca.every(function (w) { return metin.indexOf(" " + kok(w)) >= 0; })) p += 2;
-      else if (parca.some(function (w) { return metin.indexOf(" " + kok(w)) >= 0; })) p += 1;
-    });
-    return p;
+    /* kelime başında eşleşme; 5+ harfli kök bileşik kelimenin içinde de sayılır (smartphone, telephone → phone) */
+    return icerik(kelimeler).filter(function (w) { var r = kok(w); return metin.indexOf(" " + r) >= 0 || (r.length >= 5 && metin.indexOf(r) >= 0); }).length;
   }
   function getJ(u) { return fetch(u, { headers: { Accept: "application/json" } }).then(function (r) { if (!r.ok) throw new Error("http" + r.status); return r.json(); }); }
   function openverse(q, kel) {
@@ -42,7 +50,7 @@
         var p = puan(baslik + " " + tags, kel);
         if (p > ep) { ep = p; en = f; }
       });
-      return en && ep >= 1 ? (en.thumbnail || en.url) : null;
+      return en && ep >= gerekli(kel) ? (en.thumbnail || en.url) : null;
     }).catch(function () { return null; });
   }
   function commons(q, kel) {
@@ -53,18 +61,21 @@
         if (!ii || !ii.thumburl || KOTU.test(baslik) || /\b(1[0-8]\d\d)\b/.test(baslik)) return;
         var s = puan(baslik, kel); if (s > ep) { ep = s; en = ii.thumburl; }
       });
-      return ep >= 1 ? en : null;
+      return ep >= gerekli(kel) ? en : null;
     }).catch(function () { return null; });
   }
   function wikipedia(q, kel) {
     return getJ("https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&list=search&srsearch=" + encodeURIComponent(q) + "&srlimit=1").then(function (sj) {
-      var hit = (sj.query && sj.query.search || [])[0]; if (!hit || puan(hit.title, kel) < 1) return null;
+      var hit = (sj.query && sj.query.search || [])[0]; if (!hit || puan(hit.title, kel) < gerekli(kel)) return null;
       return getJ("https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages&piprop=thumbnail&pithumbsize=600&pageids=" + hit.pageid).then(function (rj) { var p = (rj.query && rj.query.pages) || {}; for (var k in p) if (p[k].thumbnail) return p[k].thumbnail.source; return null; });
     }).catch(function () { return null; });
   }
   function bul(imgQuery, en) {
     var kel = anahtarlar(imgQuery, en); if (!kel.length) return Promise.resolve(null);
-    var sorgular = [kel.join(" ")]; if (kel.length > 2) sorgular.push(kel.slice(0, 2).join(" ")); if (kel.length > 1) sorgular.push(kel[0]);
+    var ic = icerik(kel); if (!ic.length) return Promise.resolve(null);
+    /* önce bütün içerik kelimeleri, sonra (3+ kelimede) birini dışarıda bırakan alt kümeler: yine de en az gerekli kadar kelime eşleşmeli */
+    var sorgular = [ic.join(" ")];
+    if (ic.length >= 3) for (var d = ic.length - 1; d >= 0 && sorgular.length < 5; d--) { var alt = ic.filter(function (_, j) { return j !== d; }); if (alt.length >= gerekli(kel)) sorgular.push(alt.join(" ")); }
     var i = 0;
     function sonraki() {
       if (i >= sorgular.length) return Promise.resolve(null);
@@ -73,5 +84,5 @@
     }
     return sonraki();
   }
-  global.DHResimAra = { bul: bul, ONEK: "img:v2:", _anahtarlar: anahtarlar, _puan: puan };
+  global.DHResimAra = { bul: bul, ONEK: "img:v3:", _anahtarlar: anahtarlar, _puan: puan, _gerekli: gerekli, _icerik: icerik };
 })(typeof window !== "undefined" ? window : this);

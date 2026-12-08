@@ -472,21 +472,22 @@
     _yzSira = is.then(function () {}, function () {});
     return is;
   }
-  /* 5 Aralık: cümleye uyan resim araması dh-resim-ara.js'te (ilk sonucu almıyor, başlık/etiketle eşleştiriyor); önbellek "img:v2:".
+  /* 5 Aralık: cümleye uyan resim araması dh-resim-ara.js'te (ilk sonucu almıyor, başlık/etiketle eşleştiriyor); önbellek "img:v3:".
      Eski "img:" kaydı yalnız data: ise (yapay zekâ / kullanıcı resmi) kullanılır; eski aramaların alakasız adresleri atlanır. */
   var _araYuk = null;
   function akilliAra(s) {
-    if (!_araYuk) _araYuk = global.DHResimAra ? Promise.resolve() : new Promise(function (res) { var sc = document.createElement("script"); sc.src = "./dh-resim-ara.js?v=1"; sc.onload = sc.onerror = function () { res(); }; document.head.appendChild(sc); });
+    if (!_araYuk) _araYuk = global.DHResimAra ? Promise.resolve() : new Promise(function (res) { var sc = document.createElement("script"); sc.src = "./dh-resim-ara.js?v=2"; sc.onload = sc.onerror = function () { res(); }; document.head.appendChild(sc); });
     return _araYuk.then(function () { return global.DHResimAra ? global.DHResimAra.bul(s.imgQuery, s.en) : ara(String(s.imgQuery || "").trim() || s.en); });
   }
   function resim(s) {
     if (!s || !s.en) return Promise.resolve(null);
     var ay = durum().ayar; if (!ay.resim) return Promise.resolve(null);
-    var anahtar = "img:v2:" + normEn(s.en); if (anahtar === "img:v2:") return Promise.resolve(null);
+    var anahtar = "img:v3:" + normEn(s.en); if (anahtar === "img:v3:") return Promise.resolve(null);
     if (_resimBellek[anahtar]) return _resimBellek[anahtar];
     var p = kvOku(anahtar).then(function (u) {
       if (u) return u;
-      return kvOku("img:" + normEn(s.en)).then(function (e) { return e && /^data:/.test(e) ? e : null; });
+      /* eski önbellekten yalnız data: (yapay zekâ / kullanıcı resmi); v2'deki adresler yeniden aranır (8 Aralık) */
+      return kvOku("img:v2:" + normEn(s.en)).then(function (e) { return e && /^data:/.test(e) ? e : kvOku("img:" + normEn(s.en)).then(function (e1) { return e1 && /^data:/.test(e1) ? e1 : null; }); });
     }).then(function (u) {
       if (u && u !== "NONE") return { src: u, kaynak: /^data:/.test(u) ? "Yapay zekâ" : "" };
       var aranmis = u === "NONE";
@@ -502,7 +503,7 @@
     return p;
   }
   /* resim yüklenemezse (bozuk adres): önbellekten düş, bir dahakine yeniden aranır */
-  function resimBozuk(s) { if (!s || !s.en) return; var k = "img:v2:" + normEn(s.en); delete _resimBellek[k]; kvYaz(k, "NONE"); }
+  function resimBozuk(s) { if (!s || !s.en) return; var k = "img:v3:" + normEn(s.en); delete _resimBellek[k]; kvYaz(k, "NONE"); }
   DY.resim = resim; DY.resimBozuk = resimBozuk;
 
   /* ---------------- ses ---------------- */

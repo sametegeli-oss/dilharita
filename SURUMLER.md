@@ -144,6 +144,16 @@ youtube-swipe-navigation.js 1
 
 ## Sürüm notları (en yeni üstte)
 
+### v720 · 8 Aralık 2026 · Resim araması daha seçici
+- Kullanıcı (Dil Yolu kalıp kartı): "resim alakasız" — "Which student's phone is ringing?" (imgQuery "student with ringing phone") → sertifika tutan öğrenciler.
+- Neden: dh-resim-ara.js v1'de anahtar kelimelerden TEK biri eşleşen sonuç kabul ediliyordu (eşik 1 puan): "student" yetti.
+- dh-resim-ara.js v2: puan = başlık/etiketlerde geçen ayrı içerik kelimesi sayısı (`icerik`, kök=ilk 5 harf; 5+ harfli kök bileşik
+  kelimede de sayılır: smartphone/telephone → phone); kabul eşiği `gerekli`: 1 kelime→1, 2→2, 3+→%60 (3→2). Sorgular: bütün içerik
+  kelimeleri, sonra 3+ kelimede birini dışarıda bırakan alt kümeler (en çok 5). Uygun yoksa null (boş kutu / NVIDIA bağlıysa YZ resmi).
+- Önbellek `img:v2:` → `img:v3:` (image-addon.js v3, dilyolu veri 10): eski alakasız seçimler yeniden aranır; v2/v1'deki data: (yapay zekâ /
+  kullanıcı resmi) korunur. Test: qtest/test/resim2.mjs (sahte Openverse: iki sonuçta telefon seçildi, yalnız sertifikada null, 4 sorgu).
+  Gerçek API'lerle yine denenmedi (bu ortamdan erişilemiyor). Yedek: dal `claude/yedek-resim2-2026-12-08`.
+
 ### v719 · 8 Aralık 2026 · "Yeni görünümü dene" kartı kaldırıldı; senkron rozeti telefonda engellemiyor
 - Kullanıcı: "yeni görünümü dene'yi kaldır. ayrıca bulut senkronizasyonu gösteren … düğme çalışırken harflerin üzerine gelip tıklamamı engelliyor cep telefonunda bunu önle."
 - index.html: `#yeniGorunumKart` kaldırıldı (yeni.html sayfası duruyor; yalnız ana sayfa girişi yok).

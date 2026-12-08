@@ -25,6 +25,7 @@ CLAUDE.md'de yalnız kısa özet. **Bu dosyayı kısa tut** (her mesajda okunuyo
   döndürüyordu) "sitede hata" diye bildirdim, yanlıştı. Taklitler bilinmeyen işlevde gerçeğe düşmeli; şüphede gerçek işlevi ayrıca çağır.
 
 ## Yeni sohbette önce oku — son oturumlar
+- **8 Aralık: v720 Resim:** dh-resim-ara v2: anlamlı kelimelerin çoğu eşleşmeli (2→2, 3→2), yedek sorgular kelime çiftleri; önbellek `img:v3:` (data: resimler v2/v1'den korunur).
 - **8 Aralık: v719:** ana sayfada "Yeni görünümü dene" kartı kaldırıldı (yeni.html duruyor); senkron rozeti `#dhSyncBadge` telefonda 4 sn görünüp gizlenir, dokunmayı engellemez (cloud-sync 59).
 - **7 Aralık: v718:** Konuşkan Öğren üniteleri açılır kapanır (`KK_ACIK`, `.kk-unite`); açık: sıradaki/ilk bitmemiş/hedef ünite.
 - **7 Aralık: v717:** Konuşkan alıştırma bitince "Sıradaki … Devam edelim mi?" (+Devam et); listeye dönünce sıradaki alıştırmaya kayar ve vurgular (`KK_ODAK`, `kkSiradaki`).
@@ -35,7 +36,7 @@ CLAUDE.md'de yalnız kısa özet. **Bu dosyayı kısa tut** (her mesajda okunuyo
 - **5 Aralık: v712 Konu:** B2/C1'de 1.014 kayıt bilgisayar/şirket ve tekrar cümlelerinden genel konulara (aynı dilbilgisi). Kural: yeni cümle üretirken konuları çeşitlendir; bilişim/iş yalnız iş modüllerinde. Betikler qtest/konu/.
 - **5 Aralık: v711 Seviye:** 382 cümle seviyesine uygun hâle getirildi (A1 280, A2 44, B1 58; B2/C1 dokunulmadı); YZ sohbetleri ayrıntılı seviye rehberiyle (Dil Yolu, Konuşkan, chat-core, immersive); Dil Yolu sohbetinde TR çeviri düğmesi. Betikler qtest/seviye/. Yedek: dal `claude/yedek-seviye-cumle-2026-12-05`.
 - **5 Aralık: v710 Noktalama:** YZ sohbet/yazma değerlendirmelerinde noktalama ve büyük harf ASLA hata değil (kullanıcı kuralı, bütün menüler). Yeni bir YZ değerlendirmesi yazarken istemde söyle ve yalnız biçim farkı olan düzeltmeyi kodda da at.
-- **5 Aralık: v709 Resimler:** Dil Yolu + Cümle Çalış resim araması `dh-resim-ara.js` (ilk sonuç değil, başlık/etiket eşleşmesi; kitap gravürleri elenir), önbellek `img:v2:`. Gerçek API ile denenmedi; geri bildirim bekleniyor. Yedek: dal `claude/yedek-resim-2026-12-05`.
+- **5 Aralık: v709 Resimler:** Dil Yolu + Cümle Çalış resim araması `dh-resim-ara.js` (ilk sonuç değil, başlık/etiket eşleşmesi; kitap gravürleri elenir), önbellek `img:v2:` (v720: v3, daha seçici). Gerçek API ile denenmedi; geri bildirim bekleniyor. Yedek: dal `claude/yedek-resim-2026-12-05`.
 - **5 Aralık: v708 Modül sabit:** üç uygulama düğmesi açık modülü taşır (seviyeden bağımsız; Modüllerim dahil; Dil Harita'ya aynı parça, `dh-son-parca-v1`). v703'ün "başka seviyedeki birimi taşıma" kuralı kaldırıldı (kullanıcı kararı). Yedek: dal `claude/yedek-modul-sabit-2026-12-05`.
 - **5 Aralık: v705–v707:** Cümle Çalış modül listesi akordeon (`dh-modul-akordeon.js`): seviye → konu → parça; Benim: alan → kaynak konu → parça (YouTube: video adı); v707: modül açılınca liste kaldırılır (kalıyordu, "açılmıyor" sanıldı); geri dönüş `dh-modul-liste`=`eski`. Yedek: dal `claude/yedek-modul-akordeon-2026-12-05`. Geri bildirim bekleniyor.
 - **5 Aralık: v704:** Dil Harita Cümle Çalış listesi seviyenle başlar; seviyenden farklı modülde "Bu modül B1 seviyesinde (tekrar)" şeridi (dh-gecis). "Eksik kapat" adımı kalıyor (kullanıcı kararı).
@@ -164,9 +165,9 @@ CLAUDE.md'de yalnız kısa özet. **Bu dosyayı kısa tut** (her mesajda okunuyo
 - Android'de tarayıcı sesi perde/hız 1 değilse dil geçişlerinde 2–6 sn bekliyor; perde ve hız 1'de sabit.
 
 ## Şu anki sürümler (4 Aralık 2026)
-- **sw `dh-sw-v719`.** Ayrıntılı sürüm notları, her özelliğin nasıl çalıştığı, testleri ve bütün dosya sürümleri: **`SURUMLER.md`**
+- **sw `dh-sw-v720`.** Ayrıntılı sürüm notları, her özelliğin nasıl çalıştığı, testleri ve bütün dosya sürümleri: **`SURUMLER.md`**
   (her oturumda okunmaz; gerekince aç). Yeni sürüm çıkınca notu SURUMLER.md'nin en üstüne yaz, burada yalnız numarayı güncelle.
 - Sık değişenler: coach-bubble.js t46 · gemini-bridge.js t24 · kolay-kullanim.js 34 (css 15) · auth-guard.js 37 · word-popup.js tm6 (her ekranda, tek dokunuş, sekmeli tasarım) · cloud-sync.js 59 · dh-ilerleme.js 7 · profile.js 3 · dh-gecis.js 7 · dh-not-defteri.js 1 · yeni.js 5 (css 1) ·
-  ai-providers.js t41 · dh-olay.js 5 · dh-koc-modu.js 7 · dh-koc-deniz.js 10 · dilyolu veri 9 / oynatici 6 / ekranlar 12 (css 10) · dh-ders-defteri.js 5 · dh-ogretmene-sor.js 2 · avatar-blink-sync.js 3 · konuskan.js 47 (css 19) · dh-fsrs.js 1 · learning-error-system.js 13 · konuskan/goruntulu.js 122 (css 57) ·
+  ai-providers.js t41 · dh-olay.js 5 · dh-koc-modu.js 7 · dh-koc-deniz.js 10 · dilyolu veri 10 / oynatici 6 / ekranlar 12 (css 10) · dh-ders-defteri.js 5 · dh-ogretmene-sor.js 2 · avatar-blink-sync.js 3 · konuskan.js 47 (css 19) · dh-fsrs.js 1 · learning-error-system.js 13 · konuskan/goruntulu.js 122 (css 57) ·
   konuskan/dh-piper.js 7 · sesdalga.html ve tekrar.html satır içi (sürüm numarası yok; sw ile yenilenir).
 - Son işler: 4 Aralık gece cümle düzeltmesi (v698); 4 Aralık üç uygulama birleşti (v687–v691); 4 Aralık Dil Yolu (v684, gerçek cihaz geri bildirimi bekleniyor); 3 Aralık sesdalga (v679–v681) ve tekrar (v682–v683).
