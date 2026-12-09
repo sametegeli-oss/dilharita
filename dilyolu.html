@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<link rel="manifest" href="./manifest.webmanifest">
+<script src="./auth-guard.js?v=38"></script>
+<script src="./idb-uyum.js?v=1"></script>
+<meta charset="utf-8">
+<script src="./dh-ses.js?v=3"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F7A5A">
+<title>Dil Yolu · Dil Harita</title>
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./dh-tokens.css">
+<link rel="stylesheet" href="./dilyolu/dilyolu.css?v=10">
+<!-- Dil Yolu: Dil Harita müfredatını (data/sentences) bölüm bölüm, kısa derslerle sunar.
+     Tekrar kartları (srs:), cevaplar (dh-olay), hatalar (hata defteri) ve koç modu
+     Dil Harita ile ortaktır; yalnız ders/kontrol/hedef kaydı "dh-dilyolu-v1"dedir. -->
+<script src="./storage-bridge.js?v=4"></script>
+<script src="./ai-providers.js?v=t41"></script>
+<script src="./cloud-sync.js?v=60"></script>
+</head>
+<body>
+<header class="dy-ust">
+  <a class="dy-marka" href="#ogren" aria-label="Dil Yolu">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="var(--dh-marka)"/><path d="M8 25c4-1 5-6 9-6s5-5 9-9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="1 5"/><circle cx="8" cy="25" r="2.6" fill="#fff"/><path d="M24 6v8M24 6.5l5 2-5 2" stroke="#F5B82E" stroke-width="2.2" fill="#F5B82E" stroke-linejoin="round"/></svg>
+    <span><b>Dil Yolu</b><small>Dil Harita</small></span>
+  </a>
+  <nav class="dy-nav">
+    <a href="#ogren" data-git="ogren"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 5h6a3 3 0 013 3v12a2 2 0 00-2-2H4zM20 5h-6a3 3 0 00-3 3v12a2 2 0 012-2h7z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>Öğren</a>
+    <a href="#tekrar/dilbilgisi" data-git="tekrar"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M5 20V12M10 20V8M15 20v-6M20 20V4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Tekrar</a>
+    <a href="#konus" data-git="konus"><svg viewBox="0 0 24 24" width="20" height="20"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0012 0M12 17v4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>Konuş</a>
+  </nav>
+  <div class="dy-sag">
+    <span class="dy-seri" id="dySeri" title="Öğrenme serisi (gün)"></span>
+    <button type="button" class="dy-halka-btn" id="dyHalkaBtn" aria-label="Haftalık hedef"><span id="dyHalka"></span></button>
+    <a class="dy-ev" href="./index.html" title="Dil Harita ana sayfa" aria-label="Dil Harita ana sayfa"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg></a>
+  </div>
+  <div class="dy-panel" id="dyPanel" hidden></div>
+</header>
+<main id="dyAna" class="dy-ana"></main>
+<nav class="dy-alt-nav">
+  <a href="#ogren" data-git="ogren"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 5h6a3 3 0 013 3v12a2 2 0 00-2-2H4zM20 5h-6a3 3 0 00-3 3v12a2 2 0 012-2h7z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>Öğren</a>
+  <a href="#tekrar/dilbilgisi" data-git="tekrar"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 20V12M10 20V8M15 20v-6M20 20V4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Tekrar</a>
+  <a href="#konus" data-git="konus"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0012 0M12 17v4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>Konuş</a>
+  <a href="./index.html"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>Dil Harita</a>
+</nav>
+<div id="oynatici" hidden></div>
+<div id="dyToast" class="dy-toast" role="status" hidden></div>
+
+<script src="./sentences-loader.js?v=20"></script>
+<script src="./profile.js?v=3"></script>
+<script src="./modul-turkce.js?v=10"></script>
+<script src="./dh-fsrs.js?v=1"></script>
+<script src="./learning-error-system.js?v=13"></script>
+<script src="./study-tracker.js?v=2"></script>
+<script src="./streak-screen.js?v=1"></script>
+<script src="./dh-olay.js?v=6"></script>
+<script src="./dh-modul.js?v=10"></script>
+<script src="./dh-ilerleme.js?v=7"></script>
+<script src="./dilyolu/veri.js?v=11"></script>
+<script src="./dh-ders-defteri.js?v=5"></script>
+<script src="./dh-ogretmene-sor.js?v=2"></script>
+<script src="./dilyolu/oynatici.js?v=6"></script>
+<script src="./dilyolu/ekranlar.js?v=12"></script>
+</body>
+</html>

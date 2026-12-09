@@ -13,7 +13,7 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v728";  /* Aşama 5: B1-C1 açıklamaları tamamlandı, tüm seviyelerde grammar/pattern/tense düzeltildi */
+var SW_VERSION = "dh-sw-v729";  /* Düzeltme: 8 sayfa ve script yükleyicileri geri yüklendi (?v=10) */
 /* onceki v723: A1/A2: boş kalan 751 kullanım açıklaması (aiExplain) elle yazıldı */
 /* onceki v722: Dil Sahne: dördüncü uygulama; A1-M00 Günlük ifadeler */
 /* onceki v721: Resim: asıl nesne kelimesi eşleşmeli; önbellek img:v4: */

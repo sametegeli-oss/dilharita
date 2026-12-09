@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<link rel="manifest" href="./manifest.webmanifest">
+<script src="./auth-guard.js?v=38"></script>
+<script src="./idb-uyum.js?v=1"></script>
+<meta charset="utf-8">
+<script src="./dh-ses.js?v=3"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5B3FD6">
+<title>Dil Sahne · Dil Harita</title>
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./dh-tokens.css">
+<link rel="stylesheet" href="./dilsahne/sahne.css?v=1">
+<!-- Dil Sahne: Dil Harita müfredatını sahne sahne öğretir (yol haritası, kısa dersler, okuma, oyunlar,
+     senaryolar, kelimelerim). Tekrar kartları (srs:/wsrs:), cevaplar (dh-olay), hatalar ve ortak ilerleme
+     Dil Harita ile ortaktır; yalnız ders/okuma/oyun/rozet kaydı "dh-dilsahne-v1"dedir. -->
+<script src="./storage-bridge.js?v=4"></script>
+<script src="./ai-providers.js?v=t41"></script>
+<script src="./cloud-sync.js?v=60"></script>
+</head>
+<body>
+<header class="ds-ust">
+  <a class="ds-marka" href="#yol" aria-label="Dil Sahne">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#5B3FD6"/><path d="M7 9h20M9 9v17M25 9v17M7 26h20" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M9 9c3 5 5.5 6.5 8 6.5S22 14 25 9" stroke="#FFC857" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+    <span><b>Dil Sahne</b><small>Dil Harita</small></span>
+  </a>
+  <nav class="ds-nav" aria-label="Dil Sahne bölümleri"></nav>
+  <div class="ds-sag">
+    <button type="button" class="ds-seri" id="dsSeri" title="Seri ve kalkan"></button>
+    <button type="button" class="ds-hedef" id="dsHedef" title="Günlük puan hedefi"></button>
+  </div>
+</header>
+<main id="dsAna" class="ds-ana"></main>
+<nav class="ds-alt" aria-label="Dil Sahne bölümleri"></nav>
+<div id="dsOyn" class="ds-oyn" hidden></div>
+<div id="dsToast" class="ds-toast" role="status" hidden></div>
+
+<script src="./sentences-loader.js?v=20"></script>
+<script src="./profile.js?v=3"></script>
+<script src="./modul-turkce.js?v=10"></script>
+<script src="./dh-fsrs.js?v=1"></script>
+<script src="./learning-error-system.js?v=13"></script>
+<script src="./study-tracker.js?v=2"></script>
+<script src="./dh-olay.js?v=6"></script>
+<script src="./dh-modul.js?v=10"></script>
+<script src="./dh-ilerleme.js?v=7"></script>
+<script src="./dilyolu/veri.js?v=11"></script>
+<script src="./word-learning-list.js?v=t22"></script>
+<script src="./dilsahne/cekirdek.js?v=1"></script>
+<script src="./dilsahne/ders.js?v=1"></script>
+<script src="./dilsahne/oku.js?v=1"></script>
+<script src="./dilsahne/oyun.js?v=1"></script>
+<script src="./dilsahne/profil.js?v=1"></script>
+</body>
+</html>
