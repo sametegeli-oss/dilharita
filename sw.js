@@ -13,7 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v735";  /* Müfredat düzeltme C: resim aramaları (imgQuery) — 3.022 uzun liste 1-3 asıl nesneye indirildi, 329 Türkçe + 1.127 boş/anlamsız sorgu elle yazıldı */
+var SW_VERSION = "dh-sw-v736";  /* Müfredat düzeltme D: kopyala-yapıştır kullanım açıklamaları (1.235 kayıt, 45 kalıp metin) cümleye özel yazıldı */
+/* onceki v735: resim aramaları (imgQuery) */
 /* onceki v734: B1/B2 seviye altı 348 kısa cümle */
 /* onceki v733: B2-M13…M16 392 cümle */
 /* onceki v732: B2-M22…M25 (İş iletişimi, Hobiler, Sorunlar, Hatalar) 357 cümle */
