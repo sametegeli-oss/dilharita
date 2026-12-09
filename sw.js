@@ -13,7 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v722";  /* Dil Sahne: dördüncü uygulama (yol haritası, dersler, okuma, oyunlar, senaryolar, Kelimelerim); A1-M00 Günlük ifadeler */
+var SW_VERSION = "dh-sw-v723";  /* A1/A2: boş kalan 751 kullanım açıklaması (aiExplain) elle yazıldı */
+/* onceki v722: Dil Sahne: dördüncü uygulama; A1-M00 Günlük ifadeler */
 /* onceki v721: Resim: asıl nesne kelimesi eşleşmeli; önbellek img:v4: */
 /* onceki v720: Resim araması daha seçici; önbellek img:v3: */
 /* onceki v719: Yeni görünümü dene kartı kaldırıldı; senkron rozeti telefonda gizlenir */

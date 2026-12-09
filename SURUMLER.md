@@ -144,6 +144,14 @@ youtube-swipe-navigation.js 1
 
 ## Sürüm notları (en yeni üstte)
 
+### v723 · 9 Aralık 2026 · A1/A2 kullanım açıklamaları tamamlandı
+- A1 ve A2 modül dosyalarında `aiExplain`'i boş (30 karakterden kısa) kalan **751 kayıt** elle yazıldı: her biri Türkçe, 1–2 cümle,
+  "ne zaman söylenir" + kalıbın anahtar noktası (Dil Sahne kartındaki "Ne zaman söylenir?" kutusu, Dil Yolu ve Cümle Çalış aynı alanı okur).
+  Kaynak listesi ve metinler: qtest/icerik/bos.tsv, aciklama.txt (depo dışında). Başka alan değişmedi (betikle doğrulandı).
+- B1–C1'de boş açıklama hâlâ ~4.000: elle yazılmadı. Dil Sahne kartında açıklama yoksa kalıp/yapı gösterilir ve "Öğretmen açıklasın"
+  düğmesi yapay zekâya yazdırır (önbellek kv `sahne-acik:v1:<id>`).
+- data/sentences.json (eski tek dosya, yalnız yedek yol) güncellenmedi.
+
 ### v722 · 9 Aralık 2026 · Dil Sahne (dördüncü uygulama) + A1-M00 Günlük ifadeler
 Kullanıcı: "ewa'yı her yönüyle incele ve dil haritaya konuşkan gibi ekle", adı "Dil sahne"; "eksikleri tamamlayarak devam et ve bütün modelleri bir defada yap".
 EWA (app.appewa.com) kullanıcının Chrome'unda incelendi (1 ders + Memento oyunu; 25 enerji harcandı). EWA'nın içeriği (film/dizi
