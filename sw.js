@@ -13,7 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v732";  /* Müfredat düzeltme B2: B2-M22…M25 (İş iletişimi, Hobiler, Sorunlar, Hatalar) 357 cümle B2 düzeyinde yeniden yazıldı */
+var SW_VERSION = "dh-sw-v733";  /* Müfredat düzeltme B3: B2-M13…M16 (Akademik, İş, Toplantı, E-posta) 392 cümle B2 düzeyinde; hata örnekleri netleştirildi */
+/* onceki v732: B2-M22…M25 (İş iletişimi, Hobiler, Sorunlar, Hatalar) 357 cümle */
 /* onceki v731: B2-M17…M21 (Otel, Havalimanı, Restoran, Doktor, Telefon) 469 cümle */
 /* onceki v730: Müfredat düzeltme A: IPA Amerikan (2.694), karışık alanlar temizlendi */
 /* onceki v729: Gemini — boşalan 8 sayfa geri yüklendi */
