@@ -26,6 +26,7 @@
 
   /* İngilizce modül adı (seviye kodu ve bölüm olmadan) -> [Türkçe ad, açıklama] */
   var T = {
+    "Everyday Phrases": ["Günlük ifadeler (selam, teşekkür, tepki)", "Selamlaşma, teşekkür etme ve günlük kısa tepkiler: “Nice to meet you.”"],
     "Be Verb": ["“Olmak” fiili (am / is / are)", "Kim olduğunuzu, nerede ve nasıl olduğunuzu söylemek: “I am tired.”"],
     "Be Verb Negative": ["“Olmak” fiilinin olumsuzu (am not / isn't / aren't)", "Bir şeyin öyle olmadığını söylemek: “I am not hungry.”"],
     "Be Verb Questions": ["“Olmak” fiiliyle soru (Am I…? / Is it…?)", "Evet-hayır soruları sormak: “Is the shop open?”"],
@@ -40,6 +41,19 @@
     "Present Continuous": ["Şimdiki zaman (-yor)", "Şu an olan işleri, telefonda ve fotoğrafta anlatmak: “I am cooking now.”"],
     "Imperatives & Prepositions of Place": ["Emir kipi ve yer edatları", "Rica/uyarı vermek ve yer tarif etmek: “Open the door.” / “under the table”."],
     "Like / Love + -ing": ["like / love / hate + -ing", "Sevdiklerinizi ve sevmediklerinizi anlatmak: “I love swimming.”"],
+    "Was / Were": ["Olmak fiili: geçmiş (was / were)", "Geçmişte nerede ve nasıl olduğunuzu söylemek: “I was at home yesterday.”"],
+    "Past Simple Regular Verbs": ["Geçmiş zaman: düzenli fiiller", "Geçmişte yapılan işleri anlatmak (-ed): “She worked until five.”"],
+    "Past Simple Irregular Verbs": ["Geçmiş zaman: düzensiz fiiller", "Düzensiz fiillerle geçmiş olayları anlatmak: “We went to Bodrum.”"],
+    "Past Continuous": ["Geçmişte süren zaman", "Geçmişte o an sürmekte olan eylemi anlatmak: “I was reading at eight.”"],
+    "Going To": ["going to ile gelecek", "Planları ve işarete dayalı tahminleri söylemek: “It's going to rain.”"],
+    "Will": ["will ile gelecek", "Tahmin, söz ve anlık kararları söylemek: “I'll help you with that.”"],
+    "Countable & Uncountable": ["Sayılabilir/sayılamaz, some/any, much/many", "Miktar ve sayı bildirmek: “How much milk?”, “There are some apples.”"],
+    "Verb Patterns": ["Fiil kalıpları (want to, enjoy -ing)", "Fiilden sonra to veya -ing seçimi: “I want to go.” / “I enjoy cooking.”"],
+    "Should / Must / Have To": ["should / must / have to", "Tavsiye, kural ve zorunluluk bildirmek: “You should rest.” / “We have to go.”"],
+    "Could, Requests & Offers": ["could, rica ve teklif", "Kibar rica, teklif ve geçmiş yetenek: “Could you help?” / “Shall I open it?”"],
+    "Adverbs": ["Zarflar (quickly, well)", "Bir işin nasıl yapıldığını söylemek: “He drives carefully.” / “She plays well.”"],
+    "Conjunctions": ["Bağlaçlar (and, but, because, so, when)", "Cümleleri sebep, zıtlık ve zamanla bağlamak: “I stayed because it rained.”"],
+    "Present Perfect Experience": ["Present perfect: deneyim (ever / never)", "Hayat deneyimlerini ve gidilip dönülen yerleri sormak: “Have you ever been to Izmir?”"],
     "Have / Has": ["Sahip olmak (have / has)", "Neyiniz olduğunu söylemek: “I have two grandchildren.”"],
     "Possessives": ["İyelik (my, your, his…)", "Bir şeyin kime ait olduğunu söylemek: “This is my bag.”"],
     "Articles": ["a / an / the", "İsimlerin önüne hangi küçük kelimenin geleceği: “a book”, “the park”."],
