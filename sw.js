@@ -13,7 +13,7 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v725";  /* Aşama 2: A2 müfredatı 26 bölüm / 2271 cümle olarak yenilendi */
+var SW_VERSION = "dh-sw-v726";  /* Aşama 3: B1 müfredatı 18 bölüm / 2268 cümle olarak yenilendi */
 /* onceki v723: A1/A2: boş kalan 751 kullanım açıklaması (aiExplain) elle yazıldı */
 /* onceki v722: Dil Sahne: dördüncü uygulama; A1-M00 Günlük ifadeler */
 /* onceki v721: Resim: asıl nesne kelimesi eşleşmeli; önbellek img:v4: */
