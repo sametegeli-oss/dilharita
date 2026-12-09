@@ -13,7 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v733";  /* Müfredat düzeltme B3: B2-M13…M16 (Akademik, İş, Toplantı, E-posta) 392 cümle B2 düzeyinde; hata örnekleri netleştirildi */
+var SW_VERSION = "dh-sw-v734";  /* Müfredat düzeltme B4: B1/B2 dilbilgisi birimlerinde seviye altı 348 kısa cümle (Edatlar, Olasılık kipleri, Too/Enough, Gelecek zamanlar, Edilgen, Eşdizimler) yeniden yazıldı */
+/* onceki v733: B2-M13…M16 392 cümle */
 /* onceki v732: B2-M22…M25 (İş iletişimi, Hobiler, Sorunlar, Hatalar) 357 cümle */
 /* onceki v731: B2-M17…M21 (Otel, Havalimanı, Restoran, Doktor, Telefon) 469 cümle */
 /* onceki v730: Müfredat düzeltme A: IPA Amerikan (2.694), karışık alanlar temizlendi */
