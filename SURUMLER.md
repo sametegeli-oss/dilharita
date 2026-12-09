@@ -144,6 +144,32 @@ youtube-swipe-navigation.js 1
 
 ## Sürüm notları (en yeni üstte)
 
+### v724–v737 · 9 Aralık 2026 · Müfredat yenileme (Gemini) ve düzeltme (Claude)
+- **v724–v729 (Gemini, iş tanımına göre):** müfredat 110 birim / 10.887 cümle (A1 21, A2 26, B1 18, B2 24, C1 21 birim); A1-M00 başta,
+  ever/never A2'de, aynı adlı durum birimleri (Otel vb.) A2 ve B2'de ayrı. Eski kimlikler korundu (birime göre seviye okunmaz).
+  v726 sekiz yükleyici dosyayı boşaltmıştı; v729 Gemini geri yükledi.
+- **v730 (A):** 2.694 İngiliz IPA → Amerikan (CMU sözlüğü, `qtest/duz/ipa.py`); 93 yanlış yerdeki ❌ hata alanına; dilbilgisi terimi
+  içeren 268 eş/zıt anlam temizlendi; 660 grammarTags yeniden; 225 anlamsız highlights ve 9.775 "-" yer tutucu boşaltıldı.
+- **v731–v733 (B1–B3):** B2 durum birimlerinin tamamı (M13–M25, 1.218 cümle) gerçek B2 düzeyinde, bölüm konularına uygun yeniden
+  yazıldı (aynı kimlikler). B2-M25 Hatalar: Türklerin sık yanlışları (false friends, edat, zaman, doğal ifade). 91 "✓ kabul edilir"
+  türü hata örneği gerçek yanlışa çevrildi.
+- **v734 (B4):** B1/B2 dilbilgisi birimlerinde seviye altı 348 kısa cümle (B1 Edatlar, Olasılık kipleri, Too/Enough, Tekrar; B2 Gelecek
+  zamanlar — konuyla ilgisiz "will" cümleleri future continuous/perfect oldu —, İleri edilgen, Eşdizimler, Zıtlık).
+- **v735 (C):** resim aramaları. `dh-resim-ara` güçlü kelimelerin %60'ının eşleşmesini istediği için uzun sorgular resim bulamıyordu:
+  3.022 sorgu spaCy ile 1–3 asıl nesneye indirildi (cümlede geçen isimler öncelikli, `qtest/duz/imgkisalt.py`); 329 Türkçe ve 1.127
+  boş/anlamsız sorgu ("!, x", "yes, swim") elle yazıldı.
+- **v736 (D):** 45 kalıp açıklama 1.235 cümlede aynen tekrarlanıyordu; her cümleye "ne zaman söylenir" cümlesi elle yazıldı, dilbilgisi
+  notu korundu. 3+ kez tekrarlanan açıklama kalmadı.
+- **v737 (E):** boş/işaretsiz hata örnekleri: 1.400'e yakın kayda kural tabanlı tipik Türk öğrenci hatası üretildi (`qtest/duz/hataur.py`:
+  kip+to, 3. tekil -s, did+V2, have+V2, edilgende yalın fiil, ek fiil düşürme, if+will, a/an düşürme, edat değişimi…); doğru cümleyi hata
+  diye gösteren "✔️" örnekleri temizlendi. B1 dilbilgisi birimlerinde iş/bilişim jargonlu 134 cümle (portföy, sunucu, denetim…) günlük
+  konulara taşındı (v712 kuralı). A2-M13 "neither confirm nor deny" ve B1-M04 "yet" bağlacı cümleleri değişti.
+- **Kalan:** C1'de 194 kısa cümle (çoğu yapıca C1: devrik, cleft, ellipsis); 391 kayıtta hata örneği boş (kural uymadı); C1'de 209
+  "daha az resmî" türü alternatif ❌'siz duruyor (hata değil, üslup notu); A1'de 265 kısa (50 karakter altı) açıklama.
+- Araçlar (depo dışında): `qtest/duz/` ortak.py (yükle/kaydet: mod dosyaları + sentences.json + test-pool + examples + img-queries),
+  uygula.py (birim dosyası 10 alan ya da kimlikli 11 alan; IPA/trPron/grammarTags üretir), parca.py, ekle.py, cmfix.py.
+  Yedek: dal `claude/yedek-mufredat-duzelt-2026-12-09` (Gemini'nin v729 hâli).
+
 ### v723 · 9 Aralık 2026 · A1/A2 kullanım açıklamaları tamamlandı
 - A1 ve A2 modül dosyalarında `aiExplain`'i boş (30 karakterden kısa) kalan **751 kayıt** elle yazıldı: her biri Türkçe, 1–2 cümle,
   "ne zaman söylenir" + kalıbın anahtar noktası (Dil Sahne kartındaki "Ne zaman söylenir?" kutusu, Dil Yolu ve Cümle Çalış aynı alanı okur).
