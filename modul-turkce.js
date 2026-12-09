@@ -67,7 +67,18 @@
     "Collocations":"kelime ikilileri (make/do/take)","Advanced Collocations":"birlikte kullanılan sözcükler","Idioms":"deyimler","Advanced Phrasal Verbs":"öbek fiiller (ileri)",
     "Academic Writing":"akademik yazı","Critical Thinking":"eleştirel düşünme","Argumentation":"fikir savunma",
     "Debate Skills":"tartışma becerisi","Leadership":"liderlik","Strategy":"strateji","Innovation":"yenilik",
-    "Cohesion":"metin bütünlüğü","Participle":"ortaç yapıları (-ing / -ed)","Cleft":"vurgulu cümle","Ellipsis":"eksiltme"
+    "Cohesion":"metin bütünlüğü","Participle":"ortaç yapıları (-ing / -ed)","Cleft":"vurgulu cümle","Ellipsis":"eksiltme",
+    "Past Perfect & Past Perfect Continuous":"past perfect ve past perfect continuous",
+    "Future Continuous & Future Perfect":"gelecek: continuous ve perfect",
+    "Conditionals & Wish":"üçüncü ve karma şart, wish (geçmiş)",
+    "Noun Clauses":"isim cümlecikleri",
+    "Past Modals":"geçmiş modallar (should have, might have)",
+    "Contrast & Linking":"karşıtlık bağlaçları",
+    "Academic":"akademik dil","Work":"iş","Meeting":"toplantılar","Email":"e-posta yazma","Telephone":"telefonda konuşma",
+    "Work Communication":"iş iletişimi","Problems":"sorun çözme","Errors":"sık yapılan hatalar",
+    "Discourse Markers & Cohesion":"söylem belirleyicileri ve bağdaşıklık",
+    "Participle Clauses":"ortacıl yapılar",
+    "Collocations & Idioms":"eşdizimler ve deyimler"
   };
   function ad(metin) {
     var b = String(metin || "").replace(/^[A-C][12]-M\d+[\s-]*/, "").replace(/\s*·\s*P\d+\s*$/, "").trim();

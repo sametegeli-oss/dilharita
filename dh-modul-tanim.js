@@ -182,6 +182,16 @@
     "Participle": ["Ortaç yapıları (-en, -ip)", "“Feeling tired, I went to bed.” gibi kısaltılmış yapılar."],
     "Cleft": ["Vurgulu cümleler", "Bir bilgiyi öne çıkarmak."],
     "Ellipsis": ["Kısaltma (eksiltili anlatım)", "Tekrar etmeden kısa cevap vermek: “So do I.”"],
+    "Past Perfect & Past Perfect Continuous": ["Past Perfect ve Past Perfect Continuous", "Geçmişteki bir olaydan önce süren veya tamamlanan işler: “had left”, “had been working”."],
+    "Future Continuous & Future Perfect": ["Gelecek: Continuous ve Perfect", "Gelecekte bir anda süren (“will be flying”) ve bitmiş olacak (“will have finished”) işler."],
+    "Conditionals & Wish": ["Üçüncü ve karma şart, geçmiş pişmanlık", "Gerçekleşmemiş geçmiş koşullar (“If I had known…”) ve “I wish I had…” kalıpları."],
+    "Noun Clauses": ["İsim cümlecikleri (Noun Clauses)", "“Whether”, “Whatever” ve “What surprised me was…” gibi cümleciği özne/nesne yapma."],
+    "Past Modals": ["Geçmiş modallar (should have, might have)", "Geçmişe dönük pişmanlık, olasılık ve çıkarım: “must have left”, “shouldn’t have said”."],
+    "Contrast & Linking": ["Karşıtlık bağlaçları (Contrast & Linking)", "“Although”, “Despite”, “However” ve “Whereas” ile zıt fikirleri bağlama."],
+    "Work Communication": ["İş iletişimi", "Geri bildirim, müzakere ve kurum içi profesyonel iletişim dili."],
+    "Discourse Markers & Cohesion": ["Söylem belirleyicileri ve bağdaşıklık", "C1 akademik ve profesyonel metinlerde akıcı geçiş ve bütünlük kurma."],
+    "Participle Clauses": ["Ortacıl yapılar (Participle Clauses)", "“-ing”, “-ed” ve “Having V3” ile yoğun ve zarif cümle birleştirme."],
+    "Collocations & Idioms": ["İleri eşdizimler ve deyimler", "Doğal C1 kalıp ifadeleri, akademik eşdizimler ve deyimsel anlatım."],
     "Kendi cümlelerim": ["Kendi cümlelerim", "“Nasıl derim?” ile sorup derslerinize eklediğiniz cümleler."]
   };
 
@@ -193,7 +203,7 @@
     "Common Turkish Learner Errors", "Meetings", "Review", "Decision", "Responsibility", "Economy",
     "Achievement", "Habits", "Social", "Work", "Business", "Communication", "Personal", "Health", "Life",
     "Problem", "Attention", "Chance", "Friendship", "General", "Tech", "Nature", "Daily", "Education",
-    "Academic", "Meeting", "Email", "Telephone", "Problems", "Errors", "Academic Writing",
+    "Academic", "Meeting", "Email", "Telephone", "Work Communication", "Problems", "Errors", "Academic Writing",
     "Critical Thinking", "Argumentation", "Debate Skills", "Leadership", "Strategy", "Innovation"];
 
   function cozumle(mod) {
