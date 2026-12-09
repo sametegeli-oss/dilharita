@@ -13,7 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v730";  /* Müfredat düzeltme A: IPA Amerikan (2.694), karışık alanlar temizlendi; dh-ozel-ders ?v=10 */
+var SW_VERSION = "dh-sw-v731";  /* Müfredat düzeltme B1: B2-M17…M21 (Otel, Havalimanı, Restoran, Doktor, Telefon) 469 cümle gerçek B2 düzeyinde yeniden yazıldı */
+/* onceki v730: Müfredat düzeltme A: IPA Amerikan (2.694), karışık alanlar temizlendi */
 /* onceki v729: Gemini — boşalan 8 sayfa geri yüklendi */
 /* onceki v723: A1/A2: boş kalan 751 kullanım açıklaması (aiExplain) elle yazıldı */
 /* onceki v722: Dil Sahne: dördüncü uygulama; A1-M00 Günlük ifadeler */
