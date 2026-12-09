@@ -33,7 +33,7 @@
     "dh-model-nvidia", "dh-model-groq", "dh-model-cerebras", "dh-model-gemini",
     "selectedTeacherAvatar", "dh-teacher-mem", "dh-activity-log-v1", "dh-gun-ozet-v1",
     "dh-gemini-report-v1", "dh-gemini-daily-archive-v1", "dh-word-study-list-v1",
-    "dh-error-tombstones-v1", "dh-konuskan-v1", "dh-dilyolu-v1", "dh-ilerleme-v1"
+    "dh-error-tombstones-v1", "dh-konuskan-v1", "dh-dilyolu-v1", "dh-ilerleme-v1", "dh-dilsahne-v1"
   ];
   /* "dh-koc-" → günlük koç planı, tamamlanan adımlar, gün epoch'u ve hedef.
      Bunlar cihaza özeldi; telefonda yapılan çalışma bilgisayarda görünmüyordu.
@@ -123,6 +123,39 @@
     var y={}, ys=[]; (L.yazma||[]).concat(R.yazma||[]).forEach(function(e){ if(!e) return; var id=(e.t||0)+"|"+(e.birim||""); if(y[id]) return; y[id]=1; ys.push(e); });
     ys.sort(function(p,q){ return (+p.t||0)-(+q.t||0); }); out.yazma=ys.slice(-60);
     out.yerimi=Object.assign({}, L.yerimi||{}, R.yerimi||{});
+    var yeni=(+R.setAt||0)>(+L.setAt||0)?R:L; out.hedef=yeni.hedef||L.hedef||R.hedef; out.ayar=yeni.ayar||L.ayar||R.ayar; out.setAt=Math.max(+L.setAt||0,+R.setAt||0);
+    out.updatedAt=Math.max(+L.updatedAt||0,+R.updatedAt||0);
+    return JSON.stringify(out);
+  }
+  /* ── DİL SAHNE ("dh-dilsahne-v1", dilsahne/cekirdek.js) ─────────
+       • ders, okuma, oyun, kelime, basari → anahtar başına en yeni t kazanır; skor/yildiz/en en iyisi
+       • gun (günlük puan/dakika) → gün başına büyük olan
+       • kalkan → sayı büyük olan, kullanılan günler birleşim
+       • hedef, ayar → setAt yeni olan kazanır                       */
+  function mergeDilSahne(localStr, remoteStr){
+    var L=null,R=null;
+    try{ L=JSON.parse(localStr||"null"); }catch(e){}
+    try{ R=JSON.parse(remoteStr||"null"); }catch(e){}
+    if(!L||typeof L!=="object") return remoteStr;
+    if(!R||typeof R!=="object") return localStr;
+    function haritaT(a,b){ var o={},x; a=a||{}; b=b||{};
+      for(x in a) if(a.hasOwnProperty(x)) o[x]=a[x];
+      for(x in b) if(b.hasOwnProperty(x)){ var p=o[x], q=b[x]; if(!p||typeof p!=="object"){ o[x]=q; continue; } if(!q||typeof q!=="object") continue;
+        var n=(+q.t||0)>(+p.t||0)?Object.assign({},p,q):Object.assign({},q,p);
+        ["skor","yildiz","en","n","dk"].forEach(function(f){ if(p[f]!=null||q[f]!=null) n[f]=Math.max(+p[f]||0,+q[f]||0); });
+        o[x]=n; }
+      return o; }
+    function gunMax(a,b){ var o={},x; a=a||{}; b=b||{};
+      for(x in a) if(a.hasOwnProperty(x)) o[x]=a[x];
+      for(x in b) if(b.hasOwnProperty(x)){ var p=o[x]||{}, q=b[x]||{}; o[x]={p:Math.max(+p.p||0,+q.p||0), dk:Math.max(+p.dk||0,+q.dk||0), ok:Math.max(+p.ok||0,+q.ok||0)}; }
+      var g=Object.keys(o).sort(); g.slice(0,Math.max(0,g.length-120)).forEach(function(k){ delete o[k]; });
+      return o; }
+    var out={v:1};
+    out.ders=haritaT(L.ders,R.ders); out.okuma=haritaT(L.okuma,R.okuma); out.oyun=haritaT(L.oyun,R.oyun);
+    out.kelime=haritaT(L.kelime,R.kelime); out.basari=haritaT(L.basari,R.basari);
+    out.gun=gunMax(L.gun,R.gun);
+    var ka=L.kalkan||{}, kb=R.kalkan||{}, kul={}; (ka.kul||[]).concat(kb.kul||[]).forEach(function(d){ kul[d]=1; });
+    out.kalkan={n:(+ka.t||0)>(+kb.t||0)?(+ka.n||0):(+kb.n||0), t:Math.max(+ka.t||0,+kb.t||0), sonGun:String(ka.sonGun||"")>String(kb.sonGun||"")?ka.sonGun:(kb.sonGun||ka.sonGun||""), kul:Object.keys(kul).sort().slice(-60)};
     var yeni=(+R.setAt||0)>(+L.setAt||0)?R:L; out.hedef=yeni.hedef||L.hedef||R.hedef; out.ayar=yeni.ayar||L.ayar||R.ayar; out.setAt=Math.max(+L.setAt||0,+R.setAt||0);
     out.updatedAt=Math.max(+L.updatedAt||0,+R.updatedAt||0);
     return JSON.stringify(out);
@@ -976,6 +1009,7 @@
           else if(rk==="dh-gemini-daily-archive-v1"){ localStorage.setItem(rk, mergeGeminiArchive(localStorage.getItem(rk),rv)); pulled++; }
           else if(rk==="dh-konuskan-v1"){ localStorage.setItem(rk, mergeKonuskan(localStorage.getItem(rk), rv)); pulled++; }
           else if(rk==="dh-dilyolu-v1"){ localStorage.setItem(rk, mergeDilYolu(localStorage.getItem(rk), rv)); pulled++; }
+          else if(rk==="dh-dilsahne-v1"){ localStorage.setItem(rk, mergeDilSahne(localStorage.getItem(rk), rv)); pulled++; }
           else if(rk==="dh-ilerleme-v1"){ localStorage.setItem(rk, mergeIlerleme(localStorage.getItem(rk), rv)); pulled++; }
           else if(rk==="dh-error-tombstones-v1"){ localStorage.setItem(rk,mergeErrorTombstones(localStorage.getItem(rk),rv)); pulled++; }
           else if(rk.indexOf("dh-gemini-gunluk-")===0){ localStorage.setItem(rk, mergeGeminiDaily(localStorage.getItem(rk),rv)); pulled++; }
@@ -1924,7 +1958,7 @@
     keys: function(){ return { list: LS_KEYS.slice(), prefixes: LS_PREFIXES.slice() }; },
     keyVault: keyVault,
     _mergeProfile: mergeProfile,
-    _mergeKonuskan: mergeKonuskan, _mergeDilYolu: mergeDilYolu, _mergeIlerleme: mergeIlerleme,
+    _mergeKonuskan: mergeKonuskan, _mergeDilYolu: mergeDilYolu, _mergeDilSahne: mergeDilSahne, _mergeIlerleme: mergeIlerleme,
     get ready(){ return ready; }, get user(){ return user; }
   };
 })();

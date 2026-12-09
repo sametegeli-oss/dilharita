@@ -1862,6 +1862,12 @@ Promise.all([fetch('./konuskan/data.json?v=1').then(r=>{ if(!r.ok) throw 0; retu
     try{ if(konus) sessionStorage.setItem('kk-konus',konus); else konus=sessionStorage.getItem('kk-konus'); }catch(e){}
     if(konus){ try{ history.replaceState(null,'',location.pathname+location.hash); }catch(e){}
       startModuleTalk(konus).then(()=>setTimeout(()=>{ try{ sessionStorage.removeItem('kk-konus'); }catch(e){} },2500)); }
+    /* Dil Sahne senaryo kataloğu (9 Aralık): konuskan.html?rol=<ROLEPLAYS id> ya da ?rol=ozel (senaryo localStorage dh-ds-rol, 30 dk) */
+    const rolQ=new URLSearchParams(location.search).get('rol');
+    if(rolQ){ try{ history.replaceState(null,'',location.pathname+location.hash); }catch(e){}
+      let r=ROLEPLAYS.find(x=>x.id===rolQ)||null;
+      if(!r&&rolQ==='ozel'){ try{ const o=JSON.parse(localStorage.getItem('dh-ds-rol')||'null'); if(o&&Date.now()-(o.at||0)<30*60*1000&&o.t&&o.r) r={id:'ds-'+(o.id||'ozel'),t:String(o.t).slice(0,80),r:String(o.r).slice(0,400),tasks:(Array.isArray(o.tasks)?o.tasks:[]).slice(0,4).map(x=>String(x).slice(0,120))}; }catch(e){} }
+      if(r) setTimeout(()=>{ if(aiOff()) toast('Senaryo sohbeti için yapay zekâ anahtarı gerekiyor.'); else startRoleplay(r); },350); }
     /* Öğretmen sayfasından taşınan cümle + açıklama: Deniz görüntülü derste sesli anlatır */
     if(new URLSearchParams(location.search).get('deniz')==='analiz'){
       try{ history.replaceState(null,'',location.pathname+location.hash); }catch(e){}

@@ -13,7 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v721";  /* Resim: asıl nesne kelimesi eşleşmeli (new/holding/woman yetmez), iphone vb. etiketler yok sayılır; önbellek img:v4: */
+var SW_VERSION = "dh-sw-v722";  /* Dil Sahne: dördüncü uygulama (yol haritası, dersler, okuma, oyunlar, senaryolar, Kelimelerim); A1-M00 Günlük ifadeler */
+/* onceki v721: Resim: asıl nesne kelimesi eşleşmeli; önbellek img:v4: */
 /* onceki v720: Resim araması daha seçici; önbellek img:v3: */
 /* onceki v719: Yeni görünümü dene kartı kaldırıldı; senkron rozeti telefonda gizlenir */
 /* onceki v718: Konuşkan Öğren üniteleri açılır kapanır */
@@ -97,6 +98,13 @@ var SHELL = [
   "./dilyolu/veri.js",
   "./dilyolu/oynatici.js",
   "./dilyolu/ekranlar.js",
+  "./dilsahne.html",
+  "./dilsahne/sahne.css",
+  "./dilsahne/cekirdek.js",
+  "./dilsahne/ders.js",
+  "./dilsahne/oku.js",
+  "./dilsahne/oyun.js",
+  "./dilsahne/profil.js",
   "./konuskan/konuskan.js",
   "./konuskan/goruntulu.js",
   "./konuskan/google-asistan.js",

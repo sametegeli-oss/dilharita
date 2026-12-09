@@ -1,4 +1,5 @@
-/* dh-gecis.js — ÜÇ UYGULAMA DÜĞMESİ (Dil Harita · Dil Yolu · Konuşkan)
+/* dh-gecis.js — UYGULAMA DÜĞMELERİ (Dil Harita · Dil Yolu · Konuşkan · Dil Sahne)
+   (9 Aralık: dördüncü uygulama Dil Sahne eklendi: ?birim= / ?modul= ile aynı birimi açar)
    ====================================================================
    Her ekranın en üstünde ince bir çubuk: bulunulan uygulama vurgulu, öbür
    ikisine basınca o uygulamadaki KARŞILIK ekran açılır. Bağlam = son çalışılan
@@ -26,7 +27,7 @@
 
   var sayfa = decodeURIComponent((location.pathname.split("/").pop() || "index.html")).toLowerCase() || "index.html";
   if (/^(login|basla|pwa-reset|pwa-hard-reset|google-donus|veri-gizlilik)\.html$/.test(sayfa)) return;
-  var BU = sayfa === "dilyolu.html" ? "dilyolu" : sayfa === "konuskan.html" ? "konuskan" : "dilharita";
+  var BU = sayfa === "dilyolu.html" ? "dilyolu" : sayfa === "konuskan.html" ? "konuskan" : sayfa === "dilsahne.html" ? "dilsahne" : "dilharita";
 
   /* YENİ GÖRÜNÜM (deneme, yeni.html): o sekmeden açılan ekranlarda üç uygulama yerine
      Bugün · Öğren · Konuş · Tekrar · Diğer sekmeleri. Eski ana sayfa ya da menü açılınca işaret silinir. */
@@ -44,7 +45,7 @@
   ];
   function sekmeOf() {
     if (sayfa === "yeni.html") { var h = (location.hash || "#bugun").slice(1); return SEKMELER.some(function (x) { return x.id === h; }) ? h : "bugun"; }
-    if (/^(dilyolu|index-app|kelime-ogren|practice|phrasal-verbs|pv-practice|modul-testi|ders|ogren|ogrenme-yolu)\.html$/.test(sayfa)) return "ogren";
+    if (/^(dilyolu|dilsahne|index-app|kelime-ogren|practice|phrasal-verbs|pv-practice|modul-testi|ders|ogren|ogrenme-yolu)\.html$/.test(sayfa)) return "ogren";
     if (/^(konuskan|teacher|teacher1|sesdalga|sesli-calis|chat[a-z0-9]*|ders-defteri|nasil-derim)\.html$/.test(sayfa)) return "konus";
     if (/^(tekrar|hata-defteri|akilli-tekrar)\.html$/.test(sayfa)) return "tekrar";
     if (/^(ilerleme|koc-paneli|harita|rapor|aktivite|gunluk-takip|gemini-rapor-arsivi)\.html$/.test(sayfa)) return "bugun";
@@ -60,6 +61,7 @@
     var h = (location.hash || "").slice(1);
     if (BU === "dilyolu") { if (/^tekrar\/dilbilgisi/.test(h)) return "ilerleme"; if (/^tekrar/.test(h)) return "tekrar"; if (/^konus/.test(h)) return "konusma"; return "ana"; }
     if (BU === "konuskan") { if (h === "progress") return "ilerleme"; if (h === "learn") return "kalip"; return "ana"; }
+    if (BU === "dilsahne") { if (/^ders/.test(h)) return "kalip"; if (/^kelime/.test(h)) return "kelime"; if (/^konus/.test(h)) return "sohbet"; if (/^profil/.test(h)) return "ilerleme"; if (/^tekrar/.test(h)) return "tekrar"; return "ana"; }
     return DH_TUR[sayfa] || "ana";
   }
   /* ---------- açık modül (5 Aralık: "modül sabit kalmalı" — uygulama değişince aynı modülde devam) ---------- */
@@ -109,6 +111,14 @@
       var dt = { kalip: "kalip", kelime: "kalip", konusma: "konusma", sohbet: "sohbet", kontrol: "kontrol" }[t];
       return Promise.resolve("./dilyolu.html?mod=" + e(b) + (dt ? "&tur=" + dt : ""));
     }
+    if (uyg === "dilsahne") {
+      if (t === "tekrar") return Promise.resolve("./dilsahne.html#tekrar");
+      if (t === "ilerleme") return Promise.resolve("./dilsahne.html#profil");
+      if (t === "kelime" && !b && !m) return Promise.resolve("./dilsahne.html#kelimeler");
+      if (m) return Promise.resolve("./dilsahne.html?modul=" + e(m));
+      if (!b) return Promise.resolve(t === "sohbet" || t === "konusma" ? "./dilsahne.html#konus" : "./dilsahne.html");
+      return Promise.resolve("./dilsahne.html?birim=" + e(b));
+    }
     if (uyg === "konuskan") {
       if (t === "ilerleme") return Promise.resolve("./konuskan.html#progress");
       if (t === "tekrar") return Promise.resolve("./konuskan.html#home");
@@ -133,9 +143,10 @@
   }
 
   var UYG = [
-    { id: "dilharita", ad: "Dil Harita", ikon: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zm0 0v14m6-12v14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>' },
-    { id: "dilyolu", ad: "Dil Yolu", ikon: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m15.5 8.5-2 5-5 2 2-5z" fill="currentColor"/></svg>' },
-    { id: "konuskan", ad: "Konuşkan", ikon: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M5 6.5C5 5 6.2 4 7.6 4h8.8C17.8 4 19 5 19 6.5v6c0 1.5-1.2 2.5-2.6 2.5H12l-4.5 4v-4C6 15 5 14 5 12.5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>' }
+    { id: "dilharita", ad: "Dil Harita", kisa: "Harita", ikon: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zm0 0v14m6-12v14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>' },
+    { id: "dilyolu", ad: "Dil Yolu", kisa: "Yol", ikon: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m15.5 8.5-2 5-5 2 2-5z" fill="currentColor"/></svg>' },
+    { id: "konuskan", ad: "Konuşkan", kisa: "Konuşkan", ikon: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M5 6.5C5 5 6.2 4 7.6 4h8.8C17.8 4 19 5 19 6.5v6c0 1.5-1.2 2.5-2.6 2.5H12l-4.5 4v-4C6 15 5 14 5 12.5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>' },
+    { id: "dilsahne", ad: "Dil Sahne", kisa: "Sahne", ikon: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M3 4h18v3H3zM5 7v13M19 7v13M3 20h18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/><path d="M5 7c2.5 4 4.5 5 7 5s4.5-1 7-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>' }
   ];
   var I = "!important";
   var CSS = ".dh-gecis{position:relative" + I + ";z-index:30;display:flex" + I + ";justify-content:center;align-items:center;margin:0 0 6px" + I + ";padding:5px 8px" + I + ";min-height:0" + I + ";height:auto" + I + ";background:#0f172a" + I + ";border:0" + I + ";border-bottom:1px solid rgba(255,255,255,.08)" + I + ";border-radius:0" + I + ";font:600 13px/1 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" + I + ";box-sizing:border-box;width:100%;box-shadow:none" + I + "}" +
@@ -147,12 +158,14 @@
     ".dh-gecis a.bekle{opacity:.6}" +
     "@media (max-width:380px){.dh-gecis a{padding:6px 9px" + I + ";gap:4px}}" +
     ".dh-gecis.dar a{padding:6px 9px" + I + ";gap:0}.dh-gecis.dar a svg{display:none}" +
+    ".dh-gecis .u-kisa{display:none}.dh-gecis.dar .u-ad{display:none}.dh-gecis.dar .u-kisa{display:inline}" +
     "html.oy-acik .dh-gecis,html.vd-acik .dh-gecis,html.dh-odak .dh-gecis,html.dh-gecis-gizli .dh-gecis{display:none" + I + "}" +
     /* Konuşkan: tam yükseklikli düzen çubuk kadar kısalır */
     "html.dh-gecis-kk body{display:flex;flex-direction:column}html.dh-gecis-kk .dh-gecis{flex:none;margin:0" + I + "}html.dh-gecis-kk body>.app{height:auto;flex:1 1 auto;min-height:0}" +
     /* yeni görünümde Dil Yolu'nun kendi gezinmesi gizli (sekmeler onun yerini tutar; Dil Yolu'nun tekrar/konuş ekranları sekmelerde) */
     "html.dh-gecis-yeni .dy-nav,html.dh-gecis-yeni .dy-alt-nav{display:none" + I + "}" +
     "html.dh-gecis-yn .dh-gecis{position:sticky" + I + ";top:0;z-index:45;margin:0" + I + "}" +
+    "html.dh-gecis-ds .dh-gecis{margin:0" + I + ";position:sticky" + I + ";top:0;z-index:45}html.dh-gecis-ds .ds-ust{top:var(--dh-gecis-h,44px)" + I + "}" +
     "html.dh-gecis-dy .dh-gecis{margin:0" + I + ";position:sticky" + I + ";top:0;z-index:45}html.dh-gecis-dy .dy-ust{top:var(--dh-gecis-h,44px)" + I + "}" +
     /* seviye rozeti (5 Aralık): üç uygulamada her ekranda aynı seviye */
     ".dh-gecis-sv{display:inline-flex" + I + ";align-items:center;gap:4px;flex:none;margin:0 0 0 6px" + I + ";padding:5px 10px" + I + ";min-height:0" + I + ";min-width:0" + I + ";height:auto" + I + ";border:1px solid rgba(56,189,248,.5)" + I + ";border-radius:999px" + I + ";background:rgba(56,189,248,.16)" + I + ";color:#e0f2fe" + I + ";font:700 13px/1.1 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" + I + ";letter-spacing:0" + I + ";white-space:nowrap;cursor:pointer;box-shadow:none" + I + ";-webkit-tap-highlight-color:transparent}" +
@@ -303,7 +316,7 @@
       return '<a href="./yeni.html#' + x.id + '" data-s="' + x.id + '"' + (x.id === sekmeOf() ? ' aria-current="page"' : "") + ">" + x.ikon + "<span>" + x.ad + "</span></a>";
     }).join("") + "</div>";
     else n.innerHTML = '<div class="dh-gecis-ic">' + UYG.map(function (u) {
-      return '<a href="' + (u.id === "dilharita" ? "./index.html" : "./" + u.id + ".html") + '" data-u="' + u.id + '"' + (u.id === BU ? ' aria-current="page"' : "") + ">" + u.ikon + "<span>" + u.ad + "</span></a>";
+      return '<a href="' + (u.id === "dilharita" ? "./index.html" : "./" + u.id + ".html") + '" data-u="' + u.id + '" title="' + u.ad + '"' + (u.id === BU ? ' aria-current="page"' : "") + ">" + u.ikon + '<span class="u-ad">' + u.ad + '</span><span class="u-kisa">' + (u.kisa || u.ad) + "</span></a>";
     }).join("") + "</div>";
     var svb = document.createElement("button"); svb.type = "button"; svb.className = "dh-gecis-sv"; svb.setAttribute("aria-haspopup", "dialog");
     n.appendChild(svb);
@@ -327,6 +340,7 @@
     });
     if (BU === "konuskan") document.documentElement.classList.add("dh-gecis-kk");
     if (BU === "dilyolu") document.documentElement.classList.add("dh-gecis-dy");
+    if (BU === "dilsahne") document.documentElement.classList.add("dh-gecis-ds");
     if (sayfa === "yeni.html") document.documentElement.classList.add("dh-gecis-yn");
     if (YENI) document.documentElement.classList.add("dh-gecis-yeni");
     document.body.insertBefore(n, document.body.firstChild);

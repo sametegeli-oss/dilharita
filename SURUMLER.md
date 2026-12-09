@@ -144,6 +144,47 @@ youtube-swipe-navigation.js 1
 
 ## Sürüm notları (en yeni üstte)
 
+### v722 · 9 Aralık 2026 · Dil Sahne (dördüncü uygulama) + A1-M00 Günlük ifadeler
+Kullanıcı: "ewa'yı her yönüyle incele ve dil haritaya konuşkan gibi ekle", adı "Dil sahne"; "eksikleri tamamlayarak devam et ve bütün modelleri bir defada yap".
+EWA (app.appewa.com) kullanıcının Chrome'unda incelendi (1 ders + Memento oyunu; 25 enerji harcandı). EWA'nın içeriği (film/dizi
+klipleri, kitaplar, karakterler, ad) KOPYALANMADI; düzen ve fikirler Dil Harita müfredatıyla yeniden yapıldı.
+- **Dosyalar:** `dilsahne.html` + `dilsahne/` (sahne.css, cekirdek.js=DS, ders.js, oku.js, oyun.js, profil.js). Veri katmanı Dil Yolu'nun
+  `DY`'si (dilyolu/veri.js): müfredat, kayıtlar, resim, ses, konuşma tanıma, srs:, yapay zekâ.
+- **Yol:** seviye çipleri (+Modüllerim/Videolarım) → bölüm akordeonu → zikzak patika: Ders 1…N (ortak 10 cümlelik ders, kimlik
+  `<birim>|d|N`; başka uygulamada bitmişse ✓), her 3 derste "Tekrar" (`<birim>|ds-r|k`), "Okuma" (`|ds-o`), "Sahne testi" (`|ds-t`, 12 soru, %70).
+  Karşılama kartı "Sıradaki sahne" + Başla/Devam. `#tekrar`: vakti gelen ve zayıflayan srs: kartları (12'lik oturum).
+- **Ders oynatıcısı** (tam ekran, html.oy-acik+ds-oyn-acik, geri tuşu çıkışı sorar): 5'li gruplar halinde tanıtım kartı (resim ya da
+  video modülünde YouTube sahnesi, ses + 0.6× ses, okunuş, Türkçe, "Ne zaman söylenir?" notu = aiExplain; boşsa kalıp/yapı + "Öğretmen
+  açıklasın" → YZ, önbellek kv `sahne-acik:v1:<id>`) → tanıma (duyduğunu seç, çeviriyi seç) → üretim (kelimelerden kur, harflerle yaz,
+  ne dersin?) → sesli söyle (isteğe bağlı; "Şimdi konuşamıyorum" o oturum kapatır) → son sahne diyaloğu (YZ bir kez yazar, kv
+  `sahne-diyalog:v1:<dersId>`; anahtar yoksa "prova"). Yanlışlar sonda bir kez daha. Puan: ilk denemede 4, sonra 2, diyalog 10, bitiş 20.
+  Bitince: yıldız (≥%90 3, ≥%70 2), srs: notu (ilk doğru 3 / sonra doğru 2 / hiç 1), `DHIlerleme.dersBitti`, StudyTracker lesson, dh-ekran-bitti,
+  günün ilk dersinde seri ekranı (hafta şeridi, kalkan, günlük hedef halkası).
+- **Okuma köşesi:** bölümün cümleleri satır satır (12'lik sayfa, satır sesi, TR, tüm çeviriler, hepsini dinle + vurgu); "Hikâye" sekmesi
+  YZ'nin yazdığı 12–16 satır (kv `sahne-oku:v1:<birim>`); bitince 3 soruluk anlama, puan 25+5×doğru, okuma dakikası. Klasikler → library.html.
+  Kelimeye dokununca Dil Harita kelime penceresi açılır (düz metin).
+- **Oyunlar:** Hafıza, Kelime avı (8×8, ilk/son harfe dokun), Eşleştir (3 tur), Düello (10 soru, 8 sn, seviyeye göre isabetli rakip).
+  Kaynak: seviyenin sözlük kelimeleri (data/dictionary.json `seviye`) ya da Kelimelerim. Sözlükte ad/sıfat/zarf anlamı öne alınır
+  (`DS.anlamSirala`). Kelimelerim'deki kelimeler oyunda wsrs: notu alır; seviye kelimeleri tekrar listesine eklenmez.
+- **Konuş:** 24 senaryo (6 kategori × seviye × süre), "Günün sahnesi"; seçilen senaryo localStorage `dh-ds-rol` ile
+  `konuskan.html?rol=ozel` açar (Konuşkan'da yeni `?rol=` desteği; ROLEPLAYS kimliği de olur). Bölüm sohbeti → `?birim=&ex=roleplay`.
+- **Profil:** rütbe (Seyirci→Figüran→Yardımcı oyuncu→Oyuncu→Başrol→Yıldız→Efsane), istatistikler, 7 gün grafiği, 28 günlük meydan
+  okuma (`hedef.meydan`), 12 rozet, ayarlar (sesli söyleme, ses hızı). **Kelimelerim** = Dil Harita kelime listesi
+  (`dh-word-study-list-v1`, DHWordStudyList); kelime ekle (sözlükten anlam), antrenman (vakti gelen→zayıf→yeni; 4 soru türü; wsrs:).
+- **Seri/kalkan:** dolu gün = StudyTracker günü ya da Dil Sahne puanı; seri 7'nin katında kalkan (en çok 2, günde bir); açılışta dün boşsa kalkan korur.
+  Günlük puan hedefi 30/50/80/120 (üstteki halka).
+- **Kayıt:** `dh-dilsahne-v1` (ders, okuma, oyun, kelime, basari, gun, kalkan, hedef, ayar) → cloud-sync LS_KEYS + `mergeDilSahne`
+  (anahtar başına yeni t, skor/yıldız/en/n/dk en iyisi; gün başına büyük; kalkan sayısı yeni t'den; hedef/ayar setAt).
+- **Geçiş çubuğu:** dh-gecis v8 dört uygulama (Dil Sahne: `?birim=` / `?modul=` / #tekrar / #profil / #kelimeler / #konus); dar ekranda kısa adlar
+  (Harita · Yol · Konuşkan · Sahne). dh-olay v6: dilsahne.html süre sayar (DY.aktifBeceri: ders dilbilgisi, okuma, oyun kelime). Menüde bağlantı.
+- **İçerik:** yeni bölüm **A1-M00 Everyday Phrases** ("günlük ifadeler (selam, teşekkür, tepki)", 3 parça × 40 = 120 cümle; selam/tanışma/vedalaşma,
+  teşekkür/özür/rica, tepkiler/kısa sohbet). Her kayıtta gerçek IPA, Türkçe okunuş, durum açıklaması, sık hata, resim sorgusu. Tek kelimelik
+  ifadeler ders kuralı (en az 2 kelime) yüzünden iki kelimeye genişletildi ("Hello, everyone!"). index.json (9258), examples.json, img-queries.json,
+  dersler.json (A1-M00: 12 ders) güncellendi; modul-turkce v5, dh-modul-tanim v5 (DURUM listesinde).
+- Testler: qtest/test/ds1 (ders baştan sona, 360px), ds2 (okuma, 4 oyun, profil, kelimeler + antrenman, konuş, tekrar), ds4 (masaüstü,
+  çubuk), ds5 (sahne testi, tekrar düğümü, geri tuşu). Gerçek YZ/resim/ses ile denenmedi (test ortamında ağ kapalı).
+- Yedek: dal `claude/yedek-dilsahne-2026-12-09`.
+
 ### v721 · 8 Aralık 2026 · Resim: asıl nesne eşleşmeli
 - Kullanıcı (Dil Yolu): "alakasız" — "Her phone is new." (imgQuery "woman holding new smartphone") → kimonolu çocukların eski fotoğrafı.
 - Neden (v720'de de): genel kelimeler ("new" → New Year, "holding" → holding hands, "woman") eşiği dolduruyordu; kök ilk 5 harfti

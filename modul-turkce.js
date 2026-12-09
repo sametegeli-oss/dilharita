@@ -7,7 +7,7 @@
   "use strict";
   if (window.__dhModulTurkce) return; window.__dhModulTurkce = true;
   var TR = {
-    "Be Verb":"olmak fiili (am / is / are)","Be Verb Negative":"olumsuz: isn't / aren't","Be Verb Questions":"soru: Is it? / Are you?",
+    "Everyday Phrases":"günlük ifadeler (selam, teşekkür, tepki)","Be Verb":"olmak fiili (am / is / are)","Be Verb Negative":"olumsuz: isn't / aren't","Be Verb Questions":"soru: Is it? / Are you?",
     "Have / Has":"sahip olmak (have / has)","Possessives":"iyelik: my, your, 's","Articles":"a / an / the",
     "Demonstratives":"this / that / these / those","There Is / There Are":"var / yok (there is / are)","Family":"aile",
     "Food & Drinks":"yiyecek ve içecek","Shopping":"alışveriş","Weather":"hava durumu","Directions":"yol tarifi",

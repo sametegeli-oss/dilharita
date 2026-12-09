@@ -51,7 +51,7 @@
 
   /* TEK AKTİVİTE KAYDI (koç planı): her korumalı sayfada etkin süre ve cevaplar dh-olay.js ile kaydedilir. */
   if(!document.querySelector('script[src*="dh-olay.js"]')){
-    var ol=document.createElement("script"); ol.src="./dh-olay.js?v=5"; document.head.appendChild(ol);
+    var ol=document.createElement("script"); ol.src="./dh-olay.js?v=6"; document.head.appendChild(ol);
   }
   /* ORTAK İLERLEME DEFTERİ: Dil Harita · Dil Yolu · Konuşkan aynı birim ilerlemesini okur/yazar (dh-ilerleme.js). */
   if(!document.querySelector('script[src*="dh-ilerleme.js"]')){
@@ -59,7 +59,7 @@
   }
   /* ÜÇ UYGULAMA DÜĞMESİ: her ekranın üstünde Dil Harita · Dil Yolu · Konuşkan; karşılık ekrana geçer (dh-gecis.js). */
   if(!document.querySelector('script[src*="dh-gecis.js"]')){
-    var gc=document.createElement("script"); gc.src="./dh-gecis.js?v=7"; document.head.appendChild(gc);
+    var gc=document.createElement("script"); gc.src="./dh-gecis.js?v=8"; document.head.appendChild(gc);
   }
   /* KELİME PENCERESİ: her ekranda İngilizce kelimeye tek dokunuşla açıklama (word-popup.js v3). */
   (function(){

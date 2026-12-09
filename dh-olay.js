@@ -53,7 +53,7 @@
     "ozel-ders.html": "konusma", "library.html": "okuma",
     "ders.html": "dilbilgisi", "nasil-derim.html": "dilbilgisi", "modul-testi.html": "dilbilgisi",
     "seviye-testi.html": "dilbilgisi", "kilavuz.html": "dilbilgisi",
-    "dilyolu.html": "dilbilgisi"
+    "dilyolu.html": "dilbilgisi", "dilsahne.html": "dilbilgisi"
   };
 
   function sayfaAdi() {

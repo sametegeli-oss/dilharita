@@ -25,6 +25,7 @@ CLAUDE.md'de yalnız kısa özet. **Bu dosyayı kısa tut** (her mesajda okunuyo
   döndürüyordu) "sitede hata" diye bildirdim, yanlıştı. Taklitler bilinmeyen işlevde gerçeğe düşmeli; şüphede gerçek işlevi ayrıca çağır.
 
 ## Yeni sohbette önce oku — son oturumlar
+- **9 Aralık: v722 Dil Sahne:** dördüncü uygulama `dilsahne.html` + `dilsahne/` (DS; veri DY). EWA düzeni, Dil Harita içeriği; kayıt `dh-dilsahne-v1` (mergeDilSahne). Yol/ders/okuma/oyun/konuş(`konuskan.html?rol=ozel`, `dh-ds-rol`)/profil/Kelimelerim (=dh-word-study-list-v1). A1-M00 Everyday Phrases eklendi (dizine modül eklerken `tools/dersler-uret.py` + examples/img-queries). Ayrıntı SURUMLER v722. Yedek: dal `claude/yedek-dilsahne-2026-12-09`.
 - **8 Aralık: v720–v721 Resim:** dh-resim-ara v3: GÜÇLÜ kelimeler (asıl nesne; `ZAYIF` new/holding/woman… sayılmaz) eşleşmeli (≤2 hepsi, 3+ %60); kök -s/-ing/-ed; iphone/nikon vb. çekim etiketleri yok sayılır; önbellek `img:v4:` (data: resimler eski öneklerden korunur).
 - **8 Aralık: v719:** ana sayfada "Yeni görünümü dene" kartı kaldırıldı (yeni.html duruyor); senkron rozeti `#dhSyncBadge` telefonda 4 sn görünüp gizlenir, dokunmayı engellemez (cloud-sync 59).
 - **7 Aralık: v718:** Konuşkan Öğren üniteleri açılır kapanır (`KK_ACIK`, `.kk-unite`); açık: sıradaki/ilk bitmemiş/hedef ünite.
@@ -165,9 +166,9 @@ CLAUDE.md'de yalnız kısa özet. **Bu dosyayı kısa tut** (her mesajda okunuyo
 - Android'de tarayıcı sesi perde/hız 1 değilse dil geçişlerinde 2–6 sn bekliyor; perde ve hız 1'de sabit.
 
 ## Şu anki sürümler (4 Aralık 2026)
-- **sw `dh-sw-v721`.** Ayrıntılı sürüm notları, her özelliğin nasıl çalıştığı, testleri ve bütün dosya sürümleri: **`SURUMLER.md`**
+- **sw `dh-sw-v722`.** Ayrıntılı sürüm notları, her özelliğin nasıl çalıştığı, testleri ve bütün dosya sürümleri: **`SURUMLER.md`**
   (her oturumda okunmaz; gerekince aç). Yeni sürüm çıkınca notu SURUMLER.md'nin en üstüne yaz, burada yalnız numarayı güncelle.
-- Sık değişenler: coach-bubble.js t46 · gemini-bridge.js t24 · kolay-kullanim.js 34 (css 15) · auth-guard.js 37 · word-popup.js tm6 (her ekranda, tek dokunuş, sekmeli tasarım) · cloud-sync.js 59 · dh-ilerleme.js 7 · profile.js 3 · dh-gecis.js 7 · dh-not-defteri.js 1 · yeni.js 5 (css 1) ·
-  ai-providers.js t41 · dh-olay.js 5 · dh-koc-modu.js 7 · dh-koc-deniz.js 10 · dilyolu veri 11 / oynatici 6 / ekranlar 12 (css 10) · dh-ders-defteri.js 5 · dh-ogretmene-sor.js 2 · avatar-blink-sync.js 3 · konuskan.js 47 (css 19) · dh-fsrs.js 1 · learning-error-system.js 13 · konuskan/goruntulu.js 122 (css 57) ·
+- Sık değişenler: coach-bubble.js t46 · gemini-bridge.js t24 · kolay-kullanim.js 34 (css 15) · auth-guard.js 38 · word-popup.js tm6 (her ekranda, tek dokunuş, sekmeli tasarım) · cloud-sync.js 60 · dh-ilerleme.js 7 · profile.js 3 · dh-gecis.js 8 · dh-not-defteri.js 1 · dilsahne/* 1 (css 1) · yeni.js 5 (css 1) ·
+  ai-providers.js t41 · dh-olay.js 6 · dh-koc-modu.js 7 · dh-koc-deniz.js 10 · dilyolu veri 11 / oynatici 6 / ekranlar 12 (css 10) · dh-ders-defteri.js 5 · dh-ogretmene-sor.js 2 · avatar-blink-sync.js 3 · konuskan.js 48 (css 19) · dh-fsrs.js 1 · learning-error-system.js 13 · konuskan/goruntulu.js 122 (css 57) ·
   konuskan/dh-piper.js 7 · sesdalga.html ve tekrar.html satır içi (sürüm numarası yok; sw ile yenilenir).
 - Son işler: 4 Aralık gece cümle düzeltmesi (v698); 4 Aralık üç uygulama birleşti (v687–v691); 4 Aralık Dil Yolu (v684, gerçek cihaz geri bildirimi bekleniyor); 3 Aralık sesdalga (v679–v681) ve tekrar (v682–v683).

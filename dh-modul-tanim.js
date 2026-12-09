@@ -154,7 +154,7 @@
   /* DURUM / TEMA modülleri: belli bir dil bilgisi öğretmez, bir sahnenin
      (havalimanı, otel, aile…) kalıplarını toplar. "Bana özel ders"te
      dil bilgisi kaynağı olarak kullanılmaz; konu zaten kullanıcının amacıdır. */
-  var DURUM = ["Family", "Food & Drinks", "Shopping", "Weather", "Directions", "Travel", "Hotel", "Airport",
+  var DURUM = ["Everyday Phrases", "Family", "Food & Drinks", "Shopping", "Weather", "Directions", "Travel", "Hotel", "Airport",
     "Restaurant", "Doctor", "Telephone English", "Work Basics", "Hobbies", "Daily Problems",
     "Common Turkish Learner Errors", "Meetings", "Review", "Decision", "Responsibility", "Economy",
     "Achievement", "Habits", "Social", "Work", "Business", "Communication", "Personal", "Health", "Life",
