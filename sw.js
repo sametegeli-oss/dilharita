@@ -13,7 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v737";  /* Müfredat düzeltme E: hata örnekleri (boş/işaretsiz ~1.400 kayıt), B1 iş jargonu 134 cümle günlük konulara, genel denetim */
+var SW_VERSION = "dh-sw-v738";  /* A2-M23-P4-019 dilbilgisi alanındaki "#NAME?" düzeltildi */
+/* onceki v737: müfredat düzeltme E */
 /* onceki v736: kopya açıklamalar cümleye özel */
 /* onceki v735: resim aramaları (imgQuery) */
 /* onceki v734: B1/B2 seviye altı 348 kısa cümle */
