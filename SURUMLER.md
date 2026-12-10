@@ -144,6 +144,11 @@ youtube-swipe-navigation.js 1
 
 ## Sürüm notları (en yeni üstte)
 
+### v740 · 10 Aralık 2026 · Müfredat 10'ar cümlelik parçalara bölündü (1 Parça = 1 Ders) ve kalite temizliği tamamlandı
+- **10'ar cümlelik parçalama (`110 birim → 1.090 parça`):** `data/sentences/mod/*.json` ve `index.json` en çok ~10'ar cümlelik (`dersler-uret.py` ile birebir aynı `BOY=10, ALT=5` kuralıyla) parçalara ayrıldı; böylece **Cümle Çalış (`P1..Pk`) = Dil Yolu = Dil Sahne = Konuşkan (`Ders 1..Ders k`)** dört uygulamada birebir aynı 10 cümle oldu. Parça içi `Sıra` (`1..N`) atlamaları kapatıldı ve kimlikler `{Birim}-P{No}-{Sıra:03d}` biçiminde standartlaştırıldı.
+- **Gizli `"-"` alanlar ve `Sık hata` standardı:** `"-"` bırakılmış **315** `commonMistake`, **65** `grammarTags` ve **7** `scenario` alanı dolduruldu; C1'de hata olmayan **194** üslup alternatifi gerçek Türk öğrenci hatasına (`... ❌`) çevrildi, tüm **10.887** kayıtta `❌` standardı sağlandı.
+- **Fonetik ve içerik düzeltmeleri:** IPA sütunundaki tireli Türkçe heceler, rakamlar ve çift eğik çizgiler (**198** IPA, **199** `trPron`) Amerikan IPA + harfli Türkçe okunuşa çevrildi; `A2-M04` içindeki **23** bağlamsız 3 kelimelik alıştırma cümlesi doğal günlük bağlama kavuşturuldu; iş bölümü dışındaki dilbilgisi/tekrar birimlerinde kalan **37** bordro/denetim/kurumsal jargon cümlesi aynı hedef yapıyı koruyan günlük cümlelerle değiştirildi; **10** uzun `imgQuery` sadeleştirildi. Yedek dal: `backup/mufredat-10lu-oncesi-v739`.
+
 ### v739 · 10 Aralık 2026 · Deniz avatarı performans, ses/dudak senkronu ve Dil Sahne köprüsü
 - **`dh-canli-yuz.js` (`?v=93`):**
   - **Kademeli görsel yükleme:** Açılışta ~108 WebP yerine yalnız bakış yamaları + 3 temel öğretmen duygusu (`cesaret`, `mutlu`, `dinleyen` ≈ 24 dosya) yüklenir; kalan 12 duygu ve ağız/kırpma setleri ilk istendiğinde (`duyguYukle`) arka planda indirilir.
