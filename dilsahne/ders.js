@@ -327,6 +327,11 @@
           .catch(function () { bt.disabled = false; bt.textContent = "Öğretmen açıklasın"; DS.toast("Açıklama alınamadı. Biraz sonra tekrar dene."); });
       };
     }
+    if (global.DHOgretmeneSor && DHOgretmeneSor.dugme) {
+      var ogrSatir = DS.el('<div class="ds-not-aksiyon" style="margin-top:8px">' + DHOgretmeneSor.dugme(s.en, tr(s)) + "</div>");
+      k.appendChild(ogrSatir);
+      DHOgretmeneSor.isaretle(ogrSatir);
+    }
     return k;
   }
 
@@ -541,10 +546,12 @@
     DY.cevap(ok, beceri, { hedef: s.en, cevap: verilen || "", konular: s.grammar ? [s.grammar] : [], kaynak: "dilsahne" });
     if (!ok) { DY.hata(s, verilen, { source: "dilsahne" }); if (!a.yeniden && ek.yeniden !== false) O.adim.push(Object.assign({}, a, { yeniden: true })); }
     var k = kok(), alt = $(".ds-oyn-alt", k);
+    var ogrYanlis = (!ok && global.DHOgretmeneSor && DHOgretmeneSor.dugme) ? " " + DHOgretmeneSor.dugme(s.en, tr(s)) : "";
     var gb = DS.el('<div class="ds-geri ' + (ok ? "ok" : "yanlis") + '" role="status"><div class="ds-geri-ic"><b>' + (ok ? ["Harika!", "Doğru!", "Çok iyi!", "Aynen öyle!"][Math.floor(Math.random() * 4)] : "Doğrusu:") + "</b>" +
       (ok ? "" : '<p class="ds-geri-en">' + esc(ek.dogruGoster ? ek.dogruGoster + " → " + s.en : s.en) + "</p>" + (tr(s) ? '<p class="ds-geri-tr">' + esc(tr(s)) + "</p>" : "")) +
-      (ok ? "" : sesBtn(s.en)) + '</div><button type="button" class="ds-btn genis">Devam</button></div>');
+      (ok ? "" : '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px">' + sesBtn(s.en) + ogrYanlis + "</div>") + '</div><button type="button" class="ds-btn genis">Devam</button></div>');
     alt.innerHTML = ""; alt.appendChild(gb); sesBagla(gb);
+    if (!ok && global.DHOgretmeneSor && DHOgretmeneSor.isaretle) DHOgretmeneSor.isaretle(gb);
     var b = $(".ds-btn", gb); b.onclick = ileri; b.focus({ preventScroll: true });
     if (!ok) soyle(s.en); else try { if (navigator.vibrate) navigator.vibrate(18); } catch (e) {}
   }

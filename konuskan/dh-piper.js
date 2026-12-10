@@ -49,22 +49,47 @@
   /* kullanıcı onayıyla (28 Kasım "Yap") bir kez uyumlu çifte geçilir; sonra kendi seçimi korunur */
   try { if (!localStorage.getItem('dh-piper-cift-v1')) { uyumluCift(); localStorage.setItem('dh-piper-cift-v1', '1'); } } catch (e) {}
 
-  /* ---------- indirme + kasa ---------- */
+  /* ---------- indirme + kasa (bağlantı ve takılma zaman aşımı korumalı) ---------- */
   async function kasa() { try { return await caches.open(KASA); } catch (e) { return null; } }
   async function kasadaMi(url) { var k = await kasa(); if (!k) return false; try { return !!(await k.match(url)); } catch (e) { return false; } }
   async function indir(url, ilerle) {
     var k = await kasa();
     if (k) { try { var r0 = await k.match(url); if (r0) return await r0.arrayBuffer(); } catch (e) {} }
-    var r = await fetch(url, { mode: 'cors' });
-    if (!r.ok) throw new Error('İndirilemedi (' + r.status + '): ' + url.split('/').pop());
-    var toplam = +(r.headers.get('Content-Length') || 0), gelen = 0, parcalar = [];
-    if (r.body && r.body.getReader) {
-      var okur = r.body.getReader();
-      for (;;) { var x = await okur.read(); if (x.done) break; parcalar.push(x.value); gelen += x.value.length; if (ilerle) ilerle(gelen, toplam); }
-    } else { var ab0 = await r.arrayBuffer(); parcalar.push(new Uint8Array(ab0)); gelen = ab0.byteLength; if (ilerle) ilerle(gelen, toplam || gelen); }
-    var tum = new Uint8Array(gelen), o = 0; parcalar.forEach(function (p) { tum.set(p, o); o += p.length; });
-    if (k) { try { await k.put(url, new Response(tum.buffer, { headers: { 'Content-Type': 'application/octet-stream', 'Content-Length': String(gelen) } })); } catch (e) {} }
-    return tum.buffer;
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null, zaman = null;
+    function kurZaman(ms) {
+      if (!ctrl) return;
+      if (zaman) clearTimeout(zaman);
+      zaman = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, ms);
+    }
+    kurZaman(20000);
+    try {
+      var r = await fetch(url, ctrl ? { mode: 'cors', signal: ctrl.signal } : { mode: 'cors' });
+      if (!r.ok) throw new Error('İndirilemedi (' + r.status + '): ' + url.split('/').pop());
+      var toplam = +(r.headers.get('Content-Length') || 0), gelen = 0, parcalar = [];
+      if (r.body && r.body.getReader) {
+        var okur = r.body.getReader();
+        for (;;) {
+          kurZaman(25000);
+          var x = await okur.read();
+          if (x.done) break;
+          parcalar.push(x.value); gelen += x.value.length;
+          if (ilerle) ilerle(gelen, toplam);
+        }
+      } else {
+        kurZaman(45000);
+        var ab0 = await r.arrayBuffer(); parcalar.push(new Uint8Array(ab0)); gelen = ab0.byteLength;
+        if (ilerle) ilerle(gelen, toplam || gelen);
+      }
+      if (zaman) { clearTimeout(zaman); zaman = null; }
+      var tum = new Uint8Array(gelen), o = 0; parcalar.forEach(function (p) { tum.set(p, o); o += p.length; });
+      if (k) { try { await k.put(url, new Response(tum.buffer, { headers: { 'Content-Type': 'application/octet-stream', 'Content-Length': String(gelen) } })); } catch (e) {} }
+      return tum.buffer;
+    } catch (e) {
+      if (e && e.name === 'AbortError') throw new Error('İndirme zaman aşımına uğradı (bağlantı yanıt vermiyor): ' + url.split('/').pop());
+      throw e;
+    } finally {
+      if (zaman) clearTimeout(zaman);
+    }
   }
 
   /* ---------- onnxruntime ---------- */
@@ -138,7 +163,7 @@
   function isciAl() {
     if (isci === false) return null; if (isci) return isci;
     try {
-      isci = new Worker(new URL('./dh-piper-isci.js?v=3', BU).href);
+      isci = new Worker(new URL('./dh-piper-isci.js?v=4', BU).href);
       isci.onmessage = function (e) {
         var d = e.data || {}, b = bekleyen[d.no]; if (!b) return;
         if (d.tip === 'ilerle') { if (b.ilerle) b.ilerle(d); return; }
@@ -164,7 +189,7 @@
   }
   function hazirla(dil, ilerle) {
     var id = secili(dil);
-    if (isciAl()) return isciIsSureli({ tip: 'hazirla', id: id, yol: SESLER[id].yol }, ilerle, 600000).then(function () { yuklu[id] = true; return true; })
+    if (isciAl()) return isciIsSureli({ tip: 'hazirla', id: id, yol: SESLER[id].yol }, ilerle, 180000).then(function () { yuklu[id] = true; return true; })
       .catch(function (e) { isciBirak(e); return oturum(id, ilerle).then(function () { return true; }); });
     return oturum(id, ilerle).then(function () { return true; });
   }
@@ -184,8 +209,8 @@
     metin = String(metin || '').replace(/\s+/g, ' ').trim();
     var id = secili(dil === 'tr' ? 'tr' : 'en');
     if (metin && isciAl()) {
-      var t0 = performance.now();
-      return isciIsSureli({ tip: 'sentezle', id: id, yol: SESLER[id].yol, metin: metin, hiz: hiz, nesil: nesil }, null, 900000).then(function (r) {
+      var t0 = performance.now(), sinirMs = yuklu[id] ? 35000 : 120000;
+      return isciIsSureli({ tip: 'sentezle', id: id, yol: SESLER[id].yol, metin: metin, hiz: hiz, nesil: nesil }, null, sinirMs).then(function (r) {
         yuklu[id] = true;
         var buf = new AudioBuffer({ length: r.pcm.length, numberOfChannels: 1, sampleRate: r.hz }); buf.copyToChannel(r.pcm, 0);
         gunlukYaz({ z: new Date().toISOString().slice(11, 19), m: metin.slice(0, 30), dil: dil, fonemMs: r.fonemMs, modelMs: r.modelMs, sn: +(r.pcm.length / r.hz).toFixed(2), toplamMs: Math.round(performance.now() - t0), isci: true, phYenilendi: r.phYenilendi });

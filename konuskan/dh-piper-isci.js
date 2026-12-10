@@ -13,16 +13,40 @@ async function kasa() { try { return await caches.open(KASA); } catch (e) { retu
 async function indir(url, ilerle) {
   var k = await kasa();
   if (k) { try { var r0 = await k.match(url); if (r0) return await r0.arrayBuffer(); } catch (e) {} }
-  var r = await fetch(url, { mode: 'cors' });
-  if (!r.ok) throw new Error('İndirilemedi (' + r.status + '): ' + url.split('/').pop());
-  var toplam = +(r.headers.get('Content-Length') || 0), gelen = 0, parcalar = [];
-  if (r.body && r.body.getReader) {
-    var okur = r.body.getReader();
-    for (;;) { var x = await okur.read(); if (x.done) break; parcalar.push(x.value); gelen += x.value.length; if (ilerle) ilerle(gelen, toplam); }
-  } else { var ab0 = await r.arrayBuffer(); parcalar.push(new Uint8Array(ab0)); gelen = ab0.byteLength; }
-  var tum = new Uint8Array(gelen), o = 0; parcalar.forEach(function (p) { tum.set(p, o); o += p.length; });
-  if (k) { try { await k.put(url, new Response(tum.buffer, { headers: { 'Content-Type': 'application/octet-stream', 'Content-Length': String(gelen) } })); } catch (e) {} }
-  return tum.buffer;
+  var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null, zaman = null;
+  function kurZaman(ms) {
+    if (!ctrl) return;
+    if (zaman) clearTimeout(zaman);
+    zaman = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, ms);
+  }
+  kurZaman(20000);
+  try {
+    var r = await fetch(url, ctrl ? { mode: 'cors', signal: ctrl.signal } : { mode: 'cors' });
+    if (!r.ok) throw new Error('İndirilemedi (' + r.status + '): ' + url.split('/').pop());
+    var toplam = +(r.headers.get('Content-Length') || 0), gelen = 0, parcalar = [];
+    if (r.body && r.body.getReader) {
+      var okur = r.body.getReader();
+      for (;;) {
+        kurZaman(25000);
+        var x = await okur.read();
+        if (x.done) break;
+        parcalar.push(x.value); gelen += x.value.length;
+        if (ilerle) ilerle(gelen, toplam);
+      }
+    } else {
+      kurZaman(45000);
+      var ab0 = await r.arrayBuffer(); parcalar.push(new Uint8Array(ab0)); gelen = ab0.byteLength;
+    }
+    if (zaman) { clearTimeout(zaman); zaman = null; }
+    var tum = new Uint8Array(gelen), o = 0; parcalar.forEach(function (p) { tum.set(p, o); o += p.length; });
+    if (k) { try { await k.put(url, new Response(tum.buffer, { headers: { 'Content-Type': 'application/octet-stream', 'Content-Length': String(gelen) } })); } catch (e) {} }
+    return tum.buffer;
+  } catch (e) {
+    if (e && e.name === 'AbortError') throw new Error('İndirme zaman aşımına uğradı (bağlantı yanıt vermiyor): ' + url.split('/').pop());
+    throw e;
+  } finally {
+    if (zaman) clearTimeout(zaman);
+  }
 }
 
 var ortHazir = false;

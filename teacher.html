@@ -12,7 +12,7 @@
 <script src="./gemini-bridge.js?v=t24"></script>
 <script src="./dh-ders-defteri.js?v=5"></script>
 <script src="./viseme-lang.js?v=3"></script>
-<script src="./dh-canli-yuz.js?v=92"></script>
+<script src="./dh-canli-yuz.js?v=93"></script>
 
 
 <meta charset="UTF-8" />
@@ -291,6 +291,13 @@ function openVoiceSheet(){
         <select id="vsEn" style="flex:1;min-width:0;background:var(--bg-soft);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:11px;font:600 13px Nunito,sans-serif"></select>
         <button class="btn" id="vsEnTest" style="flex:0 0 auto;padding:11px 14px">▶</button>
       </div>
+      <div style="margin:12px 0 10px;padding:10px 12px;border-radius:10px;background:var(--bg-soft);border:1px solid var(--border)">
+        <label style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;cursor:pointer">
+          <input type="checkbox" id="vsPiperChk" style="width:16px;height:16px">
+          <span>🎙️ Deniz doğal cihaz sesi (Piper — çevrimdışı, akıcı dil geçişi)</span>
+        </label>
+        <div class="note" id="vsPiperNote" style="margin:6px 0 0;font-size:12px">Konuşkan için indirilen doğal ses varsa otomatik kullanılır; yoksa tek dokunuşla indirilir.</div>
+      </div>
       <div class="note" id="vsNote"></div>
       <div class="row2"><button class="btn btn-primary" id="vsClose">Tamam</button></div>
     </div>`;
@@ -330,6 +337,27 @@ function openVoiceSheet(){
   }
   bindRange("vsTrPitch","trPitch","vsTrPitchV");
   bindRange("vsTrRate","trRate","vsTrRateV");
+  (function bindPiper(){
+    var chk=q("vsPiperChk"), pNote=q("vsPiperNote"); if(!chk) return;
+    chk.checked = teacherPiperTercih();
+    chk.onchange = async function(){
+      try{ localStorage.setItem("dh-teacher-piper", chk.checked ? "1" : "0"); }catch(e){}
+      if(!chk.checked){ pNote.textContent="Tarayıcı sesi kullanılacak."; return; }
+      pNote.textContent="Doğal ses modülü hazırlanıyor…";
+      try{
+        var P = await ensureTeacherPiper();
+        if(!P) throw new Error("Piper yüklenemedi");
+        await P.hazirla("tr", function(d){ if(d&&d.asama==="indir") pNote.textContent="Türkçe ses indiriliyor: "+(d.yuzde!=null?"%"+d.yuzde:(d.mb||0)+" MB"); });
+        await P.hazirla("en", function(d){ if(d&&d.asama==="indir") pNote.textContent="İngilizce ses indiriliyor: "+(d.yuzde!=null?"%"+d.yuzde:(d.mb||0)+" MB"); });
+        _piperHazir = true;
+        pNote.textContent="Doğal cihaz sesi hazır (Türkçe + İngilizce).";
+        pNote.className="note ok";
+      }catch(e){
+        pNote.textContent="Doğal ses hazırlanamadı ("+((e&&e.message)||"bağlantı")+"); tarayıcı sesiyle devam edilecek.";
+        pNote.className="note bad";
+      }
+    };
+  })();
   /* onvoiceschanged'i EZME: sayfanin kendi refreshVoices baglantisi orada duruyor. */
   const onVoices = function(){ refreshVoices(); paint(); };
   try{ speechSynthesis.addEventListener("voiceschanged", onVoices); }catch(e){}
@@ -565,8 +593,19 @@ class CanliFace{
     var t=String(text||"").replace(/\s+/g," ").trim(); if(!t||!this.yuz) return;
     var parcalar=DHCanliYuz.etiketle(t), n=t.length||1, sure=duration||1800, self=this;
     this.speaking=true;
-    this.yuz.konus(parcalar.map(function(c){ return { metin:c.metin, dil:(dil||"en"), duygu:c.duygu, guc:Math.min(.7,c.guc||.5), jest:c.jest, sessiz:true, sureMs:Math.round(sure*c.metin.length/n) }; }), { sesiKesme:false, sonDuygu:"cesaret" })
+    this.yuz.konus(parcalar.map(function(c){ return { metin:c.metin, dil:(dil||"en"), duygu:c.duygu, guc:Math.min(.75,c.guc||.5), jest:c.jest, sessiz:true, sureMs:Math.round(sure*c.metin.length/n) }; }), { sesiKesme:false, sonDuygu:"cesaret" })
       .then(function(){ self.speaking=false; });
+  }
+  speakBuffer(text,buf,dil){
+    if(this.eski || !this.yuz || !buf) return Promise.resolve(false);
+    var t=String(text||"").replace(/\s+/g," ").trim(); if(!t) return Promise.resolve(false);
+    var et=(DHCanliYuz.etiketle(t)[0])||{duygu:"cesaret",guc:.55,jest:null}, self=this;
+    this.speaking=true;
+    return this.yuz.konus([{ metin:t, dil:(dil||"en"), duygu:et.duygu, guc:Math.min(.78,et.guc||.55), jest:et.jest, sesTampon:buf, dilSabit:true }], { sesiKesme:false, sonDuygu:"cesaret" })
+      .then(function(){ self.speaking=false; return true; }, function(){ self.speaking=false; return false; });
+  }
+  align(charIndex,totalLen){
+    if(this.yuz && this.yuz.hizala) this.yuz.hizala(charIndex, totalLen);
   }
   rest(){ if(this.eski) return this.eski.rest(); if(this.yuz){ this.yuz.sustur({ sesKesme:false }); this.yuz.dinle(false); } this.speaking=false; }
   stop(){ if(this.eski) return this.eski.stop(); this.rest(); }
@@ -601,10 +640,61 @@ class DualTeacherAvatar{
     other.rest(); active.speak(text,duration);
     this.showOnly(!!isTr);
   }
+  speakAudioBuffer(text,buf,isTr){
+    if(this.tek && this.canli && this.canli.speakBuffer){ this.dilYaz(!!isTr); return this.canli.speakBuffer(text,buf,isTr?"tr":"en"); }
+    return Promise.resolve(false);
+  }
+  align(charIndex,totalLen){
+    if(this.tek && this.canli && this.canli.align) this.canli.align(charIndex, totalLen);
+  }
   stop(){ if(this.tek){ this.canli.stop(); this.dilYaz(null); return; } this.tr.stop(); this.en.stop(); this.showBoth(); }
 }
-function mountTeacherAvatar(){ TeacherAvatar = new DualTeacherAvatar(); try{ window.__dhOgretmenAvatar = TeacherAvatar; }catch(e){} }
-function estimateSpeechDuration(text){ return Math.max(900, Math.min(18000, Array.from(String(text||"")).length * 92)); }
+function mountTeacherAvatar(){ TeacherAvatar = new DualTeacherAvatar(); try{ window.__dhOgretmenAvatar = TeacherAvatar; }catch(e){} initTeacherPiperAuto(); }
+function estimateSpeechDuration(text, rate, isTr){
+  var r = (rate && rate > 0.3) ? rate : (isTr ? 0.92 : 0.95);
+  var msHarf = (isTr ? 64 : 59) / r;
+  return Math.max(650, Math.min(45000, Math.round(Array.from(String(text||"")).length * msHarf + 180)));
+}
+
+/* Doğal cihaz sesi (Piper) köprüsü: Konuşkan'da indirilmiş modeller kasadaysa ek indirme yapmadan kullanır */
+var _piperSoz = null, _piperHazir = false, _piperCalisiyor = false;
+function teacherPiperTercih(){
+  try{
+    var v = localStorage.getItem("dh-teacher-piper");
+    if(v === "0") return false;
+    if(v === "1") return true;
+  }catch(e){}
+  return _piperHazir;
+}
+function ensureTeacherPiper(){
+  if(window.DHPiper) return Promise.resolve(window.DHPiper);
+  if(_piperSoz) return _piperSoz;
+  _piperSoz = new Promise(function(ok, hata){
+    var s = document.createElement("script");
+    s.src = "./konuskan/dh-piper.js?v=8";
+    s.async = true;
+    s.onload = function(){ window.DHPiper ? ok(window.DHPiper) : hata(new Error("DHPiper yok")); };
+    s.onerror = function(){ _piperSoz = null; hata(new Error("dh-piper.js yüklenemedi")); };
+    document.head.appendChild(s);
+  });
+  return _piperSoz;
+}
+function initTeacherPiperAuto(){
+  try{
+    if(localStorage.getItem("dh-teacher-piper") === "0") return;
+    if(localStorage.getItem("dh-teacher-piper") === "1"){
+      ensureTeacherPiper().then(function(P){ return Promise.all([P.indirildiMi("tr"), P.indirildiMi("en")]); })
+        .then(function(r){ if(r[0] && r[1]) _piperHazir = true; }).catch(function(){});
+      return;
+    }
+    if(!window.caches) return;
+    caches.has("dh-kalici-piper-v1").then(function(varMi){
+      if(!varMi) return;
+      return ensureTeacherPiper().then(function(P){ return Promise.all([P.indirildiMi("tr"), P.indirildiMi("en")]); })
+        .then(function(r){ if(r[0] && r[1]) _piperHazir = true; });
+    }).catch(function(){});
+  }catch(e){}
+}
 
 /* AI aciklamasini bu sayfa KENDISI seslendirir (speakSegmentsSelf): her parca
    __longTTSAvatarSync ile isaretlenir, boylece global tts motoru (eski/yeni fark etmez)
@@ -641,14 +731,40 @@ function pickVoiceForLang(lang){
 function speak(text, lang){
   try{
     text=String(text||"").trim(); if(!text) return; lang = lang || "tr-TR";
+    var isTr = /^tr/i.test(lang);
+    /* Türkçe cümle içinde [[...]] ya da tırnaklı İngilizce örnek varsa otomatik parçala, her dil kendi sesiyle okunsun */
+    if(isTr && window.DHCanliYuz && DHCanliYuz.karmaBol){
+      var alt = DHCanliYuz.karmaBol(text, "tr");
+      if(alt && alt.length > 1){
+        speakSegmentsSelf(alt.map(function(p){ return { text:p.metin, lang:p.dil==="tr"?"tr-TR":"en-US" }; }));
+        return;
+      }
+    }
     var spoken = (window.DH_TTS&&DH_TTS.clean) ? DH_TTS.clean(text) : text;
     if(!spoken) return;
+    if(_piperHazir && teacherPiperTercih() && window.DHPiper && TeacherAvatar && TeacherAvatar.tek){
+      var session = ++_selfSpeakSession;
+      try{ speechSynthesis.cancel(); }catch(e){}
+      var c = ttsCfg(), hiz = isTr ? (c.trRate || 0.96) : (c.enRate || 0.95);
+      _piperCalisiyor = true;
+      DHPiper.sentezle(spoken, isTr ? "tr" : "en", hiz).then(function(buf){
+        if(session !== _selfSpeakSession){ _piperCalisiyor = false; return; }
+        return TeacherAvatar.speakAudioBuffer(spoken, buf, isTr).then(function(){ _piperCalisiyor = false; if(session === _selfSpeakSession && TeacherAvatar) TeacherAvatar.stop(); });
+      }).catch(function(){ _piperCalisiyor = false; speakTarayici(spoken, lang, isTr); });
+      return;
+    }
+    speakTarayici(spoken, lang, isTr);
+  }catch{ if(TeacherAvatar) TeacherAvatar.stop(); }
+}
+function speakTarayici(spoken, lang, isTr){
+  try{
     const u=new SpeechSynthesisUtterance(spoken); const voice=pickVoiceForLang(lang);
     if(voice) u.voice=voice; u.lang = voice ? voice.lang : lang;
-    if(window.DH_TTS&&DH_TTS.apply) DH_TTS.apply(u, /^tr/i.test(lang)?"tr-TR":"en-US");
-    else { u.rate = /^tr/i.test(lang) ? 0.92 : 0.95; u.pitch = 0.86; }
+    if(window.DH_TTS&&DH_TTS.apply) DH_TTS.apply(u, isTr?"tr-TR":"en-US");
+    else { u.rate = isTr ? 0.92 : 0.95; u.pitch = 0.86; }
     speechSynthesis.cancel();
-    if(TeacherAvatar) TeacherAvatar.speakText(spoken, estimateSpeechDuration(spoken), /^tr/i.test(lang));
+    if(TeacherAvatar) TeacherAvatar.speakText(spoken, estimateSpeechDuration(spoken, u.rate, isTr), isTr);
+    u.onboundary=(ev)=>{ if(ev && typeof ev.charIndex==="number" && TeacherAvatar && TeacherAvatar.align) TeacherAvatar.align(ev.charIndex, spoken.length); };
     u.onend=()=>{ if(TeacherAvatar) TeacherAvatar.stop(); };
     u.onerror=()=>{ if(TeacherAvatar) TeacherAvatar.stop(); };
     u.__longTTSAvatarSync = true;
@@ -686,9 +802,14 @@ function speakSegmentsSelf(segs){
   (segs||[]).forEach(function(seg){
     if(!seg) return;
     var isTr=/^tr/i.test(seg.lang||"");
-    var cl=(window.DH_TTS&&DH_TTS.clean)?DH_TTS.clean(seg.text):seg.text;
-    _splitForAvatar(cl, isTr).forEach(function(p){
-      if(p && p.length>1) pieces.push({text:p, lang:isTr?"tr-TR":"en-US", isTr:isTr, el:seg.el||null});
+    /* Türkçe parçanın içinde tırnaklı İngilizce örnek kalmışsa onu da ayır */
+    var altSegs = (isTr && window.DHCanliYuz && DHCanliYuz.karmaBol) ? DHCanliYuz.karmaBol(seg.text, "tr") : [{ metin: seg.text, dil: isTr ? "tr" : "en" }];
+    altSegs.forEach(function(as){
+      var subTr = as.dil === "tr";
+      var cl=(window.DH_TTS&&DH_TTS.clean)?DH_TTS.clean(as.metin):as.metin;
+      _splitForAvatar(cl, subTr).forEach(function(p){
+        if(p && p.length>1) pieces.push({text:p, lang:subTr?"tr-TR":"en-US", isTr:subTr, el:seg.el||null});
+      });
     });
   });
   if(!pieces.length) return false;
@@ -699,16 +820,45 @@ function speakSegmentsSelf(segs){
      takılıyor ve devamda ses gelmiyordu. Beklet = o anki parçayı hatırla + sesi kes; Devam = aynı parçadan yeniden oku. */
   var kontrol={ bekliyor:false, bitti:false,
     aktif:function(){ return !kontrol.bitti && (kontrol.bekliyor || session===_selfSpeakSession); },
-    beklet:function(){ if(kontrol.bekliyor || !kontrol.aktif()) return; kontrol.bekliyor=true; window.__dhUserPaused=true; i=cur; _selfSpeakSession++;
+    beklet:function(){ if(kontrol.bekliyor || !kontrol.aktif()) return; kontrol.bekliyor=true; window.__dhUserPaused=true; i=cur; _selfSpeakSession++; _piperCalisiyor=false;
+      try{ if(window.DHPiper && DHPiper.iptal) DHPiper.iptal(); }catch(e){}
       try{ speechSynthesis.cancel(); }catch(e){} try{ if(TeacherAvatar) TeacherAvatar.stop(); }catch(e){} },
     devam:function(){ if(!kontrol.bekliyor) return; kontrol.bekliyor=false; window.__dhUserPaused=false; session=++_selfSpeakSession;
       try{ speechSynthesis.cancel(); }catch(e){} try{ speechSynthesis.resume(); }catch(e){} step(); }
   };
   _okumaKontrol=kontrol;
+  var piperKullan = !!(_piperHazir && teacherPiperTercih() && window.DHPiper && TeacherAvatar && TeacherAvatar.tek);
+  var piperOnBellek = {};
+  function piperGetir(idx){
+    if(!piperKullan || idx>=pieces.length) return null;
+    if(!piperOnBellek[idx]){
+      var p0=pieces[idx], c0=ttsCfg(), h0=p0.isTr?(c0.trRate||0.96):(c0.enRate||0.95);
+      piperOnBellek[idx]=DHPiper.sentezle(p0.text, p0.isTr?"tr":"en", h0);
+    }
+    return piperOnBellek[idx];
+  }
+  if(piperKullan){ piperGetir(0); piperGetir(1); }
   function step(){
     if(session!==_selfSpeakSession) return;
-    if(i>=pieces.length){ kontrol.bitti=true; if(TeacherAvatar) TeacherAvatar.stop(); try{ if(window.__dhHighlight) window.__dhHighlight(null); }catch(e){} return; }
+    if(i>=pieces.length){ _piperCalisiyor=false; kontrol.bitti=true; if(TeacherAvatar) TeacherAvatar.stop(); try{ if(window.__dhHighlight) window.__dhHighlight(null); }catch(e){} return; }
     cur=i; var pc=pieces[i++];
+    try{ if(window.__dhHighlight) window.__dhHighlight(pc.el); }catch(e){}
+    if(piperKullan){
+      _piperCalisiyor=true;
+      piperGetir(cur+1);
+      piperGetir(cur).then(function(buf){
+        if(session!==_selfSpeakSession) return;
+        return TeacherAvatar.speakAudioBuffer(pc.text, buf, pc.isTr);
+      }).then(function(ok){
+        if(session!==_selfSpeakSession) return;
+        if(!ok){ piperKullan=false; _piperCalisiyor=false; i=cur; step(); return; }
+        setTimeout(step, 50);
+      }).catch(function(){
+        if(session!==_selfSpeakSession) return;
+        piperKullan=false; _piperCalisiyor=false; i=cur; step();
+      });
+      return;
+    }
     var u=new SpeechSynthesisUtterance(pc.text);
     var voice=pickVoiceForLang(pc.lang);
     if(voice){ u.voice=voice; u.lang=voice.lang; } else { u.lang=pc.lang; }
@@ -716,16 +866,19 @@ function speakSegmentsSelf(segs){
     else { u.rate = pc.isTr?0.92:0.95; u.pitch=0.86; }
     u.__longTTSAvatarSync = true;
     _selfKeep = u;
-    if(TeacherAvatar) TeacherAvatar.speakText(pc.text, estimateSpeechDuration(pc.text), pc.isTr);
-    try{ if(window.__dhHighlight) window.__dhHighlight(pc.el); }catch(e){}
+    var tahminiMs = estimateSpeechDuration(pc.text, u.rate, pc.isTr);
+    if(TeacherAvatar) TeacherAvatar.speakText(pc.text, tahminiMs, pc.isTr);
+    u.onboundary = function(ev){ if(ev && typeof ev.charIndex==="number" && TeacherAvatar && TeacherAvatar.align) TeacherAvatar.align(ev.charIndex, pc.text.length); };
     var done=false, timer=null;
     function adv(){
       if(done || session!==_selfSpeakSession) return;
       if(window.__dhUserPaused){ if(timer) clearTimeout(timer); timer=setTimeout(adv, 700); return; }
-      done=true; if(timer) clearTimeout(timer); setTimeout(step, 60);
+      done=true; if(timer) clearTimeout(timer);
+      if(i>=pieces.length && TeacherAvatar) TeacherAvatar.stop();
+      setTimeout(step, 55);
     }
     u.onend=adv; u.onerror=adv;
-    timer=setTimeout(adv, estimateSpeechDuration(pc.text)+1600);
+    timer=setTimeout(adv, tahminiMs+1600);
     try{ speechSynthesis.speak(u); }catch(e){ adv(); }
   }
   step();
@@ -778,8 +931,8 @@ function speakFromScreen(boxEl){
    yoksa watchdog duraklatmayı "takılma" sanıp resume ederdi. */
 let _pauseBtn=null, _pauseTimer=null, _idlePolls=0;
 function ttsState(){
-  try{ return { active: !!(speechSynthesis.speaking||speechSynthesis.pending), paused: !!speechSynthesis.paused }; }
-  catch(e){ return { active:false, paused:false }; }
+  try{ return { active: !!(speechSynthesis.speaking||speechSynthesis.pending||_piperCalisiyor), paused: !!speechSynthesis.paused }; }
+  catch(e){ return { active:!!_piperCalisiyor, paused:false }; }
 }
 function ensurePauseBtn(){
   if(_pauseBtn) return _pauseBtn;
@@ -1716,7 +1869,6 @@ render();   /* cümle verilmediyse BOŞ açılır (eskiden data/excelveri.json'�
 </script>
 <script src="./ai-teacher-prompt-tts.js?v=3"></script>
 <script src="./tts-avatar-long-sync-fix.js?v=5"></script>
-<script src="./avatar-blink-sync.js?v=3"></script>
 <script src="./study-tracker.js?v=2"></script>
 <script src="./cloud-sync.js?v=60"></script>
 <script src="./word-popup.js?v=tm6"></script>

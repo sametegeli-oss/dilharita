@@ -235,7 +235,7 @@
     var face, W, H, taban, parcalar = {};
     var cmp = document.createElement("canvas"), cx;
     var N = 96, verts, uvs, idx, temel, headW, faceW, gozW, kollar = [], maskeImg = null;
-    var prog, posBuf, uvBuf, idxBuf, tex, uLoc;
+    var prog, posBuf, uvBuf, idxBuf, tex, uLoc, aPosLoc = -1, sesZarf = 0;
 
     /* parametre durumu */
     var cur = {}, hedef = {}, ham = {};
@@ -260,7 +260,45 @@
       return null;
     }
     function kirpParca() { if (/^don/.test(foto.b) || /^don/.test(foto.a) && foto.t < 1) return null; var d = baskin(); return (face.duyguKirpma && kirpSetleri[face.duyguKirpma[d]]) || parcalar.blink; }
-    function fotoHedef(ad) { if (!fotolar[ad]) ad = "notr"; if (ad === foto.b) return; foto.a = foto.t >= 0.5 ? foto.b : foto.a; foto.b = ad; foto.t = 0; }
+    var duyguSoz = {}, agizSoz = {}, kirpSoz = {};
+    function agizSetYukle(s) {
+      if (!s || !face || !face.agizSetleri || !face.agizSetleri[s]) return Promise.resolve();
+      if (agizSoz[s]) return agizSoz[s];
+      var set = agizSetleri[s] = agizSetleri[s] || {}, ps = [];
+      Object.keys(face.agizSetleri[s]).forEach(function (k) {
+        var pr = face.agizSetleri[s][k];
+        ps.push(yukle(yol + pr.dosya).then(function (im) { set[k] = { img: im, x: pr.x, y: pr.y }; }, function () {}));
+      });
+      return (agizSoz[s] = Promise.all(ps));
+    }
+    function kirpYukle(k) {
+      if (!k || !face || !face.kirpma || !face.kirpma[k]) return Promise.resolve();
+      if (kirpSoz[k]) return kirpSoz[k];
+      var pr = face.kirpma[k];
+      return (kirpSoz[k] = yukle(yol + pr.dosya).then(function (im) { kirpSetleri[k] = { img: im, x: pr.x, y: pr.y }; }, function () {}));
+    }
+    function duyguYukle(ad) {
+      if (!ad || ad === "notr" || !face) return Promise.resolve();
+      if (fotolar[ad]) return Promise.resolve();
+      if (duyguSoz[ad]) return duyguSoz[ad];
+      var ps = [];
+      if (face.duygular && face.duygular[ad]) ps.push(yukle(yol + face.duygular[ad].dosya).then(function (im) { fotolar[ad] = im; }, function () {}));
+      if (face.duyguAgiz && face.duyguAgiz[ad]) ps.push(agizSetYukle(face.duyguAgiz[ad]));
+      if (face.duyguKirpma && face.duyguKirpma[ad]) ps.push(kirpYukle(face.duyguKirpma[ad]));
+      if (!ps.length) return Promise.resolve();
+      return (duyguSoz[ad] = Promise.all(ps).then(function () {
+        if (!durum.yikildi && durum.duygu === ad && fotoAcik && (durum.guc == null || durum.guc >= 0.45)) fotoHedef(ad);
+      }));
+    }
+    function tumFotolariYukle() {
+      if (!face) return Promise.resolve(api);
+      var ps = [];
+      Object.keys(face.duygular || {}).forEach(function (k) { ps.push(duyguYukle(k)); });
+      Object.keys(face.agizSetleri || {}).forEach(function (s) { ps.push(agizSetYukle(s)); });
+      Object.keys(face.kirpma || {}).forEach(function (k) { ps.push(kirpYukle(k)); });
+      return Promise.all(ps).then(function () { return api; });
+    }
+    function fotoHedef(ad) { if (ad && ad !== "notr" && !fotolar[ad]) duyguYukle(ad); if (!fotolar[ad]) ad = "notr"; if (ad === foto.b) return; foto.a = foto.t >= 0.5 ? foto.b : foto.a; foto.b = ad; foto.t = 0; }
     var konusma = null, dinleme = false, acilisYapildi = false;
     /* övgü varsa Deniz ÖNCE alkışlar, video bitince cevabı okur */
     var OVGU = /harika|aferin|bravo|tebrik|mükemmel|süpersin|çok güzel|well done|excellent|great job|perfect/i;
@@ -314,6 +352,7 @@
       var ix = []; for (j = 0; j < N; j++) for (i = 0; i < N; i++) { var a = j * n1 + i, b = a + 1, c = a + n1, d = c + 1; ix.push(a, b, c, b, d, c); }
       idx = new Uint16Array(ix);
       posBuf = gl.createBuffer(); uvBuf = gl.createBuffer(); idxBuf = gl.createBuffer();
+      aPosLoc = gl.getAttribLocation(prog, "aPos"); gl.enableVertexAttribArray(aPosLoc);
       gl.bindBuffer(gl.ARRAY_BUFFER, uvBuf); gl.bufferData(gl.ARRAY_BUFFER, uvs, gl.STATIC_DRAW);
       var aUV = gl.getAttribLocation(prog, "aUV"); gl.enableVertexAttribArray(aUV); gl.vertexAttribPointer(aUV, 2, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
@@ -395,18 +434,19 @@
       K.koseL.dy -= (sm * 12 - fr * 11) * s; K.koseR.dy -= (sm * 12 - fr * 11) * s;
       K.yanakL.dy -= sm * 7 * s; K.yanakR.dy -= sm * 7 * s;
       K.yanakL.dx -= sm * 1.5 * s; K.yanakR.dx += sm * 1.5 * s;
-      K.ustDudak.dy -= sm * 1.2 * s; K.altDudak.dy += fr * 1.5 * s;
+      K.ustDudak.dy -= (sm * 1.2 + sesZarf * 0.65) * s; K.altDudak.dy += (fr * 1.5 + sesZarf * 2.8) * s;
     }
 
     function deforme(p, zaman) {
       kollariAyarla(p);
-      var n = (N + 1) * (N + 1), piv = durum.pivot, s = durum.s;
+      var ak = []; for (var ki = 0; ki < kollar.length; ki++) if (kollar[ki].dx || kollar[ki].dy) ak.push(kollar[ki]);
+      var akLen = ak.length, n = (N + 1) * (N + 1), piv = durum.pivot, s = durum.s;
       var rollR = p.roll * Math.PI / 180, cs = Math.cos(rollR), sn = Math.sin(rollR);
       var pitchY = p.pitch * 14 * s, pitchS = p.pitch * 0.015, yawX = p.yaw * 16 * s;   /* dikey basılma ve aşağıdaki yatay daralma küçük: büyük değerler yüzü hareket ederken küçülmüş gösteriyordu */
       for (var v = 0; v < n; v++) {
         var x0 = temel[v * 2], y0 = temel[v * 2 + 1], x = x0, y = y0, ox = 0, oy = 0;
-        for (var k = 0; k < kollar.length; k++) {
-          var h = kollar[k]; if (!h.dx && !h.dy) continue;
+        for (var k = 0; k < akLen; k++) {
+          var h = ak[k];
           var ddx = (x - h.x) / h.sx, ddy = (y - h.y) / (y > h.y ? h.syAlt : h.sy), d2 = ddx * ddx + ddy * ddy;
           if (d2 > 9) continue;
           var w = Math.exp(-0.5 * d2); if (h.koru) w *= 1 - gozW[v]; ox += h.dx * w; oy += h.dy * w;
@@ -515,8 +555,9 @@
     function gurultu(t, f, faz) { return Math.sin(t * f + faz) * 0.6 + Math.sin(t * f * 2.13 + faz * 1.7) * 0.3 + Math.sin(t * f * 0.47 + faz * 0.3) * 0.1; }
     function kare(simdi) {
       if (durum.yikildi) return;
-      /* görünmüyorsa çizme; küçük avatarda konuşmuyorken saniyede ~30 kare yeter (pil) */
-      if (!konusma && (durum.duraklat || (durum.fps && simdi - (durum.sonCizim || 0) < 1000 / durum.fps))) { if (durum.duraklat) durum.son = simdi; requestAnimationFrame(kare); return; }
+      /* görünmüyorsa çizme; konuşmuyorken ve video oynamıyorken 24-30 FPS yeterli (pil ve ısınma tasarrufu) */
+      var bostaFps = (!konusma && !klip.oyn && !klip.bekle) ? (durum.fps || (dinleme ? 30 : 24)) : (durum.fps || 0);
+      if (durum.duraklat || (bostaFps && simdi - (durum.sonCizim || 0) < 1000 / bostaFps)) { if (durum.duraklat) durum.son = simdi; requestAnimationFrame(kare); return; }
       durum.sonCizim = simdi;
       var dt = Math.min(0.05, (simdi - (durum.son || simdi)) / 1000); durum.son = simdi;
       var t = (simdi - t0) / 1000;
@@ -605,7 +646,7 @@
       var kb = simdi - sonKirp; gozKirp = kb < 70 ? kb / 70 : kb < 130 ? 1 : kb < 230 ? 1 - (kb - 130) / 100 : 0;
       /* konuşma: ağız dizisi */
       if (konusma) konusmaKare(simdi, dt);
-      else if (agiz.b !== "idle" || agiz.t < 1) { if (agiz.b !== "idle") { agiz.a = agiz.b; agiz.b = "idle"; agiz.t = 0; } agiz.t = Math.min(1, agiz.t + dt / 0.12); }
+      else { sesZarf *= Math.exp(-dt * 18); if (sesZarf < 0.002) sesZarf = 0; if (agiz.b !== "idle" || agiz.t < 1) { if (agiz.b !== "idle") { agiz.a = agiz.b; agiz.b = "idle"; agiz.t = 0; } agiz.t = Math.min(1, agiz.t + dt / 0.12); } }
       if (foto.t < 1) foto.t = Math.min(1, foto.t + dt / (/^don/.test(foto.a + foto.b) ? 0.16 : 0.35));
       var kDur = klip.oyn || klip.bekle || simdi < (klip.dondur || 0); klip.w += ((kDur ? 1 : 0) - klip.w) * (1 - Math.exp(-dt / (kDur ? 0.18 : 0.6))); if (simdi < (klip.dondur || 0)) klip.w = 1;
       /* telefonda video önceden yüklenmeyebilir: hazır olmasını beklemeden oynat (ilk kare zaten düz yüz); takılırsa vazgeç — donma olmasın */
@@ -626,7 +667,7 @@
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform3f(uLoc.cam, durum.merkez[0], durum.merkez[1] + 40 * durum.s + nefesY, zoom);
       gl.bindBuffer(gl.ARRAY_BUFFER, posBuf); gl.bufferData(gl.ARRAY_BUFFER, verts, gl.DYNAMIC_DRAW);
-      var aPos = gl.getAttribLocation(prog, "aPos"); gl.enableVertexAttribArray(aPos); gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+      gl.vertexAttribPointer(aPosLoc, 2, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
       gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0);
       durum.p = p;
@@ -642,12 +683,16 @@
       var i = Math.min(c.dizi.length - 1, Math.max(0, Math.floor(gecen / c.kareMs)));
       var sekil = c.konusuyor && !c.bekle ? c.dizi[i] : "idle";
       if (c.sesli && c.konusuyor) {
-        /* gerçek ses: sessiz anlarda ağız kapanır; ani şiddet artışı = vurgu */
-        var sv = sesSeviye(); c.ort = c.ort == null ? sv : c.ort * 0.96 + sv * 0.04;
-        if (sv < 0.01) c.sessizMs = (c.sessizMs || 0) + dt * 1000; else if (sv > 0.016) c.sessizMs = 0;
-        if (c.sessizMs > 90) sekil = "idle";
-        else if (c.ort && sv < c.ort * 0.6 && sekil === "o") sekil = "u";   /* kısık hecede ağız yarı açık */
+        /* gerçek ses zarfı (RMS): duraklamalarda ağız kapanır, kısık hecede açıklık daralır, çene ses şiddetiyle esner */
+        var sv = sesSeviye(); c.ort = c.ort == null ? Math.max(0.02, sv) : c.ort * 0.94 + sv * 0.06;
+        var hedefZarf = Math.min(1, sv / Math.max(0.032, (c.ort || 0.04) * 1.65));
+        sesZarf += (hedefZarf - sesZarf) * Math.min(1, dt * 26);
+        if (sv < 0.0085) c.sessizMs = (c.sessizMs || 0) + dt * 1000; else if (sv > 0.014) c.sessizMs = 0;
+        if (c.sessizMs > 55) { sekil = "idle"; sesZarf *= 0.5; }
+        else if (c.ort && sv < c.ort * 0.52) { if (sekil === "a") sekil = "e"; else if (sekil === "o") sekil = "u"; }
         if (sv > 0.05 && sv > c.ort * 1.9 && Math.random() < 0.45) vurgula(simdi);
+      } else {
+        sesZarf *= Math.exp(-dt * 18); if (sesZarf < 0.002) sesZarf = 0;
       }
       if (sekil === "th" && !parcalar.th) sekil = "e";
       if (sekil !== "idle" && !agizParca(sekil)) sekil = "idle";
@@ -897,10 +942,11 @@
     }
 
     var api = {
-      klip: klipOynat, basCevir: basCevir,
+      klip: klipOynat, basCevir: basCevir, tumFotolariYukle: tumFotolariYukle,
       DUYGULAR: DUYGULAR, DUYGU_ADI: DUYGU_ADI, JESTLER: JESTLER, JEST_ADI: JEST_ADI, PARAMS: PARAMS,
       duygu: function (ad, guc) {
         var d = DUYGULAR[ad] || {}, ham0 = guc == null ? 0.8 : guc; guc = ham0 * (0.45 + profil.ifade * 0.95) * kd(ad, "yuz", 1);
+        if (fotoAcik && ad && ad !== "notr" && !fotolar[ad] && ham0 >= 0.45) duyguYukle(ad);
         /* duygunun fotoğrafı varsa yüz ifadesini fotoğraf verir; esnetme yalnız baş duruşu ve bakış için kalır */
         var fotoVar = fotoAcik && fotolar[ad] && ham0 >= 0.45;
         fotoHedef(fotoVar ? ad : "notr");
@@ -960,7 +1006,22 @@
       },
       konus: function (cumleler, o) {
         o = o || {};
-        var liste = (Array.isArray(cumleler) ? cumleler : [{ metin: String(cumleler) }]).map(function (c) { return Object.assign({}, c); });
+        var hamListe = (Array.isArray(cumleler) ? cumleler : [{ metin: String(cumleler) }]).map(function (c) { return Object.assign({}, c); });
+        /* karma TR+EN cümleleri (ör. Türkçe anlatım içindeki [[...]] ya da tırnaklı İngilizce örnek) kendi dilinde okut */
+        var liste = [];
+        hamListe.forEach(function (c) {
+          if (!c.sesTampon && !c._sesP && !c.sessiz && !c.dilSabit && c.metin) {
+            var alt = karmaBol(c.metin, c.dil);
+            if (alt.length > 1) {
+              alt.forEach(function (p, idx) {
+                liste.push(Object.assign({}, c, { metin: p.metin, dil: p.dil, jest: idx === 0 ? c.jest : null, sesNotr: p.ornek ? true : c.sesNotr }));
+              });
+              return;
+            }
+            if (alt.length === 1 && !c.dil) c.dil = alt[0].dil;
+          }
+          liste.push(c);
+        });
         /* doğal ses: tüm cümlelerin sesi baştan, aynı anda istenir (konuşurken arada boşluk olmasın) */
         if (o.dogal && dogalSesKullanilir()) liste.forEach(function (c) { if (!c.sesTampon && !c.sessiz) { c._sesP = dogalSes(c.metin, o.sesAdi); c._sesP.catch(function () {}); } });
         var k = api.konusAkis(o);
@@ -991,8 +1052,26 @@
         var p = ac === false ? sesAc.suspend() : ac === true ? sesAc.resume() : null;
         return Promise.resolve(p).catch(function () {}).then(function () { return sesAc.state; });
       },
+      /* anlık kelime sınırıyla canlı yüzü dış sese hizala (ör. teacher.html kendi TTS'ini çalarken) */
+      hizala: function (charIndex, metinUzunlugu) {
+        if (!konusma || !konusma.cumle || !konusma.cumle.dizi || !metinUzunlugu) return;
+        var c = konusma.cumle, dz = c.dizi, kareNo = charIndex / metinUzunlugu * dz.length;
+        if (dz.ci) { kareNo = 0; while (kareNo < dz.ci.length && dz.ci[kareNo] < charIndex) kareNo++; }
+        var beklenen = kareNo * c.kareMs, gecen = performance.now() - c.bas;
+        var fark = beklenen - gecen - (c.duzelt || 0);
+        if (Math.abs(fark) > 120) c.duzeltHedef = beklenen - gecen;
+      },
       sesCoz: function (ab) { var ac = sesBagi(); if (!ac) return Promise.reject(new Error("ses yok")); return new Promise(function (res, rej) { var p = ac.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); }); },
-      yikil: function () { durum.yikildi = true; api.sustur(); }
+      yikil: function () {
+        durum.yikildi = true; api.sustur();
+        Object.keys(klipler).forEach(function (k) {
+          var v = klipler[k]; if (!v) return;
+          try { v.pause(); v.onended = v.onerror = null; v.removeAttribute("src"); v.load(); if (v.parentNode) v.parentNode.removeChild(v); } catch (e) {}
+        });
+        klipler = {}; klip.v = null; klip.oyn = false; klip.bekle = false;
+        try { if (sesAc && sesAc.state !== "closed") sesAc.close(); } catch (e) {}
+        sesAc = null; sesAnaliz = null; sesVeri = null;
+      }
     };
 
     api.hazir = fetch(yol + "face.json?v=" + GORSEL_SURUM).then(function (r) { return r.json(); }).then(function (f) {
@@ -1005,43 +1084,112 @@
       return Promise.all(isler);
     }).then(function () {
       if (!gl) throw new Error("Bu tarayıcıda WebGL yok");
+      /* ekrandaki gerçek boyuta göre uyarlanabilir ızgara yoğunluğu: küçük widget'ta 4 kat daha az köşe hesabı */
+      if (sec.izgara) N = Math.max(24, Math.min(128, +sec.izgara || 96));
+      else { try { var r0 = canvas.getBoundingClientRect(), gw = r0 && r0.width || 0; if (gw > 0 && gw <= 220) N = 48; else if (gw > 0 && gw <= 380) N = 72; } catch (e) {} }
       kur(); kollariKur(); durum.hazir = true;
       fotolar.notr = taban;
       requestAnimationFrame(kare);
-      /* duygu fotoğrafları arka planda yüklenir; gelene kadar esnetme kullanılır */
+      /* kademeli yükleme: açılışta yalnız bakış yamaları + temel öğretmen duyguları (cesaret, mutlu, dinleyen) yüklenir;
+         diğer 12 duygu ve ağız setleri istendiği anda (duyguYukle) arka planda indirilir (~108 yerine ~24 dosya) */
       var ek = [], f = face;
-      Object.keys(f.duygular || {}).forEach(function (k) { ek.push(yukle(yol + f.duygular[k].dosya).then(function (im) { fotolar[k] = im; }, function () {})); });
-      Object.keys(f.agizSetleri || {}).forEach(function (s) { var set = agizSetleri[s] = {}; Object.keys(f.agizSetleri[s]).forEach(function (k) { var pr = f.agizSetleri[s][k]; ek.push(yukle(yol + pr.dosya).then(function (im) { set[k] = { img: im, x: pr.x, y: pr.y }; }, function () {})); }); });
       Object.keys(f.bakis || {}).forEach(function (k) { var pr = f.bakis[k]; ek.push(yukle(yol + pr.dosya).then(function (im) { bakisSet[k] = { img: im, x: pr.x, y: pr.y }; }, function () {})); });
-      Object.keys(f.kirpma || {}).forEach(function (k) { var pr = f.kirpma[k]; ek.push(yukle(yol + pr.dosya).then(function (im) { kirpSetleri[k] = { img: im, x: pr.x, y: pr.y }; }, function () {})); });
+      ["cesaret", "mutlu", "dinleyen"].forEach(function (ad) { ek.push(duyguYukle(ad)); });
+      if (sec.tumunuYukle) ek.push(tumFotolariYukle());
       api.fotolarHazir = Promise.all(ek).then(function () { if (durum.duygu) api.duygu(durum.duygu, durum.guc); return api; });
       return api;
     });
     return api;
   }
 
-  /* ---------- Davranış etiketleyici (kurallı, yapay zekâsız) ----------
-     Her cümleye bir duygu ve jest önerir. Yapay zekâ etiket verirse o kullanılır. */
+  /* ---------- Karma (TR + EN) cümle parçalayıcı ----------
+     Türkçe açıklama içindeki [[...]] veya tırnaklı İngilizce örnekleri ("She works in a bank.")
+     ayrı alt parçalara ayırır; böylece İngilizce örnek Türkçe sesle bozuk okunmaz ve doğru viseme alır. */
+  var TR_BELIRTEC = /[çğışöüÇĞİŞÖÜ]|(?:^|[^\p{L}\d])(ve|bir|bu|çok|için|değil|ama|şimdi|harika|aferin|doğru|yanlış|burada|örneğin|mesela|kalıp|cümle|olarak|kullanılır|demek|yani)(?=$|[^\p{L}\d])/iu;
+  var EN_KELIME = /\b(the|a|an|is|am|are|was|were|be|been|being|have|has|had|do|does|did|will|would|shall|should|can|could|may|might|must|going|want|like|love|need|work|works|worked|live|go|went|gone|see|saw|seen|make|take|come|know|think|get|give|use|find|tell|ask|seem|feel|try|leave|call|in|on|at|to|for|from|with|by|about|into|over|after|before|since|ever|never|already|just|yet|if|when|while|because|although|despite|however|don't|doesn't|didn't|won't|can't|couldn't|shouldn't|isn't|aren't|wasn't|weren't|haven't|hasn't|hadn't|i'm|you're|we're|they're|he's|she's|it's|i've|you've|we've|i'll|i'd)\b/i;
+  function ingilizceOrnekMi(ic) {
+    ic = String(ic || "").trim();
+    if (!ic || ic.length < 2 || /[çğışöüÇĞİŞÖÜ]/.test(ic) || TR_BELIRTEC.test(ic)) return false;
+    if (!/[A-Za-z]/.test(ic)) return false;
+    return EN_KELIME.test(ic) || /^[A-Za-z][A-Za-z0-9'’,\-?!.\s]*\s+[A-Za-z]{2,}[A-Za-z0-9'’,\-?!.\s]*$/.test(ic);
+  }
+  function karmaBol(metin, varsayilanDil) {
+    var s = String(metin || "").replace(/\s+/g, " ").trim();
+    if (!s) return [];
+    var anaDil = varsayilanDil || (TR_BELIRTEC.test(s) ? "tr" : "en");
+    if (anaDil !== "tr" && s.indexOf("[[") < 0) return [{ metin: s.replace(/\[\[|\]\]/g, ""), dil: anaDil }];
+    var re = /\[\[([^\]]+)\]\]|["“«]([A-Za-z][^"”»\n]{1,140})["”»]|(?:^|[\s(])'([A-Za-z](?:[^'\n]|'(?=[A-Za-z])){1,140})'(?=[\s.,;:!?)"]|$)/g;
+    var out = [], son = 0, m;
+    function ekle(parca, dil, ornek) {
+      parca = String(parca || "").replace(/^[\s,;:\-–—]+|[\s]+$/g, "").trim();
+      if (!parca || !/[\p{L}\d]/u.test(parca)) return;
+      if (out.length && out[out.length - 1].dil === dil && !ornek && !out[out.length - 1].ornek) {
+        out[out.length - 1].metin += " " + parca;
+      } else {
+        out.push({ metin: parca, dil: dil, ornek: !!ornek });
+      }
+    }
+    while ((m = re.exec(s))) {
+      var tam = m[0], bas = m.index, onEk = "";
+      if (m[3] != null && /^[\s(]/.test(tam)) { onEk = tam[0]; bas += 1; }
+      var ic = (m[1] != null ? m[1] : (m[2] != null ? m[2] : m[3])).trim();
+      var kesinEn = m[1] != null || ingilizceOrnekMi(ic);
+      if (!kesinEn) continue;
+      if (bas > son) ekle(s.slice(son, bas), anaDil, false);
+      else if (onEk.trim()) ekle(onEk, anaDil, false);
+      ekle(ic, "en", true);
+      son = m.index + tam.length;
+    }
+    if (son < s.length) ekle(s.slice(son), anaDil, false);
+    return out.length ? out : [{ metin: s.replace(/\[\[|\]\]/g, ""), dil: anaDil }];
+  }
+
+  /* ---------- Davranış etiketleyici (kurallı, pedagojik bağlama duyarlı) ----------
+     Her cümleye bir duygu ve jest önerir. Yapay zekâ etiket verirse o kullanılır.
+     Not: JS'de \b Türkçe harflerde (ç,ğ,ı,ö,ş,ü,İ) çalışmadığı için Unicode sınır kullanılır. */
+  function trSinir(kalip) { return new RegExp("(?:^|[^\\p{L}\\d])(?:" + kalip + ")(?=$|[^\\p{L}\\d])", "iu"); }
   var KURAL = [
-    { re: /\b(great|excellent|perfect|well done|exactly|correct|good job|amazing|fantastic|nice|brilliant|harika|mükemmel|aferin|süper|tebrik|doğru|çok iyi|bravo)\b/i, duygu: "mutlu", jest: "iki_onay", guc: 0.9 },
-    { re: /\b(not quite|almost|close|mistake|wrong|try again|neredeyse|yanlış|hata|tekrar dene|olmadı)\b/i, duygu: "anlayisli", jest: "egil", guc: 0.8 },
-    { re: /\b(careful|be careful|remember|important|watch out|dikkat|önemli|unutma)\b/i, duygu: "ciddi", jest: "onay", guc: 0.7 },
-    { re: /\b(unfortunately|sorry|sad|maalesef|üzgünüm|ne yazık)\b/i, duygu: "anlayisli", jest: null, guc: 0.8 },
-    { re: /\b(hmm|let me think|let's see|i wonder|düşüneyim|bakalım|acaba)\b/i, duygu: "dusunceli", jest: "dusun", guc: 0.8 },
-    { re: /\b(wow|really\?|no way|incredible|vay|gerçekten mi|inanılmaz)\b/i, duygu: "saskin", jest: "kas", guc: 0.9 },
-    { re: /\b(you can|keep going|don't worry|let's try|you're improving|yapabilirsin|devam|merak etme|hadi)\b/i, duygu: "cesaret", jest: "onay", guc: 0.8 },
-    { re: /\b(proud|i'm proud|gurur)\b/i, duygu: "gururlu", jest: "onay", guc: 0.9 }
+    { re: /❌|(?:^|[^\p{L}\d])(sakın|asla\s+deme|böyle\s+denmez|sık\s+yapılan\s+hata|tipik\s+hata|common\s+mistake|don't\s+say|never\s+say)(?=$|[^\p{L}\d])/iu, duygu: "ciddi", jest: "hayir", guc: 0.78 },
+    { re: trSinir("great|excellent|perfect|well done|exactly|correct|good job|amazing|fantastic|nice|brilliant|harika|mükemmel|aferin|süper|süpersin|tebrik|tebrikler|doğru|çok iyi|bravo|aynen öyle"), duygu: "mutlu", jest: "iki_onay", guc: 0.9 },
+    { re: trSinir("proud|i'm proud|gurur|çok geliştin|büyük ilerleme"), duygu: "gururlu", jest: "onay", guc: 0.9 },
+    { re: trSinir("not quite|almost|close|mistake|wrong|try again|neredeyse|yanlış|hata|tekrar dene|olmadı|karıştırılır|karıştırma"), duygu: "anlayisli", jest: "egil", guc: 0.78 },
+    { re: trSinir("zor\\s+görünebilir|endişelenme|korkma|çok\\s+normal|zamanla|adım\\s+adım|no\\s+worries|it's\\s+okay|take\\s+your\\s+time"), duygu: "sefkatli", jest: "egil", guc: 0.75 },
+    { re: trSinir("careful|be careful|remember|important|watch out|key point|dikkat|önemli|unutma|püf\\s+nokta|püf\\s+noktası|anahtar\\s+nokta|kural"), duygu: "ciddi", jest: "onay", guc: 0.72 },
+    { re: trSinir("farkı|oysa|aksine|türkçede|ingilizcede\\s+ise|karşılık|whereas|unlike|difference\\s+between|instead\\s+of"), duygu: "merak", jest: "one_egil", guc: 0.68 },
+    { re: trSinir("örneğin|mesela|örnek\\s+olarak|şu\\s+durumda|ne\\s+zaman\\s+söylenir|for\\s+example|for\\s+instance|imagine"), duygu: "cesaret", jest: "kas", guc: 0.65 },
+    { re: trSinir("unfortunately|sorry|sad|maalesef|üzgünüm|ne yazık"), duygu: "anlayisli", jest: null, guc: 0.8 },
+    { re: trSinir("hmm|let me think|let's see|i wonder|düşüneyim|bakalım|acaba"), duygu: "dusunceli", jest: "dusun", guc: 0.8 },
+    { re: trSinir("wow|really\\?|no way|incredible|vay|gerçekten mi|inanılmaz|şaşırtıcı"), duygu: "saskin", jest: "kas", guc: 0.88 },
+    { re: trSinir("you can|keep going|don't worry|let's try|you're improving|yapabilirsin|devam|merak etme|hadi|birlikte"), duygu: "cesaret", jest: "onay", guc: 0.8 }
   ];
   function cumlelereBol(metin) {
-    var m = String(metin || "").replace(/\s+/g, " ").trim().match(/[^.!?…]+[.!?…]*["')\]]*\s*/g) || [];
-    return m.map(function (s) { return s.trim(); }).filter(Boolean);
+    var ham = String(metin || "").replace(/\s+/g, " ").trim().match(/[^.!?…]+[.!?…]*["”»')\]]*\s*/g) || [];
+    var out = [];
+    ham.forEach(function (parca) {
+      var p = parca.trim(); if (!p) return;
+      /* Tırnak veya [[...]] içindeki örnek cümlenin noktasından sonra dış Türkçe cümle devam ediyorsa ("She works." deriz.) bölme */
+      if (out.length && /["”»'\]]$/.test(out[out.length - 1]) && (/^[a-zçğıöşü❌(,;:]/u.test(p))) {
+        out[out.length - 1] += " " + p;
+      } else {
+        out.push(p);
+      }
+    });
+    return out;
   }
   function etiketle(metin) {
-    return cumlelereBol(metin).map(function (s) {
-      for (var i = 0; i < KURAL.length; i++) if (KURAL[i].re.test(s)) return { metin: s, duygu: KURAL[i].duygu, jest: KURAL[i].jest, guc: KURAL[i].guc, kaynak: "kural" };
-      if (/\?\s*$/.test(s)) return { metin: s, duygu: "merak", jest: Math.random() < 0.5 ? "egil" : "kas", guc: 0.7, kaynak: "kural" };
-      if (/!\s*$/.test(s)) return { metin: s, duygu: "mutlu", jest: "onay", guc: 0.7, kaynak: "kural" };
-      return { metin: s, duygu: "cesaret", jest: null, guc: 0.35, kaynak: "kural" };
+    var sonJest = null;
+    return cumlelereBol(metin).map(function (s, idx) {
+      var secim = null;
+      for (var i = 0; i < KURAL.length; i++) if (KURAL[i].re.test(s)) { secim = { metin: s, duygu: KURAL[i].duygu, jest: KURAL[i].jest, guc: KURAL[i].guc, kaynak: "kural" }; break; }
+      if (!secim) {
+        if (/\?\s*$/.test(s)) secim = { metin: s, duygu: "merak", jest: idx % 2 ? "egil" : "kas", guc: 0.72, kaynak: "kural" };
+        else if (/!\s*$/.test(s)) secim = { metin: s, duygu: "mutlu", jest: "onay", guc: 0.72, kaynak: "kural" };
+        else secim = { metin: s, duygu: idx === 0 ? "cesaret" : (idx % 3 === 1 ? "dinleyen" : "cesaret"), jest: idx === 0 ? "one_egil" : null, guc: idx === 0 ? 0.55 : 0.4, kaynak: "kural" };
+      }
+      /* arka arkaya aynı baş jestini tekrarlama: mekanik görüntüyü önler */
+      if (secim.jest && secim.jest === sonJest) secim.jest = null;
+      else if (secim.jest) sonJest = secim.jest;
+      return secim;
     });
   }
   /* Yapay zekâ ile etiketleme (Dil Harita anahtarlarıyla, varsa) */
@@ -1063,5 +1211,5 @@
   global.DHAvatarAyar = { anahtar: KA_ANAHTAR, oku: function () { kaOku(); return Object.assign({}, KA); },
     yaz: function (o) { KA = Object.assign({}, o || {}); try { localStorage.setItem(KA_ANAHTAR, JSON.stringify(KA)); } catch (e) {} kaDinleyiciler.forEach(function (f) { try { f(); } catch (er) {} }); },
     deger: ka, duygu: kd, duyguSesi: duyguSesi, duyguEtiketi: duyguEtiketi, SES_VARS: SES_VARS, ETIKET_VARS: ETIKET_VARS };
-  global.DHCanliYuz = { olustur: olustur, etiketle: etiketle, yapayZekaEtiketle: yapayZekaEtiketle, cumlelereBol: cumlelereBol, DUYGULAR: DUYGULAR, DUYGU_ADI: DUYGU_ADI, JESTLER: JESTLER, JEST_ADI: JEST_ADI };
+  global.DHCanliYuz = { olustur: olustur, etiketle: etiketle, yapayZekaEtiketle: yapayZekaEtiketle, cumlelereBol: cumlelereBol, karmaBol: karmaBol, DUYGULAR: DUYGULAR, DUYGU_ADI: DUYGU_ADI, JESTLER: JESTLER, JEST_ADI: JEST_ADI };
 })(window);

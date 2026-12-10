@@ -144,6 +144,17 @@ youtube-swipe-navigation.js 1
 
 ## Sürüm notları (en yeni üstte)
 
+### v739 · 10 Aralık 2026 · Deniz avatarı performans, ses/dudak senkronu ve Dil Sahne köprüsü
+- **`dh-canli-yuz.js` (`?v=93`):**
+  - **Kademeli görsel yükleme:** Açılışta ~108 WebP yerine yalnız bakış yamaları + 3 temel öğretmen duygusu (`cesaret`, `mutlu`, `dinleyen` ≈ 24 dosya) yüklenir; kalan 12 duygu ve ağız/kırpma setleri ilk istendiğinde (`duyguYukle`) arka planda indirilir.
+  - **WebGL/CPU optimizasyonu ve bellek temizliği:** Ekrandaki boyuta göre uyarlanabilir ağ (`<=220px` küçük avatarda `48×48`, orta `72×72`, tam ekran `96×96`), yalnızca aktif deformasyon kollarının döngüye girmesi, `aPos` öznitelik önbelleği, boştayken `24–30 FPS` / konuşurken `60 FPS` dinamik kare hızı ve `yikil()` içinde gizli `<video>` etiketleri ile `AudioContext`'in tam temizliği.
+  - **Karma (TR+EN) parçalama (`karmaBol`) ve RMS ses zarfı:** Türkçe açıklama içindeki `[[...]]` ve tırnaklı İngilizce örnekler otomatik ayrılıp kendi dilinin sesi ve viseme tablosuyla okunur; PCM ses (`Gemini TTS` / `Piper`) çalarken `AnalyserNode` RMS zarfıyla duraklamalarda ağız kapanır ve alt dudak ses şiddetiyle esner.
+  - **Pedagojik `etiketle()` ve Unicode sınır düzeltmesi:** JS `\b` Türkçe harf hatası Unicode sınırlarla düzeltildi; tırnak içi örnek noktalarında cümle bölünmesi engellendi; sık hata (`❌`), kural/ipucu, karşılaştırma, örnek ve empati bağlamları eklendi; ardışık aynı jest tekrarı önlendi.
+- **`teacher.html` + `konuskan/dh-piper.js` (`?v=8`, işçi `?v=4`):**
+  - `teacher.html`'deki `92 ms/harf` kör süre hesabı dil/hız duyarlı gerçek süreye çekildi ve `SpeechSynthesisUtterance.onboundary` kelime sınırları `DHCanliYuz.hizala()` ile canlı yüze bağlandı; `avatars_v4` üzerinde 404 üreten gereksiz `avatar-blink-sync.js` kaldırıldı; Konuşkan'da indirilen Piper doğal cihaz sesi varsa `teacher.html`'de de otomatik/seçmeli kullanılır.
+  - `dh-piper.js` ve `dh-piper-isci.js` indirmelerine `AbortController` bağlantı/takılma zaman aşımı eklendi.
+- **Dil Sahne → Deniz köprüsü (`dilsahne.html`, `dilsahne/ders.js?v=2`):** `dh-ders-defteri.js` ve `dh-ogretmene-sor.js` bağlandı; ders kartlarına ve yanlış cevap geri bildirimlerine tek dokunuşla `"🎓 Öğretmene sor"` / `"📘 Öğretmen açıklaması"` geçişi eklendi. Yedek dal: `backup/deniz-oncesi-v738`.
+
 ### v724–v737 · 9 Aralık 2026 · Müfredat yenileme (Gemini) ve düzeltme (Claude)
 - **v724–v729 (Gemini, iş tanımına göre):** müfredat 110 birim / 10.887 cümle (A1 21, A2 26, B1 18, B2 24, C1 21 birim); A1-M00 başta,
   ever/never A2'de, aynı adlı durum birimleri (Otel vb.) A2 ve B2'de ayrı. Eski kimlikler korundu (birime göre seviye okunmaz).
