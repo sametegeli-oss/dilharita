@@ -116,7 +116,7 @@ function requireEnglishSentence(){
  showPractice('<p>Bu cümlenin İngilizce karşılığı henüz hazır değil. Gemini çeviri düğmesiyle çeviriyi tamamlayın.</p>');return false;
 }
 function closeTranscriptPaste(){if($("transcriptPasteModal"))$("transcriptPasteModal").hidden=true}
-function openTranscriptPaste(meta){var id=studyApi.videoId($("videoUrl").value||videoUrl);if(!id){setStatus("Önce geçerli bir YouTube video adresi girin.","error");return}videoId=id;videoUrl=studyApi.canonical(id);pendingTranscriptMeta=meta||pendingTranscriptMeta;$("transcriptPasteModal").hidden=false;var ytLink=$("transcriptPasteYoutubeLink"),ytUrl=$("transcriptPasteYoutubeUrl"),link=studyApi.canonical(id);if(ytLink)ytLink.href=link;if(ytUrl)ytUrl.textContent=link;$("transcriptPasteHint").classList.remove("is-error");$("transcriptPasteHint").textContent="YouTube zamanları korunur; bölünmüş parçalar tamamlanmış cümleler hâlinde kaydedilir.";setTimeout(function(){$("transcriptPasteText").focus()},30)}
+function openTranscriptPaste(meta){var id=studyApi.videoId($("videoUrl").value||videoUrl);if(!id){setStatus("Önce geçerli bir YouTube video adresi girin.","error");return}videoId=id;videoUrl=studyApi.canonical(id);pendingTranscriptMeta=meta||pendingTranscriptMeta;$("transcriptPasteModal").hidden=false;$("transcriptAutoStatus").textContent="";var ytLink=$("transcriptPasteYoutubeLink"),ytUrl=$("transcriptPasteYoutubeUrl"),link=studyApi.canonical(id);if(ytLink)ytLink.href=link;if(ytUrl)ytUrl.textContent=link;$("transcriptPasteHint").classList.remove("is-error");$("transcriptPasteHint").textContent="YouTube zamanları korunur; bölünmüş parçalar tamamlanmış cümleler hâlinde kaydedilir.";setTimeout(function(){$("transcriptPasteText").focus()},30)}
 async function usePastedTranscript(){
  var raw=$("transcriptPasteText").value,id=studyApi.videoId($("videoUrl").value||videoUrl),hint=$("transcriptPasteHint"),saveButton=$("transcriptPasteSave");
  if(!id){hint.classList.add("is-error");hint.textContent="Geçerli YouTube adresi bulunamadı.";return}
@@ -152,18 +152,21 @@ async function usePastedTranscript(){
  finally{if(saveButton)saveButton.disabled=false}
 }
 async function tryAutoTranscript(){
- var hint=$("transcriptPasteHint"),button=$("transcriptAutoFetch"),id=studyApi.videoId($("videoUrl").value||videoUrl),base=workerBase();
- function fail(text){hint.classList.add("is-error");hint.textContent=text}
- if(!id)return fail("Önce geçerli bir YouTube video adresi girin.");
- if(!base)return fail("Sunucu adresi ayarlı değil (Kelime defteri → Görsel bağlantısı). Şimdilik metni elle yapıştırın.");
- hint.classList.remove("is-error");hint.textContent="Transkript otomatik alınıyor…";if(button)button.disabled=true;
+ /* Durum yazısı düğmenin hemen altında: alttaki ipucu satırı telefonda ekranın dışında kalıyor. */
+ var status=$("transcriptAutoStatus"),button=$("transcriptAutoFetch"),id=studyApi.videoId($("videoUrl").value||videoUrl),base=workerBase();
+ function show(text){status.textContent=text;try{status.scrollIntoView({block:"nearest"})}catch(e){}}
+ if(!id)return show("Önce geçerli bir YouTube video adresi girin.");
+ if(!base)return show("Sunucu adresi bu cihazda ayarlı değil (Kelime defteri → Görsel bağlantısı). Şimdilik metni elle yapıştırın.");
+ show("Transkript otomatik alınıyor…");button.disabled=true;
+ var stop=new AbortController(),timer=setTimeout(function(){stop.abort()},25000);
  try{
-  var res=await fetch(base+"/transcript?id="+encodeURIComponent(id)),data=await res.json();
+  var res=await fetch(base+"/transcript?id="+encodeURIComponent(id),{signal:stop.signal}),data=await res.json();
   if(!res.ok||data.error||!data.text)throw new Error((data&&data.error)||"HTTP "+res.status);
   $("transcriptPasteText").value=data.text;
   await usePastedTranscript();
- }catch(e){fail("Otomatik alınamadı ("+(e&&e.message||"bilinmeyen hata")+"). Metni elle yapıştırabilirsiniz.")}
- finally{if(button)button.disabled=false}
+  show($("transcriptPasteModal").hidden?"":$("transcriptPasteHint").textContent);
+ }catch(e){show("Otomatik alınamadı ("+(e&&e.name==="AbortError"?"sunucu 25 saniyede cevap vermedi":e&&e.message||"bilinmeyen hata")+"). Metni elle yapıştırabilirsiniz.")}
+ finally{clearTimeout(timer);button.disabled=false}
 }
 function showTimingRequired(){if($("practiceBox"))showPractice('<div class="yt-empty-mini"><h3>⏱ Kesin zaman kaynağı gerekli</h3><p>'+esc(timingBlockedMessage())+'</p><button id="timingImportNow" type="button">SRT/VTT altyazısı yükle</button></div>');var b=$("timingImportNow");if(b)b.onclick=function(){$("subtitleFile").click()}}
 function syncBadge(){var el=$("syncState");if(!el)return;var online=navigator.onLine,user=global.DHCloudSync&&DHCloudSync.user;el.querySelector("span").textContent=online?(user?"Bulut senkronu açık":"Cihazda kayıtlı"):"Çevrimdışı çalışma";el.classList.toggle("is-offline",!online)}

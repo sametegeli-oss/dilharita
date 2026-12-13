@@ -295,6 +295,7 @@
    <a id="transcriptPasteYoutubeLink" class="yt-transcript-youtube-link" href="#" target="_blank" rel="noopener">▶ Bu videoyu YouTube'da aç</a>
    <small id="transcriptPasteYoutubeUrl" class="yt-transcript-youtube-url"></small>
    <button class="yt-transcript-paste-open" id="transcriptAutoFetch" type="button" style="margin:0 0 12px;width:100%">⬇ Transkripti otomatik çek</button>
+   <div id="transcriptAutoStatus" role="status" aria-live="polite" style="margin:0 0 12px;line-height:1.5;color:#ffd27a"></div>
    <label for="transcriptPasteText">YouTube konuşma metni<textarea id="transcriptPasteText" rows="13" placeholder="0:00&#10;First transcript line&#10;0:03&#10;Second transcript line" required></textarea></label>
    <small id="transcriptPasteHint">YouTube zamanlarıyla birlikte yapıştırın. Satır sonları kaybolsa da zamanlar okunur; Gemini çevirisi daha sonra isteğe bağlıdır.</small>
    <footer><button type="button" data-close-transcript-paste>Vazgeç</button><button class="yt-primary yt-transcript-save" id="transcriptPasteSave" type="submit">Transkripti kaydet</button></footer>
@@ -411,7 +412,7 @@
  <script src="./immersive-youtube-study.js?v=19"></script>
  <script src="./youtube-session-lock.js?v=3"></script>
  <script src="./dh-modul.js?v=10"></script>
- <script src="./youtube-egitim.js?v=129"></script>
+ <script src="./youtube-egitim.js?v=130"></script>
  <script src="./youtube-swipe-navigation.js?v=1"></script>
 
 <div class="yt-modal-overlay" id="existingModuleModal" hidden><section class="yt-modal"><h2>Bu videonun modülü mevcut</h2><p>Mevcut modülü çalışabilir veya yeniden oluşturabilirsiniz.</p><button id="existingModuleStudy" type="button">Mevcut modülü çalış</button><button id="existingModuleNew" type="button">Yeniden oluştur</button><button id="existingModuleCancel" type="button">Vazgeç</button></section></div>

@@ -4,6 +4,9 @@ Bu dosya **her oturumda okunmaz**; yalnız bir özelliğin nasıl çalıştığ�
 ölçüldüğünü öğrenmek gerektiğinde açılır. CLAUDE.md'de yalnız kısa özet var.
 Yeni bir sürüm çıkınca notunu **en üste** ekle (en yeni üstte).
 
+## v742 (13 Aralık) — Sonuç yazısı görünür
+Kullanıcı "bastım, hiçbir şey olmadı" dedi: sonuç `#transcriptPasteHint`e yazılıyordu, telefonda ekranın altında kalıyordu. Artık düğmenin altında `#transcriptAutoStatus`, 25 sn zaman sınırı (youtube-egitim.js v130). Dokunmatik telefon taklidinde denendi.
+
 ## v741 (13 Aralık) — Transkripti otomatik çek düğmesi
 Yapıştırma penceresine `#transcriptAutoFetch` eklendi; mevcut `tryAutoTranscript` → Worker `/transcript` (youtube-egitim.js v129). Yalnız taklit Worker cevabıyla denendi; gerçek YouTube ile kullanıcı deneyecek. Alınamazsa hata kodu pencerede görünür (gerekirse worker.js düzeltilip Cloudflare'de yeniden yayınlanacak).
 
