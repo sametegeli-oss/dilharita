@@ -151,7 +151,20 @@ async function usePastedTranscript(){
  }catch(e){hint.classList.add("is-error");hint.textContent=e&&e.message?e.message:"YouTube transkripti okunamadı."}
  finally{if(saveButton)saveButton.disabled=false}
 }
-async function tryAutoTranscript(id){var hint=$("transcriptPasteHint");if(!hint)return;var base=workerBase();if(!base)return;hint.classList.remove("is-error");hint.textContent="Transkript otomatik alınıyor…";try{var res=await fetch(base+"/transcript?id="+encodeURIComponent(id)),data=await res.json();if(!res.ok||data.error||!data.text)throw new Error((data&&data.error)||"otomatik alınamadı");$("transcriptPasteText").value=data.text;hint.textContent="Transkript otomatik alındı · kaydediliyor…";await usePastedTranscript()}catch(e){hint.textContent="Otomatik alınamadı ("+(e&&e.message||"hata")+"). YouTube konuşma metnini zamanlarıyla elle yapıştırın."}}
+async function tryAutoTranscript(){
+ var hint=$("transcriptPasteHint"),button=$("transcriptAutoFetch"),id=studyApi.videoId($("videoUrl").value||videoUrl),base=workerBase();
+ function fail(text){hint.classList.add("is-error");hint.textContent=text}
+ if(!id)return fail("Önce geçerli bir YouTube video adresi girin.");
+ if(!base)return fail("Sunucu adresi ayarlı değil (Kelime defteri → Görsel bağlantısı). Şimdilik metni elle yapıştırın.");
+ hint.classList.remove("is-error");hint.textContent="Transkript otomatik alınıyor…";if(button)button.disabled=true;
+ try{
+  var res=await fetch(base+"/transcript?id="+encodeURIComponent(id)),data=await res.json();
+  if(!res.ok||data.error||!data.text)throw new Error((data&&data.error)||"HTTP "+res.status);
+  $("transcriptPasteText").value=data.text;
+  await usePastedTranscript();
+ }catch(e){fail("Otomatik alınamadı ("+(e&&e.message||"bilinmeyen hata")+"). Metni elle yapıştırabilirsiniz.")}
+ finally{if(button)button.disabled=false}
+}
 function showTimingRequired(){if($("practiceBox"))showPractice('<div class="yt-empty-mini"><h3>⏱ Kesin zaman kaynağı gerekli</h3><p>'+esc(timingBlockedMessage())+'</p><button id="timingImportNow" type="button">SRT/VTT altyazısı yükle</button></div>');var b=$("timingImportNow");if(b)b.onclick=function(){$("subtitleFile").click()}}
 function syncBadge(){var el=$("syncState");if(!el)return;var online=navigator.onLine,user=global.DHCloudSync&&DHCloudSync.user;el.querySelector("span").textContent=online?(user?"Bulut senkronu açık":"Cihazda kayıtlı"):"Çevrimdışı çalışma";el.classList.toggle("is-offline",!online)}
 function setSyncBadgeText(text){var el=$("syncState"),label=el&&el.querySelector("span");if(label)label.textContent=text}
@@ -1357,7 +1370,7 @@ async function pdfExportSubmit(e){e.preventDefault();var startLine=+$("pdfExport
  if($("turkishAudioMode"))$("turkishAudioMode").onclick=function(){setAudioSource("turkish")};if($("controlEnglish"))$("controlEnglish").onclick=function(){setAudioSource(guideVoiceOn?"original":"guide")};if($("controlTurkish"))$("controlTurkish").onclick=function(){setAudioSource(turkishVoiceOn?"original":"turkish")};
  $("translateTranscript").onclick=function(){runTranslationWorkflow(false,false)};
  $("retranslateTranscript").onclick=function(){runTranslationWorkflow(true,false)};
- $("pasteTranscriptOpen").onclick=function(){openTranscriptPaste()};$("channelForm").onsubmit=function(e){e.preventDefault();searchChannel($("channelHandle").value)};$("channelResults").addEventListener("click",function(e){var b=e.target.closest("[data-channel-load]");if(!b)return;$("videoUrl").value="https://www.youtube.com/watch?v="+b.getAttribute("data-channel-load");openOrAnalyze($("videoUrl").value)});$("transcriptPasteForm").onsubmit=function(e){e.preventDefault();usePastedTranscript()};Array.prototype.forEach.call(document.querySelectorAll("[data-close-transcript-paste]"),function(b){b.onclick=closeTranscriptPaste});$("transcriptPasteModal").onclick=function(e){if(e.target===this)closeTranscriptPaste()};
+ $("pasteTranscriptOpen").onclick=function(){openTranscriptPaste()};$("transcriptAutoFetch").onclick=tryAutoTranscript;$("channelForm").onsubmit=function(e){e.preventDefault();searchChannel($("channelHandle").value)};$("channelResults").addEventListener("click",function(e){var b=e.target.closest("[data-channel-load]");if(!b)return;$("videoUrl").value="https://www.youtube.com/watch?v="+b.getAttribute("data-channel-load");openOrAnalyze($("videoUrl").value)});$("transcriptPasteForm").onsubmit=function(e){e.preventDefault();usePastedTranscript()};Array.prototype.forEach.call(document.querySelectorAll("[data-close-transcript-paste]"),function(b){b.onclick=closeTranscriptPaste});$("transcriptPasteModal").onclick=function(e){if(e.target===this)closeTranscriptPaste()};
  Array.prototype.forEach.call(document.querySelectorAll("[data-study-mode]"),function(b){b.onclick=function(){setStudyMode(b.getAttribute("data-study-mode"))}});
  $("autoPauseToggle").onclick=function(){autoPause=!autoPause;autoPausedIndex=-1;this.classList.toggle("is-active",autoPause);this.setAttribute("aria-pressed",String(autoPause))};
  $("karaokeToggle").onclick=function(){karaokeOn=!karaokeOn;this.classList.toggle("is-active",karaokeOn);this.setAttribute("aria-pressed",String(karaokeOn));if(study)setActive(active,false)};

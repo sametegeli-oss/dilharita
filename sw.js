@@ -13,7 +13,7 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v740";  /* Müfredat 10'ar cümlelik parçalara bölündü (1.090 parça = 1.090 ders); 388 gizli '-' alan, 206 fonetik kayıt, 23 bağlamsız A2-M04 cümlesi ve 37 iş jargonu cümlesi düzeltildi */
+var SW_VERSION = "dh-sw-v741";  /* YouTube: transkripti otomatik çekme düğmesi */
 /* onceki v739: Deniz avatarı: kademeli yükleme, uyarlanabilir WebGL ağı, karma TR+EN ses/viseme, RMS dudak zarfı, pedagojik jest, Piper zaman aşımı ve Dil Sahne köprüsü */
 /* onceki v738: A2-M23-P4-019 dilbilgisi alanındaki "#NAME?" düzeltildi */
 /* onceki v737: müfredat düzeltme E */
