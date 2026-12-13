@@ -4,6 +4,9 @@ Bu dosya **her oturumda okunmaz**; yalnız bir özelliğin nasıl çalıştığ�
 ölçüldüğünü öğrenmek gerektiğinde açılır. CLAUDE.md'de yalnız kısa özet var.
 Yeni bir sürüm çıkınca notunu **en üste** ekle (en yeni üstte).
 
+## v743 (13 Aralık) — Sunucu adresi düğmeden sorulur
+Kullanıcının telefonunda `dh-nvidia-image-proxy` boştu. Düğme adresi `prompt` ile sorar (öneri: dilharita-nvidia-image.sametegeli.workers.dev — tahmin, doğrulanmadı), yalnız `/health` cevap verirse kaydeder (youtube-egitim.js v131). Taklit sunucuyla denendi.
+
 ## v742 (13 Aralık) — Sonuç yazısı görünür
 Kullanıcı "bastım, hiçbir şey olmadı" dedi: sonuç `#transcriptPasteHint`e yazılıyordu, telefonda ekranın altında kalıyordu. Artık düğmenin altında `#transcriptAutoStatus`, 25 sn zaman sınırı (youtube-egitim.js v130). Dokunmatik telefon taklidinde denendi.
 

@@ -156,7 +156,19 @@ async function tryAutoTranscript(){
  var status=$("transcriptAutoStatus"),button=$("transcriptAutoFetch"),id=studyApi.videoId($("videoUrl").value||videoUrl),base=workerBase();
  function show(text){status.textContent=text;try{status.scrollIntoView({block:"nearest"})}catch(e){}}
  if(!id)return show("Önce geçerli bir YouTube video adresi girin.");
- if(!base)return show("Sunucu adresi bu cihazda ayarlı değil (Kelime defteri → Görsel bağlantısı). Şimdilik metni elle yapıştırın.");
+ if(!base){
+  /* Adres bu cihazda yoksa burada sor; yalnız sunucu cevap verirse kaydet. */
+  var typed=global.prompt("Cloudflare sunucu adresi (bir kez sorulur):","https://dilharita-nvidia-image.sametegeli.workers.dev");
+  if(typed===null)return show("Sunucu adresi girilmedi. Metni elle yapıştırabilirsiniz.");
+  typed=typed.trim().replace(/\/+$/,"");
+  if(!/^https:\/\/[a-z0-9.-]+\.workers\.dev$/i.test(typed))return show("Geçerli bir https://….workers.dev adresi girin.");
+  show("Sunucu kontrol ediliyor…");button.disabled=true;
+  try{var health=await (await fetch(typed+"/health")).json();if(!health||!health.ok)throw new Error("health")}
+  catch(e){return show("Bu adreste sunucu cevap vermedi: "+typed+" · Cloudflare panelinden doğru adresi kontrol edin.")}
+  finally{button.disabled=false}
+  try{localStorage.setItem("dh-nvidia-image-proxy",typed)}catch(e){}
+  base=typed;
+ }
  show("Transkript otomatik alınıyor…");button.disabled=true;
  var stop=new AbortController(),timer=setTimeout(function(){stop.abort()},25000);
  try{
