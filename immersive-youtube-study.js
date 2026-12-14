@@ -68,8 +68,8 @@ function nearestTranslatedCue(cue,translated,index){if(!translated.length)return
 function stripSrtTimes(raw){
  var t="(?:\\d{1,2}:)?\\d{1,2}:\\d{2}(?:[.,]\\d{1,3})?",range="("+t+")\\s*(?:-->|→)\\s*"+t,text=String(raw||"").replace(/\r/g,"");
  if(!new RegExp(range).test(text))return text;
- /* Sıra numaralı mı: zaman satırlarının en az yarısının önünde sayı varsa. */
- var indexed=(text.match(new RegExp("(?:^|\\s)\\d{1,5}\\s+"+range,"g"))||[]).length*2>=text.match(new RegExp(range,"g")).length;
+ /* Sıra numaralı mı: zaman satırlarının yarıdan fazlasının önünde sayı varsa. */
+ var indexed=(text.match(new RegExp("(?:^|\\s)\\d{1,5}\\s+"+range,"g"))||[]).length*2>text.match(new RegExp(range,"g")).length;
  return text.replace(new RegExp((indexed?"(?:(^|\\s)\\d{1,5}\\s+)?":"()")+range,"g"),function(m,sp,start){return"\n"+start+"\n"}).replace(/^\s*WEBVTT.*$/m,"");
 }
 /* Daha önce bu hatayla kaydedilmiş videoları açılışta onarır. */
