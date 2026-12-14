@@ -13,7 +13,7 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v743";  /* Transkript: sunucu adresi yoksa düğme sorar */
+var SW_VERSION = "dh-sw-v744";  /* SRT metninde zaman damgası altyazıya karışmıyor */
 /* onceki v739: Deniz avatarı: kademeli yükleme, uyarlanabilir WebGL ağı, karma TR+EN ses/viseme, RMS dudak zarfı, pedagojik jest, Piper zaman aşımı ve Dil Sahne köprüsü */
 /* onceki v738: A2-M23-P4-019 dilbilgisi alanındaki "#NAME?" düzeltildi */
 /* onceki v737: müfredat düzeltme E */

@@ -4,6 +4,9 @@ Bu dosya **her oturumda okunmaz**; yalnız bir özelliğin nasıl çalıştığ�
 ölçüldüğünü öğrenmek gerektiğinde açılır. CLAUDE.md'de yalnız kısa özet var.
 Yeni bir sürüm çıkınca notunu **en üste** ekle (en yeni üstte).
 
+## v744 (14 Aralık) — Altyazıda zaman damgası
+SRT biçiminde yapıştırınca bitiş zamanı ("--> 00:04:58,500") ve sıra numarası cümleye karışıyordu. `immersive-youtube-study.js` v20: `stripSrtTimes` (yapıştırırken), `repairSrtResidue` (kayıtlı videolar açılırken). Node ile örnek metinlerde denendi.
+
 ## v743 (13 Aralık) — Sunucu adresi düğmeden sorulur
 Kullanıcının telefonunda `dh-nvidia-image-proxy` boştu. Düğme adresi `prompt` ile sorar (öneri: dilharita-nvidia-image.sametegeli.workers.dev — tahmin, doğrulanmadı), yalnız `/health` cevap verirse kaydeder (youtube-egitim.js v131). Taklit sunucuyla denendi.
 
