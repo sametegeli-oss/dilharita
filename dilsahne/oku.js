@@ -54,9 +54,32 @@
     function ciz() {
       var m = document.getElementById("dsOkMetin"); if (!m) return;
       var top = Math.ceil(O.satir.length / SAYFA_BOY), bas2 = O.sayfa * SAYFA_BOY, l = O.satir.slice(bas2, bas2 + SAYFA_BOY), trAcik = $("#dsOkTr").getAttribute("aria-pressed") === "true";
-      m.innerHTML = l.map(function (x, i) {
-        return '<div class="ds-satir" data-i="' + (bas2 + i) + '">' + (x.kim ? '<span style="display:inline-block;font-size:11.5px;font-weight:800;color:#5b3fd6;margin-bottom:2px">' + esc(x.kim) + '</span>' : '') + '<p class="ds-s-en">' + esc(x.en) + '</p><div class="ds-s-btn"><button type="button" class="ds-s-ses" aria-label="Seslendir"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/></svg></button>' +
-          (x.tr ? '<button type="button" class="ds-s-tr" aria-label="Çeviri">TR</button>' : "") + "</div>" + (x.tr ? '<p class="ds-s-trm"' + (trAcik ? "" : " hidden") + ">" + esc(x.tr) + "</p>" : "") + "</div>";
+      /* v750: Hikâye görünümünde çizgi roman atmosfer sahnesi + konuşmacı avatarları */
+      var kapakHtml = "";
+      if (hikaye && O.sayfa === 0 && global.DHGorsel && O.b) {
+        try {
+          var sf = DHGorsel.sahneFor((O.b.tr || "") + " " + (O.b.en || "") + " " + (O.satir[0] && O.satir[0].en || ""));
+          if (sf && sf.tip === "svg" && global.DHSahneler) {
+            kapakHtml = '<div style="margin-bottom:12px;border-radius:14px;overflow:hidden;border:1px solid var(--ds-cizgi,#e2e8f0)">' + DHSahneler.svgCiz(DHSahneler.bul(sf.id), { kapak: true }) + '</div>';
+          } else if (sf && sf.src) {
+            kapakHtml = '<div style="margin-bottom:12px;border-radius:14px;overflow:hidden;border:1px solid var(--ds-cizgi,#e2e8f0)"><img src="' + esc(sf.src) + '" alt="' + esc(sf.ad || O.b.tr) + '" style="width:100%;max-height:190px;object-fit:cover;display:block"></div>';
+          }
+        } catch (e) {}
+      }
+      var konusmacilar = {};
+      m.innerHTML = kapakHtml + l.map(function (x, i) {
+        var avHtml = "";
+        if (hikaye && x.kim && global.DHGorsel && DHGorsel.avatarFor) {
+          if (!konusmacilar[x.kim]) konusmacilar[x.kim] = DHGorsel.avatarFor(x.kim + " " + ((O.b && O.b.en) || ""));
+          avHtml = '<img src="' + esc(konusmacilar[x.kim]) + '" alt="' + esc(x.kim) + '" style="width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid #c7d2fe;background:#eef2ff;flex:none;margin-top:2px">';
+        }
+        return '<div class="ds-satir" data-i="' + (bas2 + i) + '"' + (avHtml ? ' style="display:flex;gap:10px;align-items:flex-start"' : '') + '>' +
+          avHtml +
+          '<div style="flex:1;min-width:0">' +
+          (x.kim ? '<span style="display:inline-block;font-size:11.5px;font-weight:800;color:#5b3fd6;margin-bottom:2px">' + esc(x.kim) + '</span>' : '') +
+          '<p class="ds-s-en">' + esc(x.en) + '</p><div class="ds-s-btn"><button type="button" class="ds-s-ses" aria-label="Seslendir"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/></svg></button>' +
+          (x.tr ? '<button type="button" class="ds-s-tr" aria-label="Çeviri">TR</button>' : "") + "</div>" + (x.tr ? '<p class="ds-s-trm"' + (trAcik ? "" : " hidden") + ">" + esc(x.tr) + "</p>" : "") +
+          '</div></div>';
       }).join("");
       $$(".ds-satir", m).forEach(function (sd) {
         var x = O.satir[+sd.getAttribute("data-i")];

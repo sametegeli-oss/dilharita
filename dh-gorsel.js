@@ -1,0 +1,518 @@
+/* dh-gorsel.js — Çevrimdışı Pedagojik Görsellik Motoru (v1)
+   ====================================================================
+   Çift Kodlama (Dual Coding) ilkesiyle dil öğrenmeyi somutlaştıran,
+   %100 çevrimdışı, 0 ms, sıfır API maliyetli SVG görsel kütüphanesi:
+     1) Zaman Çizelgesi (Timeline) diyagramları (10 temel zaman/yapı)
+     2) Edat Mekân Şeması (in / on / at / into / through / over / under / between / among / behind / beside)
+     3) Sözdizimi Renk Blokları (Özne · Yardımcı · Fiil · Nesne · Yer/Zaman)
+     4) Ağız & Dil Konumu (Sagittal) Telaffuz diyagramları (/θ/ /w/ /v/ /iː/ /ɪ/ /æ/ /ɛ/ stress)
+     5) Kelime Ailesi SVG Zihin Haritası (Mind-Map) & Resmiyet Termometresi
+     6) 110 Ünite için Tematik SVG İkonları
+     7) Çizgi Roman Karakter Avatar & Atmosfer Eşleştiricisi
+*/
+(function (global) {
+  "use strict";
+  if (global.DHGorsel) return;
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  /* ==================== 1) ZAMAN ÇİZELGELERİ (TIMELINE SVG) ==================== */
+  var ZAMANLAR = [
+    {
+      id: "past-simple",
+      ad: "Past Simple",
+      tr: "Belirli Geçmiş Zaman",
+      formul: "S + V2 (didn't + V1)",
+      ornek: "I went to London three years ago.",
+      ipucu: "Geçmişte başlayıp bitmiş, zamanı belli TEK bir nokta (yesterday, ago, last night).",
+      re: /\b(past simple|simple past|was\/were|irregular verb|yesterday|last night|ago)\b/i,
+      svg:
+        '<line x1="20" y1="54" x2="340" y2="54" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>' +
+        '<polygon points="340,54 331,49 331,59" fill="#94a3b8"/>' +
+        '<line x1="220" y1="22" x2="220" y2="82" stroke="#64748b" stroke-width="2" stroke-dasharray="4 3"/>' +
+        '<circle cx="105" cy="54" r="10" fill="#ef4444" stroke="#fff" stroke-width="2.5"/>' +
+        '<path d="M105 39 L105 25" stroke="#ef4444" stroke-width="2" stroke-linecap="round"/>' +
+        '<rect x="65" y="6" width="80" height="20" rx="10" fill="#fee2e2"/>' +
+        '<text x="105" y="20" text-anchor="middle" font-size="11" font-weight="800" fill="#b91c1c">ago / yesterday</text>' +
+        '<text x="220" y="95" text-anchor="middle" font-size="11" font-weight="800" fill="#334155">ŞİMDİ</text>' +
+        '<text x="50" y="76" text-anchor="middle" font-size="10" fill="#64748b">Geçmiş</text>' +
+        '<text x="300" y="76" text-anchor="middle" font-size="10" fill="#64748b">Gelecek</text>'
+    },
+    {
+      id: "present-perfect",
+      ad: "Present Perfect",
+      tr: "Bugünle Bağlantılı Geçmiş",
+      formul: "have / has + V3",
+      ornek: "She has lived here since 2021.",
+      ipucu: "Geçmişte başlayıp ŞİMDİ'ye ulaşan köprü (since, for, yet, already, ever).",
+      re: /\b(present perfect|for\/since|ever\/never|just\/already\/yet|since \d|have\/has \+ v3)\b/i,
+      svg:
+        '<line x1="20" y1="54" x2="340" y2="54" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>' +
+        '<polygon points="340,54 331,49 331,59" fill="#94a3b8"/>' +
+        '<line x1="220" y1="20" x2="220" y2="82" stroke="#0f7a5a" stroke-width="2.5" stroke-dasharray="4 3"/>' +
+        '<rect x="92" y="45" width="128" height="18" rx="9" fill="#10b981" opacity=".28"/>' +
+        '<line x1="98" y1="54" x2="210" y2="54" stroke="#059669" stroke-width="5" stroke-linecap="round"/>' +
+        '<polygon points="219,54 207,47 207,61" fill="#059669"/>' +
+        '<circle cx="96" cy="54" r="7" fill="#059669" stroke="#fff" stroke-width="2"/>' +
+        '<rect x="108" y="8" width="106" height="20" rx="10" fill="#dcfce7"/>' +
+        '<text x="161" y="22" text-anchor="middle" font-size="11" font-weight="800" fill="#047857">since / for / yet</text>' +
+        '<text x="220" y="95" text-anchor="middle" font-size="11" font-weight="800" fill="#0f7a5a">ŞİMDİ (etkisi var)</text>'
+    },
+    {
+      id: "past-continuous",
+      ad: "Past Continuous",
+      tr: "Geçmişte Süren Eylem + Kesen Olay",
+      formul: "was / were + V-ing  (when V2)",
+      ornek: "I was cooking when you called.",
+      ipucu: "Uzun süren bir arka plan dalgası (was/were + -ing) ve onu kesen kısa olay (when + V2).",
+      re: /\b(past continuous|was\/were \+ -ing|while|when .* called)\b/i,
+      svg:
+        '<line x1="20" y1="54" x2="340" y2="54" stroke="#94a3b8" stroke-width="2.5"/>' +
+        '<polygon points="340,54 331,49 331,59" fill="#94a3b8"/>' +
+        '<line x1="245" y1="20" x2="245" y2="82" stroke="#64748b" stroke-width="2" stroke-dasharray="4 3"/>' +
+        '<path d="M55 54 Q70 38 85 54 T115 54 T145 54 T175 54 T205 54" fill="none" stroke="#6366f1" stroke-width="4" stroke-linecap="round"/>' +
+        '<line x1="130" y1="30" x2="130" y2="74" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>' +
+        '<circle cx="130" cy="54" r="6" fill="#ef4444" stroke="#fff" stroke-width="2"/>' +
+        '<text x="130" y="21" text-anchor="middle" font-size="10.5" font-weight="800" fill="#b91c1c">when V2 (kesti)</text>' +
+        '<text x="128" y="87" text-anchor="middle" font-size="10.5" font-weight="700" fill="#4f46e5">was/were + -ing (sürüyordu)</text>' +
+        '<text x="245" y="95" text-anchor="middle" font-size="11" font-weight="800" fill="#334155">ŞİMDİ</text>'
+    },
+    {
+      id: "present-continuous",
+      ad: "Present Continuous",
+      tr: "Şimdiki Zaman (Tam Şu An)",
+      formul: "am / is / are + V-ing",
+      ornek: "She is reading a book right now.",
+      ipucu: "Eylem tam ŞİMDİ çizgisinin üzerinde dalgalanarak sürüyor (now, right now, currently).",
+      re: /\b(present continuous|right now|at the moment|currently)\b/i,
+      svg:
+        '<line x1="20" y1="54" x2="340" y2="54" stroke="#94a3b8" stroke-width="2.5"/>' +
+        '<polygon points="340,54 331,49 331,59" fill="#94a3b8"/>' +
+        '<line x1="180" y1="18" x2="180" y2="82" stroke="#0284c7" stroke-width="2.5" stroke-dasharray="4 3"/>' +
+        '<path d="M122 54 Q137 36 152 54 T182 54 T212 54 T238 54" fill="none" stroke="#0284c7" stroke-width="4.5" stroke-linecap="round"/>' +
+        '<circle cx="180" cy="54" r="6.5" fill="#0284c7" stroke="#fff" stroke-width="2"/>' +
+        '<rect x="132" y="6" width="96" height="20" rx="10" fill="#e0f2fe"/>' +
+        '<text x="180" y="20" text-anchor="middle" font-size="11" font-weight="800" fill="#0369a1">TAM ŞİMDİ</text>' +
+        '<text x="180" y="95" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0369a1">am/is/are + -ing</text>'
+    },
+    {
+      id: "present-simple",
+      ad: "Present Simple",
+      tr: "Geniş Zaman (Alışkanlık / Gerçek)",
+      formul: "S + V1 / V-s",
+      ornek: "I drink coffee every morning.",
+      ipucu: "Hem geçmişte hem bugün hem gelecekte düzenli tekrarlanan noktalar (always, usually, every day).",
+      re: /\b(present simple|simple present|routine|habit|frequency|adverbs of frequency|every morning|usually|always)\b/i,
+      svg:
+        '<line x1="20" y1="54" x2="340" y2="54" stroke="#94a3b8" stroke-width="2.5"/>' +
+        '<polygon points="340,54 331,49 331,59" fill="#94a3b8"/>' +
+        '<line x1="180" y1="22" x2="180" y2="82" stroke="#64748b" stroke-width="2" stroke-dasharray="4 3"/>' +
+        '<g fill="#7c3aed" stroke="#fff" stroke-width="2">' +
+          '<circle cx="60" cy="54" r="7"/><circle cx="100" cy="54" r="7"/><circle cx="140" cy="54" r="7"/>' +
+          '<circle cx="180" cy="54" r="7"/><circle cx="220" cy="54" r="7"/><circle cx="260" cy="54" r="7"/><circle cx="300" cy="54" r="7"/>' +
+        '</g>' +
+        '<rect x="108" y="8" width="144" height="20" rx="10" fill="#ede9fe"/>' +
+        '<text x="180" y="22" text-anchor="middle" font-size="11" font-weight="800" fill="#5b21b6">always · every day · usually</text>' +
+        '<text x="180" y="95" text-anchor="middle" font-size="11" font-weight="800" fill="#334155">ŞİMDİ (düzenli tekrar)</text>'
+    },
+    {
+      id: "past-perfect",
+      ad: "Past Perfect",
+      tr: "Geçmişin Geçmişi",
+      formul: "had + V3  (before V2)",
+      ornek: "The train had left when we arrived.",
+      ipucu: "Geçmişteki iki olaydan DAHA ÖNCE gerçekleşen 1. olay = had + V3; 2. olay = V2.",
+      re: /\b(past perfect|had \+ v3|had already|had finished|had been)\b/i,
+      svg:
+        '<line x1="20" y1="54" x2="340" y2="54" stroke="#94a3b8" stroke-width="2.5"/>' +
+        '<polygon points="340,54 331,49 331,59" fill="#94a3b8"/>' +
+        '<line x1="275" y1="20" x2="275" y2="82" stroke="#64748b" stroke-width="2" stroke-dasharray="4 3"/>' +
+        '<circle cx="95" cy="54" r="10" fill="#7c3aed" stroke="#fff" stroke-width="2.5"/>' +
+        '<text x="95" y="58" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">1</text>' +
+        '<circle cx="195" cy="54" r="10" fill="#f59e0b" stroke="#fff" stroke-width="2.5"/>' +
+        '<text x="195" y="58" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">2</text>' +
+        '<path d="M110 54 L178 54" stroke="#7c3aed" stroke-width="2" stroke-dasharray="3 3"/>' +
+        '<text x="95" y="34" text-anchor="middle" font-size="10.5" font-weight="800" fill="#6d28d9">had + V3</text>' +
+        '<text x="195" y="34" text-anchor="middle" font-size="10.5" font-weight="800" fill="#b45309">V2 (sonra)</text>' +
+        '<text x="275" y="95" text-anchor="middle" font-size="11" font-weight="800" fill="#334155">ŞİMDİ</text>'
+    },
+    {
+      id: "future",
+      ad: "Future (will / going to)",
+      tr: "Gelecek Zaman (Anlık Karar vs Plan)",
+      formul: "will + V1  /  be going to + V1",
+      ornek: "I'm going to study tonight. / I'll help you!",
+      ipucu: "Planlı niyet = going to; konuşma anında verilen karar/söz = will.",
+      re: /\b(future|going to|will \+|will be|future continuous|future perfect)\b/i,
+      svg:
+        '<line x1="20" y1="54" x2="340" y2="54" stroke="#94a3b8" stroke-width="2.5"/>' +
+        '<polygon points="340,54 331,49 331,59" fill="#94a3b8"/>' +
+        '<line x1="120" y1="20" x2="120" y2="82" stroke="#64748b" stroke-width="2" stroke-dasharray="4 3"/>' +
+        '<path d="M120 44 Q190 14 255 44" fill="none" stroke="#0f7a5a" stroke-width="3" stroke-dasharray="5 3"/>' +
+        '<circle cx="262" cy="54" r="10" fill="#0f7a5a" stroke="#fff" stroke-width="2.5"/>' +
+        '<rect x="198" y="6" width="124" height="20" rx="10" fill="#dcfce7"/>' +
+        '<text x="260" y="20" text-anchor="middle" font-size="10.5" font-weight="800" fill="#047857">will / going to</text>' +
+        '<text x="120" y="95" text-anchor="middle" font-size="11" font-weight="800" fill="#334155">ŞİMDİ</text>'
+    },
+    {
+      id: "used-to",
+      ad: "Used to (Eski Alışkanlık)",
+      tr: "Eskiden Yapardım (Artık Değil)",
+      formul: "used to + V1",
+      ornek: "I used to live near the sea.",
+      ipucu: "Geçmişte düzenli olan ama ŞİMDİ artık geçerli olmayan durum veya alışkanlık.",
+      re: /\bused to\b/i,
+      svg:
+        '<line x1="20" y1="54" x2="340" y2="54" stroke="#94a3b8" stroke-width="2.5"/>' +
+        '<polygon points="340,54 331,49 331,59" fill="#94a3b8"/>' +
+        '<line x1="210" y1="20" x2="210" y2="82" stroke="#64748b" stroke-width="2" stroke-dasharray="4 3"/>' +
+        '<g fill="#f59e0b" stroke="#fff" stroke-width="2"><circle cx="60" cy="54" r="7"/><circle cx="95" cy="54" r="7"/><circle cx="130" cy="54" r="7"/><circle cx="165" cy="54" r="7"/></g>' +
+        '<line x1="185" y1="36" x2="185" y2="72" stroke="#ef4444" stroke-width="3"/>' +
+        '<text x="185" y="28" text-anchor="middle" font-size="10" font-weight="800" fill="#b91c1c">bitti!</text>' +
+        '<text x="270" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b">artık yok</text>' +
+        '<text x="210" y="95" text-anchor="middle" font-size="11" font-weight="800" fill="#334155">ŞİMDİ</text>'
+    },
+    {
+      id: "conditional",
+      ad: "Conditionals (Koşul Köprüsü)",
+      tr: "Koşul → Sonuç İlişkisi",
+      formul: "If + koşul, sonuç",
+      ornek: "If it rains, we'll stay home. / If I had known, I would have left.",
+      ipucu: "1. Tip: Gerçek olasılık · 2. Tip: Hayali şimdi · 3. Tip: Değişmez geçmiş pişmanlığı.",
+      re: /\b(conditional|if clause|mixed conditional|third conditional|second conditional|had i known|but for)\b/i,
+      svg:
+        '<rect x="24" y="30" width="118" height="44" rx="14" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>' +
+        '<text x="83" y="49" text-anchor="middle" font-size="11.5" font-weight="800" fill="#5b21b6">IF (Koşul)</text>' +
+        '<text x="83" y="64" text-anchor="middle" font-size="10" fill="#6d28d9">V1 · V2 · had V3</text>' +
+        '<line x1="146" y1="52" x2="205" y2="52" stroke="#5b21b6" stroke-width="3.5" stroke-linecap="round"/>' +
+        '<polygon points="215,52 201,44 201,60" fill="#5b21b6"/>' +
+        '<rect x="218" y="30" width="118" height="44" rx="14" fill="#dcfce7" stroke="#059669" stroke-width="2"/>' +
+        '<text x="277" y="49" text-anchor="middle" font-size="11.5" font-weight="800" fill="#047857">SONUÇ</text>' +
+        '<text x="277" y="64" text-anchor="middle" font-size="10" fill="#065f46">will · would · would have</text>'
+    }
+  ];
+
+  function zamanHtml(z) {
+    if (!z) return "";
+    return '<div class="dhg-card" style="background:var(--dhg-bg,#f8fafc);border:1px solid var(--dhg-bd,#e2e8f0);border-radius:14px;padding:12px;color:#0f172a">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">' +
+        '<b style="font-size:14px;color:#312e81">' + esc(z.ad) + ' · <span style="font-weight:600;color:#475569">' + esc(z.tr) + '</span></b>' +
+        '<code style="font-size:11.5px;background:#eef2ff;color:#4338ca;padding:2px 8px;border-radius:999px;font-weight:700">' + esc(z.formul) + '</code>' +
+      '</div>' +
+      '<svg viewBox="0 0 360 104" width="100%" style="max-width:440px;display:block;margin:4px auto" role="img" aria-label="' + esc(z.ad) + ' zaman çizelgesi">' + z.svg + '</svg>' +
+      '<p style="margin:6px 0 0;font-size:12.5px;color:#334155;line-height:1.4">' + esc(z.ipucu) + '</p>' +
+    '</div>';
+  }
+
+  /* ==================== 2) EDAT MEKÂN ŞEMASI ==================== */
+  var EDATLAR = [
+    { w: "in", tr: "içinde (kapalı alan)", ornek: "The keys are in the box.",
+      svg: '<rect x="26" y="28" width="48" height="40" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/><circle cx="50" cy="48" r="9" fill="#ef4444"/>' },
+    { w: "on", tr: "üstünde (yüzeye temas)", ornek: "The cup is on the table.",
+      svg: '<rect x="22" y="48" width="56" height="24" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/><circle cx="50" cy="39" r="9" fill="#ef4444"/>' },
+    { w: "at", tr: "tam noktada / konum", ornek: "Meet me at the bus stop.",
+      svg: '<line x1="18" y1="62" x2="82" y2="62" stroke="#94a3b8" stroke-width="2"/><path d="M50 22 C39 22 32 30 32 40 C32 52 50 64 50 64 C50 64 68 52 68 40 C68 30 61 22 50 22Z" fill="#ef4444"/><circle cx="50" cy="39" r="6" fill="#fff"/>' },
+    { w: "under", tr: "altında", ornek: "The cat is under the chair.",
+      svg: '<rect x="22" y="28" width="56" height="16" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/><circle cx="50" cy="58" r="9" fill="#ef4444"/>' },
+    { w: "over", tr: "üzerinden / üstünde (temassız)", ornek: "The plane flew over the city.",
+      svg: '<rect x="28" y="48" width="44" height="22" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/><path d="M20 34 Q50 10 80 34" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/><polygon points="82,36 72,34 78,26" fill="#ef4444"/>' },
+    { w: "into", tr: "içine doğru hareket", ornek: "She walked into the room.",
+      svg: '<rect x="44" y="28" width="40" height="40" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/><circle cx="24" cy="48" r="7" fill="#ef4444"/><line x1="31" y1="48" x2="58" y2="48" stroke="#ef4444" stroke-width="3"/><polygon points="64,48 55,42 55,54" fill="#ef4444"/>' },
+    { w: "through", tr: "bir uçtan diğerine içinden", ornek: "The train went through the tunnel.",
+      svg: '<rect x="30" y="26" width="40" height="44" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5" opacity=".8"/><line x1="12" y1="48" x2="80" y2="48" stroke="#ef4444" stroke-width="3" stroke-dasharray="4 3"/><polygon points="88,48 77,42 77,54" fill="#ef4444"/>' },
+    { w: "between", tr: "iki şeyin arasında", ornek: "The bank is between the cafe and the post office.",
+      svg: '<rect x="14" y="34" width="22" height="32" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><rect x="64" y="34" width="22" height="32" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><circle cx="50" cy="50" r="9" fill="#ef4444"/>' },
+    { w: "behind", tr: "arkasında", ornek: "He parked behind the building.",
+      svg: '<circle cx="38" cy="42" r="10" fill="#ef4444"/><rect x="34" y="34" width="42" height="34" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5" opacity=".92"/>' },
+    { w: "beside", tr: "yanında / bitişiğinde", ornek: "Sit beside me, please.",
+      svg: '<rect x="20" y="32" width="32" height="36" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/><circle cx="68" cy="50" r="10" fill="#ef4444"/>' }
+  ];
+
+  function edatKarti(e) {
+    return '<div style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:#f8fafc;border:1px solid #cbd5e1;color:#0f172a">' +
+      '<svg viewBox="0 0 100 78" width="76" height="58" style="flex:none;background:#fff;border-radius:10px;border:1px solid #e2e8f0" role="img" aria-label="' + esc(e.w) + ' konumu">' + e.svg + '</svg>' +
+      '<div><b style="font-size:15px;color:#1d4ed8">' + esc(e.w) + '</b> <span style="font-size:12.5px;color:#475569">· ' + esc(e.tr) + '</span>' +
+      '<div style="font-size:13px;color:#0f172a;margin-top:2px">' + esc(e.ornek) + '</div></div></div>';
+  }
+
+  /* ==================== 3) SÖZDİZİMİ RENK BLOKLARI ==================== */
+  var AUX = new Set("am is are was were be been being do does did have has had will would can could should must might may shall don't doesn't didn't isn't aren't wasn't weren't haven't hasn't hadn't won't wouldn't can't couldn't shouldn't".split(" "));
+  var SUBJ = new Set("i you he she it we they this that these those there here".split(" "));
+  var PREP = new Set("in on at to for with from by about of into onto through over under between behind beside since during before after".split(" "));
+  var TIME = new Set("today yesterday tomorrow tonight now always usually often sometimes never rarely already yet still just ago last next every morning afternoon evening night weekend week month year".split(" "));
+
+  function sozdizimiBloklari(en) {
+    var ws = String(en || "").trim().split(/\s+/).filter(Boolean);
+    if (ws.length < 3 || ws.length > 16) return "";
+    var rolRenk = {
+      ozne: { ad: "Özne", bg: "#dbeafe", fg: "#1e40af", bd: "#93c5fd" },
+      yard: { ad: "Yardımcı", bg: "#ede9fe", fg: "#5b21b6", bd: "#c4b5fd" },
+      fiil: { ad: "Fiil", bg: "#e0e7ff", fg: "#3730a3", bd: "#a5b4fc" },
+      nesne: { ad: "Nesne/Öbek", bg: "#dcfce7", fg: "#166534", bd: "#86efac" },
+      yer: { ad: "Yer/Zaman", bg: "#ffedd5", fg: "#9a3412", bd: "#fdba74" }
+    };
+    var fiilBulundu = false, zamanBasladi = false;
+    var chips = ws.map(function (raw, i) {
+      var low = raw.toLowerCase().replace(/^[^a-z']+|[^a-z']+$/g, "");
+      var rol = "nesne";
+      if (PREP.has(low) || TIME.has(low) || zamanBasladi) {
+        if (i >= 2) { rol = "yer"; if (PREP.has(low)) zamanBasladi = true; }
+      }
+      if (rol !== "yer") {
+        if (AUX.has(low)) { rol = "yard"; }
+        else if (!fiilBulundu && (i === 0 || i === 1) && (SUBJ.has(low) || /^(the|a|an|my|your|his|her|our|their)$/i.test(low))) { rol = "ozne"; }
+        else if (!fiilBulundu && i >= 1 && i <= 4) { rol = "fiil"; fiilBulundu = true; }
+        else if (!fiilBulundu && i === 0) { rol = "ozne"; }
+      }
+      var r = rolRenk[rol];
+      return '<span style="display:inline-flex;flex-direction:column;align-items:center;padding:4px 8px;border-radius:9px;background:' + r.bg + ';border:1px solid ' + r.bd + ';color:' + r.fg + '">' +
+        '<b style="font-size:13.5px;line-height:1.2">' + esc(raw) + '</b>' +
+        '<small style="font-size:9.5px;font-weight:700;opacity:.85">' + r.ad + '</small></span>';
+    }).join("");
+    return '<div style="display:flex;flex-wrap:wrap;gap:5px;margin:6px 0">' + chips + '</div>';
+  }
+
+  /* ==================== 4) AĞIZ & DİL KONUMU (TELAFFUZ SVG) ==================== */
+  var SESLER = {
+    th: {
+      kod: "/θ/ · /ð/",
+      baslik: "Peltek TH (think · three · this)",
+      ipucu: "Dil ucu üst ve alt ön dişlerin ARASINA hafifçe değip hava sürtünerek çıkar.",
+      renk: "#7c3aed",
+      dil: "M 24 80 Q 48 56 76 58 Q 92 59 102 53 Q 92 67 74 72 Q 50 78 26 88 Z",
+      dudakUst: "M 92 38 Q 108 38 110 47",
+      dudakAlt: "M 92 66 Q 108 66 110 57",
+      hava: '<path d="M104 52 L126 52" stroke="#7c3aed" stroke-width="2.5" stroke-dasharray="3 2"/><polygon points="131,52 123,48 123,56" fill="#7c3aed"/>'
+    },
+    w: {
+      kod: "/w/",
+      baslik: "Yuvarlak Dudak W (wine · west · water)",
+      ipucu: "Dudaklar öpücük gibi İLERİ yuvarlanır; dişler alt dudağa ASLA değmez!",
+      renk: "#0284c7",
+      dil: "M 24 82 Q 44 64 62 66 Q 76 68 86 72 Q 70 80 48 86 Z",
+      dudakUst: "M 92 36 Q 116 34 118 48",
+      dudakAlt: "M 92 68 Q 116 70 118 56",
+      hava: '<circle cx="117" cy="52" r="5" fill="none" stroke="#0284c7" stroke-width="2.5"/><text x="120" y="34" font-size="9" font-weight="800" fill="#0284c7">yuvarlak</text>'
+    },
+    v: {
+      kod: "/v/ · /f/",
+      baslik: "Diş-Dudak V (vine · vest · very)",
+      ipucu: "Üst ön dişler alt dudağın İÇ kenarına hafifçe temas eder ve hava titreşir.",
+      renk: "#059669",
+      dil: "M 24 82 Q 52 72 78 72 Q 86 72 88 76 Q 70 84 40 88 Z",
+      dudakUst: "M 90 36 Q 106 38 107 47",
+      dudakAlt: "M 88 67 Q 99 63 97 53",
+      hava: '<circle cx="96" cy="52" r="4" fill="#ef4444"/><text x="104" y="68" font-size="9" font-weight="800" fill="#b91c1c">diş=dudak</text>'
+    },
+    i_uzun: {
+      kod: "/iː/",
+      baslik: "Uzun Gergin İ (sheep · leave · feel)",
+      ipucu: "Dil damağa ÇOK yakın ve önde; dudaklar hafif gülümser gibi yana gerilir, ses uzar.",
+      renk: "#db2777",
+      dil: "M 24 78 Q 52 38 82 46 Q 90 48 88 58 Q 70 72 28 86 Z",
+      dudakUst: "M 92 38 Q 106 40 107 47",
+      dudakAlt: "M 92 64 Q 106 62 107 55",
+      hava: '<path d="M110 51 L130 51" stroke="#db2777" stroke-width="3"/><text x="112" y="42" font-size="9" font-weight="800" fill="#be185d">uzun</text>'
+    },
+    i_kisa: {
+      kod: "/ɪ/",
+      baslik: "Kısa Gevşek I-İ (ship · live · fill)",
+      ipucu: "Dil daha aşağıda ve gevşek; çene biraz açılır, ses çok KISA kesilir.",
+      renk: "#ea580c",
+      dil: "M 24 80 Q 52 54 78 58 Q 88 60 85 68 Q 66 78 28 88 Z",
+      dudakUst: "M 92 38 Q 106 41 107 48",
+      dudakAlt: "M 92 68 Q 106 66 107 58",
+      hava: '<path d="M110 53 L120 53" stroke="#ea580c" stroke-width="3"/><text x="110" y="43" font-size="9" font-weight="800" fill="#c2410c">kısa</text>'
+    },
+    ae: {
+      kod: "/æ/ vs /ɛ/",
+      baslik: "Geniş Açık Æ (bad · cat · map)",
+      ipucu: "Çene belirgin biçimde AŞAĞI düşer, dil düz ve alçaktadır ('bed'e göre çok daha açık!).",
+      renk: "#d97706",
+      dil: "M 24 84 Q 54 72 82 72 Q 90 72 86 78 Q 64 88 28 90 Z",
+      dudakUst: "M 92 34 Q 106 38 107 46",
+      dudakAlt: "M 92 78 Q 108 74 109 64",
+      hava: '<path d="M117 44 L117 68" stroke="#d97706" stroke-width="2.5"/><polygon points="117,73 113,65 121,65" fill="#d97706"/><text x="122" y="59" font-size="8.5" font-weight="800" fill="#b45309">açık</text>'
+    }
+  };
+
+  function agizHtml(key) {
+    var s = SESLER[key];
+    if (!s) return "";
+    return '<div style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:#fff;border:1px solid #e2e8f0;color:#0f172a">' +
+      '<svg viewBox="0 0 144 98" width="112" height="76" style="flex:none;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0" role="img" aria-label="' + esc(s.baslik) + '">' +
+        /* Baş / damak silueti */
+        '<path d="M16 14 L82 14 Q96 14 96 34 L94 42" fill="none" stroke="#94a3b8" stroke-width="2.5"/>' +
+        '<path d="M22 30 Q62 18 90 36" fill="none" stroke="#cbd5e1" stroke-width="3"/>' +
+        /* Üst ve alt dişler */
+        '<rect x="89" y="39" width="7" height="10" rx="2" fill="#fff" stroke="#64748b" stroke-width="1.5"/>' +
+        '<rect x="89" y="56" width="7" height="9" rx="2" fill="#fff" stroke="#64748b" stroke-width="1.5"/>' +
+        /* Dil */
+        '<path d="' + s.dil + '" fill="' + s.renk + '" opacity=".78"/>' +
+        /* Dudaklar */
+        '<path d="' + s.dudakUst + '" fill="none" stroke="#e11d48" stroke-width="4" stroke-linecap="round"/>' +
+        '<path d="' + s.dudakAlt + '" fill="none" stroke="#e11d48" stroke-width="4" stroke-linecap="round"/>' +
+        s.hava +
+        '<text x="12" y="92" font-size="11" font-weight="800" fill="' + s.renk + '">' + esc(s.kod) + '</text>' +
+      '</svg>' +
+      '<div style="min-width:0"><b style="font-size:13.5px;color:' + s.renk + ';display:block">' + esc(s.baslik) + '</b>' +
+      '<small style="font-size:12.5px;color:#334155;line-height:1.35;display:block;margin-top:2px">' + esc(s.ipucu) + '</small></div></div>';
+  }
+
+  function fonetikCiftDiyagram(grup) {
+    var g = String(grup || "");
+    if (/θ/.test(g)) return agizHtml("th");
+    if (/w/i.test(g) && /v/i.test(g)) return '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:8px 0">' + agizHtml("w") + agizHtml("v") + '</div>';
+    if (/iː/.test(g) || /ɪ/.test(g)) return '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:8px 0">' + agizHtml("i_uzun") + agizHtml("i_kisa") + '</div>';
+    if (/æ/.test(g)) return agizHtml("ae");
+    if (/vurg/i.test(g)) {
+      return '<div style="padding:10px 14px;border-radius:12px;background:#fff;border:1px solid #e2e8f0;display:flex;align-items:center;justify-content:center;gap:18px;margin:8px 0;color:#0f172a">' +
+        '<div style="text-align:center"><small style="color:#64748b;font-weight:700;display:block">İSİM</small><span style="display:inline-flex;align-items:flex-end;gap:4px;margin-top:4px"><i style="width:26px;height:26px;border-radius:50%;background:#5b3fd6;display:block"></i><i style="width:14px;height:14px;border-radius:50%;background:#cbd5e1;display:block"></i></span><b style="display:block;font-size:12px;margin-top:3px">PRE-sent</b></div>' +
+        '<span style="font-size:20px;color:#94a3b8">↔</span>' +
+        '<div style="text-align:center"><small style="color:#64748b;font-weight:700;display:block">FİİL</small><span style="display:inline-flex;align-items:flex-end;gap:4px;margin-top:4px"><i style="width:14px;height:14px;border-radius:50%;background:#cbd5e1;display:block"></i><i style="width:26px;height:26px;border-radius:50%;background:#0f7a5a;display:block"></i></span><b style="display:block;font-size:12px;margin-top:3px">pre-SENT</b></div></div>';
+    }
+    return "";
+  }
+
+  /* ==================== 5) ZİHİN HARİTASI SVG & RESMİYET TERMOMETRESİ ==================== */
+  function zihinHaritasi(aile) {
+    if (!aile) return "";
+    var dallar = [
+      { etiket: "FİİL", val: aile.v, x: 76, y: 40, c: "#2563eb", bg: "#dbeafe" },
+      { etiket: "İSİM", val: aile.n, x: 284, y: 40, c: "#059669", bg: "#dcfce7" },
+      { etiket: "SIFAT", val: aile.adj, x: 76, y: 152, c: "#7c3aed", bg: "#ede9fe" },
+      { etiket: "ZARF", val: aile.adv, x: 284, y: 152, c: "#d97706", bg: "#fef3c7" }
+    ];
+    return '<svg viewBox="0 0 360 192" width="100%" style="max-width:460px;display:block;margin:8px auto" role="img" aria-label="' + esc(aile.kok) + ' kelime ailesi zihin haritası">' +
+      dallar.map(function (d) {
+        return '<path d="M180 96 Q' + ((180 + d.x) / 2) + ' ' + d.y + ' ' + d.x + ' ' + d.y + '" fill="none" stroke="' + d.c + '" stroke-width="3" stroke-linecap="round" opacity=".55"/>';
+      }).join("") +
+      dallar.map(function (d) {
+        var g = d.val && d.val !== "—";
+        return '<g class="dhg-node" data-say-node="' + (g ? esc(d.val) : "") + '" style="cursor:' + (g ? "pointer" : "default") + '">' +
+          '<rect x="' + (d.x - 62) + '" y="' + (d.y - 24) + '" width="124" height="48" rx="14" fill="' + d.bg + '" stroke="' + d.c + '" stroke-width="2"/>' +
+          '<text x="' + d.x + '" y="' + (d.y - 6) + '" text-anchor="middle" font-size="9.5" font-weight="800" fill="' + d.c + '">' + d.etiket + '</text>' +
+          '<text x="' + d.x + '" y="' + (d.y + 12) + '" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">' + esc(d.val || "—") + '</text>' +
+        '</g>';
+      }).join("") +
+      '<circle cx="180" cy="96" r="38" fill="#1e293b" stroke="#fff" stroke-width="3"/>' +
+      '<text x="180" y="93" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fff">' + esc(String(aile.kok || "").toUpperCase()) + '</text>' +
+      '<text x="180" y="109" text-anchor="middle" font-size="9.5" font-weight="600" fill="#cbd5e1">' + esc(String(aile.tr || "").slice(0, 14)) + '</text>' +
+    '</svg>';
+  }
+
+  function resmiyetOlcegi(r) {
+    if (!r) return "";
+    return '<div style="margin-top:8px">' +
+      '<div style="height:8px;border-radius:999px;background:linear-gradient(90deg,#10b981 0%,#3b82f6 50%,#7c3aed 100%);margin-bottom:6px;position:relative">' +
+        '<span style="position:absolute;left:10%;top:-3px;width:14px;height:14px;border-radius:50%;background:#10b981;border:2px solid #fff"></span>' +
+        '<span style="position:absolute;left:48%;top:-3px;width:14px;height:14px;border-radius:50%;background:#3b82f6;border:2px solid #fff"></span>' +
+        '<span style="position:absolute;left:86%;top:-3px;width:14px;height:14px;border-radius:50%;background:#7c3aed;border:2px solid #fff"></span>' +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:11.5px;text-align:center">' +
+        '<div style="color:#047857"><b>Günlük</b><br>' + esc(r.gunluk) + '</div>' +
+        '<div style="color:#1d4ed8"><b>Nötr</b><br>' + esc(r.notr) + '</div>' +
+        '<div style="color:#6d28d9"><b>Resmi</b><br>' + esc(r.resmi) + '</div>' +
+      '</div></div>';
+  }
+
+  /* ==================== 6) ÜNİTE TEMATİK İKONLARI ==================== */
+  var IKON_KURALLARI = [
+    [/selam|greeting|daily expression|günlük ifade|tanış/i, "#8b5cf6", "👋"],
+    [/zaman|saat|tarih|time|date|number|sayı/i, "#0ea5e9", "🕒"],
+    [/havaliman|uçuş|airport|flight/i, "#2563eb", "✈️"],
+    [/otel|konakla|hotel/i, "#0d9488", "🏨"],
+    [/restoran|yemek|yiyecek|içecek|kafe|food|restaurant|cafe|order/i, "#ea580c", "🍽️"],
+    [/doktor|sağlık|hastane|ilaç|doctor|health|medical/i, "#e11d48", "🩺"],
+    [/alışveriş|fiyat|mağaza|shopping|store/i, "#db2777", "🛍️"],
+    [/hava|mevsim|weather|season/i, "#0284c7", "⛅"],
+    [/seyahat|yol|yön|ulaşım|travel|direction|transport/i, "#16a34a", "🧭"],
+    [/ev|oda|aile|eşya|family|home|house|room/i, "#d97706", "🏠"],
+    [/iş|kariyer|ofis|toplantı|e-posta|proje|müzakere|lider|work|job|office|meeting|email|business|strategy/i, "#334155", "💼"],
+    [/telefon|call|phone/i, "#0891b2", "📞"],
+    [/hobi|spor|film|kitap|hobby|sport|movie|book|leisure/i, "#7c3aed", "🎬"],
+    [/hata|sorun|problem|mistake|error|fix/i, "#b91c1c", "🔧"],
+    [/akademik|bilim|argüman|eleştir|academic|science|essay|research|debate|evidence/i, "#4338ca", "🎓"],
+    [/edat|preposition|place|mekân|konum/i, "#0f766e", "📍"],
+    [/koşul|conditional|if /i, "#6d28d9", "🔀"],
+    [/pasif|edilgen|passive/i, "#475569", "🔄"],
+    [/aktar|reported|soru|question|indirect/i, "#0369a1", "💬"],
+    [/kelime|eşdizim|phrasal|collocation|idiom|vocabulary/i, "#059669", "🧩"],
+    [/geçmiş|past|anılar/i, "#dc2626", "⏪"],
+    [/gelecek|future|plan/i, "#15803d", "⏩"],
+    [/şimdi|present|continuous|habit|rutin|routine/i, "#4f46e5", "⚡"],
+    [/duygu|sev|feeling|like|wish|dilek/i, "#ec4899", "❤️"],
+    [/mod|modal|must|should|can|could|advice|obligation/i, "#ca8a04", "⚖️"]
+  ];
+
+  function uniteIkon(b) {
+    var metin = (typeof b === "string" ? b : ((b && b.tr) || "") + " " + ((b && b.en) || ""));
+    for (var i = 0; i < IKON_KURALLARI.length; i++) {
+      if (IKON_KURALLARI[i][0].test(metin)) {
+        return { renk: IKON_KURALLARI[i][1], emoji: IKON_KURALLARI[i][2] };
+      }
+    }
+    return { renk: "#5b3fd6", emoji: "📘" };
+  }
+
+  /* ==================== 7) ÇİZGİ ROMAN AVATAR & SAHNE EŞLEŞTİRME ==================== */
+  function avatarFor(rol) {
+    var s = String(rol || "").toLowerCase();
+    if (/hava|uçuş|airport|flight|pilot|check-in/.test(s)) return "./assets/avatars_v3/airport/idle.webp";
+    if (/doktor|sağlık|doctor|hekim|nurse|ecz/.test(s)) return "./assets/avatars_v3/doctor/idle.webp";
+    if (/otel|resepsiyon|hotel|room/.test(s)) return "./assets/avatars_v3/hotel/idle.webp";
+    if (/restoran|garson|kafe|cafe|waiter|barista|food|yemek/.test(s)) return "./assets/avatars_v3/restaurant/idle.webp";
+    if (/müdür|yönet|cfo|işe alım|iş|meeting|interview|office|mert|can|emre|alex|mark|david/.test(s)) return "./assets/avatars_v3/teacher1/idle.webp";
+    if (/elif|zeynep|ayşe|selin|sara|emma|lisa|anna|claire/.test(s)) return "./assets/avatars_v3/teacher2/idle.webp";
+    return "./assets/avatars_v3/teacher/idle.webp";
+  }
+
+  function sahneFor(metin) {
+    var s = String(metin || "").toLowerCase();
+    if (/havaliman|uçuş|airport|flight|passport|luggage|bagaj|bilet/.test(s)) return { tip: "svg", id: "havalimani" };
+    if (/doktor|sağlık|doctor|hospital|headache|medicine|ilaç|hasta/.test(s)) return { tip: "svg", id: "doktor" };
+    if (/otel|hotel|oda|resepsiyon|room|key card|check-in/.test(s)) return { tip: "svg", id: "otel" };
+    if (/ofis|toplantı|iş|proje|müdür|office|meeting|email|interview|report|strategy|board/.test(s)) return { tip: "svg", id: "ofis" };
+    if (/mutfak|yemek|pişir|kitchen|cook|breakfast|dinner|fridge/.test(s)) return { tip: "svg", id: "mutfak" };
+    if (/kafe|kahve|restoran|sipariş|cafe|coffee|restaurant|croissant|tea/.test(s)) return { tip: "svg", id: "kafe" };
+    if (/kütüphane|kitap|okul|ders|library|book|study|read/.test(s)) return { tip: "img", src: "./assets/ortam/kutuphane/plaka.jpg", ad: "Kütüphane" };
+    return { tip: "img", src: "./assets/ortam/bogaz/plaka.jpg", ad: "İstanbul Boğazı" };
+  }
+
+  /* Cümle için otomatik en uygun görsel gramer kartı (ders.js notKutu'da kullanılır) */
+  function gramerDiyagram(s) {
+    if (!s) return "";
+    var birlesik = [s.grammar || "", s.pattern || "", s.en || ""].join(" ");
+    for (var i = 0; i < ZAMANLAR.length; i++) {
+      if (ZAMANLAR[i].re.test(birlesik)) return zamanHtml(ZAMANLAR[i]);
+    }
+    var mEdat = /\b(between|through|into|behind|beside|under|over)\b/i.exec(s.en || "");
+    if (mEdat) {
+      var e = EDATLAR.find(function (x) { return x.w === mEdat[1].toLowerCase(); });
+      if (e) return edatKarti(e);
+    }
+    return "";
+  }
+
+  global.DHGorsel = {
+    SURUM: "1",
+    ZAMANLAR: ZAMANLAR,
+    EDATLAR: EDATLAR,
+    SESLER: SESLER,
+    zamanHtml: zamanHtml,
+    edatKarti: edatKarti,
+    sozdizimiBloklari: sozdizimiBloklari,
+    agizHtml: agizHtml,
+    fonetikCiftDiyagram: fonetikCiftDiyagram,
+    zihinHaritasi: zihinHaritasi,
+    resmiyetOlcegi: resmiyetOlcegi,
+    uniteIkon: uniteIkon,
+    avatarFor: avatarFor,
+    sahneFor: sahneFor,
+    gramerDiyagram: gramerDiyagram
+  };
+})(typeof window !== "undefined" ? window : globalThis);

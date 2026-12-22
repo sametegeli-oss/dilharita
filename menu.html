@@ -90,7 +90,8 @@
     <div class="grup__ic">
       <a class="oge" href="./dilsahne.html"><div class="oge__ad">Ana Öğrenme Yolu (Dil Sahne)</div><div class="oge__alt">CEFR A1–C1 mikro dersler, B1 senaryo köprüleri, sarmal sentez, seviyeli hikâyeler ve oyunlar</div></a>
       <a class="oge" href="./dilsahne.html#harita"><div class="oge__ad">🗺️ Hâkimiyet Haritası (Dil Bilgisi &amp; 3 Kova Cümle)</div><div class="oge__alt">110 konunun FSRS hâkimiyet grafiği + cümlelerini güç seviyesine göre (Zayıf/Orta/İyi) çalış</div></a>
-      <a class="oge" href="./pedagoji-studyo.html#gorev"><div class="oge__ad">🎯 Pedagoji Stüdyosu (6 İleri Modül)</div><div class="oge__alt">Gerçek Hayat Görevleri (4 rubrik), L1 Hata Klinikleri, Native Upgrade Yazma, Minimal Çiftler, Kelime Derinliği ve Seviye Mezuniyeti</div></a>
+      <a class="oge" href="./pedagoji-studyo.html#gorsel"><div class="oge__ad">🗺️ Görsel Gramer · Sahne Keşfi · Resim Betimle</div><div class="oge__alt">Zaman çizelgeleri, edat şemaları, 6 interaktif eşya sahnesi (Sahnede Bul!) ve IELTS resim betimleme stüdyosu</div></a>
+      <a class="oge" href="./pedagoji-studyo.html#gorev"><div class="oge__ad">🎯 Pedagoji Stüdyosu (9 İleri Modül)</div><div class="oge__alt">Gerçek Hayat Görevleri, L1 Klinikleri, Native Upgrade Yazma, Minimal Çiftler, Zihin Haritası ve Seviye Mezuniyeti</div></a>
       <a class="oge" href="./pedagoji-studyo.html#yazma"><div class="oge__ad">✍️ Native Upgrade Yazma Stüdyosu</div><div class="oge__alt">Kısa e-posta/paragraf yaz; 4 boyutlu değerlendirme ve anadili doğal yükseltmesi al</div></a>
       <a class="oge" href="./pedagoji-studyo.html#klinik"><div class="oge__ad">🩺 Türkçe L1 Girişim &amp; Sülük Kart Kliniği</div><div class="oge__alt">False Friends, edatlar, tanımlıklar, am/is/are tuzakları ve zorlanan kart kurtarma</div></a>
       <a class="oge" href="./dilyolu.html"><div class="oge__ad">Tümevarımsal Dilbilgisi (Dil Yolu)</div><div class="oge__alt">Önce örnek sonra kural yaklaşımı, dilbilgisi haritası ve kontrol noktaları</div></a>
@@ -173,6 +174,16 @@
         </select>
       </div>
       <div class="dh-kart dh-kart--sessiz" style="padding:14px">
+        <label style="display:flex;align-items:center;gap:12px;cursor:pointer;margin-bottom:10px">
+          <input type="checkbox" id="pedResimliKelime" style="width:22px;height:22px;accent-color:#5b3fd6;flex:none">
+          <span><b>Kelime penceresinde fotoğraf göster</b><br><span class="dh-ipucu">Somut kelimelerde önbellekli görsel (bulunamazsa gizli kalır).</span></span>
+        </label>
+        <label style="display:flex;align-items:center;gap:12px;cursor:pointer">
+          <input type="checkbox" id="pedGorselCevirisiz" style="width:22px;height:22px;accent-color:#5b3fd6;flex:none">
+          <span><b>Çevirisiz Görsel Mod (Fotoğraf → İngilizce)</b><br><span class="dh-ipucu">Ders kartlarında Türkçe çeviri varsayılan gizli olur; önce görsel ve sesten kavramaya alışırsın.</span></span>
+        </label>
+      </div>
+      <div class="dh-kart dh-kart--sessiz" style="padding:14px">
         <label style="display:flex;align-items:center;gap:12px;cursor:pointer">
           <input type="checkbox" id="pedUstCubuk" style="width:22px;height:22px;accent-color:#5b3fd6;flex:none">
           <span><b>Klasik 4 Uygulama düzenini kullan</b><br><span class="dh-ipucu">Kapalıyken <b>Tek Sistem</b> (5 sekme + Harita + Saf Konuşma Stüdyosu), açıkken eski 4 ayrı uygulama (Dil Harita · Dil Yolu · Konuşkan · Dil Sahne) görünür. Verilerin %100 ortaktır.</span></span>
@@ -185,22 +196,28 @@
         function yukle(){
           if(!window.DHPedagoji) return setTimeout(yukle, 120);
           var a = DHPedagoji.ayar();
-          var lim = document.getElementById("pedTekrarLimit"), ing = document.getElementById("pedIngOncelik"), tr = document.getElementById("pedTrOkunus"), cb = document.getElementById("pedUstCubuk"), dm = document.getElementById("pedDurum");
+          var lim = document.getElementById("pedTekrarLimit"), ing = document.getElementById("pedIngOncelik"), tr = document.getElementById("pedTrOkunus"), cb = document.getElementById("pedUstCubuk"), rk = document.getElementById("pedResimliKelime"), gc = document.getElementById("pedGorselCevirisiz"), dm = document.getElementById("pedDurum");
           if(lim) lim.value = String(a.gunlukTekrarLimit || 25);
           if(ing) ing.checked = a.ingilizceOncelik !== false;
           if(tr) tr.value = a.trOkunusGoster || "kapali";
+          if(rk) rk.checked = a.resimliKelime !== false;
+          if(gc) gc.checked = !!a.gorselCevirisiz;
           if(cb) try{ cb.checked = localStorage.getItem("dh-gecis-mod") === "uygulama"; }catch(e){}
           function kaydet(){
             DHPedagoji.ayarYaz({
               gunlukTekrarLimit: Number(lim.value) || 25,
               ingilizceOncelik: !!ing.checked,
-              trOkunusGoster: tr.value
+              trOkunusGoster: tr.value,
+              resimliKelime: rk ? !!rk.checked : true,
+              gorselCevirisiz: gc ? !!gc.checked : false
             });
             if(dm) dm.textContent = "Pedagoji tercihlerin kaydedildi.";
           }
           if(lim) lim.onchange = kaydet;
           if(ing) ing.onchange = kaydet;
           if(tr) tr.onchange = kaydet;
+          if(rk) rk.onchange = kaydet;
+          if(gc) gc.onchange = kaydet;
           if(cb) cb.onchange = function(){
             try{
               localStorage.setItem("dh-sistem-secildi","1");
@@ -321,7 +338,7 @@
 
 </main>
 
-<script src="./auth-guard.js?v=41"></script>
+<script src="./auth-guard.js?v=42"></script>
 <script src="./storage-bridge.js?v=4"></script>
 <script src="./progress-engine.js?v=2"></script>
 <script src="./teacher-policy.js?v=4"></script>

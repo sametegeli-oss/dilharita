@@ -128,8 +128,13 @@
           '<div><b style="display:block;font-size:15px">🌀 Sarmal Sentez · Ünite ' + (i - 1) + '–' + (i + 1) + '</b><small style="color:#475569">Son 3 ünitenin kalıplarını karıştırarak kalıcılığı katla (10 soru)</small></div>' +
           '<button type="button" class="ds-btn kucuk" data-sarmal="' + (i - 2) + '">Sentez yap</button></div>'
         : "";
+      var tikIkon = (global.DHGorsel && DHGorsel.uniteIkon) ? DHGorsel.uniteIkon(b) : null;
+      var noHtml = bd.yuzde === 100
+        ? ikon("bitti", 18)
+        : (tikIkon ? '<span aria-hidden="true" style="font-size:18px;line-height:1">' + tikIkon.emoji + '</span>' : (b.no || i + 1));
+      var noStil = (bd.yuzde === 100 || !tikIkon) ? "" : (' style="background:' + tikIkon.renk + '22;color:' + tikIkon.renk + ';border:1px solid ' + tikIkon.renk + '44"');
       return '<section class="ds-unite' + (bd.yuzde === 100 ? " tamam" : "") + '" data-b="' + esc(b.ad) + '">' +
-        '<button type="button" class="ds-unite-b" aria-expanded="' + acik + '"><span class="ds-u-no">' + (bd.yuzde === 100 ? ikon("bitti", 18) : (b.no || i + 1)) + "</span>" +
+        '<button type="button" class="ds-unite-b" aria-expanded="' + acik + '"><span class="ds-u-no"' + noStil + '>' + noHtml + "</span>" +
         '<span class="ds-u-ad"><b>' + esc(b.tr) + "</b><small>" + esc(b.en || "") + '</small></span><span class="ds-u-y">%' + bd.yuzde + '</span><svg class="ds-ok" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>' +
         '<div class="ds-patika"' + (acik ? "" : " hidden") + "></div></section>" + sarmal;
     }).join("");
@@ -418,6 +423,13 @@
     var k = DS.el('<div class="ds-not"><b>Ne zaman söylenir?</b><p></p></div>');
     $("p", k).textContent = m || "Bu cümlenin kullanım notu yok.";
     if (s.commonMistake && /❌/.test(s.commonMistake)) k.appendChild(DS.el('<p class="ds-hata-not">Sık hata: <s>' + esc(String(s.commonMistake).replace(/\s*❌\s*/g, "")) + "</s></p>"));
+    /* v750: İnteraktif Zaman Çizelgesi / Edat Görsel Diyagramı (çevrimdışı SVG) */
+    if (global.DHGorsel && DHGorsel.gramerDiyagram) {
+      try {
+        var dHtml = DHGorsel.gramerDiyagram(s);
+        if (dHtml) k.appendChild(DS.el('<details style="margin-top:8px"><summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:#5b3fd6">🗺️ Görsel şemayı göster</summary><div style="margin-top:6px">' + dHtml + '</div></details>'));
+      } catch (e) {}
+    }
     if (!zengin && DY.yzVar()) {
       var bt = DS.el('<button type="button" class="ds-btn kucuk ikincil">Öğretmen açıklasın</button>'); k.appendChild(bt);
       var anahtar = "sahne-acik:v1:" + s.id;
@@ -445,15 +457,23 @@
     var sv = s.level || (O && O.o && O.o.b && O.o.b.seviye) || DS.seviye();
     var trOkunus = (global.DHPedagoji && global.DHPedagoji.trOkunusAcik) ? global.DHPedagoji.trOkunusAcik(sv) : false;
     var ingOncelik = (global.DHPedagoji && global.DHPedagoji.ingilizceOncelik) ? global.DHPedagoji.ingilizceOncelik(sv) : false;
-    g.innerHTML = '<div class="ds-kartt"><p class="ds-etiket">Yeni ifade' + (ingOncelik ? ' · İngilizce öncelikli' : '') + "</p></div>";
+    var gorselCevirisiz = false;
+    try { gorselCevirisiz = !!(global.DHPedagoji && DHPedagoji.ayar().gorselCevirisiz); } catch (e) {}
+    var gizleTr = ingOncelik || gorselCevirisiz;
+    g.innerHTML = '<div class="ds-kartt"><p class="ds-etiket">Yeni ifade' + (gorselCevirisiz ? ' · Görsel Öncelikli' : ingOncelik ? ' · İngilizce öncelikli' : '') + "</p></div>";
     var kt = $(".ds-kartt", g);
     kt.appendChild(resimKutu(s));
     kt.appendChild(DS.el('<div class="ds-en-satir"><p class="ds-en card-en" data-ogretmen-en="' + esc(s.en) + '">' + esc(s.en) + "</p>" + sesBtn(s.en) + sesBtn(s.en, true) + "</div>"));
     if (s.ipa || (trOkunus && s.trPron)) {
       kt.appendChild(DS.el('<p class="ds-ipa">' + esc(s.ipa || "") + (trOkunus && s.trPron ? ' <span>· “' + esc(s.trPron) + "”</span>" : "") + "</p>"));
     }
+    /* v750: İsteğe bağlı Sözdizimi Renk Blokları */
+    if (global.DHGorsel && DHGorsel.sozdizimiBloklari) {
+      var sz = DHGorsel.sozdizimiBloklari(s.en);
+      if (sz) kt.appendChild(DS.el('<details style="margin:4px 0 8px"><summary style="cursor:pointer;font-size:12px;font-weight:700;color:#4f46e5">🧱 Cümle yapısı (renkli bloklar)</summary>' + sz + '</details>'));
+    }
     if (tr(s)) {
-      if (ingOncelik) {
+      if (gizleTr) {
         var cevWrap = DS.el('<div style="margin:6px 0 8px"><button type="button" class="ds-btn kucuk ikincil" id="dsKartTrBtn">Türkçe çeviriyi göster</button><p class="ds-tr card-tr" id="dsKartTrMetin" hidden style="margin-top:8px">' + esc(tr(s)) + "</p></div>");
         kt.appendChild(cevWrap);
         var tb = $("#dsKartTrBtn", cevWrap), tm = $("#dsKartTrMetin", cevWrap);

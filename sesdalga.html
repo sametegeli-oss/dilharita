@@ -411,8 +411,25 @@
     <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
       <a href="javascript:history.back()" class="btn-back">⬅ Geri Dön</a>
       <h2>🎯 Telaffuz Çalışması</h2>
-      <a href="./pedagoji-studyo.html#fonetik" class="btn-back" style="margin-left:auto;background:rgba(91,63,214,.25);border-color:rgba(167,139,250,.5)">👂 Minimal Çiftler &amp; Bağlantılı Konuşma →</a>
+      <button type="button" id="dhAgizBtn" class="btn-back" style="margin-left:auto;background:rgba(16,185,129,.22);border-color:rgba(52,211,153,.5);cursor:pointer">👄 Ağız Konumu</button>
+      <a href="./pedagoji-studyo.html#fonetik" class="btn-back" style="background:rgba(91,63,214,.25);border-color:rgba(167,139,250,.5)">👂 Minimal Çiftler →</a>
     </div>
+    <div id="dhAgizPanel" hidden style="margin-top:8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px"></div>
+    <script>
+    (function(){
+      var b=document.getElementById("dhAgizBtn"), p=document.getElementById("dhAgizPanel");
+      if(!b||!p) return;
+      p.style.display="none";
+      b.onclick=function(){
+        var ac = p.style.display==="none";
+        if(ac && !p.innerHTML && window.DHGorsel && DHGorsel.agizHtml){
+          p.innerHTML = ["th","w","v","i_uzun","i_kisa","ae"].map(function(k){ return DHGorsel.agizHtml(k); }).join("");
+        }
+        p.style.display = ac ? "grid" : "none";
+        p.hidden = !ac;
+      };
+    })();
+    </script>
     <div class="quick-tip" id="quickTip">Bir kelimeye dokun, sonra aşağıdaki 3 adımı sırayla yap.</div>
   </div>
   

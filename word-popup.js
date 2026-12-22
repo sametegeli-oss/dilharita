@@ -572,23 +572,49 @@
     document.body.appendChild(ov); popEl=ov;
     var kart=ov.querySelector(".dh-wp");
     anlamCiz(anlamlar);
-    /* v747: Kelime Derinliği (Kelime Ailesi · Eşdizim · Resmiyet) — sıfır API çağrısı */
+    /* v747 + v750: Kelime Derinliği + Görsel Resmiyet Termometresi + Zihin Haritası — sıfır API çağrısı */
     try{
-      var der = window.DHKelimeDerinlik && DHKelimeDerinlik.bul && DHKelimeDerinlik.bul(kelime);
+      var der = window.DHKelimeDerinlik && DHKelimeDerinlik.bul && DHKelimeDerinlik.bul(w);
       var anBol = ov.querySelector('[data-bolme="anlam"]');
       if(der && anBol){
         var dh = '<div class="dh-wp-kart" style="margin-top:10px;border-color:rgba(15,122,90,.35)"><h3>🌳 Kelime Derinliği</h3>';
         if(der.aile){
-          dh += '<p style="margin:4px 0;font-size:13px"><b>Aile:</b> Fiil: <code>'+esc(der.aile.v)+'</code> · İsim: <code>'+esc(der.aile.n)+'</code> · Sıfat: <code>'+esc(der.aile.adj)+'</code> · Zarf: <code>'+esc(der.aile.adv)+'</code></p>';
+          if(window.DHGorsel && DHGorsel.zihinHaritasi) dh += DHGorsel.zihinHaritasi(der.aile);
+          else dh += '<p style="margin:4px 0;font-size:13px"><b>Aile:</b> Fiil: <code>'+esc(der.aile.v)+'</code> · İsim: <code>'+esc(der.aile.n)+'</code> · Sıfat: <code>'+esc(der.aile.adj)+'</code> · Zarf: <code>'+esc(der.aile.adv)+'</code></p>';
         }
         if(der.esdizim && der.esdizim.length){
           dh += '<p style="margin:4px 0;font-size:13px"><b>Eşdizim:</b> '+der.esdizim.map(function(e){ return '<b>'+esc(e.dogru)+'</b> <span style="opacity:.75">(<s>'+esc(e.yanlis)+'</s> ❌)</span>'; }).join(" · ")+'</p>';
         }
         if(der.resmi){
-          dh += '<p style="margin:4px 0;font-size:13px"><b>Resmiyet:</b> 💬 '+esc(der.resmi.gunluk)+' → 📘 '+esc(der.resmi.notr)+' → 🎩 '+esc(der.resmi.resmi)+'</p>';
+          if(window.DHGorsel && DHGorsel.resmiyetOlcegi) dh += DHGorsel.resmiyetOlcegi(der.resmi);
+          else dh += '<p style="margin:4px 0;font-size:13px"><b>Resmiyet:</b> 💬 '+esc(der.resmi.gunluk)+' → 📘 '+esc(der.resmi.notr)+' → 🎩 '+esc(der.resmi.resmi)+'</p>';
         }
-        dh += '<a href="./pedagoji-studyo.html#derinlik" style="display:inline-block;margin-top:6px;font-size:12.5px;font-weight:700;color:#38bdf8;text-decoration:none">Kelime Derinliği Stüdyosunda çalış →</a></div>';
+        dh += '<a href="./pedagoji-studyo.html#derinlik" style="display:inline-block;margin-top:6px;font-size:12.5px;font-weight:700;color:#38bdf8;text-decoration:none">Kelime Derinliği &amp; Zihin Haritası →</a></div>';
         anBol.insertAdjacentHTML("beforeend", dh);
+      }
+      /* v750: Somut kelimeler için hafif önbellekli görsel (bulunamazsa gizli kalır) */
+      var resAcik = true;
+      try{ if(window.DHPedagoji && DHPedagoji.ayar().resimliKelime === false) resAcik = false; }catch(e){}
+      if(resAcik && anBol && /^[a-z]{3,16}$/i.test(String(w||""))){
+        var resKutu = document.createElement("div");
+        resKutu.style.cssText = "display:none;margin:0 0 10px;border-radius:12px;overflow:hidden;border:1px solid rgba(148,163,184,.25)";
+        anBol.insertBefore(resKutu, anBol.firstChild);
+        var hedefKel = String(w).toLowerCase();
+        var resmiGetir = function(){
+          if(!(window.DHResimAra && DHResimAra.bul)) return;
+          DHResimAra.bul(hedefKel, hedefKel).then(function(url){
+            if(!url || !resKutu.isConnected) return;
+            var im = new Image(); im.alt = hedefKel; im.loading = "lazy";
+            im.style.cssText = "width:100%;max-height:145px;object-fit:cover;display:block";
+            im.onload = function(){ resKutu.style.display = "block"; };
+            im.src = url;
+            resKutu.appendChild(im);
+          }).catch(function(){});
+        };
+        if(window.DHResimAra && DHResimAra.bul) resmiGetir();
+        else if(!document.querySelector('script[src*="dh-resim-ara.js"]')){
+          var rs=document.createElement("script"); rs.src="./dh-resim-ara.js?v=3"; rs.onload=resmiGetir; document.head.appendChild(rs);
+        }
       }
     }catch(e){}
     /* sekmeler */

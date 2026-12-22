@@ -4,6 +4,17 @@ Bu dosya **her oturumda okunmaz**; yalnız bir özelliğin nasıl çalıştığ�
 ölçüldüğünü öğrenmek gerektiğinde açılır. CLAUDE.md'de yalnız kısa özet var.
 Yeni bir sürüm çıkınca notunu **en üste** ekle (en yeni üstte).
 
+## v750 (22 Aralık) — Tam Pedagojik Görsellik Paketi (8 Özellik · `dh-gorsel.js` & `dh-sahneler.js`)
+Çift Kodlama (Dual Coding) ilkesiyle %100 çevrimdışı, 0 ms ve sıfır API maliyetli 8 görsellik katmanı eklendi:
+1. **İnteraktif Gramer Diyagramları (`dh-gorsel.js` v1, `pedagoji-studyo.html#gorsel`, `dilsahne/ders.js` v6):** 10 zaman çizelgesi (Timeline SVG), 10 interaktif edat mekân şeması ve canlı sözdizimi renk blokları (*Özne · Yardımcı · Fiil · Nesne · Yer/Zaman*).
+2. **Ağız & Dil Konumu Telaffuz Diyagramları (`dh-gorsel.js`, `dh-pedagoji-lab.js#fonetik`, `sesdalga.html`):** `/θ/·/ð/`, `/w/`, `/v/`, `/iː/`, `/ɪ/`, `/æ/` yan kesit SVG diyagramları ve kelime vurgusu noktaları.
+3. **Çevirisiz Görsel Mod & Resimli Kelime Penceresi (`word-popup.js` tm8, `dh-cando.js` v2, `menu.html`):** Somut kelimelerde önbellekli fotoğraf + ders kartlarında opsiyonel *Fotoğraf → İngilizce* (Türkçe gizli) modu.
+4. **6 İnteraktif SVG Sahne & "Sahnede Bul!" Oyunu (`dh-sahneler.js` v1, `pedagoji-studyo.html#sahneler`):** Mutfak, Havalimanı, Ofis, Otel Odası, Doktor Muayenehanesi ve Kafe sahnelerinde toplam 70 tıklanabilir nesne (IPA, Türkçe, örnek cümle, ses, +Kelimelerim) ve *"Where is the …?"* oyunu.
+5. **Çizgi Roman Hikâye & Görev Panelleri (`dilsahne/oku.js` v4, `dh-pedagoji-lab.js#gorev`):** Atmosferik sahne kapakları ve mevcut `assets/avatars_v3/` karakter portre avatarlarıyla canlı diyalog panelleri.
+6. **Görsel Resim Betimleme Stüdyosu (`pedagoji-studyo.html#betimle`):** IELTS/Cambridge tekniğiyle 6 sahne + Boğaz/Kütüphane fotoğrafları + çevrimiçi `DHResimAra` gerçek fotoğraf getirme + sesli/yazılı üretim + Native Upgrade geri bildirimi.
+7. **SVG Kelime Ailesi Zihin Haritası & Resmiyet Termometresi (`dh-gorsel.js`, `dh-pedagoji-lab.js#derinlik`, `word-popup.js`):** Merkez kökten dallanan tıklanabilir sesli zihin haritası ve *Günlük↔Nötr↔Resmi* renkli ton ölçeği.
+8. **Ünite Tematik İkonları & 110 Konu Isı Haritası (`dilsahne/ders.js`, `dilsahne/harita.js` v2):** Konuya göre renkli ünite simgeleri ve A1→C1 tüm 110 konuyu tek renkli ızgarada gösteren interaktif ısı haritası.
+
 ## v749 (22 Aralık) — Çift Görünüm (Tek Sistem ↔ Klasik 4 Uygulama) ve Hâkimiyet Haritası
 4 uygulamanın kuvvetli yönlerini tek sisteme toplarken eski alışkanlığı %100 koruyan sıfır-riskli geçiş düzeni kuruldu:
 - **Açılışta tek seferlik sistem seçimi (`index.html`, `dh-gecis.js` v11, `menu.html`):** İlk açılışta *✨ Tek Sistem (Önerilen)* veya *🗂️ Klasik 4 Uygulama (Şimdiki düzen)* seçilir ve hatırlanır. Seçim sonrası ana sayfa üst şeridinden, herhangi bir sayfadaki Seviye penceresinden (`DHGecis.modAyarla`) veya Menü'den 1 tıkla iki düzen arasında geçiş yapılabilir; tüm veriler %100 ortaktır.

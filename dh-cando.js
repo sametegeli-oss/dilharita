@@ -14,7 +14,9 @@
     gunlukTekrarLimit: 25,      /* 1000+ birikmede motivasyonu koruyan günlük üst hedef */
     trOkunusGoster: "kapali",   /* "kapali" | "temel" (yalnız A1-A2) | "her-zaman" */
     ingilizceOncelik: true,     /* B2-C1'de Türkçe çeviri varsayılan gizli (tek tıkla açılır) */
-    leechEsik: 5                /* 5+ kez yanlış yapılan kart "zorlanan" olarak işaretlenir */
+    leechEsik: 5,               /* 5+ kez yanlış yapılan kart "zorlanan" olarak işaretlenir */
+    resimliKelime: true,        /* v750: Kelime penceresinde önbellekli fotoğraf */
+    gorselCevirisiz: false      /* v750: Ders kartlarında çevirisiz (Fotoğraf → İngilizce) mod */
   };
 
   function oku() {
@@ -30,6 +32,8 @@
     cur.leechEsik = Math.max(3, Math.min(12, Number(cur.leechEsik) || 5));
     if (["kapali", "temel", "her-zaman"].indexOf(cur.trOkunusGoster) < 0) cur.trOkunusGoster = "kapali";
     cur.ingilizceOncelik = cur.ingilizceOncelik !== false;
+    cur.resimliKelime = cur.resimliKelime !== false;
+    cur.gorselCevirisiz = !!cur.gorselCevirisiz;
     cur.updatedAt = Date.now();
     try { localStorage.setItem(KEY, JSON.stringify(cur)); } catch (e) {}
     try { global.dispatchEvent(new CustomEvent("dh-pedagoji-degisti", { detail: cur })); } catch (e) {}

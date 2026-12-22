@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <link rel="manifest" href="./manifest.webmanifest">
-<script src="./auth-guard.js?v=40"></script>
+<script src="./auth-guard.js?v=42"></script>
 <script src="./idb-uyum.js?v=1"></script>
 <meta charset="utf-8">
 <script src="./dh-ses.js?v=3"></script>
@@ -63,7 +63,24 @@
   .pl-compare>div{padding:12px;border-radius:12px;border:1px solid var(--bd)}
   .pl-compare .sen-box{background:#fff7ed;border-color:#fed7aa}
   .pl-compare .nat-box{background:#ecfdf5;border-color:#a7f3d0}
-  @media (max-width:560px){.pl-rubric,.pl-compare{grid-template-columns:1fr}}
+  /* v750: İnteraktif SVG Sahne & Çizgi Roman & Isı Haritası stilleri */
+  .ds-hs{cursor:pointer;transition:filter .16s,transform .16s;transform-box:fill-box;transform-origin:center}
+  .ds-hs:hover{filter:drop-shadow(0 0 10px rgba(91,63,214,.65)) brightness(1.06)}
+  .ds-hs.secili{filter:drop-shadow(0 0 14px rgba(91,63,214,.95)) brightness(1.08)}
+  .ds-hs.dogru{filter:drop-shadow(0 0 16px rgba(16,185,129,1)) brightness(1.1)}
+  .ds-hs.yanlis{filter:drop-shadow(0 0 14px rgba(239,68,68,.95))}
+  .ds-pin{transition:transform .15s,opacity .15s;transform-box:fill-box;transform-origin:center;animation:dhPinPulse 2.2s infinite}
+  @keyframes dhPinPulse{0%,100%{opacity:.92;transform:scale(1)}50%{opacity:.55;transform:scale(1.18)}}
+  .pl-comic-head{position:relative;border-radius:16px;overflow:hidden;margin-bottom:12px;border:1px solid var(--bd);max-height:200px}
+  .pl-comic-head img,.pl-comic-head svg{width:100%;height:200px;object-fit:cover;display:block}
+  .pl-comic-cap{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(15,23,42,.82);color:#fff;padding:7px 12px;border-radius:10px;font-size:12.5px;font-weight:700;backdrop-filter:blur(4px)}
+  .pl-msg-row{display:flex;align-items:flex-end;gap:8px;max-width:92%}
+  .pl-msg-row.sen{align-self:flex-end;flex-direction:row-reverse}
+  .pl-av{width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid #c7d2fe;background:#eef2ff;flex:none}
+  .pl-msg-row .pl-msg{max-width:100%}
+  .pl-scene-wrap{position:relative}
+  .pl-info-card{margin-top:12px;padding:14px;border-radius:14px;background:linear-gradient(135deg,#eef2ff,#ecfdf5);border:1px solid #c7d2fe}
+  @media (max-width:560px){.pl-rubric,.pl-compare{grid-template-columns:1fr}.pl-comic-head img,.pl-comic-head svg{height:150px}}
 </style>
 <script src="./storage-bridge.js?v=4"></script>
 <script src="./ai-providers.js?v=t41"></script>
@@ -76,7 +93,10 @@
 <script src="./dh-ilerleme.js?v=7"></script>
 <script src="./dh-koc-beyin.js?v=10"></script>
 <script src="./dh-kelime-derinlik.js?v=1"></script>
-<script src="./dh-pedagoji-lab.js?v=1"></script>
+<script src="./dh-resim-ara.js?v=3"></script>
+<script src="./dh-gorsel.js?v=1"></script>
+<script src="./dh-sahneler.js?v=1"></script>
+<script src="./dh-pedagoji-lab.js?v=2"></script>
 </head>
 <body data-kk-yazili-kalsin>
 <main class="pl-wrap" id="ana-icerik">

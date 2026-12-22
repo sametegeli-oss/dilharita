@@ -123,7 +123,26 @@
 
       var katListe = (DY.KATEGORILER || []).filter(function (k) { return gruplar[k.id] && gruplar[k.id].length; });
 
+      /* v750: 110 Konuluk Görsel Isı Haritası (A1→C1 tüm üniteler tek renk ızgarasında) */
+      var isiRenk = { yok: "rgba(148,163,184,.28)", pratik: "#E07A6B", gelisiyor: "#F2C14E", iyi: "#5B8DEF", ogrenildi: "#22B07D" };
+      var isiSatirlar = ["A1", "A2", "B1", "B2", "C1"].map(function (sv) {
+        var ul = (mf.sira || []).filter(function (x) { return x.seviye === sv; });
+        if (!ul.length) return "";
+        return '<div style="display:flex;align-items:center;gap:8px">' +
+          '<b style="width:26px;font-size:11.5px;opacity:.8;flex:none">' + sv + '</b>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:4px;flex:1">' +
+          ul.map(function (b) {
+            var d = b._hd;
+            return '<button type="button" data-hkonu="' + esc(b.ad) + '" title="' + esc((b.tr || b.en) + " — " + DURUM_AD[d.durum]) + '" aria-label="' + esc((b.tr || b.en) + ", " + DURUM_AD[d.durum]) + '" style="width:16px;height:16px;border-radius:4px;border:0;padding:0;background:' + (isiRenk[d.durum] || isiRenk.yok) + ';cursor:pointer"></button>';
+          }).join("") +
+          '</div></div>';
+      }).join("");
+
       ic.innerHTML =
+        '<div class="ds-unite" style="padding:14px 16px;margin:0 0 14px">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap"><b style="font-size:14.5px">🔥 110 Konu Hâkimiyet Isı Haritası (A1 → C1)</b><small class="ds-ipucu" style="margin:0">Her kare bir ünite; dokunup çalış</small></div>' +
+          '<div style="display:grid;gap:6px">' + isiSatirlar + '</div>' +
+        '</div>' +
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:16px">' +
           '<div class="ds-unite" style="padding:16px;margin:0">' +
             '<div style="font-size:32px;font-weight:800;line-height:1">' + ogrenilen + ' <small style="font-size:15px;font-weight:600;opacity:.65">/ ' + (mf.sira || []).length + ' konu</small></div>' +
