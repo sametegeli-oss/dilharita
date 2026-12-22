@@ -13,7 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v746";  /* v746: Birleşik 5 sekmeli mimari, pedagoji yükseltmesi (Can-Do, mikro-döngü, akıllı FSRS, B1-C1 dil politikası), hafif SW kabuğu */
+var SW_VERSION = "dh-sw-v747";  /* v747: 8 pedagojik ozellik paketi (Gercek Gorev, L1/Leech Klinigi, Native Upgrade Yazma, Minimal Ciftler & Baglantili Konusma, B1 Senaryolar + Sarmal Sentez, Anahtarsiz Hikayeler, Kelime Derinligi, On-Test & Mezuniyet & Haftalik Refleksiyon) */
+/* onceki v746: Birlesik 5 sekmeli mimari, pedagoji yukseltmesi, hafif SW kabugu */
 /* onceki v745: SRT/VTT zaman damgası ve sayı düzeltmesi */
 /* onceki v739: Deniz avatarı: kademeli yükleme, uyarlanabilir WebGL ağı, karma TR+EN ses/viseme, RMS dudak zarfı, pedagojik jest, Piper zaman aşımı ve Dil Sahne köprüsü */
 /* onceki v738: A2-M23-P4-019 dilbilgisi alanındaki "#NAME?" düzeltildi */
@@ -104,6 +105,11 @@ var SHELL = [
   "./dilsahne/oku.js",
   "./dilsahne/oyun.js",
   "./dilsahne/profil.js",
+  "./pedagoji-studyo.html",
+  "./dh-pedagoji-lab.js",
+  "./dh-kelime-derinlik.js",
+  "./dh-hikayeler.js",
+  "./data/b1-senaryolar.json",
   "./dilyolu.html",
   "./dilyolu/veri.js",
   "./konuskan.html",

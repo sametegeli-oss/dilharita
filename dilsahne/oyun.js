@@ -24,7 +24,7 @@
     ana.innerHTML = '<section class="ds-sayfa"><h1>Oyunlar</h1><p class="ds-alt-baslik">Kelimeleri oynayarak pekiştir. Her oyun puan kazandırır.</p>' +
       '<div class="ds-sekmeler" role="tablist" aria-label="Kelime kaynağı"><button type="button" role="tab" data-k="seviye" aria-selected="' + (kay === "seviye") + '">Seviyemin kelimeleri (' + esc(DS.seviye()) + ")</button>" +
       '<button type="button" role="tab" data-k="benim" aria-selected="' + (kay === "benim") + '"' + (kl < 6 ? " disabled title=\"En az 6 kelime gerekiyor\"" : "") + ">Kelimelerim (" + kl + ")</button></div>" +
-      '<div class="ds-oyunlar">' + OYUNLAR.map(function (o) {
+      '<div class="ds-oyunlar"><a class="ds-oyun-k" href="./pedagoji-studyo.html#derinlik" style="--r:#0F7A5A"><span class="ds-oyun-ikon"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 3v18M12 8l6-3M12 13l-6-3M12 16l6-3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><b>Kelime Ailesi, Eşdizim &amp; Resmiyet</b><small>Morphology (fiil/isim/sıfat/zarf), make/do eşdizimleri ve Günlük↔Resmi ton ölçeği</small><em>Yeni · Derinlik Stüdyosu</em></a>' + OYUNLAR.map(function (o) {
         var r = d.oyun[o.id] || {};
         return '<a class="ds-oyun-k" href="#oyun/' + o.id + '" style="--r:' + o.renk + '"><span class="ds-oyun-ikon">' + oyunIkon(o.id) + "</span><b>" + esc(o.ad) + "</b><small>" + esc(o.acik) + "</small>" +
           '<em>' + (r.n ? "En iyi: " + (r.en || 0) + " · " + r.n + " kez" : "Hiç oynanmadı") + "</em></a>";

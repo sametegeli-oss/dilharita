@@ -43,7 +43,11 @@
       return DY.birimKayitlari(b).then(function (k) { return hikaye ? hikayeYaz(b, k) : k.hepsi.map(function (s) { return { en: s.en, tr: s.tr || "", s: s }; }); });
     }).then(function (sat) {
       var m = document.getElementById("dsOkMetin"); if (!m) return;
-      if (!sat || !sat.length) { m.innerHTML = hikaye ? '<div class="ds-bos">Hikâye için yapay zekâ anahtarı gerekiyor (Ayarlar › Yapay zekâ). Şimdilik "Cümleler" sekmesini okuyabilirsin.</div>' : '<div class="ds-bos">Bu bölümde metin yok.</div>'; return; }
+      if (sat && !Array.isArray(sat) && Array.isArray(sat.satirlar)) {
+        O.sorular = sat.sorular || null;
+        sat = sat.satirlar;
+      }
+      if (!sat || !sat.length) { m.innerHTML = '<div class="ds-bos">Bu bölümde metin yok.</div>'; return; }
       O.satir = sat; ciz();
     }).catch(function () { var m = document.getElementById("dsOkMetin"); if (m) m.innerHTML = '<div class="ds-bos">Metin yüklenemedi.</div>'; });
 
@@ -51,7 +55,7 @@
       var m = document.getElementById("dsOkMetin"); if (!m) return;
       var top = Math.ceil(O.satir.length / SAYFA_BOY), bas2 = O.sayfa * SAYFA_BOY, l = O.satir.slice(bas2, bas2 + SAYFA_BOY), trAcik = $("#dsOkTr").getAttribute("aria-pressed") === "true";
       m.innerHTML = l.map(function (x, i) {
-        return '<div class="ds-satir" data-i="' + (bas2 + i) + '"><p class="ds-s-en">' + esc(x.en) + '</p><div class="ds-s-btn"><button type="button" class="ds-s-ses" aria-label="Seslendir"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/></svg></button>' +
+        return '<div class="ds-satir" data-i="' + (bas2 + i) + '">' + (x.kim ? '<span style="display:inline-block;font-size:11.5px;font-weight:800;color:#5b3fd6;margin-bottom:2px">' + esc(x.kim) + '</span>' : '') + '<p class="ds-s-en">' + esc(x.en) + '</p><div class="ds-s-btn"><button type="button" class="ds-s-ses" aria-label="Seslendir"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/></svg></button>' +
           (x.tr ? '<button type="button" class="ds-s-tr" aria-label="Çeviri">TR</button>' : "") + "</div>" + (x.tr ? '<p class="ds-s-trm"' + (trAcik ? "" : " hidden") + ">" + esc(x.tr) + "</p>" : "") + "</div>";
       }).join("");
       $$(".ds-satir", m).forEach(function (sd) {
@@ -83,6 +87,26 @@
     $("#dsOkTr").onclick = function () { var a = this.getAttribute("aria-pressed") !== "true"; this.setAttribute("aria-pressed", a); $$(".ds-s-trm").forEach(function (q) { q.hidden = !a; }); };
 
     function anlamaTesti() {
+      var m = document.getElementById("dsOkMetin"), alt = document.getElementById("dsOkAltBar");
+      /* v747: Kurgulu hikâye/diyaloglarda GERÇEK İngilizce anlama soruları (Ana Fikir · Çıkarım · Detay) */
+      if (Array.isArray(O.sorular) && O.sorular.length) {
+        var qs = O.sorular, qi = 0, qDogru = 0;
+        function qCiz() {
+          var q = qs[qi]; if (!q) return bitir(qDogru, qs.length);
+          m.innerHTML = '<div class="ds-soru"><p class="ds-etiket">' + esc(q.tur || "Anlama") + ' · ' + (qi + 1) + "/" + qs.length + '</p><p class="ds-en">' + esc(q.soru) + '</p><div class="ds-ops">' +
+            q.ops.map(function (o, k) { return '<button type="button" class="ds-op" data-k="' + k + '">' + esc(o) + "</button>"; }).join("") + "</div></div>";
+          alt.innerHTML = "";
+          $$(".ds-op", m).forEach(function (bt) {
+            bt.onclick = function () {
+              var k2 = +bt.getAttribute("data-k"), ok = k2 === q.dogru; if (ok) qDogru++;
+              $$(".ds-op", m).forEach(function (x, j) { x.disabled = true; if (j === q.dogru) x.classList.add("dogru"); else if (x === bt) x.classList.add("yanlis"); });
+              DY.cevap(ok, "okuma", { hedef: q.soru, cevap: q.ops[k2], kaynak: "dilsahne" });
+              alt.innerHTML = '<button type="button" class="ds-btn genis">Devam</button>'; var d = $("button", alt); d.onclick = function () { qi++; qCiz(); }; d.focus();
+            };
+          });
+        }
+        return qCiz();
+      }
       var aday = O.satir.filter(function (x) { return x.en && x.en.split(/\s+/).length >= 4; });
       var sorular = DY.karistir(aday.slice(), Date.now()).slice(0, 3), i = 0, dogru = 0;
       var m = document.getElementById("dsOkMetin"), alt = document.getElementById("dsOkAltBar");
@@ -154,12 +178,23 @@
     }
   }
 
-  /* bölüm için kısa hikâye: yapay zekâ bir kez yazar (kv "sahne-oku:v1:<birim>") */
+  /* bölüm için kısa hikâye: önbellekte varsa o, YZ varsa üretir, YOKSA anahtarsız CEFR diyalog/hikâye (DHHikayeler) */
   function hikayeYaz(b, k) {
     var anahtar = "sahne-oku:v1:" + b.ad;
+    function cevrYedek() {
+      if (global.DHHikayeler && DHHikayeler.bul) {
+        var hk = DHHikayeler.bul(b.seviye, b.ad, k && k.hepsi);
+        if (hk && hk.satirlar && hk.satirlar.length) {
+          var h0 = document.getElementById("dsOkBas"); if (h0 && hk.baslik) h0.textContent = hk.baslik;
+          var a0 = document.getElementById("dsOkAlt"); if (a0 && hk.turu) a0.textContent = hk.turu;
+          return hk;
+        }
+      }
+      return [];
+    }
     return DY.kvOku(anahtar).then(function (v) {
       if (v && Array.isArray(v.satirlar) && v.satirlar.length >= 4) { if (v.baslik) { var h = document.getElementById("dsOkBas"); if (h) h.textContent = v.baslik; } return v.satirlar; }
-      if (!DY.yzVar()) return [];
+      if (!DY.yzVar()) return cevrYedek();
       var ornek = DY.karistir(k.hepsi.slice(), DY.ozet(b.ad)).slice(0, 10).map(function (s) { return "- " + s.en; }).join("\n");
       return DY.yz([
         { role: "system", content: "You write short graded-reader stories for Turkish learners of English. Reply with JSON only." },
@@ -168,11 +203,11 @@
       ], { max_tokens: 1400, temperature: 0.7, title: "Dil Sahne hikâye" }).then(function (t) {
         var j = DY.jsonAyikla(t && t.text || t);
         var sat = (j && Array.isArray(j.satirlar) ? j.satirlar : []).filter(function (x) { return x && x.en && String(x.en).length < 200; }).map(function (x) { return { en: String(x.en).trim(), tr: String(x.tr || "").trim() }; });
-        if (sat.length < 4) return [];
+        if (sat.length < 4) return cevrYedek();
         DY.kvYaz(anahtar, { baslik: String(j.baslik || "").slice(0, 80), satirlar: sat });
         if (j.baslik) { var h2 = document.getElementById("dsOkBas"); if (h2) h2.textContent = String(j.baslik).slice(0, 80); }
         return sat;
-      }).catch(function () { return []; });
+      }).catch(function () { return cevrYedek(); });
     });
   }
 })(window);

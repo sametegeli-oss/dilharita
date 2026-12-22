@@ -1,0 +1,91 @@
+{
+  "version": "1",
+  "level": "B1",
+  "description": "B1 iletişimsel köprü senaryo üniteleri — gerçek hayat görevleri için 6 tematik ünite",
+  "units": [
+    {
+      "id": "B1-S01",
+      "en": "Job Interview & Career",
+      "tr": "İş Görüşmesi ve Kariyer",
+      "canDo": "İş görüşmesinde deneyimini, çözdüğün sorunları ve güçlü yönlerini akıcı biçimde anlatabilirsin.",
+      "sentences": [
+        { "id": "B1-S01-01", "en": "I have worked in customer operations for three years, mainly focusing on process improvement.", "tr": "Üç yıldır müşteri operasyonlarında, özellikle süreç iyileştirme üzerine çalışıyorum.", "ipa": "/aɪ hæv wɜrkt ɪn ˈkʌstəmər ˌɑpəˈreɪʃənz fɔr θri jɪrz/", "commonMistake": "I am working here since three years. ❌", "aiExplain": "Geçmişte başlayıp süren iş deneyimi için 'have worked + for' kullanılır." },
+        { "id": "B1-S01-02", "en": "One challenge I faced last year was reducing response times during peak season.", "tr": "Geçen yıl karşılaştığım bir zorluk, yoğun sezonda yanıt sürelerini azaltmaktı.", "ipa": "/wʌn ˈtʃælɪndʒ aɪ feɪst læst jɪr wəz rɪˈdusɪŋ rɪˈspɑns taɪmz/", "commonMistake": "One challenge I faced was reduce response times. ❌", "aiExplain": "'Was' sonrasında eylemi isimleştirmek için '-ing' (reducing) kullanılır." },
+        { "id": "B1-S01-03", "en": "I enjoy collaborating with cross-functional teams to solve practical problems.", "tr": "Pratik sorunları çözmek için farklı ekiplerle iş birliği yapmaktan keyif alıyorum.", "ipa": "/aɪ ɪnˈdʒɔɪ kəˈlæbəˌreɪtɪŋ wɪð krɔs ˈfʌŋkʃənəl timz/", "commonMistake": "I enjoy to collaborate with teams. ❌", "aiExplain": "'Enjoy' fiilinden sonra her zaman '-ing' gelir (enjoy collaborating)." },
+        { "id": "B1-S01-04", "en": "Could you tell me what a typical first ninety days in this role looks like?", "tr": "Bu roldeki tipik ilk doksan günün nasıl geçtiğini anlatabilir misiniz?", "ipa": "/kʊd ju tɛl mi wʌt ə ˈtɪpɪkəl fɜrst ˈnaɪnti deɪz lʊks laɪk/", "commonMistake": "Could you tell me what does a typical day look like? ❌", "aiExplain": "Dolaylı soruda yardımcı fiil başa gelmez; düz cümle sırası kullanılır." },
+        { "id": "B1-S01-05", "en": "I am particularly interested in this position because it combines data analysis and client communication.", "tr": "Veri analizi ile müşteri iletişimini birleştirdiği için bu pozisyon özellikle ilgimi çekiyor.", "ipa": "/aɪ æm pərˈtɪkjələrli ˈɪntrəstəd ɪn ðɪs pəˈzɪʃən/", "commonMistake": "I am interesting in this position. ❌", "aiExplain": "İlgilenen kişi 'interested in', ilginç olan şey 'interesting' olur." },
+        { "id": "B1-S01-06", "en": "Thank you for your time today — when can I expect to hear about the next steps?", "tr": "Bugün ayırdığınız zaman için teşekkürler — sonraki adımlar hakkında ne zaman haber alabilirim?", "ipa": "/θæŋk ju fɔr jʊr taɪm təˈdeɪ/", "commonMistake": "When can I wait to hear? ❌", "aiExplain": "Beklenti belirtirken 'wait' değil 'expect to hear' kullanılır." }
+      ]
+    },
+    {
+      "id": "B1-S02",
+      "en": "Housing & Neighbours",
+      "tr": "Ev, Kiralama ve Komşuluk",
+      "canDo": "Kira sözleşmesi, ev arızaları ve komşuluk konularında nazik ve net iletişim kurabilirsin.",
+      "sentences": [
+        { "id": "B1-S02-01", "en": "Does the monthly rent include heating and internet, or are utilities billed separately?", "tr": "Aylık kiraya ısınma ve internet dahil mi, yoksa faturalar ayrı mı ödeniyor?", "ipa": "/dʌz ðə ˈmʌnθli rɛnt ɪnˈklud ˈhitɪŋ ənd ˈɪntərˌnɛt/", "commonMistake": "Is the monthly rent including heating? ❌", "aiExplain": "'Include' durum fiilidir; geniş zamanda 'Does ... include' kullanılır." },
+        { "id": "B1-S02-02", "en": "The kitchen sink has been leaking since yesterday — could you send a plumber?", "tr": "Mutfak lavabosu dünden beri su sızdırıyor — bir tesisatçı gönderebilir misiniz?", "ipa": "/ðə ˈkɪtʃən sɪŋk hæz bɪn ˈlikɪŋ sɪns ˈjɛstərdeɪ/", "commonMistake": "The sink is leaking since yesterday. ❌", "aiExplain": "'Since yesterday' ile süren arıza için Present Perfect Continuous kullanılır." },
+        { "id": "B1-S02-03", "en": "Would you mind turning the music down a little after eleven o'clock?", "tr": "Saat on birden sonra müziği biraz kısmanızın bir sakıncası var mı?", "ipa": "/wʊd ju maɪnd ˈtɜrnɪŋ ðə ˈmjuzɪk daʊn/", "commonMistake": "Would you mind to turn down the music? ❌", "aiExplain": "'Would you mind' kalıbı her zaman '-ing' ile devam eder." },
+        { "id": "B1-S02-04", "en": "We signed a twelve-month lease and paid a refundable security deposit.", "tr": "On iki aylık kira sözleşmesi imzaladık ve iade edilebilir depozito ödedik.", "ipa": "/wi saɪnd ə twɛlv mʌnθ lis/", "commonMistake": "We signed a twelve-months lease. ❌", "aiExplain": "Sıfat görevi gören sayı+isim birleşiminde '-s' kullanılmaz (twelve-month)." },
+        { "id": "B1-S02-05", "en": "The apartment is bright and quiet, even though it is close to the main avenue.", "tr": "Ana caddeye yakın olmasına rağmen daire aydınlık ve sessiz.", "ipa": "/ði əˈpɑrtmənt ɪz braɪt ənd ˈkwaɪət/", "commonMistake": "Although of being close to the avenue. ❌", "aiExplain": "'Even though / although' sonrasında tam cümle (özne + fiil) gelir." },
+        { "id": "B1-S02-06", "en": "If anything else breaks in the flat, please let me know right away.", "tr": "Dairede başka bir şey bozulursa lütfen bana hemen haber ver.", "ipa": "/ɪf ˈɛniθɪŋ ɛls breɪks ɪn ðə flæt/", "commonMistake": "If anything will break, let me know. ❌", "aiExplain": "'If' yan cümlesinde gelecek anlamı için 'will' değil geniş zaman kullanılır." }
+      ]
+    },
+    {
+      "id": "B1-S03",
+      "en": "Travel Disruptions",
+      "tr": "Seyahat Aksaklıkları ve Çözüm",
+      "canDo": "Rötar, kayıp bagaj ve iptal edilen ulaşımlarda hakkını arayıp alternatif rota planlayabilirsin.",
+      "sentences": [
+        { "id": "B1-S03-01", "en": "Our train was canceled because of heavy snow, so we had to take a shuttle bus.", "tr": "Yoğun kar nedeniyle trenimiz iptal edildi, bu yüzden servis otobüsüne binmek zorunda kaldık.", "ipa": "/aʊər treɪn wəz ˈkænsəld bɪˈkɔz əv ˈhɛvi snoʊ/", "commonMistake": "We musted take a shuttle bus. ❌", "aiExplain": "'Must' fiilinin geçmiş zamanı 'had to'dur." },
+        { "id": "B1-S03-02", "en": "My suitcase didn't arrive on the baggage belt — where do I file a report?", "tr": "Bavulum bagaj bandına gelmedi — nerede tutanak tutturabilirim?", "ipa": "/maɪ ˈsutkeɪs ˈdɪdənt əˈraɪv ɑn ðə ˈbæɡɪdʒ bɛlt/", "commonMistake": "Where do I make a report? ❌", "aiExplain": "Resmi kayıp/şikâyet bildirimi yapmak için 'file a report' çok doğaldır." },
+        { "id": "B1-S03-03", "en": "If the delay lasts more than three hours, are passengers entitled to a meal voucher?", "tr": "Rötar üç saatten uzun sürerse yolcuların yemek kuponu hakkı var mı?", "ipa": "/ɪf ðə dɪˈleɪ læsts mɔr ðæn θri ˈaʊərz/", "commonMistake": "Are passengers having right for voucher? ❌", "aiExplain": "Hak sahibi olmak = 'be entitled to'." },
+        { "id": "B1-S03-04", "en": "Could you put me on the earliest available flight tomorrow morning?", "tr": "Beni yarın sabahki en erken müsait uçuşa alabilir misiniz?", "ipa": "/kʊd ju pʊt mi ɑn ði ˈɜrliəst əˈveɪləbəl flaɪt/", "commonMistake": "Could you take me to earliest flight? ❌", "aiExplain": "Başka uçuşa aktarmak için 'put someone on a flight / rebook' kullanılır." },
+        { "id": "B1-S03-05", "en": "I forgot to save my offline map before leaving the hotel.", "tr": "Otelden ayrılmadan önce çevrimdışı haritamı kaydetmeyi unuttum.", "ipa": "/aɪ fərˈɡɑt tə seɪv maɪ ˈɔflaɪn mæp/", "commonMistake": "I forgot saving my map before leave. ❌", "aiExplain": "Yapmayı unutmak = 'forget to + V1'; 'before' sonrası '-ing' gelir (before leaving)." },
+        { "id": "B1-S03-06", "en": "Luckily, the airline delivered my bag to the hotel the next afternoon.", "tr": "Neyse ki havayolu bavulumu ertesi öğleden sonra otele teslim etti.", "ipa": "/ˈlʌkəli ði ˈɛrlaɪn dɪˈlɪvərd maɪ bæɡ/", "commonMistake": "The airline has delivered my bag the next afternoon. ❌", "aiExplain": "Geçmişte belirli bir günde tamamlanan olay → Past Simple (delivered)." }
+      ]
+    },
+    {
+      "id": "B1-S04",
+      "en": "Health, Pharmacy & Insurance",
+      "tr": "Sağlık, Eczane ve Sigorta",
+      "canDo": "Semptomlarını tarif edebilir, ilaç kullanımını sorabilir ve sağlık sigortası işlemlerini yürütebilirsin.",
+      "sentences": [
+        { "id": "B1-S04-01", "en": "I've had a persistent cough for five days and I feel exhausted.", "tr": "Beş gündür geçmeyen bir öksürüğüm var ve bitkin hissediyorum.", "ipa": "/aɪv hæd ə pərˈsɪstənt kɔf fɔr faɪv deɪz/", "commonMistake": "I have a cough since five days. ❌", "aiExplain": "Süre uzunluğu için 'since' değil 'for' + Present Perfect ('have had') kullanılır." },
+        { "id": "B1-S04-02", "en": "Should I take this medicine before meals or on a full stomach?", "tr": "Bu ilacı yemeklerden önce mi yoksa tok karnına mı almalıyım?", "ipa": "/ʃʊd aɪ teɪk ðɪs ˈmɛdəsən bɪˈfɔr milz/", "commonMistake": "Should I drink this medicine? ❌", "aiExplain": "İngilizcede ilaç 'drink' edilmez, 'take medicine' denir!" },
+        { "id": "B1-S04-03", "en": "Do you have anything over the counter for seasonal allergies?", "tr": "Mevsimsel alerjiler için reçetesiz alabileceğim bir şey var mı?", "ipa": "/du ju hæv ˈɛniθɪŋ ˈoʊvər ðə ˈkaʊntər/", "commonMistake": "Anything without recipe? ❌", "aiExplain": "Reçete = 'prescription' (recipe yemek tarifidir!); reçetesiz = 'over the counter'." },
+        { "id": "B1-S04-04", "en": "Does my travel insurance cover emergency dental treatment?", "tr": "Seyahat sigortam acil diş tedavisini kapsıyor mu?", "ipa": "/dʌz maɪ ˈtrævəl ɪnˈʃʊrəns ˈkʌvər ɪˈmɜrdʒənsi ˈdɛntəl/", "commonMistake": "Does my insurance protect dental? ❌", "aiExplain": "Sigorta kapsamı için 'cover' fiili kullanılır." },
+        { "id": "B1-S04-05", "en": "Make sure you drink plenty of water and avoid strenuous exercise this week.", "tr": "Bu hafta bol su içtiğinden emin ol ve ağır egzersizden kaçın.", "ipa": "/meɪk ʃʊr ju drɪŋk ˈplɛnti əv ˈwɔtər/", "commonMistake": "Avoid to do exercise. ❌", "aiExplain": "'Avoid' fiilinden sonra isim veya '-ing' gelir (avoid doing)." },
+        { "id": "B1-S04-06", "en": "Could I get an itemized receipt so I can submit a claim later?", "tr": "Sonradan sigorta talebi açabilmem için ayrıntılı fatura alabilir miyim?", "ipa": "/kʊd aɪ ɡɛt ən ˈaɪtəˌmaɪzd rɪˈsit/", "commonMistake": "So I can do a claim. ❌", "aiExplain": "Sigorta talebi göndermek = 'submit / file a claim'." }
+      ]
+    },
+    {
+      "id": "B1-S05",
+      "en": "Culture, Films & Books",
+      "tr": "Kültür, Film ve Kitap Sohbeti",
+      "canDo": "İzlediğin film, dizi veya okuduğun kitap hakkında spoiler vermeden eleştiri ve öneri paylaşabilirsin.",
+      "sentences": [
+        { "id": "B1-S05-01", "en": "I just finished a documentary that completely changed how I view urban design.", "tr": "Şehir tasarımına bakışımı tamamen değiştiren bir belgeseli yeni bitirdim.", "ipa": "/aɪ dʒʌst ˈfɪnɪʃt ə ˌdɑkjəˈmɛntəri/", "commonMistake": "A documentary who changed my view. ❌", "aiExplain": "Cansız varlıklar ve yapımlar için 'who' değil 'that/which' kullanılır." },
+        { "id": "B1-S05-02", "en": "The plot starts a bit slowly, yet the ending is genuinely unforgettable.", "tr": "Konu biraz yavaş başlıyor ama finali gerçekten unutulmaz.", "ipa": "/ðə plɑt stɑrts ə bɪt ˈsloʊli/", "commonMistake": "The plot starts slow and ending unforgettable. ❌", "aiExplain": "Fiili niteleyen zarf 'slowly', 'yet' zıtlık bağlacıyla akıcı geçiş sağlar." },
+        { "id": "B1-S05-03", "en": "Without giving away any spoilers, would you say it's worth watching?", "tr": "Hiç spoiler vermeden söyle, izlemeye değer mi dersin?", "ipa": "/wɪˈðaʊt ˈɡɪvɪŋ əˈweɪ ˈɛni ˈspɔɪlərz/", "commonMistake": "Is it worth to watch? ❌", "aiExplain": "'Worth' her zaman '-ing' ile kullanılır: 'worth watching / worth reading'." },
+        { "id": "B1-S05-04", "en": "I prefer reading novels in the original language whenever I can.", "tr": "Elimden geldiğince romanları orijinal dilinde okumayı tercih ediyorum.", "ipa": "/aɪ prɪˈfɜr ˈridɪŋ ˈnɑvəlz ɪn ði əˈrɪdʒənəl ˈlæŋɡwɪdʒ/", "commonMistake": "I prefer read novels. ❌", "aiExplain": "'Prefer + V-ing' genel tercihlerde standarttır." },
+        { "id": "B1-S05-05", "en": "The soundtrack created an incredible atmosphere throughout the entire film.", "tr": "Film müziği tüm film boyunca inanılmaz bir atmosfer yarattı.", "ipa": "/ðə ˈsaʊndtræk kriˈeɪtəd ən ɪnˈkrɛdəbəl ˈætməsfɪr/", "commonMistake": "Through all film. ❌", "aiExplain": "Baştan sona anlamında 'throughout the entire film' doğaldır." },
+        { "id": "B1-S05-06", "en": "If you enjoyed that thriller, you might also like this podcast series.", "tr": "O gerilim filmini sevdiysen bu podcast serisi de hoşuna gidebilir.", "ipa": "/ɪf ju ɪnˈdʒɔɪd ðæt ˈθrɪlər/", "commonMistake": "You can also like this podcast. ❌", "aiExplain": "Nazik olasılık ve öneride 'might also like' çok doğaldır." }
+      ]
+    },
+    {
+      "id": "B1-S06",
+      "en": "Opinions & Polite Disagreement",
+      "tr": "Fikir Paylaşma ve Nazik İtiraz",
+      "canDo": "Tartışmalarda karşı tarafı kırmadan farklı görüşünü gerekçeleriyle savunabilirsin.",
+      "sentences": [
+        { "id": "B1-S06-01", "en": "I see where you're coming from, though I look at the cost side a bit differently.", "tr": "Nereden baktığını anlıyorum ama maliyet tarafına biraz farklı yaklaşıyorum.", "ipa": "/aɪ si wɛr jʊr ˈkʌmɪŋ frʌm/", "commonMistake": "You are wrong about the cost. ❌", "aiExplain": "İngilizcede doğrudan 'You're wrong' sert kaçar; 'I see where you're coming from, though...' diplomatiktir." },
+        { "id": "B1-S06-02", "en": "That's a valid point; however, we also need to consider long-term maintenance.", "tr": "Bu geçerli bir nokta; ancak uzun vadeli bakımı da hesaba katmamız gerekir.", "ipa": "/ðæts ə ˈvælɪd pɔɪnt haʊˈɛvər/", "commonMistake": "However we need also consider. ❌", "aiExplain": "İki fikir arasında 'however' zıtlık kurar; 'consider' edatsız nesne alır." },
+        { "id": "B1-S06-03", "en": "From my perspective, consistency matters much more than studying for hours once a week.", "tr": "Benim açımdan istikrar, haftada bir saatlerce çalışmaktan çok daha önemlidir.", "ipa": "/frʌm maɪ pərˈspɛktɪv kənˈsɪstənsi ˈmætərz/", "commonMistake": "According to me, consistency is matter. ❌", "aiExplain": "Kendi görüşün için ASLA 'According to me' ❌ denmez; 'From my perspective / In my view' kullanılır." },
+        { "id": "B1-S06-04", "en": "I'm not entirely convinced that this shortcut will save us time in the end.", "tr": "Bu kestirmenin sonunda bize zaman kazandıracağına tam olarak ikna olmuş değilim.", "ipa": "/aɪm nɑt ɪnˈtaɪərli kənˈvɪnst/", "commonMistake": "I don't convince about this. ❌", "aiExplain": "İkna olmak edilgen/sıfat yapısıyla 'be convinced that...' olarak kullanılır." },
+        { "id": "B1-S06-05", "en": "Could we test both options on a small scale before making a final decision?", "tr": "Kesin karar vermeden önce iki seçeneği de küçük ölçekte test edebilir miyiz?", "ipa": "/kʊd wi tɛst boʊθ ˈɑpʃənz/", "commonMistake": "Before make a final decision. ❌", "aiExplain": "'Before / after' edatlarından sonra fiil '-ing' alır (before making)." },
+        { "id": "B1-S06-06", "en": "Even if we disagree on the method, we clearly share the same goal.", "tr": "Yöntem konusunda farklı düşünsek bile açıkça aynı hedefi paylaşıyoruz.", "ipa": "/ˈivən ɪf wi ˌdɪsəˈɡri ɑn ðə ˈmɛθəd/", "commonMistake": "Even if we are disagree. ❌", "aiExplain": "'Disagree' fiildir; önüne 'are' gelmez." }
+      ]
+    }
+  ]
+}

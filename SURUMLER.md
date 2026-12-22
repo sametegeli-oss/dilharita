@@ -4,6 +4,17 @@ Bu dosya **her oturumda okunmaz**; yalnız bir özelliğin nasıl çalıştığ�
 ölçüldüğünü öğrenmek gerektiğinde açılır. CLAUDE.md'de yalnız kısa özet var.
 Yeni bir sürüm çıkınca notunu **en üste** ekle (en yeni üstte).
 
+## v747 (22 Aralık) — 8 İleri Pedagojik Özellik Paketi (SLA Master Suite)
+Pedagojik raporda önerilen 8 ileri dil edinimi özelliğinin tamamı hem AI destekli hem de anahtarsız çevrimdışı çalışacak biçimde programa entegre edildi:
+1. **Ünite Sonu Gerçek Hayat Görevi (`pedagoji-studyo.html#gorev`, `dilsahne/ders.js` v4):** Her ünitenin son adımı olarak 3 turluk senaryo ve 4 boyutlu CEFR rubriği (*Görev Başarısı · Hedef Yapı · Akıcılık · Doğallık*).
+2. **Türkçe L1 Girişim & Sülük Kart (Leech) Klinikleri (`pedagoji-studyo.html#klinik`, `tekrar.html`, `dilsahne/ders.js`):** False Friends, Be/Fiil tuzakları, Edatlar, Tanımlıklar, Present Perfect vs Past Simple, Dolaylı Sorular + tekrar ekranlarından tek tıkla zorlanan kart kurtarma.
+3. **"Native Upgrade" Yazma Stüdyosu (`pedagoji-studyo.html#yazma`):** A2–C1 yazma görevleri, Türkçe kalıp dedektörü + yan yana anadili doğal yükseltme ve rubrik puanlama.
+4. **Minimal Çiftler & Bağlantılı Konuşma (`pedagoji-studyo.html#fonetik`, `sesdalga.html`):** `/iː/↔/ɪ/`, `/θ/↔/t/s/`, `/w/↔/v/`, kelime vurgusu kulak+ağız eğitimi ve *gonna/should've/didja/kinda/gotta* dinleme alıştırmaları.
+5. **B1 İletişimsel Senaryo Köprüleri + 3 Ünitede Bir Sarmal Sentez (`data/b1-senaryolar.json`, `dilsahne/ders.js`):** B1'e 6 gerçek hayat senaryo ünitesi (İş Görüşmesi, Ev/Kira, Seyahat Aksaklığı, Sağlık/Sigorta, Film/Kitap, Nazik İtiraz) ve her 3 ünitede bir karma sentez dersi.
+6. **Anahtarsız Çalışan Seviyeli 2 Sesli Hikâyeler & Gerçek Anlama Soruları (`dh-hikayeler.js`, `dilsahne/oku.js` v3):** AI anahtarı olmadan da çalışan A1–C1 diyalog/hikâyeler ve çeviri yerine *Ana Fikir · Çıkarım · Detay · Tutum* İngilizce anlama soruları.
+7. **Kelime Derinliği Motoru (`dh-kelime-derinlik.js`, `word-popup.js` tm7, `dilsahne/oyun.js` v3):** Kelime Ailesi (fiil/isim/sıfat/zarf), Eşdizim (*make/do*, *heavy/strong*) ve Resmiyet Ölçeği (*Günlük↔Nötr↔Resmi*) hem kelime baloncuğunda hem etkileşimli stüdyoda.
+8. **Ünite Ön-Testi, Seviye Mezuniyeti & Haftalık 30 Sn Refleksiyon (`dilsahne/ders.js`, `pedagoji-studyo.html#mezuniyet`, `index.html`):** 3 soruluk *"Bildiğini kanıtla"* ile temel ders atlama, 4 becerili seviye yükseltme sınavı ve Deniz'in koç beynine kaydedilen haftalık refleksiyon kartı.
+
 ## v746 (22 Aralık) — Birleşik 5 Sekmeli Mimari, Menü Yenileme ve Pedagojik Yükseltme
 Kullanım ve pedagoji açısından büyük dönüşüm (tüm kuvvetli yönler — FSRS-5, Deniz koç, Konuşkan, Dil Sahne, Dil Yolu, YouTube, Piper, Hata Defteri, Bulut Senkron — aynen korundu):
 - **Birleşik 5 sekmeli ana gezinme (`dh-gecis.js` v9):** 4 rakip uygulama adı yerine tek ürün düzeni (**Bugün · Öğren · Konuş · Tekrar · Menü** + seviye rozeti + not defteri; Öğren ↔ Konuş arası aktif ünite bağlamı korunur; eski 4'lü çubuk Menü → Pedagoji Ayarları'ndan açılabilir). Ekran okuyucu çift etiket hatası giderildi.

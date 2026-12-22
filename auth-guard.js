@@ -57,17 +57,20 @@
   if(!document.querySelector('script[src*="dh-ilerleme.js"]')){
     var il=document.createElement("script"); il.src="./dh-ilerleme.js?v=7"; document.head.appendChild(il);
   }
-  /* PEDAGOJİ KATMANI (v746): CEFR Can-Do hedefleri, B1–C1 telaffuz/İngilizce öncelik politikası, günlük tekrar limiti. */
+  /* PEDAGOJİ KATMANI (v746–v747): CEFR Can-Do, dil politikası, günlük tekrar limiti, kelime derinliği bankası. */
   if(!document.querySelector('script[src*="dh-cando.js"]')){
     var cd=document.createElement("script"); cd.src="./dh-cando.js?v=1"; document.head.appendChild(cd);
   }
-  /* ÜÇ UYGULAMA DÜĞMESİ → BİRLEŞİK 5 SEKMELİ GEZİNME (dh-gecis.js v9). */
-  if(!document.querySelector('script[src*="dh-gecis.js"]')){
-    var gc=document.createElement("script"); gc.src="./dh-gecis.js?v=9"; document.head.appendChild(gc);
+  if(!document.querySelector('script[src*="dh-kelime-derinlik.js"]')){
+    var kd=document.createElement("script"); kd.src="./dh-kelime-derinlik.js?v=1"; document.head.appendChild(kd);
   }
-  /* KELİME PENCERESİ: her ekranda İngilizce kelimeye tek dokunuşla açıklama (word-popup.js v3). */
+  /* ÜÇ UYGULAMA DÜĞMESİ → BİRLEŞİK 5 SEKMELİ GEZİNME (dh-gecis.js v10). */
+  if(!document.querySelector('script[src*="dh-gecis.js"]')){
+    var gc=document.createElement("script"); gc.src="./dh-gecis.js?v=10"; document.head.appendChild(gc);
+  }
+  /* KELİME PENCERESİ: her ekranda İngilizce kelimeye tek dokunuşla açıklama (word-popup.js v3 + derinlik). */
   (function(){
-    function ekle(){ if(document.querySelector('script[src*="word-popup.js"]') || window.DHWordPop) return; var wp=document.createElement("script"); wp.src="./word-popup.js?v=tm6"; document.head.appendChild(wp); }
+    function ekle(){ if(document.querySelector('script[src*="word-popup.js"]') || window.DHWordPop) return; var wp=document.createElement("script"); wp.src="./word-popup.js?v=tm7"; document.head.appendChild(wp); }
     if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", ekle); else ekle();
   })();
   /* ODAK MODU (tam ekran mantığı): açıksa çubuklar ilk çizimden itibaren gizli (titreme olmasın); ayrıntı dh-odak.js */

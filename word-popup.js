@@ -572,6 +572,25 @@
     document.body.appendChild(ov); popEl=ov;
     var kart=ov.querySelector(".dh-wp");
     anlamCiz(anlamlar);
+    /* v747: Kelime Derinliği (Kelime Ailesi · Eşdizim · Resmiyet) — sıfır API çağrısı */
+    try{
+      var der = window.DHKelimeDerinlik && DHKelimeDerinlik.bul && DHKelimeDerinlik.bul(kelime);
+      var anBol = ov.querySelector('[data-bolme="anlam"]');
+      if(der && anBol){
+        var dh = '<div class="dh-wp-kart" style="margin-top:10px;border-color:rgba(15,122,90,.35)"><h3>🌳 Kelime Derinliği</h3>';
+        if(der.aile){
+          dh += '<p style="margin:4px 0;font-size:13px"><b>Aile:</b> Fiil: <code>'+esc(der.aile.v)+'</code> · İsim: <code>'+esc(der.aile.n)+'</code> · Sıfat: <code>'+esc(der.aile.adj)+'</code> · Zarf: <code>'+esc(der.aile.adv)+'</code></p>';
+        }
+        if(der.esdizim && der.esdizim.length){
+          dh += '<p style="margin:4px 0;font-size:13px"><b>Eşdizim:</b> '+der.esdizim.map(function(e){ return '<b>'+esc(e.dogru)+'</b> <span style="opacity:.75">(<s>'+esc(e.yanlis)+'</s> ❌)</span>'; }).join(" · ")+'</p>';
+        }
+        if(der.resmi){
+          dh += '<p style="margin:4px 0;font-size:13px"><b>Resmiyet:</b> 💬 '+esc(der.resmi.gunluk)+' → 📘 '+esc(der.resmi.notr)+' → 🎩 '+esc(der.resmi.resmi)+'</p>';
+        }
+        dh += '<a href="./pedagoji-studyo.html#derinlik" style="display:inline-block;margin-top:6px;font-size:12.5px;font-weight:700;color:#38bdf8;text-decoration:none">Kelime Derinliği Stüdyosunda çalış →</a></div>';
+        anBol.insertAdjacentHTML("beforeend", dh);
+      }
+    }catch(e){}
     /* sekmeler */
     function bolumAc(b){
       ov.querySelectorAll(".dh-wp-bolme").forEach(function(x){ x.hidden = x.getAttribute("data-bolme")!==b; });

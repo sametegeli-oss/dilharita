@@ -146,7 +146,7 @@ try{
 }catch(e){}
 </script>
 
-<script src="./auth-guard.js?v=39"></script>
+<script src="./auth-guard.js?v=40"></script>
 <script src="./progress-engine.js?v=2"></script>
 <script src="./coach-bubble.js?v=t46"></script>
 <!-- Karma gün sonu pratiği: o gün çalışılan cümle + kalıp + kelimeleri
@@ -158,7 +158,7 @@ try{
 <script src="./ai-providers.js?v=t41"></script>
 <script src="./gemini-bridge.js?v=t24"></script>
 <script src="./gemini-quality-tools.js?v=4"></script>
-<script src="./word-popup.js?v=tm6"></script>
+<script src="./word-popup.js?v=tm7"></script>
 <script src="./image-addon.js?v=4"></script>
 
 <script>
@@ -554,7 +554,9 @@ try{
     if(t.cm)  html+='<span class="cm">⚠ Tipik hata: ' + t.cm + '</span>';
     if(t.co)  html+='<span class="co">🔗 Kalıplar: ' + t.co + '</span>';
     if(leech){
-      html+='<div class="askrow"><b style="color:#f87171">🧲 İnatçı öğe</b> — kök kelimeleri oturumun önüne eklendi. '
+      var __leechEn = (cur && cur.en) ? cur.en : "";
+      html+='<div class="askrow"><b style="color:#f87171">🧲 İnatçı öğe (Sülük kart)</b> — ezberlemek yerine altındaki kuralı taze örneklerle pekiştir. '
+          +'<a href="./pedagoji-studyo.html?leech='+encodeURIComponent(__leechEn)+'#klinik" class="b-say" style="padding:7px 12px;font-size:12px;text-decoration:none;display:inline-block">🩺 L1 Kliniğiyle Kurtar</a> '
           +'<button class="b-say" style="padding:7px 12px;font-size:12px" id="bAsk">🎓 Öğretmene sor</button></div>';
     }
     if(!html){ $("exp").innerHTML=""; $("exp").style.display="none"; return; }

@@ -29,8 +29,9 @@
         out.push({ tip: "tekrar", id: b.ad + "|ds-r|" + r, ids: ids, ad: "Tekrar", alt: grup.length + " dersin cümleleri" }); grup = [];
       }
     });
-    out.push({ tip: "oku", id: b.ad + "|ds-o", ad: "Okuma", alt: "Bölümün metni" });
+    out.push({ tip: "oku", id: b.ad + "|ds-o", ad: "Okuma", alt: "Hikâye & diyalog" });
     out.push({ tip: "test", id: b.ad + "|ds-t", ad: "Sahne testi", alt: "12 soru · %70 geç" });
+    if (!b.kullanici) out.push({ tip: "gorev", id: b.ad + "|ds-g", ad: "Gerçek görev", alt: "Deniz'le 3 tur · 4 boyutlu rubrik" });
     return out;
   }
   DS.dugumler = dugumler;
@@ -39,6 +40,7 @@
     if (n.tip === "ders") { if (d.ders[n.id]) return true; try { return DY.kendiBitti(n.d) || !!DY.disKaynak(n.d); } catch (e) { return false; } }
     if (n.tip === "oku") return !!d.okuma[n.id.replace(/\|ds-o$/, "")];
     if (n.tip === "test") return (+(d.ders[n.id] || {}).skor || 0) >= 70;
+    if (n.tip === "gorev") { try { var im = global.DHIlerleme && DHIlerleme.birimDurum && DHIlerleme.birimDurum(n.id.replace(/\|ds-g$/, "")); return !!(im && im.sohbet); } catch (e) { return false; } }
     return !!d.ders[n.id];
   }
   DS.dugumBitti = dugumBitti;
@@ -54,6 +56,7 @@
     tekrar: '<path d="M19 8a8 8 0 10 1 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M20 3v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
     oku: '<path d="M4 5h6a3 3 0 013 3v12a2 2 0 00-2-2H4zM20 5h-6a3 3 0 00-3 3v12a2 2 0 012-2h7z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/>',
     test: '<path d="M12 3l2.6 5.5 6 .8-4.4 4.1 1.1 5.9L12 16.4 6.7 19.3l1.1-5.9L3.4 9.3l6-.8z" fill="currentColor"/>',
+    gorev: '<path d="M5 6.5C5 5 6.2 4 7.6 4h8.8C17.8 4 19 5 19 6.5v6c0 1.5-1.2 2.5-2.6 2.5H12l-4.5 4v-4C6 15 5 14 5 12.5z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/>',
     bitti: '<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'
   };
   function ikon(ad, boy) { return '<svg viewBox="0 0 24 24" width="' + (boy || 26) + '" height="' + (boy || 26) + '" aria-hidden="true">' + IKON[ad] + "</svg>"; }
@@ -118,13 +121,40 @@
     if (!l.length) { k.innerHTML = '<div class="ds-bos">Bu seviyede bölüm yok.</div>'; return; }
     var sir = siradakiBirim(mf, sv, hb);
     if (sir && !Object.keys(ACIK).some(function (x) { return l.some(function (b) { return b.ad === x; }); })) ACIK[sir.ad] = 1;
-    k.innerHTML = l.map(function (b, i) {
+    var htmlList = l.map(function (b, i) {
       var bd = birimDurum(b), acik = !!ACIK[b.ad];
+      var sarmal = (!b.kullanici && (i + 1) % 3 === 0)
+        ? '<div class="ds-unite" style="padding:12px 16px;background:linear-gradient(135deg,#eef2ff,#ecfdf5);border:1px solid #c7d2fe;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">' +
+          '<div><b style="display:block;font-size:15px">🌀 Sarmal Sentez · Ünite ' + (i - 1) + '–' + (i + 1) + '</b><small style="color:#475569">Son 3 ünitenin kalıplarını karıştırarak kalıcılığı katla (10 soru)</small></div>' +
+          '<button type="button" class="ds-btn kucuk" data-sarmal="' + (i - 2) + '">Sentez yap</button></div>'
+        : "";
       return '<section class="ds-unite' + (bd.yuzde === 100 ? " tamam" : "") + '" data-b="' + esc(b.ad) + '">' +
         '<button type="button" class="ds-unite-b" aria-expanded="' + acik + '"><span class="ds-u-no">' + (bd.yuzde === 100 ? ikon("bitti", 18) : (b.no || i + 1)) + "</span>" +
         '<span class="ds-u-ad"><b>' + esc(b.tr) + "</b><small>" + esc(b.en || "") + '</small></span><span class="ds-u-y">%' + bd.yuzde + '</span><svg class="ds-ok" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>' +
-        '<div class="ds-patika"' + (acik ? "" : " hidden") + "></div></section>";
+        '<div class="ds-patika"' + (acik ? "" : " hidden") + "></div></section>" + sarmal;
     }).join("");
+    /* Seviye mezuniyet kartı (v747) */
+    var svI = SV_SIRA.indexOf(sv), sonrakiSv = (svI >= 0 && svI < SV_SIRA.length - 1) ? SV_SIRA[svI + 1] : null;
+    if (svI >= 0) {
+      htmlList += '<div class="ds-unite" style="padding:16px;background:linear-gradient(135deg,#5b3fd6,#0f7a5a);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">' +
+        '<div><b style="display:block;font-size:16px">🎓 ' + (sonrakiSv ? (sv + ' → ' + sonrakiSv + ' Seviye Mezuniyet Sınavı') : 'C1 Ustalık Kontrolü') + '</b>' +
+        '<small style="color:rgba(255,255,255,.9)">4 beceride kendini ölç; %75 ile üst seviyeye resmen geç.</small></div>' +
+        '<a class="ds-btn kucuk" style="background:#fff;color:#312e81;text-decoration:none" href="./pedagoji-studyo.html#mezuniyet">Sınava gir →</a></div>';
+    }
+    /* B1 İletişimsel Senaryo Üniteleri (v747 — 6 gerçek hayat köprüsü) */
+    if (sv === "B1") {
+      htmlList = '<div id="dsB1Senaryo"></div>' + htmlList;
+    }
+    k.innerHTML = htmlList;
+    if (sv === "B1") b1SenaryoCiz(document.getElementById("dsB1Senaryo"));
+    $$("[data-sarmal]", k).forEach(function (btn) {
+      btn.onclick = function () {
+        var basI = +btn.getAttribute("data-sarmal"), ucl = l.slice(basI, basI + 3);
+        var coklu = ucl.map(function (ub) { return { b: ub, ids: sec(ub.ids || [], 4) }; });
+        var tumIds = []; coklu.forEach(function (x) { tumIds = tumIds.concat(x.ids); });
+        DS.dersBaslat({ tip: "tekrar", coklu: coklu, id: "sarmal|" + sv + "|" + basI, ids: tumIds.slice(0, 10), baslik: "Sarmal Sentez (" + sv + ")", b: ucl[0] });
+      };
+    });
     $$(".ds-unite", k).forEach(function (sec) {
       var b = mf.birimler[sec.getAttribute("data-b")], bt = $(".ds-unite-b", sec), p = $(".ds-patika", sec);
       function ac() { patikaCiz(p, b); DY.birimKayitlari(b).then(function () { patikaCiz(p, b); }).catch(function () {}); }
@@ -137,20 +167,70 @@
   function patikaCiz(p, b) {
     var bd = birimDurum(b), sira = bd.sira;
     var candoP = (global.DHPedagoji && global.DHPedagoji.canDo) ? global.DHPedagoji.canDo(b.ad) : "";
+    var onTestBtn = (!b.kullanici && bd.yuzde < 70 && (b.ids || []).length >= 6)
+      ? '<div style="margin:0 16px 12px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="ds-btn kucuk ikincil" data-ontest="1">⚡ Bildiğini kanıtla (3 soru · temel dersleri atla)</button></div>'
+      : "";
     p.innerHTML = (candoP ? '<p class="ds-ipucu" style="margin:4px 16px 10px;padding:10px 12px;border-radius:12px;background:rgba(91,63,214,.07);color:inherit;font-size:13px;line-height:1.45"><b>Hedef:</b> ' + esc(candoP) + "</p>" : "") +
+      onTestBtn +
       '<ol class="ds-yolcuk">' + bd.dugumler.map(function (n, i) {
       var bit = dugumBitti(n), simdi = sira && sira.id === n.id;
       return '<li class="ds-dg tip-' + n.tip + (bit ? " bitti" : "") + (simdi ? " simdi" : "") + '" style="--i:' + i + '"><button type="button" data-n="' + i + '" aria-label="' + esc(n.ad + (n.alt ? ", " + n.alt : "") + (bit ? ", bitti" : "")) + '">' +
         '<span class="ds-dg-top">' + ikon(bit && n.tip === "ders" ? "bitti" : n.tip) + "</span>" + (simdi ? '<span class="ds-dg-bas">' + (bd.bitti ? "Devam" : "Başla") + "</span>" : "") +
         '<span class="ds-dg-ad"><b>' + esc(n.ad) + "</b>" + (n.alt ? "<small>" + esc(n.alt) + "</small>" : "") + "</span></button></li>";
     }).join("") + "</ol>" +
-      (b.kullanici ? "" : '<div class="ds-unite-alt"><a href="./konuskan.html?birim=' + encodeURIComponent(b.ad) + '&ex=roleplay">Konuşkan\'da bu bölümle sohbet et</a></div>');
+      (b.kullanici ? "" : '<div class="ds-unite-alt" style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><a href="./konuskan.html?birim=' + encodeURIComponent(b.ad) + '&ex=roleplay">Konuşkan\'da sohbet et</a> · <a href="./pedagoji-studyo.html?birim=' + encodeURIComponent(b.ad) + '#gorev">Gerçek Görev (4 Rubrik)</a></div>');
+    var ot = p.querySelector("[data-ontest]");
+    if (ot) ot.onclick = function () {
+      DS.dersBaslat({ tip: "ontest", b: b, id: b.ad + "|ds-ot", ids: sec(b.ids || [], 3), baslik: "Ön-Test: " + b.tr });
+    };
     $$("[data-n]", p).forEach(function (bt) { bt.onclick = function () { dugumAc(b, bd.dugumler[+bt.getAttribute("data-n")]); }; });
   }
   function dugumAc(b, n) {
     if (!n) return;
-    if (n.tip === "oku") return DS.git("oku/" + encodeURIComponent(b.ad));
+    if (n.tip === "oku") return DS.git("oku/" + encodeURIComponent(b.ad) + "/hikaye");
+    if (n.tip === "gorev") { location.href = "./pedagoji-studyo.html?birim=" + encodeURIComponent(b.ad) + "#gorev"; return; }
     DS.dersBaslat({ tip: n.tip, b: b, n: n, id: n.id, ids: n.tip === "ders" ? n.d.ids : n.ids, baslik: n.ad + (n.alt ? " · " + n.alt : "") });
+  }
+  /* B1 İletişimsel Senaryo Üniteleri (data/b1-senaryolar.json) */
+  var _b1P = null;
+  function b1SenaryoCiz(kap) {
+    if (!kap) return;
+    _b1P = _b1P || fetch("./data/b1-senaryolar.json").then(function (r) { return r.json(); }).catch(function () { return null; });
+    _b1P.then(function (d) {
+      if (!d || !Array.isArray(d.units) || !kap.isConnected) return;
+      kap.innerHTML = '<section class="ds-unite" style="padding:14px 16px;border:1px solid #a7f3d0;background:linear-gradient(180deg,#ecfdf5,#ffffff)">' +
+        '<div style="margin-bottom:10px"><b style="font-size:16px;color:#065f46">🌍 B1 İletişimsel Senaryo Köprüleri (6 Gerçek Hayat Ünitesi)</b>' +
+        '<p class="ds-ipucu" style="margin:3px 0 0">B1 gramer ünitelerini gerçek hayat diyaloglarıyla birleştiren iletişimsel senaryolar:</p></div>' +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px">' +
+        d.units.map(function (u, idx) {
+          return '<button type="button" data-b1s="' + idx + '" style="text-align:left;padding:11px 12px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;font:inherit">' +
+            '<b style="display:block;font-size:14px;color:#0f172a">' + esc(u.tr) + '</b>' +
+            '<small style="display:block;color:#475569;font-size:12px;margin-top:2px">' + esc(u.en) + ' · ' + u.sentences.length + ' ifade</small></button>';
+        }).join("") + '</div><div id="dsB1Detay" style="margin-top:10px"></div></section>';
+      $$("[data-b1s]", kap).forEach(function (bt) {
+        bt.onclick = function () {
+          var u = d.units[+bt.getAttribute("data-b1s")], dt = $("#dsB1Detay", kap);
+          if (!u || !dt) return;
+          dt.innerHTML = '<div style="padding:12px;border-radius:12px;background:#f8fafc;border:1px solid #cbd5e1">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><b>' + esc(u.tr) + ' (' + esc(u.en) + ')</b>' +
+            '<button type="button" class="ds-btn kucuk" id="dsB1Calis">Ders olarak çalış →</button></div>' +
+            '<p class="ds-ipucu" style="margin:0 0 10px"><b>Hedef:</b> ' + esc(u.canDo) + '</p>' +
+            u.sentences.map(function (s, j) {
+              return '<div style="padding:8px 0;border-top:1px solid #e2e8f0"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="font-size:14.5px">' + esc(s.en) + '</b>' +
+                '<button type="button" class="ds-btn kucuk ikincil" data-b1ses="' + j + '">🔊</button></div>' +
+                '<div style="font-size:13px;color:#475569">' + esc(s.tr) + '</div>' +
+                '<div style="font-size:12px;color:#b91c1c;margin-top:2px">Sık hata: ' + esc(s.commonMistake) + '</div>' +
+                '<div style="font-size:12.5px;color:#0f766e;margin-top:2px">' + esc(s.aiExplain) + '</div></div>';
+            }).join("") + '</div>';
+          $$("[data-b1ses]", dt).forEach(function (sb) {
+            sb.onclick = function () { var s = u.sentences[+sb.getAttribute("data-b1ses")]; if (s) DY.konus(s.en, { hiz: 0.96 }); };
+          });
+          $("#dsB1Calis", dt).onclick = function () {
+            DS.dersBaslat({ tip: "ders", id: u.id + "|d|1", baslik: u.tr, customSentences: u.sentences, b: { ad: u.id + " " + u.en, tr: u.tr, en: u.en, seviye: "B1", kullanici: u.id } });
+          };
+        };
+      });
+    });
   }
   DS.dugumAc = dugumAc;
   DS.sonrakiDugum = function (b, id) {
@@ -177,6 +257,7 @@
       var birikmeNot = siraObj.kalanBirikme > 0 ? "Bugünkü kritik hedef: " + siraObj.bugunHedef + " kart (birikme otomatik eritiliyor)" : "cümlenin tekrar vakti geldi";
       k.innerHTML = '<div class="ds-tk-kart"><b>' + (siraObj.kalanBirikme > 0 ? siraObj.bugunHedef : vakit.length) + "</b><span>" + birikmeNot + (siraObj.leechSayisi ? " · " + siraObj.leechSayisi + " zorlanan kart" : "") + "</span>" +
         '<button type="button" class="ds-btn" id="dsTkBas"' + (akilliVakit.length ? "" : " disabled") + ">Tekrar et" + (akilliVakit.length ? " (" + Math.min(12, akilliVakit.length) + ")" : "") + "</button></div>" +
+        (siraObj.leechSayisi > 0 ? '<div class="ds-tk-kart ikinci"><b>🧲 ' + siraObj.leechSayisi + '</b><span>sülük kart (5+ kez yanlış) — ezber yerine kural kliniği önerilir</span><a class="ds-btn ikincil" style="text-decoration:none;text-align:center" href="./pedagoji-studyo.html#klinik">L1 Kliniğini aç →</a></div>' : '') +
         '<div class="ds-tk-kart ikinci"><b>' + zayif.length + '</b><span>cümle zayıflamaya başladı</span><button type="button" class="ds-btn ikincil" id="dsTkZ"' + (zayif.length ? "" : " disabled") + ">Güçlendir</button></div>" +
         (vakit.length || zayif.length ? "" : '<p class="ds-ipucu">Ders bitirdikçe cümleler buraya düşer. Şu an her şey yerli yerinde.</p>');
       function bas(ids, ad) {
@@ -205,13 +286,17 @@
     document.documentElement.classList.add("oy-acik", "ds-oyn-acik");
     try { history.pushState({ ds: 1 }, "", "#ders"); } catch (e) {}
     DY.aktifBeceri("dilbilgisi");
-    var kayitP = o.coklu ? Promise.all(o.coklu.map(function (g) { return DY.birimKayitlari(g.b); })).then(function (ks) {
+    var kayitP = o.customSentences ? Promise.resolve({
+      hepsi: o.customSentences,
+      byId: o.customSentences.reduce(function (m, x) { m[x.id] = x; return m; }, {})
+    }) : (o.coklu ? Promise.all(o.coklu.map(function (g) { return DY.birimKayitlari(g.b); })).then(function (ks) {
       var hepsi = [], byId = {}; ks.forEach(function (k2) { hepsi = hepsi.concat(k2.hepsi); for (var x in k2.byId) byId[x] = k2.byId[x]; }); return { hepsi: hepsi, byId: byId };
-    }) : DY.birimKayitlari(o.b);
+    }) : DY.birimKayitlari(o.b));
     kayitP.then(function (kay) {
       if (!O) return;
-      var ids = o.ids || [];
+      var ids = o.customSentences ? o.customSentences.map(function (x) { return x.id; }) : (o.ids || []);
       if (o.tip === "test") ids = sec(kay.hepsi.map(function (s) { return s.id; }), 12);
+      if (o.tip === "ontest") ids = sec(kay.hepsi.map(function (s) { return s.id; }), 3);
       var cum = []; ids.forEach(function (id) { var s = kay.byId[id]; if (s && !cum.some(function (x) { return norm(x.en) === norm(s.en); })) cum.push(s); });
       if (o.tip === "tekrar" && cum.length > 10) cum = sec(cum, 10);
       if (cum.length < 2) { kapat(true); DS.toast("Bu derste yeterli cümle bulunamadı."); return; }
@@ -618,12 +703,19 @@
   /* ---------- sonuç ---------- */
   function sonuc() {
     var o = O.o, sure = Math.round((Date.now() - O.basla) / 1000), oran = O.sayilan ? O.ilkDogru / O.sayilan : 1;
-    var skor = Math.round(oran * 100), yildiz = skor >= 90 ? 3 : skor >= 70 ? 2 : 1, gecti = o.tip !== "test" || skor >= 70;
+    var skor = Math.round(oran * 100), yildiz = skor >= 90 ? 3 : skor >= 70 ? 2 : 1, gecti = o.tip === "ontest" ? skor === 100 : (o.tip !== "test" || skor >= 70);
     O.bitti = true;
-    var tamamPuan = o.tip === "test" ? (gecti ? 30 : 10) : 20;
+    var tamamPuan = o.tip === "ontest" ? (gecti ? 40 : 5) : (o.tip === "test" ? (gecti ? 30 : 10) : 20);
     var puan = O.puan + tamamPuan;
     var d = DS.durum(), eski = d.ders[o.id] || {}, ilkBugun = !(d.gun[DS.gunK()] || {}).p;
     d.ders[o.id] = { t: Date.now(), skor: Math.max(+eski.skor || 0, skor), son: skor, yildiz: Math.max(+eski.yildiz || 0, yildiz), n: (+eski.n || 0) + 1 };
+    /* Ünite Ön-Testi 3/3 geçildiyse: temel cümle derslerini otomatik tamamlandı işaretle! */
+    if (o.tip === "ontest" && gecti && o.b && Array.isArray(o.b.dersler)) {
+      o.b.dersler.filter(function (dd) { return dd.tur === "kalip"; }).forEach(function (dd) {
+        d.ders[dd.id] = { t: Date.now(), skor: 100, son: 100, yildiz: 3, n: 1, atlandi: 1 };
+        try { if (global.DHIlerleme && DHIlerleme.dersBitti && dd.ders) DHIlerleme.dersBitti(o.b.ad, dd.ders, { skor: 100, kaynak: "ontest" }); } catch (e) {}
+      });
+    }
     DS.kaydet(d);
     var hp = DS.puanEkle(puan, sure / 60);
     /* tekrar kartları: ilk denemede doğru → bildi; sonradan doğru → zorlandı; hiç → bilemedi */
@@ -637,7 +729,8 @@
     var dk = Math.floor(sure / 60), sn = sure % 60;
     var k = kok();
     k.innerHTML = '<div class="ds-sonuc"><div class="ds-yildizlar" aria-label="' + yildiz + ' yıldız">' + [1, 2, 3].map(function (i) { return '<span class="' + (i <= yildiz ? "on" : "") + '" style="--d:' + i + '">' + ikon("test", 46) + "</span>"; }).join("") + "</div>" +
-      "<h2>" + (o.tip === "test" ? (gecti ? "Sahne testini geçtin!" : "Bu sefer olmadı") : yildiz === 3 ? "Kusursuz performans!" : yildiz === 2 ? "Alkışlar senin için!" : "Sahneyi tamamladın") + "</h2>" +
+      "<h2>" + (o.tip === "ontest" ? (gecti ? "⚡ Bildiğini kanıtladın! Temel dersler atlandı" : "Bu bölümde öğreneceklerin var") : o.tip === "test" ? (gecti ? "Sahne testini geçtin!" : "Bu sefer olmadı") : yildiz === 3 ? "Kusursuz performans!" : yildiz === 2 ? "Alkışlar senin için!" : "Sahneyi tamamladın") + "</h2>" +
+      (o.tip === "ontest" ? '<p class="ds-ipucu">' + (gecti ? "3/3 doğru! Doğrudan Okuma ve Gerçek Görev adımına geçebilirsin." : "3/3 gerekirdi — kısa derslerle adım adım ilerleyelim.") + "</p>" : "") +
       (o.tip === "test" && !gecti ? '<p class="ds-ipucu">Geçmek için %70 gerekiyor. Dersleri tekrar edip yeniden dene.</p>' : "") +
       '<div class="ds-istat"><div><b>+' + puan + "</b><span>puan</span></div><div><b>%" + skor + "</b><span>ilk denemede doğru</span></div><div><b>" + (dk ? dk + " dk " : "") + sn + " sn</b><span>süre</span></div></div>" +
       (bd ? '<div class="ds-sonuc-bolum"><span>' + esc(b.tr) + '</span><div class="ds-cubuk"><i style="width:' + bd.yuzde + '%"></i></div><small>Bölüm %' + bd.yuzde + "</small></div>" : "") +

@@ -50,7 +50,7 @@
   function sekmeOf() {
     if (sayfa === "index.html" || sayfa === "" || /^(koc-paneli|ilerleme|harita|rapor|aktivite|gunluk-takip|gemini-rapor-arsivi|ogretmen-ozeti)\.html$/.test(sayfa)) return "bugun";
     if (sayfa === "yeni.html") { var h = (location.hash || "#bugun").slice(1); return SEKMELER.some(function (x) { return x.id === h; }) ? h : "bugun"; }
-    if (/^(dilsahne|dilyolu|index-app|kelime-ogren|practice|phrasal-verbs|pv-practice|modul-testi|ders|ogren|ogrenme-yolu|ozel-ders|library|modullerim|youtube-egitim|youtube-pratik|videopractice)\.html$/.test(sayfa)) return "ogren";
+    if (/^(dilsahne|dilyolu|pedagoji-studyo|index-app|kelime-ogren|practice|phrasal-verbs|pv-practice|modul-testi|ders|ogren|ogrenme-yolu|ozel-ders|library|modullerim|youtube-egitim|youtube-pratik|videopractice)\.html$/.test(sayfa)) return "ogren";
     if (/^(konuskan|teacher|teacher1|sesdalga|sesli-calis|chat[a-z0-9]*|ders-defteri|nasil-derim|immersive)\.html$/.test(sayfa)) return "konus";
     if (/^(tekrar|hata-defteri|akilli-tekrar|cumle-bankam)\.html$/.test(sayfa)) return "tekrar";
     return "diger";
