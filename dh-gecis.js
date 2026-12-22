@@ -286,22 +286,46 @@
   }
   if (BU === "dilharita") setInterval(function () { notCiz(); listeSirala(); }, 1500);
   function svKapat() { var x = document.querySelector(".dh-sv-pop"); if (x) x.remove(); }
+  function modOku() {
+    try { return localStorage.getItem("dh-gecis-mod") === "uygulama" ? "uygulama" : "tek"; } catch (e) { return "tek"; }
+  }
+  function modAyarla(m) {
+    try {
+      localStorage.setItem("dh-sistem-secildi", "1");
+      if (m === "uygulama") localStorage.setItem("dh-gecis-mod", "uygulama");
+      else localStorage.removeItem("dh-gecis-mod");
+    } catch (e) {}
+    location.reload();
+  }
   function svAc(btn) {
     if (document.querySelector(".dh-sv-pop")) return svKapat();
-    var l = seviye(), r = btn.getBoundingClientRect();
-    var p = document.createElement("div"); p.className = "dh-sv-pop"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "Seviyen");
+    var l = seviye(), r = btn.getBoundingClientRect(), m = modOku();
+    var p = document.createElement("div"); p.className = "dh-sv-pop"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "Seviyen ve Görünüm");
     p.style.top = Math.round(r.bottom + 8) + "px";
     p.innerHTML = "<h4>Seviyen: " + (l ? l + " · " + SV_AD[l] : "seçilmedi") + "</h4>" +
-      "<p>Dil Harita, Dil Yolu ve Konuşkan bu seviyeden ders verir. Değiştirmek için seç:</p>" +
+      "<p>Tüm dersler, konuşma ve tekrarlar bu seviyeden gelir. Değiştirmek için seç:</p>" +
       '<div class="sv-l">' + SV.map(function (x) { return '<button type="button" data-sv="' + x + '" aria-pressed="' + (x === l) + '" title="' + SV_AD[x] + '">' + x + "</button>"; }).join("") + "</div>" +
+      '<div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(148,163,184,.25)">' +
+        '<div style="font-size:12px;font-weight:700;opacity:.8;margin-bottom:6px">Görünüm Modu (veriler %100 ortak)</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' +
+          '<button type="button" data-mod="tek" aria-pressed="' + (m === "tek") + '" style="padding:8px 6px;border-radius:10px;border:1px solid ' + (m === "tek" ? "#6366f1" : "rgba(148,163,184,.35)") + ';background:' + (m === "tek" ? "rgba(99,102,241,.22)" : "transparent") + ';color:inherit;font:700 12px/1.2 system-ui,sans-serif;cursor:pointer">✨ Tek Sistem</button>' +
+          '<button type="button" data-mod="uygulama" aria-pressed="' + (m === "uygulama") + '" style="padding:8px 6px;border-radius:10px;border:1px solid ' + (m === "uygulama" ? "#6366f1" : "rgba(148,163,184,.35)") + ';background:' + (m === "uygulama" ? "rgba(99,102,241,.22)" : "transparent") + ';color:inherit;font:700 12px/1.2 system-ui,sans-serif;cursor:pointer">🗂️ 4 Uygulama</button>' +
+        '</div>' +
+      '</div>' +
       '<div class="sv-alt"><a href="./seviye-testi.html">Seviyeni bilmiyor musun? Seviye testi</a><button type="button" class="sv-kapat">Kapat</button></div>';
     p.addEventListener("click", function (ev) {
+      var md = ev.target.closest && ev.target.closest("[data-mod]");
+      if (md) {
+        var yeniM = md.getAttribute("data-mod");
+        if (yeniM !== modOku()) modAyarla(yeniM); else svKapat();
+        return;
+      }
       var k = ev.target.closest && ev.target.closest("[data-sv]");
       if (ev.target.closest && ev.target.closest(".sv-kapat")) return svKapat();
       if (!k) return;
       var sv = k.getAttribute("data-sv"); if (sv === seviye()) return svKapat();
       seviyeYaz(sv); svCiz();
-      p.innerHTML = "<h4>Seviyen " + sv + " oldu</h4><p>Üç uygulama artık " + sv + " seviyesinden ders verecek. Sayfa yenileniyor…</p>";
+      p.innerHTML = "<h4>Seviyen " + sv + " oldu</h4><p>Tüm modüller artık " + sv + " seviyesinden ders verecek. Sayfa yenileniyor…</p>";
       setTimeout(function () { location.reload(); }, 900);
     });
     document.body.appendChild(p);
@@ -408,6 +432,6 @@
   /* Eski yeni.html bağlantıları yeni birleşik düzende doğrudan hedef sayfasını açar */
   function isaretle() { var n = document.querySelector(".dh-gecis.yeni"); if (!n) return; var s = sekmeOf(); n.querySelectorAll("a[data-s]").forEach(function (a) { if (a.getAttribute("data-s") === s) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }); }
   global.addEventListener("hashchange", isaretle);
-  global.DHGecis = { hedef: hedef, buTur: buTur, kur: kur, isaretle: isaretle, yeni: YENI, notAc: notAc };
+  global.DHGecis = { hedef: hedef, buTur: buTur, kur: kur, isaretle: isaretle, yeni: YENI, notAc: notAc, mod: modOku, modAyarla: modAyarla };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", kur); else kur();
 })(window);

@@ -444,12 +444,19 @@ function bindLevels(el){ el.querySelectorAll('[data-lv]').forEach(b=>b.onclick=(
 
 /* ================= Yönlendirme ================= */
 const PAGES = [['home','Ana sayfa','home'],['learn','Öğren','learn'],['courses','Kurslar','courses'],['explore','Keşfet','explore'],['progress','İlerleme','progress'],['account','Ayarlar','account']];
+function isTekSistem(){ try{ return localStorage.getItem('dh-gecis-mod') !== 'uygulama'; }catch(e){ return true; } }
 function route(){ const h=(location.hash||'#home').slice(1); return PAGES.some(p=>p[0]===h)?h:'home'; }
 window.addEventListener('hashchange',render);
 function render(){
   const r=route();
-  $('#nav').innerHTML=PAGES.map(([id,t,icn],i)=>(i===5?'<span class="sp"></span>':'')+`<a href="#${id}" class="${r===id?'on':''}">${ic(icn,'width="20" height="20"')}<span>${t}</span></a>`).join('')
-    +`<a href="./index.html" title="Dil Harita ana sayfası">${ic('dh','width="20" height="20"')}<span>Dil Harita</span></a>`;
+  /* v749: Tek Sistem modunda Konuşkan saf Konuşma Stüdyosu olarak odaklanır
+     (çakışan Kurs/Öğren sekmeleri sol menüde gizlenir; Klasik 4 Uygulama modunda tüm 6 sekme görünür). */
+  const tek = isTekSistem();
+  const navPages = tek
+    ? [['home','Konuşma','home'],['explore','Keşfet','explore'],['progress','İlerleme','progress'],['account','Ayarlar','account']]
+    : PAGES;
+  $('#nav').innerHTML=navPages.map(([id,t,icn],i)=>(id==='account'?'<span class="sp"></span>':'')+`<a href="#${id}" class="${r===id?'on':''}">${ic(icn,'width="20" height="20"')}<span>${t}</span></a>`).join('')
+    +(tek ? '' : `<a href="./index.html" title="Dil Harita ana sayfası">${ic('dh','width="20" height="20"')}<span>Dil Harita</span></a>`);
   /* 7 Aralık: sol menüdeki seviye listesi kaldırıldı (kullanıcı: ana ekranda zaten var; üst çubukta Seviye rozeti her ekranda) */
   const m=$('#main'); m.innerHTML=''; m.scrollTop=0;
   ({home:pHome,learn:pLearn,courses:pCourses,explore:pExplore,progress:pProgress,account:pAccount})[r](m);

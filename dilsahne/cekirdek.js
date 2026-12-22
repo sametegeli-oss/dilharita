@@ -264,11 +264,18 @@
   DS.ustCiz = ustCiz;
 
   /* ---------------- gezinme ---------------- */
+  /* v749: Tek Sistem modunda Konuş zaten üst ana sekmede olduğu için Dil Sahne içinde
+     Dil Yolu'nun benzersiz Hâkimiyet Haritası (Dil Bilgisi + 3 Kova Cümle) sekmesi görünür;
+     Klasik 4 Uygulama modunda eski "Konuş" sekmesi aynen korunur (#harita yine erişilebilir). */
+  var TEK_SISTEM = true;
+  try { TEK_SISTEM = localStorage.getItem("dh-gecis-mod") !== "uygulama"; } catch (e) {}
   var SEKME = [
     { id: "yol", ad: "Yol", ikon: '<path d="M6 20c0-4 4-4 6-8s6-4 6-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="6" cy="20" r="2" fill="currentColor"/><circle cx="18" cy="4" r="2" fill="currentColor"/>' },
     { id: "oku", ad: "Oku", ikon: '<path d="M4 5h6a3 3 0 013 3v12a2 2 0 00-2-2H4zM20 5h-6a3 3 0 00-3 3v12a2 2 0 012-2h7z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/>' },
     { id: "oyun", ad: "Oyunlar", ikon: '<rect x="3" y="7" width="18" height="11" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10.5v4M6 12.5h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="15.5" cy="11.5" r="1.2" fill="currentColor"/><circle cx="17.5" cy="14" r="1.2" fill="currentColor"/>' },
-    { id: "konus", ad: "Konuş", ikon: '<path d="M5 6.5C5 5 6.2 4 7.6 4h8.8C17.8 4 19 5 19 6.5v6c0 1.5-1.2 2.5-2.6 2.5H12l-4.5 4v-4C6 15 5 14 5 12.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>' },
+    TEK_SISTEM
+      ? { id: "harita", ad: "Harita", ikon: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zm0 0v14m6-12v14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>' }
+      : { id: "konus", ad: "Konuş", ikon: '<path d="M5 6.5C5 5 6.2 4 7.6 4h8.8C17.8 4 19 5 19 6.5v6c0 1.5-1.2 2.5-2.6 2.5H12l-4.5 4v-4C6 15 5 14 5 12.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>' },
     { id: "profil", ad: "Profil", ikon: '<circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' }
   ];
   function navCiz() {

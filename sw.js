@@ -13,7 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v748";  /* v748: Minimal-Fark (Near-Miss) Celdirici Motoru (dh-celdirici.js) — Seviye Testi, Dil Sahne, Dil Yolu ve Ders testlerinde tek kelimeyle sik elemeyi engeller */
+var SW_VERSION = "dh-sw-v749";  /* v749: Cift Gorunum (Tek Sistem <-> Klasik 4 Uygulama) acilis secimi + Dil Bilgisi Hakimiyet Haritasi & 3 Kova Cumle Dagarcigi (dilsahne/harita.js) + Saf Konusma Studyosu */
+/* onceki v748: Minimal-Fark (Near-Miss) Celdirici Motoru (dh-celdirici.js) — Seviye Testi, Dil Sahne, Dil Yolu ve Ders testlerinde tek kelimeyle sik elemeyi engeller */
 /* onceki v747: 8 pedagojik ozellik paketi (Gercek Gorev, L1/Leech Klinigi, Native Upgrade Yazma, Minimal Ciftler & Baglantili Konusma, B1 Senaryolar + Sarmal Sentez, Anahtarsiz Hikayeler, Kelime Derinligi, On-Test & Mezuniyet & Haftalik Refleksiyon) */
 /* onceki v746: Birlesik 5 sekmeli mimari, pedagoji yukseltmesi, hafif SW kabugu */
 /* onceki v745: SRT/VTT zaman damgası ve sayı düzeltmesi */
@@ -105,6 +106,7 @@ var SHELL = [
   "./dilsahne/ders.js",
   "./dilsahne/oku.js",
   "./dilsahne/oyun.js",
+  "./dilsahne/harita.js",
   "./dilsahne/profil.js",
   "./pedagoji-studyo.html",
   "./dh-pedagoji-lab.js",

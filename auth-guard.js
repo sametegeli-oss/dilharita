@@ -64,9 +64,9 @@
   if(!document.querySelector('script[src*="dh-kelime-derinlik.js"]')){
     var kd=document.createElement("script"); kd.src="./dh-kelime-derinlik.js?v=1"; document.head.appendChild(kd);
   }
-  /* ÜÇ UYGULAMA DÜĞMESİ → BİRLEŞİK 5 SEKMELİ GEZİNME (dh-gecis.js v10). */
+  /* ÜÇ UYGULAMA DÜĞMESİ ↔ TEK SİSTEM 5 SEKMELİ GEZİNME (dh-gecis.js v11). */
   if(!document.querySelector('script[src*="dh-gecis.js"]')){
-    var gc=document.createElement("script"); gc.src="./dh-gecis.js?v=10"; document.head.appendChild(gc);
+    var gc=document.createElement("script"); gc.src="./dh-gecis.js?v=11"; document.head.appendChild(gc);
   }
   /* KELİME PENCERESİ: her ekranda İngilizce kelimeye tek dokunuşla açıklama (word-popup.js v3 + derinlik). */
   (function(){

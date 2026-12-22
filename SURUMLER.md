@@ -4,6 +4,12 @@ Bu dosya **her oturumda okunmaz**; yalnız bir özelliğin nasıl çalıştığ�
 ölçüldüğünü öğrenmek gerektiğinde açılır. CLAUDE.md'de yalnız kısa özet var.
 Yeni bir sürüm çıkınca notunu **en üste** ekle (en yeni üstte).
 
+## v749 (22 Aralık) — Çift Görünüm (Tek Sistem ↔ Klasik 4 Uygulama) ve Hâkimiyet Haritası
+4 uygulamanın kuvvetli yönlerini tek sisteme toplarken eski alışkanlığı %100 koruyan sıfır-riskli geçiş düzeni kuruldu:
+- **Açılışta tek seferlik sistem seçimi (`index.html`, `dh-gecis.js` v11, `menu.html`):** İlk açılışta *✨ Tek Sistem (Önerilen)* veya *🗂️ Klasik 4 Uygulama (Şimdiki düzen)* seçilir ve hatırlanır. Seçim sonrası ana sayfa üst şeridinden, herhangi bir sayfadaki Seviye penceresinden (`DHGecis.modAyarla`) veya Menü'den 1 tıkla iki düzen arasında geçiş yapılabilir; tüm veriler %100 ortaktır.
+- **Dil Yolu'nun benzersiz güçleri Tek Sistem'e taşındı (`dilsahne/harita.js` v1, `dilsahne/cekirdek.js` v2):** 110 ünitenin FSRS + hata tabanlı **Dil Bilgisi Hâkimiyet Haritası** (halka grafik + kategori listesi + tek tık en zayıf konu pratiği) ve **3 Kova Cümle Dağarcığı** (*İyi bilmediğin / Orta / İyi bildiğin*) artık doğrudan Dil Sahne `#harita` sekmesinde.
+- **Tek Sistem'de Saf Konuşma Stüdyosu (`konuskan/konuskan.js` v49):** Tek Sistem modunda Konuşkan sol menüsündeki çakışan *Öğren/Kurslar* sekmeleri gizlenerek doğrudan Konuşma/Görüntülü Ders/Keşfet/İlerleme'ye odaklanır; Klasik 4 Uygulama modunda eski 6 sekme aynen kalır.
+
 ## v748 (22 Aralık) — Minimal-Fark (Near-Miss) Çeldirici Motoru (`dh-celdirici.js`)
 Çoktan seçmeli sorularda tek bir anahtar kelimeyi görerek doğru şıkkı eleme sorununu gideren yeni dilbilimsel çeldirici motoru tüm test ve ders ekranlarına bağlandı:
 - **Yeni motor (`dh-celdirici.js` v1):** %100 çevrimdışı, 0 ms. Veri tabanındaki 10.243 gerçek Türk L1 `commonMistake` kaydını + 15+ dilbilimsel minimal-fark mutasyonunu (edat `in/on/at/to/for/since`, yardımcı fiil & özne-fiil uyumu, 60+ düzensiz fiil çekimi, soru kelime sırası, modal `to` tuzağı, `-ed/-ing` sıfatları, bağlaçlar, zaman/anlam zıtlığı ve Türkçe yüklem/zaman/kişi dönüşümleri) kullanır. Contraction açılımı (`I'm` ↔ `I am`) ve Türkçe cinsiyetsiz `"O"` (`He` ↔ `She`) gibi ikinci doğru üretme risklerini otomatik engeller.
