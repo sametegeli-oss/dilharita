@@ -147,12 +147,27 @@
     return { tur: "sirala", s: s, parcalar: parcalar, karisik: k, son: (s.en.match(/[.!?]+$/) || [""])[0] };
   }
   function hangisi(s, f, ek) {
-    if (!f) return null;
-    var sec = [s.en, f.yanlisCumle];
-    if (ek && ek.yanlisCumle && sade(ek.yanlisCumle) !== sade(s.en)) { /* üçüncü şık: başka cümlenin hatası değil, aynı cümlenin biçim çeldiricisi */ }
+    if (!f && !(global.DHCeldirici && global.DHCeldirici.cumleCeldirici)) return null;
+    var sec = [s.en];
+    if (f && f.yanlisCumle && sade(f.yanlisCumle) !== sade(s.en)) sec.push(f.yanlisCumle);
+    if (global.DHCeldirici && global.DHCeldirici.cumleCeldirici) {
+      var r = global.DHCeldirici.cumleCeldirici(s, [], { adet: 3, mod: "tanima" });
+      if (r && r.liste) {
+        r.liste.forEach(function (x) {
+          if (sec.length < 3 && !sec.some(function (y) { return sade(y) === sade(x); })) sec.push(x);
+        });
+      }
+    }
+    if (sec.length < 2) return null;
     return { tur: "hangisi", s: s, secenek: DY.karistir(sec), cevap: s.en };
   }
   function dinleSec(s, havuz, r) {
+    if (global.DHCeldirici && global.DHCeldirici.cumleCeldirici) {
+      var cr = global.DHCeldirici.cumleCeldirici(s, havuz, { adet: 2, mod: "dinleme" });
+      if (cr && cr.liste && cr.liste.length >= 2) {
+        return { tur: "dinle", s: s, secenek: DY.karistir([s.en].concat(cr.liste.slice(0, 2))), cevap: s.en };
+      }
+    }
     var diger = havuz.filter(function (x) { return x.id !== s.id && x.en !== s.en; });
     diger.sort(function (a, b) { return Math.abs(a.en.length - s.en.length) - Math.abs(b.en.length - s.en.length); });
     var sec = [s.en].concat(diger.slice(0, 6).sort(function () { return r() - 0.5; }).slice(0, 2).map(function (x) { return x.en; }));

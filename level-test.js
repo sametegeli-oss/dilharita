@@ -108,7 +108,19 @@
       var subjScore = (subjectOf(a) === subjectOf(b)) ? 5 : 0;
       return common * 1.5 + lenScore + subjScore;
     }
-    function distractorsEN(correct, level){
+    function distractorsEN(correct, level, mod){
+      /* v9: Minimal-fark (near-miss) çeldirici motoru — aynı anahtar kelimeleri korur,
+         tek kelimeyle şık elemeyi önler (zaman/edat/yardımcı fiil/sıra/anlam farkı). */
+      if(global.DHCeldirici && global.DHCeldirici.cumleCeldirici){
+        var r = global.DHCeldirici.cumleCeldirici(correct, byLevel[level] || [], { adet: 3, mod: mod || "tanima" });
+        if(r && r.liste && r.liste.length >= 3){
+          return {
+            list: r.liste.slice(0, 3),
+            quality: r.kalite === "strong" ? "good" : (r.kalite === "good" ? "ok" : "weak"),
+            avgSim: r.kalite === "strong" ? 9.5 : (r.kalite === "good" ? 7 : 3)
+          };
+        }
+      }
       var corLen = wordsOf(correct.en).length;
       var pool = (byLevel[level]||[]).filter(function(s){
         if(s.en===correct.en) return false;
@@ -149,7 +161,7 @@
     function buildQuestion(type, s){
       var base = { type:type, level:curLevel, en:s.en, tr:s.tr, grammar:s.grammar||"" };
       if(type==="tanima" || type==="dinleme"){
-        var dist = distractorsEN(s, curLevel);
+        var dist = distractorsEN(s, curLevel, type);
         var opts = shuffle(dist.list.concat([s.en]));
         base.options = opts;
         base.correctIndex = opts.indexOf(s.en);
@@ -175,27 +187,39 @@
         base.showEn = s.en;     // ekranda gösterilecek
       }
       else if(type==="gramer"){
-        var ws = s.en.split(" ");
-        var blankPos = ws.length>=4 ? 1 + Math.floor(Math.random()*(ws.length-2)) : Math.floor(ws.length/2);
-        var answer = ws[blankPos].replace(/[.,!?]/g,"");
-        var display = ws.slice();
-        display[blankPos] = "_____";
-        var cand = {};
-        (byLevel[curLevel]||[]).forEach(function(o){
-          o.en.split(" ").forEach(function(w){
-            var ww=w.replace(/[.,!?]/g,"").toLowerCase();
-            if(ww && ww!==answer.toLowerCase() && ww.length>1) cand[ww]=1;
+        /* v9: Rastgele kelime yerine gerçek gramer boşluğu + aynı sınıftan çeldiriciler */
+        var gr = (global.DHCeldirici && global.DHCeldirici.gramerSorusu)
+          ? global.DHCeldirici.gramerSorusu(s, byLevel[curLevel] || [])
+          : null;
+        if(gr){
+          base.options = gr.options;
+          base.correctIndex = gr.correctIndex;
+          base.display = gr.display;
+          base.prompt = "Boşluğa hangi kelime gelir?";
+          base.tr = s.tr;
+        } else {
+          var ws = s.en.split(" ");
+          var blankPos = ws.length>=4 ? 1 + Math.floor(Math.random()*(ws.length-2)) : Math.floor(ws.length/2);
+          var answer = ws[blankPos].replace(/[.,!?]/g,"");
+          var display = ws.slice();
+          display[blankPos] = "_____";
+          var cand = {};
+          (byLevel[curLevel]||[]).forEach(function(o){
+            o.en.split(" ").forEach(function(w){
+              var ww=w.replace(/[.,!?]/g,"").toLowerCase();
+              if(ww && ww!==answer.toLowerCase() && ww.length>1) cand[ww]=1;
+            });
           });
-        });
-        var distr = shuffle(Object.keys(cand)).slice(0,3);
-        var fallback=["is","are","the","a","to","do","have","will"];
-        var fi=0; while(distr.length<3 && fi<fallback.length){ if(distr.indexOf(fallback[fi])<0) distr.push(fallback[fi]); fi++; }
-        var gopts = shuffle(distr.concat([answer]));
-        base.options = gopts;
-        base.correctIndex = gopts.indexOf(answer);
-        base.display = display.join(" ");
-        base.prompt = "Boşluğa hangi kelime gelir?";
-        base.tr = s.tr;
+          var distr = shuffle(Object.keys(cand)).slice(0,3);
+          var fallback=["is","are","the","a","to","do","have","will"];
+          var fi=0; while(distr.length<3 && fi<fallback.length){ if(distr.indexOf(fallback[fi])<0) distr.push(fallback[fi]); fi++; }
+          var gopts = shuffle(distr.concat([answer]));
+          base.options = gopts;
+          base.correctIndex = gopts.indexOf(answer);
+          base.display = display.join(" ");
+          base.prompt = "Boşluğa hangi kelime gelir?";
+          base.tr = s.tr;
+        }
       }
       return base;
     }

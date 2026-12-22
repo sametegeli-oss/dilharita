@@ -343,7 +343,7 @@
       }
       A.push({ tur: "diyalog" });
     } else {
-      var T = o.tip === "test" ? ["dinle", "nedersin", "kur", "ceviri", "yaz"] : ["nedersin", "dinle", "kur", "yaz", "ceviri"];
+      var T = o.tip === "ontest" ? ["nedersin", "kur", "yaz"] : (o.tip === "test" ? ["dinle", "nedersin", "kur", "ceviri", "yaz"] : ["nedersin", "dinle", "kur", "yaz", "ceviri"]);
       cum.forEach(function (s, i) { A.push({ tur: uygunTur(T[i % T.length], s), s: s }); });
       A = DY.karistir(A, Date.now());
     }
@@ -468,7 +468,21 @@
     $("button", alt).onclick = ileri;
     soyle(s.en);
   };
-  function secenekler(s, alan, n) {
+  function secenekler(s, alan, n, mod) {
+    /* v5: Minimal-fark çeldiriciler — tek kelimeyle şık elemeyi engeller */
+    if (global.DHCeldirici) {
+      if (alan === "en" && global.DHCeldirici.cumleCeldirici) {
+        var rEn = global.DHCeldirici.cumleCeldirici(s, O.havuz, { adet: n, mod: mod || "nedersin" });
+        if (rEn && rEn.liste && rEn.liste.length >= Math.min(2, n)) {
+          return DY.karistir(rEn.liste.slice(0, n).concat([s.en]), Date.now() + Math.random());
+        }
+      } else if (alan === "tr" && global.DHCeldirici.trCeldirici) {
+        var rTr = global.DHCeldirici.trCeldirici(s, O.havuz, { adet: n });
+        if (rTr && rTr.liste && rTr.liste.length >= Math.min(2, n)) {
+          return DY.karistir(rTr.liste.slice(0, n).concat([s.tr]), Date.now() + Math.random());
+        }
+      }
+    }
     var hedefN = kelimelerOf(s.en).length, kendi = norm(s[alan]);
     var aday = O.havuz.filter(function (x) { return x[alan] && norm(x[alan]) !== kendi && norm(x.en) !== norm(s.en); });
     var yakin = aday.filter(function (x) { return Math.abs(kelimelerOf(x.en).length - hedefN) <= 3; });
@@ -477,7 +491,7 @@
     return DY.karistir(l.concat([s[alan]]), Date.now() + Math.random());
   }
   function coktanSecmeli(a, g, alt, o) {
-    var ops = secenekler(a.s, o.alan, 3);
+    var ops = secenekler(a.s, o.alan, 3, o.mod);
     g.innerHTML = '<div class="ds-soru"><p class="ds-etiket">' + esc(o.etiket) + "</p>" + (o.ust || "") + '<div class="ds-ops' + (o.alan === "tr" ? " tr" : "") + '" role="radiogroup">' +
       ops.map(function (x, i) { return '<button type="button" role="radio" aria-checked="false" class="ds-op" data-i="' + i + '"' + (i === 0 ? " data-ilk" : "") + ">" + esc(x) + "</button>"; }).join("") + "</div></div>";
     if (o.resim) $(".ds-soru", g).insertBefore(resimKutu(a.s), $(".ds-ops", g));
@@ -493,18 +507,22 @@
     };
   }
   TUR.dinle = function (a, g, alt) {
-    coktanSecmeli(a, g, alt, { alan: "en", etiket: "Duyduğunu seç", beceri: "dinleme", ust: '<div class="ds-dinle-ust">' + sesBtn(a.s.en).replace("ds-ses", "ds-ses buyuk") + sesBtn(a.s.en, true) + "</div>" });
+    coktanSecmeli(a, g, alt, { alan: "en", mod: "dinleme", etiket: "Duyduğunu seç", beceri: "dinleme", ust: '<div class="ds-dinle-ust">' + sesBtn(a.s.en).replace("ds-ses", "ds-ses buyuk") + sesBtn(a.s.en, true) + "</div>" });
     setTimeout(function () { soyle(a.s.en); }, 250);
   };
   TUR.ceviri = function (a, g, alt) {
-    coktanSecmeli(a, g, alt, { alan: "tr", etiket: "Doğru çeviriyi seç", beceri: "okuma", ust: '<div class="ds-en-satir"><p class="ds-en">' + esc(a.s.en) + "</p>" + sesBtn(a.s.en) + "</div>" });
+    coktanSecmeli(a, g, alt, { alan: "tr", mod: "ceviri", etiket: "Doğru çeviriyi seç", beceri: "okuma", ust: '<div class="ds-en-satir"><p class="ds-en">' + esc(a.s.en) + "</p>" + sesBtn(a.s.en) + "</div>" });
   };
   TUR.nedersin = function (a, g, alt) {
-    coktanSecmeli(a, g, alt, { alan: "en", etiket: "Bu durumda ne dersin?", beceri: "kelime", resim: true, ust: '<p class="ds-durum">' + esc(tr(a.s)) + "</p>" });
+    coktanSecmeli(a, g, alt, { alan: "en", mod: "nedersin", etiket: "Bu durumda ne dersin?", beceri: "kelime", resim: true, ust: '<p class="ds-durum">' + esc(tr(a.s)) + "</p>" });
   };
   TUR.kur = function (a, g, alt) {
     var dogru = kelimelerOf(a.s.en), yalanci = [];
-    O.havuz.some(function (x) { if (norm(x.en) === norm(a.s.en)) return false; kelimelerOf(x.en).forEach(function (w) { if (yalanci.length < 2 && !dogru.some(function (d) { return norm(d) === norm(w); }) && /^[A-Za-z']{2,}$/.test(w.replace(/[.,!?]/g, ""))) yalanci.push(w.replace(/[.,!?]$/, "")); }); return yalanci.length >= 2 && Math.random() < 0.5; });
+    if (global.DHCeldirici && global.DHCeldirici.yalanciTaslar) {
+      yalanci = global.DHCeldirici.yalanciTaslar(a.s.en, O.havuz, 2);
+    } else {
+      O.havuz.some(function (x) { if (norm(x.en) === norm(a.s.en)) return false; kelimelerOf(x.en).forEach(function (w) { if (yalanci.length < 2 && !dogru.some(function (d) { return norm(d) === norm(w); }) && /^[A-Za-z']{2,}$/.test(w.replace(/[.,!?]/g, ""))) yalanci.push(w.replace(/[.,!?]$/, "")); }); return yalanci.length >= 2 && Math.random() < 0.5; });
+    }
     var tas = DY.karistir(dogru.concat(yalanci).map(function (w, i) { return { w: w, i: i }; }), Date.now());
     g.innerHTML = '<div class="ds-soru"><p class="ds-etiket">Duyduğun cümleyi kur</p><div class="ds-dinle-ust">' + sesBtn(a.s.en).replace("ds-ses", "ds-ses buyuk") + sesBtn(a.s.en, true) + "</div>" +
       (tr(a.s) ? '<p class="ds-ipucu-tr">' + esc(tr(a.s)) + "</p>" : "") + '<div class="ds-kur-hat" aria-label="Cümlen" aria-live="polite"></div><div class="ds-taslar"></div></div>';

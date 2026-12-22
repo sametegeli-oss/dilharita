@@ -107,6 +107,14 @@
       });
       DY.karistir(hepsi, Date.now()).forEach(function (s) {
         if (sorular.length >= 8 || !s || !s.en) return;
+        /* v4: Önce aynı gramer/çekim sınıfından hedefli boşluk + yakın çeldiriciler */
+        if (global.DHCeldirici && global.DHCeldirici.gramerSorusu && sorular.length % 2 === 0) {
+          var gr = global.DHCeldirici.gramerSorusu(s, hepsi);
+          if (gr && gr.options && gr.options.length >= 3) {
+            sorular.push({ s: s, bosluklu: gr.display, cevap: gr.answer, ops: gr.options });
+            return;
+          }
+        }
         var ws = s.en.split(/\s+/), aday = [];
         ws.forEach(function (w, idx) {
           var c = w.replace(/[^A-Za-z']/g, "");
@@ -114,7 +122,9 @@
         });
         if (!aday.length) return;
         var pick = aday[Math.floor(aday.length / 2)];
-        var cel = DY.karistir(kelimeHavuz.filter(function (w) { return w.toLowerCase() !== pick.c.toLowerCase(); }), Date.now() + sorular.length).slice(0, 3);
+        var cel = (global.DHCeldirici && global.DHCeldirici.kelimeCeldirici)
+          ? global.DHCeldirici.kelimeCeldirici(pick.c, s.en, hepsi, 3)
+          : DY.karistir(kelimeHavuz.filter(function (w) { return w.toLowerCase() !== pick.c.toLowerCase(); }), Date.now() + sorular.length).slice(0, 3);
         if (cel.length < 2) return;
         sorular.push({
           s: s,

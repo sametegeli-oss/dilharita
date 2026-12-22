@@ -166,6 +166,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-appl
   </div>
 </div>
 
+<script src="./dh-celdirici.js?v=1"></script>
 <script>
 (function(){
   "use strict";
@@ -431,10 +432,17 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-appl
   }
 
   function renderExercise(s){
-    // çoktan seçmeli: doğru anlam + 3 AKILLI çeldirici (benzer uzunluk + konu/gramer yakınlığı)
+    // çoktan seçmeli: doğru anlam + 3 minimal-fark (yakın) çeldirici
     var it=s.item;
     var pool = (DHLesson && lesson._pool && lesson._pool[s.type]) || [];
-    var distract = pickSmartDistractors(it, pool, 3);
+    var distract = null;
+    if(window.DHCeldirici && window.DHCeldirici.trCeldirici && it.tr){
+      var trRes = window.DHCeldirici.trCeldirici({ en: it.label || it.en, tr: it.tr }, pool, { adet: 3 });
+      if(trRes && trRes.liste && trRes.liste.length >= 2){
+        distract = trRes.liste.slice(0, 3).map(function(t, idx){ return { id: "__d_" + idx, tr: t, label: t }; });
+      }
+    }
+    if(!distract) distract = pickSmartDistractors(it, pool, 3);
     var opts = shuffle([it].concat(distract));
     var html='<div class="card">'
       +'<span class="phase-tag pt-pekistirme">Pekiştirme</span>'

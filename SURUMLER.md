@@ -4,6 +4,13 @@ Bu dosya **her oturumda okunmaz**; yalnız bir özelliğin nasıl çalıştığ�
 ölçüldüğünü öğrenmek gerektiğinde açılır. CLAUDE.md'de yalnız kısa özet var.
 Yeni bir sürüm çıkınca notunu **en üste** ekle (en yeni üstte).
 
+## v748 (22 Aralık) — Minimal-Fark (Near-Miss) Çeldirici Motoru (`dh-celdirici.js`)
+Çoktan seçmeli sorularda tek bir anahtar kelimeyi görerek doğru şıkkı eleme sorununu gideren yeni dilbilimsel çeldirici motoru tüm test ve ders ekranlarına bağlandı:
+- **Yeni motor (`dh-celdirici.js` v1):** %100 çevrimdışı, 0 ms. Veri tabanındaki 10.243 gerçek Türk L1 `commonMistake` kaydını + 15+ dilbilimsel minimal-fark mutasyonunu (edat `in/on/at/to/for/since`, yardımcı fiil & özne-fiil uyumu, 60+ düzensiz fiil çekimi, soru kelime sırası, modal `to` tuzağı, `-ed/-ing` sıfatları, bağlaçlar, zaman/anlam zıtlığı ve Türkçe yüklem/zaman/kişi dönüşümleri) kullanır. Contraction açılımı (`I'm` ↔ `I am`) ve Türkçe cinsiyetsiz `"O"` (`He` ↔ `She`) gibi ikinci doğru üretme risklerini otomatik engeller.
+- **Seviye Testi (`level-test.js` v9, `seviye-testi.html`):** `tanima` ve `dinleme` soruları artık aynı anahtar kelimeleri paylaşan 4 yakın şık üretir; `gramer` boşluk sorusu rastgele kelime yerine gerçek dilbilgisi noktasına açılır ve 4 şık aynı gramer sınıfından gelir (`in/on/at/to`, `has/have/had/having`, `went/go/gone/going` vb.). AI çeldirici istemi de aynı kurala hizalandı.
+- **Dil Sahne (`dilsahne/ders.js` v5, `dilsahne/oyun.js` v4):** Sahne Testi, Ön-Test (*"Bildiğini kanıtla"* artık `nedersin + kur + yaz`), ders içi `nedersin`/`dinle`/`ceviri` ve `prova` minimal-fark çeldiricilerle çalışır; `TUR.kur` (cümle kurma) yalancı taşları yakın gramer çeldiricilerinden seçilir; **Bağlamda Tamamla** oyunu aynı gramer/çekim sınıfı şıkları kullanır.
+- **Dil Yolu (`dilyolu/oynatici.js` v7) ve Bugünkü Dersim (`ders.html`):** Dinleme, doğru cümleyi seçme (3 şıklı) ve EN→TR pekiştirme soruları `DHCeldirici` motoruna bağlandı.
+
 ## v747 (22 Aralık) — 8 İleri Pedagojik Özellik Paketi (SLA Master Suite)
 Pedagojik raporda önerilen 8 ileri dil edinimi özelliğinin tamamı hem AI destekli hem de anahtarsız çevrimdışı çalışacak biçimde programa entegre edildi:
 1. **Ünite Sonu Gerçek Hayat Görevi (`pedagoji-studyo.html#gorev`, `dilsahne/ders.js` v4):** Her ünitenin son adımı olarak 3 turluk senaryo ve 4 boyutlu CEFR rubriği (*Görev Başarısı · Hedef Yapı · Akıcılık · Doğallık*).

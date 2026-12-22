@@ -13,7 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v747";  /* v747: 8 pedagojik ozellik paketi (Gercek Gorev, L1/Leech Klinigi, Native Upgrade Yazma, Minimal Ciftler & Baglantili Konusma, B1 Senaryolar + Sarmal Sentez, Anahtarsiz Hikayeler, Kelime Derinligi, On-Test & Mezuniyet & Haftalik Refleksiyon) */
+var SW_VERSION = "dh-sw-v748";  /* v748: Minimal-Fark (Near-Miss) Celdirici Motoru (dh-celdirici.js) — Seviye Testi, Dil Sahne, Dil Yolu ve Ders testlerinde tek kelimeyle sik elemeyi engeller */
+/* onceki v747: 8 pedagojik ozellik paketi (Gercek Gorev, L1/Leech Klinigi, Native Upgrade Yazma, Minimal Ciftler & Baglantili Konusma, B1 Senaryolar + Sarmal Sentez, Anahtarsiz Hikayeler, Kelime Derinligi, On-Test & Mezuniyet & Haftalik Refleksiyon) */
 /* onceki v746: Birlesik 5 sekmeli mimari, pedagoji yukseltmesi, hafif SW kabugu */
 /* onceki v745: SRT/VTT zaman damgası ve sayı düzeltmesi */
 /* onceki v739: Deniz avatarı: kademeli yükleme, uyarlanabilir WebGL ağı, karma TR+EN ses/viseme, RMS dudak zarfı, pedagojik jest, Piper zaman aşımı ve Dil Sahne köprüsü */
@@ -108,6 +109,7 @@ var SHELL = [
   "./pedagoji-studyo.html",
   "./dh-pedagoji-lab.js",
   "./dh-kelime-derinlik.js",
+  "./dh-celdirici.js",
   "./dh-hikayeler.js",
   "./data/b1-senaryolar.json",
   "./dilyolu.html",
