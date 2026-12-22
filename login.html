@@ -7,7 +7,9 @@
 <script src="./dh-ses.js?v=3"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0b1120">
-<title>Giriş — Dil Haritası</title>
+<meta name="description" content="Dil Harita — Yapay zekâ koçu Deniz, FSRS-5 aralıklı tekrar ve CEFR A1–C1 müfredatıyla İngilizce öğren.">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<title>Giriş — Dil Harita</title>
 <style>
   :root{
     --bg:#0b1120; --surface:#0f1f3a; --surface-2:#13294d;
@@ -59,7 +61,7 @@
 <link rel="stylesheet" href="./atlas-theme.css?v=1">
   <link rel="stylesheet" href="product-improvements.css">
 <link rel="stylesheet" href="./kolay-kullanim.css?v=15">
-<script src="./kolay-kullanim.js?v=34"></script>
+<script src="./kolay-kullanim.js?v=35"></script>
 </head>
 <body>
   <!-- Oturum kontrol edilirken gösterilen yükleme -->
@@ -68,27 +70,35 @@
     <div>Oturum kontrol ediliyor…</div>
   </div>
 
-  <div class="card hidden" id="card">
-    <div class="brand"><span class="logo">🗺️</span><h1>Dil Haritası</h1></div>
-    <p class="sub">Devam etmek için giriş yap. İlerlemen hesabına kaydedilir ve tüm cihazlarında eşitlenir.</p>
+  <div class="card hidden" id="card" data-kk-yazili-kalsin>
+    <div class="brand"><span class="logo" aria-hidden="true">🗺️</span><h1>Dil Harita</h1></div>
+    <p class="sub">CEFR A1–C1 müfredatı, bilimsel FSRS-5 tekrar ve yapay zekâ koçu Deniz ile İngilizce öğren. İlerlemen hesabına kaydedilir ve tüm cihazlarında eşitlenir.</p>
 
-    <label for="email">E-posta</label>
-    <input id="email" type="email" placeholder="ornek@eposta.com" autocomplete="email" />
+    <form id="loginForm" novalidate>
+      <label for="email">E-posta</label>
+      <input id="email" name="email" type="email" placeholder="ornek@eposta.com" autocomplete="email" required />
 
-    <label for="pass">Şifre</label>
-    <input id="pass" type="password" placeholder="En az 6 karakter" autocomplete="current-password" />
+      <label for="pass">Şifre</label>
+      <div style="position:relative">
+        <input id="pass" name="password" type="password" placeholder="En az 6 karakter" autocomplete="current-password" required style="padding-right:64px" />
+        <button type="button" id="togglePass" aria-label="Şifreyi göster veya gizle" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);width:auto;margin:0;padding:6px 10px;font-size:12px;font-weight:700;background:rgba(255,255,255,.08);color:#cbd5e1;border-radius:8px">Göster</button>
+      </div>
 
-    <label style="display:flex;align-items:center;gap:8px;margin:10px 0 2px;cursor:pointer;font-size:14px;color:#cbd5e1;font-weight:600">
-      <input id="remember" type="checkbox" checked style="width:26px;height:26px;cursor:pointer;accent-color:#2563eb">
-      Bu cihazda hatırla
-    </label>
-    <p style="margin:0 0 4px 34px;font-size:13px;color:#94a3b8;line-height:1.4">İşaretliyse bu cihazda bir daha şifre sorulmaz. Ortak kullanılan cihazda işareti kaldır: uygulama kapanınca şifre yeniden sorulur.</p>
+      <label style="display:flex;align-items:center;gap:8px;margin:10px 0 2px;cursor:pointer;font-size:14px;color:#cbd5e1;font-weight:600">
+        <input id="remember" type="checkbox" checked style="width:22px;height:22px;cursor:pointer;accent-color:#2563eb">
+        Bu cihazda hatırla
+      </label>
+      <p style="margin:0 0 4px 30px;font-size:12.5px;color:#94a3b8;line-height:1.4">İşaretliyse bu cihazda bir daha şifre sorulmaz. Ortak kullanılan cihazda işareti kaldır.</p>
 
-    <div class="msg" id="msg"></div>
+      <div class="msg" id="msg" role="status" aria-live="polite"></div>
 
-    <button class="btn-primary" id="loginBtn">Giriş yap</button>
-    <button class="btn-ghost" id="signupBtn">Yeni hesap oluştur</button>
-    <button class="link" id="resetBtn">Şifremi unuttum</button>
+      <button type="submit" class="btn-primary" id="loginBtn">Giriş yap</button>
+      <button type="button" class="btn-ghost" id="signupBtn">Yeni hesap oluştur</button>
+      <button type="button" class="link" id="resetBtn">Şifremi unuttum</button>
+    </form>
+    <p style="margin:12px 0 0;text-align:center;font-size:12px;color:#94a3b8">
+      <a href="./veri-gizlilik.html" style="color:#7dd3fc;text-decoration:none">Gizlilik ve veri politikası</a>
+    </p>
   </div>
 
 <script>
@@ -255,27 +265,35 @@
   function busy(on){ document.querySelectorAll("button").forEach(b=>b.disabled=on); }
   function setMsg(t, cls){ msg.textContent=t||""; msg.className="msg"+(cls?(" "+cls):""); }
 
-  document.getElementById("loginBtn").onclick = async () => {
+  const togglePassBtn = document.getElementById("togglePass");
+  if (togglePassBtn) {
+    togglePassBtn.onclick = () => {
+      const inp = document.getElementById("pass");
+      const show = inp.type === "password";
+      inp.type = show ? "text" : "password";
+      togglePassBtn.textContent = show ? "Gizle" : "Göster";
+    };
+  }
+  const doLogin = async () => {
     if(!email()||!pass()){ setMsg("E-posta ve şifre gir.","bad"); return; }
     busy(true); setMsg("Giriş yapılıyor…");
     justSignedIn = true; await applyPersistence();
     try{ await signInWithEmailAndPassword(auth, email(), pass()); /* yönlendirme onAuth ile */ }
     catch(e){ justSignedIn = false; busy(false); setMsg(errText(e),"bad"); }
   };
+  document.getElementById("loginForm").addEventListener("submit", (e) => { e.preventDefault(); doLogin(); });
   document.getElementById("signupBtn").onclick = async () => {
     if(!email()||!pass()){ setMsg("E-posta ve şifre gir.","bad"); return; }
     busy(true); setMsg("Hesap oluşturuluyor…");
     justSignedIn = true; await applyPersistence();
     try{ await createUserWithEmailAndPassword(auth, email(), pass()); }
-    catch(e){ busy(false); setMsg(errText(e),"bad"); }
+    catch(e){ justSignedIn = false; busy(false); setMsg(errText(e),"bad"); }
   };
   document.getElementById("resetBtn").onclick = async () => {
     if(!email()){ setMsg("Önce e-posta adresini yaz.","bad"); return; }
     try{ await sendPasswordResetEmail(auth, email()); setMsg("Sıfırlama bağlantısı e-postana gönderildi.","ok"); }
     catch(e){ setMsg(errText(e),"bad"); }
   };
-  // Enter ile giriş
-  document.getElementById("pass").addEventListener("keydown", e=>{ if(e.key==="Enter") document.getElementById("loginBtn").click(); });
 
   // Güvenlik: 6 sn içinde oturum durumu hiç gelmezse formu yine de göster.
   setTimeout(()=>{ if(boot && !boot.classList.contains("hidden") && !redirected){ boot.classList.add("hidden"); card.classList.remove("hidden"); } }, 6000);

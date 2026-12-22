@@ -48,9 +48,9 @@
   /* Alt kenarı kendi mikrofon/gönder çubuğuyla kullanan tam ekran sayfalar */
   var TAM_EKRAN = /^(chatteacher1|chatteacher2|chatdoctor|chathotel|chatairport|chatrestaurant|teacher-chat|teacher|teacher1|teacher3|ogren|videopractice|sesdalga|immersive|youtube-egitim|youtube-pratik)\.html?$/.test(sayfa);
 
-  /* Giriş, ilk kurulum ve bakım ekranları: gezinme düğmesi gösterilmez
-     (kullanıcı adımları bitirmeden yolunu kaybetmesin). Yazı yine büyür. */
-  var NAVSIZ = /^(login|basla|pwa-reset|pwa-hard-reset)\.html?$/.test(sayfa);
+  /* Giriş, ilk kurulum, bakım ve yeni birleşik modern kabuk sayfaları:
+     altta ikinci bir çakışan koyu çubuk eklenmez. Yazı büyütme yine çalışır. */
+  var NAVSIZ = /^(login|basla|pwa-reset|pwa-hard-reset|index|menu|dilsahne|dilyolu|konuskan|koc-paneli|yeni)\.html?$/.test(sayfa);
 
   /* ================================================================
      1) YAZI BOYUTU
@@ -453,29 +453,10 @@
     return { ikon: ikon, yazi: yazi };
   }
   function dugmeSadelestir(b){
-    if (b.closest(".kk-ui") && !b.closest(".kk-alt")) return;
-    if (b.closest("[data-kk-yazili-kalsin]")) return;   /* sayfa kendi sade düğmelerini çiziyor (ör. öğretmen sayfası v713) */
-    if (b.matches("input,select") || b.isContentEditable) return;
-    var duz = (b.textContent || "").replace(/\s+/g, " ").trim();
-    var gorsel = b.querySelector("svg,img");
-    var a = ikonAyir(duz);
-    /* alt çubuk: "Aa / Yazı" gibi iki satırlı düğmede üst satır simgedir */
-    if (b.closest(".kk-alt") && !a.ikon) { var sat = (b.innerText || "").trim().split(/\n+/); if (sat.length === 2) a = { ikon: sat[0].trim(), yazi: sat[1].trim() }; }
-    /* veri gösteren düğmeler (tarih, puan, süre, sözlük çipi) içeriktir: dokunma */
-    var veri = /·|\[|\d{1,2}:\d{2}|\bpuan\b|\bsn\b|\d+\s*\/\s*\d+|Tamamlandı|kaldı/i.test(a.yazi);
-    var uygun = a.yazi && /[\p{L}]/u.test(a.yazi) && !veri && a.yazi.length <= 140;
-    if (uygun && (a.ikon || gorsel)) {
-      var ipucuYazi = a.yazi;
-      var ek = b.getAttribute("data-tooltip") || b.getAttribute("data-ipucu") || "";
-      if (ek && ek.toLocaleLowerCase("tr-TR").indexOf(a.yazi.toLocaleLowerCase("tr-TR")) < 0) ipucuYazi = a.yazi + " — " + ek;
-      else if (ek) ipucuYazi = ek;
-      if (b.getAttribute("data-kk-sade-ipucu") !== ipucuYazi) b.setAttribute("data-kk-sade-ipucu", ipucuYazi);
-      if (!b.getAttribute("aria-label")) b.setAttribute("aria-label", a.yazi);
-      if (a.ikon) { if (b.getAttribute("data-kk-ikon") !== a.ikon) b.setAttribute("data-kk-ikon", a.ikon); b.removeAttribute("data-kk-gorsel"); }
-      else { b.setAttribute("data-kk-gorsel", ""); b.removeAttribute("data-kk-ikon"); }
-      if (b.style.getPropertyValue("font-size") !== "0px") b.style.setProperty("font-size", "0px", "important");
-    } else if (b.hasAttribute("data-kk-ikon") || b.hasAttribute("data-kk-gorsel")) {
-      /* metni değişti (ör. ▶ Dinle → 12 cümle): artık uygun değilse eski hâline dön */
+    /* v746: Düğme ve kartların metinlerini font-size:0px ile gizlemek hem masaüstünde hem
+       mobilde ana sayfa, kurulum ve öğretmen ekranlarını okunmaz yapıyordu.
+       Artık tüm düğmeler etiketleriyle görünür; eski kalıntı varsa temizlenir. */
+    if (b.hasAttribute("data-kk-ikon") || b.hasAttribute("data-kk-gorsel")) {
       b.removeAttribute("data-kk-ikon"); b.removeAttribute("data-kk-gorsel"); b.removeAttribute("data-kk-sade-ipucu");
       if (b.style.getPropertyValue("font-size") === "0px") b.style.removeProperty("font-size");
     }

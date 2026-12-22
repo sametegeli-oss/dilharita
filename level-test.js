@@ -48,20 +48,21 @@
     var skillVotes = {};
 
     function pickSentence(level, type){
+      var maxProdWc = level === "C1" ? 16 : level === "B2" ? 14 : level === "B1" ? 11 : 8;
+      var maxRecWc  = level === "C1" ? 20 : level === "B2" ? 17 : 12;
       var pool = (byLevel[level] || []).filter(function(s){
         if(asked.indexOf(s.en)>=0) return false;
         var wc = s.en.split(/\s+/).length;
-        if((type==="siralama"||type==="yazma"||type==="konusma") && (wc<3 || wc>8)) return false;
+        if((type==="siralama"||type==="yazma"||type==="konusma") && (wc<3 || wc>maxProdWc)) return false;
         if(type==="gramer" && wc<3) return false;
-        // tanıma/dinleme: çok uzun cümleler (kelime avına/okuma yüküne yol açar) elenir
-        if((type==="tanima"||type==="dinleme") && wc>11) return false;
+        if((type==="tanima"||type==="dinleme") && wc>maxRecWc) return false;
         return true;
       });
       if(!pool.length){
         pool = (byLevel[level]||[]).filter(function(s){
           var wc=s.en.split(/\s+/).length;
-          if((type==="siralama"||type==="yazma"||type==="konusma")&&(wc<3||wc>8)) return false;
-          if((type==="tanima"||type==="dinleme") && wc>11) return false;
+          if((type==="siralama"||type==="yazma"||type==="konusma")&&(wc<3||wc>maxProdWc)) return false;
+          if((type==="tanima"||type==="dinleme") && wc>maxRecWc) return false;
           return true;
         });
       }

@@ -21,24 +21,31 @@
   "use strict";
   if (global.DHKocDeniz) return;
 
-  /* Müfredat adımları (yeni/telafi) Dil Yolu'nda açılır. Geri dönüş: localStorage "dh-yeni-ekran" = "index-app" */
-  var YENI_URL = (function () { try { return localStorage.getItem("dh-yeni-ekran") === "index-app" ? "index-app.html" : "dilyolu.html"; } catch (e) { return "dilyolu.html"; } })();
+  /* Müfredat adımları (yeni/telafi) varsayılan olarak modern Dil Sahne'de açılır.
+     Geri dönüş: localStorage "dh-yeni-ekran" = "dilyolu" veya "index-app" */
+  var YENI_MOD = (function () { try { return localStorage.getItem("dh-yeni-ekran") || "dilsahne"; } catch (e) { return "dilsahne"; } })();
+  var YENI_URL = YENI_MOD === "index-app" ? "index-app.html" : YENI_MOD === "dilyolu" ? "dilyolu.html" : "dilsahne.html";
   var EKRANLAR = {
-    tekrar:  { ad: "Cümle tekrarı",       url: "tekrar.html?plan=1",   beceri: "yazma" },
-    kelime:  { ad: "Kelime",              url: "kelime-ogren.html",    beceri: "kelime" },
+    tekrar:  { ad: "Akıllı tekrar",       url: "tekrar.html?plan=1",   beceri: "yazma" },
+    kelime:  { ad: "Kelime pratiği",      url: "dilsahne.html#oyun",   beceri: "kelime" },
     konusma: { ad: "Deniz'le konuşma",    url: "konuskan.html",        beceri: "konusma" },
     dinleme: { ad: "Video ile dinleme",   url: "youtube-egitim.html",  beceri: "dinleme" },
-    ders:    { ad: "Dilbilgisi dersi",    url: "ders.html",            beceri: "dilbilgisi" },
-    okuma:   { ad: "Okuma",               url: "library.html",         beceri: "okuma" },
+    ders:    { ad: "Dilbilgisi dersi",    url: "dilyolu.html",         beceri: "dilbilgisi" },
+    okuma:   { ad: "Okuma köşesi",        url: "dilsahne.html#oku",    beceri: "okuma" },
     hata:    { ad: "Hata defteri",        url: "hata-defteri.html",    beceri: "yazma" },
     /* müfredat adımları (eski koc.js planından): modülü kod ekler (a.mod) */
-    yeni:    { ad: "Yeni cümleler",       url: YENI_URL,               beceri: "yazma", modul: true },
+    yeni:    { ad: "Yeni sahne",          url: YENI_URL,               beceri: "yazma", modul: true },
     telafi:  { ad: "Eksik kapat",         url: YENI_URL,               beceri: "yazma", modul: true }
   };
-  /* Adımın açılacağı adres: modül adımlarında ?mod= eklenir */
+  /* Adımın açılacağı adres: modül adımlarında Dil Sahne ?birim=, diğerleri ?mod= */
   function adimUrl(a) {
     var e = EKRANLAR[a && a.ekran]; if (!e) return "index.html";
-    return e.modul && a.mod ? e.url + "?mod=" + encodeURIComponent(a.mod) : e.url;
+    if (e.modul && a.mod) {
+      var param = e.url === "dilsahne.html" ? "birim" : "mod";
+      var val = e.url === "dilsahne.html" ? String(a.mod).replace(/\s*·\s*P\d+\s*$/, "").trim() : a.mod;
+      return e.url + "?" + param + "=" + encodeURIComponent(val);
+    }
+    return e.url;
   }
   function adimAd(a) {
     var e = EKRANLAR[a && a.ekran]; if (!e) return String(a && a.ekran || "");
@@ -108,10 +115,20 @@
      her rakamın çevresindeki kelimeler, o rakamı içeren bir olgu satırıyla eşleşmek zorunda
      (testte model "dinleme 0 dk" yazdı; 0 aslında konuşmanın değeriydi). */
   var BTR = { kelime: "kelime", dilbilgisi: "dilbilgisi", dinleme: "dinleme", konusma: "konuşma", okuma: "okuma", yazma: "yazma" };
+  function gunlukTekrarLimiti() {
+    try { return (global.DHPedagoji && global.DHPedagoji.ayar().gunlukTekrarLimit) || 25; } catch (e) { return 25; }
+  }
   function olgular(h, t) {
     var o = [];
+    var lim = gunlukTekrarLimiti();
+    var bc = h.tekrar.cumle.bekleyen, bcHedef = Math.min(bc, lim);
     o.push("günlük süre tercihi: " + ((t && t.gunlukDakika) || 30) + " dakika");
-    o.push("bekleyen cümle kartı: " + h.tekrar.cumle.bekleyen + " kart");
+    if (bc > lim) {
+      o.push("bugün seçilen cümle tekrarı hedefi: " + bcHedef + " kart (birikme eritme modu; büyük sayıyı öğrenciyi bunaltmamak için vurgulama)");
+      o.push("toplam bekleyen cümle kartı: " + bc + " kart");
+    } else {
+      o.push("bekleyen cümle kartı: " + bc + " kart");
+    }
     o.push("bekleyen kelime kartı: " + h.tekrar.kelime.bekleyen + " kart");
     if (h.tekrar.cumle.zor) o.push("zorlanılan cümle kartı: " + h.tekrar.cumle.zor + " kart");
     if (h.sure) {
@@ -210,8 +227,10 @@
     var hedefDk = (tercih && tercih.gunlukDakika) || 30, plan = [], kalan = hedefDk;
     function ekle(ekran, dk, neden) { if (kalan < 5) return; dk = Math.max(5, Math.min(kalan, dk)); if (dk >= 5 && plan.length < 5) { plan.push({ ekran: ekran, dk: dk, neden: neden }); kalan -= dk; } }
     var bc = h.tekrar.cumle.bekleyen, bk = h.tekrar.kelime.bekleyen, mf = h.mufredat || {};
+    var lim = gunlukTekrarLimiti(), bcHedef = Math.min(bc, lim);
     var yeniVar = !!mf.sonraki && (mf.bugunCumle || 0) < (mf.gunlukSinir || 25) && hedefDk >= 15;
-    if (bc > 0) ekle("tekrar", Math.min(yeniVar ? 10 : 15, 5 + Math.ceil(bc / 4)), bc + " cümle kartının tekrar zamanı geldi.");
+    if (bc > 0) ekle("tekrar", Math.min(yeniVar ? 10 : 15, 5 + Math.ceil(bcHedef / 4)),
+      bc > lim ? ("Bugün en kritik " + bcHedef + " cümle kartını seçtim (birikme adım adım eritiliyor).") : (bc + " cümle kartının tekrar zamanı geldi."));
     if (yeniVar) ekle("yeni", 8, "Müfredatta sıradaki konu: " + mf.sonrakiKisa + ".");
     if (bk > 0) ekle("kelime", Math.min(yeniVar ? 6 : 10, 5 + Math.ceil(bk / 6)), bk + " kelimenin tekrar zamanı geldi.");
     if (mf.telafi) ekle("telafi", 5, mf.telafi.seviye + " seviyesinde son 30 günde " + mf.telafi.hataSayisi + " hata var; " + mf.telafi.modulKisa + " ile kapatalım.");

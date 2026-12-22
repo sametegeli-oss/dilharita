@@ -74,7 +74,7 @@ button{border:0;border-radius:12px;padding:12px 15px;font:800 14px system-ui;cur
 <link rel="stylesheet" href="./atlas-theme.css?v=1">
   <link rel="stylesheet" href="product-improvements.css">
 <link rel="stylesheet" href="./kolay-kullanim.css?v=15">
-<script src="./kolay-kullanim.js?v=34"></script>
+<script src="./kolay-kullanim.js?v=35"></script>
 </head><body>
 <div class="top"><a href="./index.html" id="btnHome">←</a><h1>🔁 Tekrar</h1><div class="cnt" id="cnt"></div></div>
 <div class="mode">Çalışma şekli:
@@ -146,13 +146,13 @@ try{
 }catch(e){}
 </script>
 
-<script src="./auth-guard.js?v=38"></script>
+<script src="./auth-guard.js?v=39"></script>
 <script src="./progress-engine.js?v=2"></script>
 <script src="./coach-bubble.js?v=t46"></script>
 <!-- Karma gün sonu pratiği: o gün çalışılan cümle + kalıp + kelimeleri
      harmanlayıp öğretmen sohbetine devreder (Günü Kapat paneline eklenir). -->
 <script src="./dh-gun-sonu.js?v=2"></script>
-<script src="./dh-fsrs.js?v=1"></script><script src="./learning-error-system.js?v=13"></script>
+<script src="./dh-fsrs.js?v=2"></script><script src="./learning-error-system.js?v=13"></script>
 <script src="./sentence-analyzer.js?v=1"></script>
 <script src="./cloud-sync.js?v=60"></script>
 <script src="./ai-providers.js?v=t41"></script>
@@ -165,7 +165,7 @@ try{
 (async function(){
   "use strict";
   var $=function(id){return document.getElementById(id)};
-  var DAY=86400000, SESSION=(/[?&]plan=1/.test(location.search)?15:25), now=Date.now();
+  var DAY=86400000, __pedLim=(window.DHPedagoji&&DHPedagoji.ayar().gunlukTekrarLimit)||25, SESSION=(/[?&]plan=1/.test(location.search)?Math.min(15,__pedLim):__pedLim), now=Date.now();
   /* GÜNLÜK TEKRAR HEDEFİ — donuk ve devam eden.
      hedef: gün içinde SABİT (ilk girişte min(bekleyen, SESSION)); sayfaya dönünce
      sıfırlanıp yeniden 25 olmuyor. yapilan: bugün tamamlanan tekrar sayısı; tuğlaları
@@ -625,7 +625,14 @@ try{
       items = items.filter(function(x) { return x.tag === "hata" || x.tag === "leech"; });
     }
 
-    items.sort(function(a,b){ return (a.due||0)-(b.due||0); });
+    /* v746: FSRS-5 Akıllı Birikme Sıralaması — tamamen unutulmuş 1 yıllık kartlar yerine
+       hatırlama olasılığı en kritik eşikteki (%50–%88) kurtarılabilir kartlar önce gelir. */
+    if (window.DHFSRS && DHFSRS.akilliSira && items.length > 1) {
+      var ak = DHFSRS.akilliSira(items.map(function(it){ return { item: it, kart: srs[it.id] || { due: it.due } }; }), { limit: items.length, simdi: now });
+      items = ak.liste.map(function(x){ return x.item; });
+    } else {
+      items.sort(function(a,b){ return (a.due||0)-(b.due||0); });
+    }
     total=items.length;
     try{ localStorage.setItem("dh-son-bekleyen",String(total)); }catch(e){}
     if(!total){ $("doneTitle").textContent="🎉 Bugünlük tekrar yok!"; $("doneSub").textContent="Vadesi gelen öğe bulunmuyor.";

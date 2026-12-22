@@ -9,10 +9,11 @@
   "use strict";
   var DS = global.DS, DY = global.DY, esc = DS.esc, $ = DS.$, $$ = DS.$$;
   var OYUNLAR = [
-    { id: "hafiza", ad: "Hafıza", acik: "Kartları çevir, İngilizce kelimeyle Türkçesini eşleştir.", renk: "#7C5CFF" },
-    { id: "av", ad: "Kelime avı", acik: "Harf tablosunda gizlenen kelimeleri bul.", renk: "#FF8A3D" },
+    { id: "baglam", ad: "Bağlamda Tamamla", acik: "Gerçek cümlede eksik kelimeyi/eşdizimi bağlamdan yakala (en yüksek kalıcılık).", renk: "#0F7A5A" },
     { id: "esle", ad: "Eşleştir", acik: "İki sütunu hızla eşleştir, 3 tur.", renk: "#22B07D" },
-    { id: "duello", ad: "Düello", acik: "Rakibine karşı 10 soru, süre sınırlı.", renk: "#E2457A" }
+    { id: "hafiza", ad: "Hafıza", acik: "Kartları çevir, İngilizce kelimeyle Türkçesini eşleştir.", renk: "#7C5CFF" },
+    { id: "duello", ad: "Düello", acik: "Rakibine karşı 10 soru, süre sınırlı.", renk: "#E2457A" },
+    { id: "av", ad: "Kelime avı", acik: "Harf tablosunda gizlenen kelimeleri bul.", renk: "#FF8A3D" }
   ];
   var KAYNAK_K = "ds-oyun-kaynak";
   function kaynak() { try { return sessionStorage.getItem(KAYNAK_K) || "seviye"; } catch (e) { return "seviye"; } }
@@ -32,6 +33,7 @@
   });
   function oyunIkon(id) {
     var p = {
+      baglam: '<path d="M4 6h16M4 12h6m4 0h6M4 18h12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/>',
       hafiza: '<rect x="3" y="4" width="8" height="10" rx="2" fill="currentColor" opacity=".55"/><rect x="13" y="10" width="8" height="10" rx="2" fill="currentColor"/>',
       av: '<circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15 15l5 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',
       esle: '<path d="M4 7h6M4 17h6M14 7h6M14 17h6M10 7l4 10M10 17l4-10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
@@ -80,7 +82,70 @@
   function oyunAc(ana, id) {
     var o = OYUNLAR.filter(function (x) { return x.id === id; })[0]; if (!o) return DS.git("oyun");
     DY.aktifBeceri("kelime");
-    ({ hafiza: hafiza, av: av, esle: esle, duello: duello })[id](ana, o);
+    ({ baglam: baglam, hafiza: hafiza, av: av, esle: esle, duello: duello })[id](ana, o);
+  }
+
+  /* ---------------- Bağlamda Tamamla (v746 — Yüksek Kalıcılık SLA Oyunu) ---------------- */
+  function baglam(ana, o) {
+    var al = kabuk(ana, o, "Seviyendeki gerçek cümlelerde eksik kelimeyi bağlamdan seç. Dinle ve pekiştir.");
+    var sv = DS.seviye();
+    var DUR = new Set("a an the i you he she it we they my your his her our their this that these those is am are was were be been do does did have has had to of in on at for with from by and or but so if".split(" "));
+    DY.mufredat().then(function (mf) {
+      var list = (mf.seviyeler[sv] || mf.seviyeler.B1 || []).slice();
+      if (!list.length) throw 0;
+      var seciliBirim = DY.karistir(list, Date.now()).slice(0, 2);
+      return Promise.all(seciliBirim.map(function (b) { return DY.birimKayitlari(b); }));
+    }).then(function (ks) {
+      var hepsi = []; ks.forEach(function (k) { hepsi = hepsi.concat((k && k.hepsi) || []); });
+      var sorular = [], kelimeHavuz = [];
+      hepsi.forEach(function (s) {
+        if (!s || !s.en) return;
+        s.en.split(/\s+/).forEach(function (w) {
+          var c = w.replace(/[^A-Za-z']/g, "");
+          if (c.length >= 4 && !DUR.has(c.toLowerCase()) && kelimeHavuz.indexOf(c) < 0) kelimeHavuz.push(c);
+        });
+      });
+      DY.karistir(hepsi, Date.now()).forEach(function (s) {
+        if (sorular.length >= 8 || !s || !s.en) return;
+        var ws = s.en.split(/\s+/), aday = [];
+        ws.forEach(function (w, idx) {
+          var c = w.replace(/[^A-Za-z']/g, "");
+          if (c.length >= 4 && !DUR.has(c.toLowerCase())) aday.push({ idx: idx, c: c });
+        });
+        if (!aday.length) return;
+        var pick = aday[Math.floor(aday.length / 2)];
+        var cel = DY.karistir(kelimeHavuz.filter(function (w) { return w.toLowerCase() !== pick.c.toLowerCase(); }), Date.now() + sorular.length).slice(0, 3);
+        if (cel.length < 2) return;
+        sorular.push({
+          s: s,
+          bosluklu: ws.map(function (w, idx) { return idx === pick.idx ? "______" : w; }).join(" "),
+          cevap: pick.c,
+          ops: DY.karistir([pick.c].concat(cel), Date.now() + sorular.length * 13)
+        });
+      });
+      if (sorular.length < 4) { al.innerHTML = '<div class="ds-bos">Bağlam soruları hazırlanamadı.</div>'; return; }
+      var i = 0, dogru = 0, bas = Date.now(), skorEl = document.getElementById("dsSkor");
+      var ingOncelik = (global.DHPedagoji && global.DHPedagoji.ingilizceOncelik) ? global.DHPedagoji.ingilizceOncelik(sv) : false;
+      function soru() {
+        var q = sorular[i]; if (!q) { var sn = Math.round((Date.now() - bas) / 1000); return bitir("baglam", dogru * 12 + Math.max(0, 30 - Math.floor(sn / 3)), dogru + "/" + sorular.length + " doğru · " + sn + " sn", []); }
+        skorEl.textContent = (i + 1) + "/" + sorular.length + " · " + dogru + " doğru";
+        al.innerHTML = '<div class="ds-soru"><p class="ds-etiket">Boşluğa hangi kelime gelir?</p>' +
+          '<p class="ds-en" style="font-size:20px;line-height:1.45;margin:10px 0">' + esc(q.bosluklu) + "</p>" +
+          (q.s.tr && !ingOncelik ? '<p class="ds-ipucu-tr">' + esc(q.s.tr) + "</p>" : "") +
+          '<div class="ds-ops">' + q.ops.map(function (x, k) { return '<button type="button" class="ds-op" data-k="' + k + '">' + esc(x) + "</button>"; }).join("") + "</div></div>";
+        $$(".ds-op", al).forEach(function (b) {
+          b.onclick = function () {
+            var v = q.ops[+b.getAttribute("data-k")], ok = v.toLowerCase() === q.cevap.toLowerCase();
+            if (ok) dogru++;
+            $$(".ds-op", al).forEach(function (x, j) { x.disabled = true; if (q.ops[j].toLowerCase() === q.cevap.toLowerCase()) x.classList.add("dogru"); else if (x === b) x.classList.add("yanlis"); });
+            DY.konus(q.s.en, { hiz: 0.95 });
+            DY.cevap(ok, "kelime", { hedef: q.s.en, cevap: v, kaynak: "dilsahne" });
+            i++; setTimeout(soru, 1150);
+          };
+        });
+      }
+      soru();
+    }).catch(function () { al.innerHTML = '<div class="ds-bos">Bağlam soruları yüklenemedi.</div>'; });
   }
 
   /* ---------------- Hafıza ---------------- */

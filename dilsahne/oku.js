@@ -83,13 +83,49 @@
     $("#dsOkTr").onclick = function () { var a = this.getAttribute("aria-pressed") !== "true"; this.setAttribute("aria-pressed", a); $$(".ds-s-trm").forEach(function (q) { q.hidden = !a; }); };
 
     function anlamaTesti() {
-      var aday = O.satir.filter(function (x) { return x.tr; });
+      var aday = O.satir.filter(function (x) { return x.en && x.en.split(/\s+/).length >= 4; });
       var sorular = DY.karistir(aday.slice(), Date.now()).slice(0, 3), i = 0, dogru = 0;
       var m = document.getElementById("dsOkMetin"), alt = document.getElementById("dsOkAltBar");
       if (sorular.length < 2) return bitir(0, 0);
+      var DUR = new Set("a an the to of in on at for with by and or but is am are was were be been i you he she it we they my your his her our their this that".split(" "));
+      function clozeYap(q) {
+        var words = q.en.split(/\s+/), cands = [];
+        words.forEach(function (w, idx) {
+          var clean = w.replace(/[^A-Za-z']/g, "");
+          if (clean.length >= 4 && !DUR.has(clean.toLowerCase())) cands.push({ idx: idx, clean: clean, raw: w });
+        });
+        if (!cands.length) return null;
+        var pick = cands[Math.floor(cands.length / 2)];
+        var pool = [];
+        aday.forEach(function (other) {
+          if (other === q) return;
+          other.en.split(/\s+/).forEach(function (w) {
+            var cl = w.replace(/[^A-Za-z']/g, "");
+            if (cl.length >= 4 && cl.toLowerCase() !== pick.clean.toLowerCase() && !DUR.has(cl.toLowerCase()) && pool.indexOf(cl) < 0) pool.push(cl);
+          });
+        });
+        if (pool.length < 2) return null;
+        var blanked = words.map(function (w, idx) { return idx === pick.idx ? "______" : w; }).join(" ");
+        return { blanked: blanked, cevap: pick.clean, ops: DY.karistir([pick.clean].concat(DY.karistir(pool, Date.now()).slice(0, 2)), Date.now()) };
+      }
       function soru() {
         var q = sorular[i]; if (!q) return bitir(dogru, sorular.length);
-        var ops = DY.karistir([q.tr].concat(DY.karistir(aday.filter(function (x) { return x.tr !== q.tr; }), Date.now()).slice(0, 2).map(function (x) { return x.tr; })), Date.now());
+        /* v746: Sadece çeviri yerine bağlamda İngilizce boşluk doldurma + anlam kontrolü */
+        var cl = (i % 2 === 0 || !q.tr) ? clozeYap(q) : null;
+        if (cl) {
+          m.innerHTML = '<div class="ds-soru"><p class="ds-etiket">Bağlamda anlama · ' + (i + 1) + "/" + sorular.length + '</p><p class="ds-en">' + esc(cl.blanked) + '</p><div class="ds-ops">' + cl.ops.map(function (o, k) { return '<button type="button" class="ds-op" data-k="' + k + '">' + esc(o) + "</button>"; }).join("") + "</div></div>";
+          alt.innerHTML = "";
+          $$(".ds-op", m).forEach(function (bt) {
+            bt.onclick = function () {
+              var secilen = cl.ops[+bt.getAttribute("data-k")], ok = secilen.toLowerCase() === cl.cevap.toLowerCase(); if (ok) dogru++;
+              $$(".ds-op", m).forEach(function (x, k) { x.disabled = true; if (cl.ops[k].toLowerCase() === cl.cevap.toLowerCase()) x.classList.add("dogru"); else if (x === bt) x.classList.add("yanlis"); });
+              DY.cevap(ok, "okuma", { hedef: q.en, cevap: secilen, kaynak: "dilsahne" });
+              alt.innerHTML = '<button type="button" class="ds-btn genis">Devam</button>'; var d = $("button", alt); d.onclick = function () { i++; soru(); }; d.focus();
+            };
+          });
+          return;
+        }
+        var ops = DY.karistir([q.tr].concat(DY.karistir(aday.filter(function (x) { return x.tr && x.tr !== q.tr; }), Date.now()).slice(0, 2).map(function (x) { return x.tr; })), Date.now());
         m.innerHTML = '<div class="ds-soru"><p class="ds-etiket">Anladın mı? ' + (i + 1) + "/" + sorular.length + '</p><p class="ds-en">' + esc(q.en) + '</p><div class="ds-ops tr">' + ops.map(function (o, k) { return '<button type="button" class="ds-op" data-k="' + k + '">' + esc(o) + "</button>"; }).join("") + "</div></div>";
         alt.innerHTML = "";
         $$(".ds-op", m).forEach(function (bt) {

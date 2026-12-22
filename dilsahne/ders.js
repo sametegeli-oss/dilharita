@@ -101,11 +101,13 @@
     var selam = (function () { var s = new Date().getHours(); return s < 6 ? "İyi geceler" : s < 12 ? "Günaydın" : s < 18 ? "İyi günler" : "İyi akşamlar"; })();
     if (!b) { k.innerHTML = '<div class="ds-bos">Bu bölümde ders yok.</div>'; return; }
     var bd = birimDurum(b), n = bd.sira;
+    var cando = (global.DHPedagoji && global.DHPedagoji.canDo) ? global.DHPedagoji.canDo(b.ad) : "";
     k.innerHTML = '<div class="ds-kh-ust"><div><p class="ds-kh-selam">' + esc(selam) + (ad ? ", " + esc(ad) : "") + '</p><p class="ds-kh-rutbe">' + esc(r.ad) + " · " + DS.toplamPuan() + " puan</p></div>" +
       '<a class="ds-kh-tekrar" href="#tekrar">' + ikon("tekrar", 18) + "<span>Tekrar</span></a></div>" +
       '<div class="ds-kh-kart"><span class="ds-kh-etiket">' + (n ? "Sıradaki sahne" : "Bölüm tamam") + "</span>" +
       "<h2>" + esc(n ? n.ad + (n.alt ? " · " + n.alt : "") : b.tr) + "</h2>" +
       '<p class="ds-kh-bolum">' + esc((b.no ? b.no + ". " : "") + b.tr) + (b.en && b.en !== b.tr ? " · " + esc(b.en) : "") + "</p>" +
+      (cando ? '<p class="ds-kh-cando" style="margin:4px 0 10px;font-size:13px;line-height:1.4;opacity:.92">' + esc(cando) + "</p>" : "") +
       '<div class="ds-cubuk"><i style="width:' + bd.yuzde + '%"></i></div><p class="ds-kh-yuzde">Bölüm %' + bd.yuzde + " · " + bd.bitti + "/" + bd.toplam + " adım</p>" +
       '<button type="button" class="ds-btn" id="dsDevam">' + (n ? (bd.bitti ? "Devam et" : "Başla") : "Bölümü tekrar et") + "</button></div>";
     $("#dsDevam", k).onclick = function () { dugumAc(b, n || bd.dugumler[0]); };
@@ -134,7 +136,9 @@
   }
   function patikaCiz(p, b) {
     var bd = birimDurum(b), sira = bd.sira;
-    p.innerHTML = '<ol class="ds-yolcuk">' + bd.dugumler.map(function (n, i) {
+    var candoP = (global.DHPedagoji && global.DHPedagoji.canDo) ? global.DHPedagoji.canDo(b.ad) : "";
+    p.innerHTML = (candoP ? '<p class="ds-ipucu" style="margin:4px 16px 10px;padding:10px 12px;border-radius:12px;background:rgba(91,63,214,.07);color:inherit;font-size:13px;line-height:1.45"><b>Hedef:</b> ' + esc(candoP) + "</p>" : "") +
+      '<ol class="ds-yolcuk">' + bd.dugumler.map(function (n, i) {
       var bit = dugumBitti(n), simdi = sira && sira.id === n.id;
       return '<li class="ds-dg tip-' + n.tip + (bit ? " bitti" : "") + (simdi ? " simdi" : "") + '" style="--i:' + i + '"><button type="button" data-n="' + i + '" aria-label="' + esc(n.ad + (n.alt ? ", " + n.alt : "") + (bit ? ", bitti" : "")) + '">' +
         '<span class="ds-dg-top">' + ikon(bit && n.tip === "ders" ? "bitti" : n.tip) + "</span>" + (simdi ? '<span class="ds-dg-bas">' + (bd.bitti ? "Devam" : "Başla") + "</span>" : "") +
@@ -163,10 +167,16 @@
       var mf = aa[0], kart = aa[1] || {}, simdi = Date.now(), vakit = [], zayif = [];
       for (var id in kart) if (kart.hasOwnProperty(id)) { var c = kart[id]; if (!c || !mf.idBirim[id]) continue; if ((+c.due || 0) <= simdi) vakit.push(id); else if (DY.olasilik(c) < 0.8) zayif.push(id); }
       vakit.sort(function (x, y) { return (+kart[x].due || 0) - (+kart[y].due || 0); });
+      /* v746: FSRS-5 Akıllı Birikme Sıralaması + Leech tespiti */
+      var lim = (global.DHPedagoji && global.DHPedagoji.ayar().gunlukTekrarLimit) || 25;
+      var siraObj = (global.DHFSRS && DHFSRS.akilliSira)
+        ? DHFSRS.akilliSira(vakit.map(function (id) { return { id: id, kart: kart[id] }; }), { limit: lim, simdi: simdi })
+        : { liste: vakit.slice(0, lim).map(function (id) { return { id: id }; }), toplamBekleyen: vakit.length, bugunHedef: Math.min(lim, vakit.length), kalanBirikme: Math.max(0, vakit.length - lim), leechSayisi: 0 };
+      var akilliVakit = siraObj.liste.map(function (x) { return x.id; });
       var k = document.getElementById("dsTk"); if (!k) return;
-      var sv = DS.seviye(), svV = vakit.filter(function (id) { return mf.idBirim[id].seviye === sv; });
-      k.innerHTML = '<div class="ds-tk-kart"><b>' + vakit.length + "</b><span>cümlenin tekrar vakti geldi" + (svV.length !== vakit.length ? " (" + svV.length + " tanesi " + sv + ")" : "") + "</span>" +
-        '<button type="button" class="ds-btn" id="dsTkBas"' + (vakit.length ? "" : " disabled") + ">Tekrar et" + (vakit.length ? " (" + Math.min(12, vakit.length) + ")" : "") + "</button></div>" +
+      var birikmeNot = siraObj.kalanBirikme > 0 ? "Bugünkü kritik hedef: " + siraObj.bugunHedef + " kart (birikme otomatik eritiliyor)" : "cümlenin tekrar vakti geldi";
+      k.innerHTML = '<div class="ds-tk-kart"><b>' + (siraObj.kalanBirikme > 0 ? siraObj.bugunHedef : vakit.length) + "</b><span>" + birikmeNot + (siraObj.leechSayisi ? " · " + siraObj.leechSayisi + " zorlanan kart" : "") + "</span>" +
+        '<button type="button" class="ds-btn" id="dsTkBas"' + (akilliVakit.length ? "" : " disabled") + ">Tekrar et" + (akilliVakit.length ? " (" + Math.min(12, akilliVakit.length) + ")" : "") + "</button></div>" +
         '<div class="ds-tk-kart ikinci"><b>' + zayif.length + '</b><span>cümle zayıflamaya başladı</span><button type="button" class="ds-btn ikincil" id="dsTkZ"' + (zayif.length ? "" : " disabled") + ">Güçlendir</button></div>" +
         (vakit.length || zayif.length ? "" : '<p class="ds-ipucu">Ders bitirdikçe cümleler buraya düşer. Şu an her şey yerli yerinde.</p>');
       function bas(ids, ad) {
@@ -176,7 +186,7 @@
         DS.dersBaslat({ tip: "tekrar", coklu: lst, id: "tekrar|" + DS.gunK(), ids: ids, baslik: ad, b: lst[0].b });
       }
       var b1 = document.getElementById("dsTkBas"), b2 = document.getElementById("dsTkZ");
-      if (b1) b1.onclick = function () { bas(vakit, "Vakti gelen tekrar"); };
+      if (b1) b1.onclick = function () { bas(akilliVakit, "Akıllı tekrar"); };
       if (b2) b2.onclick = function () { bas(sec(zayif, 12), "Güçlendirme"); };
     });
   });
@@ -231,13 +241,21 @@
   function adimKur(o, cum) {
     var A = [], konus = DY.dinleVar && DS.durum().ayar.konus && !(function () { try { return sessionStorage.getItem("ds-konus-yok"); } catch (e) { return ""; } })();
     if (o.tip === "ders") {
-      for (var g = 0; g < cum.length; g += 5) {
-        var gr = cum.slice(g, g + 5);
+      /* v746 Mikro-Döngü (Çalışma Belleği Optimizasyonu):
+         Eski 5 kart üst üste pasif "Anladım" yerine 2–3 cümlelik mikro-gruplar:
+         2–3 yeni ifade tanıt → hemen aktif geri getirme → ardından karma üretim + 2 konuşma + diyalog. */
+      var sv = (o.b && o.b.seviye) || DS.seviye();
+      var grupBoy = /^(B2|C1|C2)$/.test(sv) ? 2 : 3;
+      for (var g = 0; g < cum.length; g += grupBoy) {
+        var gr = cum.slice(g, g + grupBoy);
         gr.forEach(function (s) { A.push({ tur: "kart", s: s }); });
         gr.forEach(function (s, i) { A.push({ tur: uygunTur(i % 2 ? "ceviri" : "dinle", s), s: s }); });
       }
       sec(cum, Math.min(6, cum.length)).forEach(function (s, i) { A.push({ tur: uygunTur(["kur", "yaz", "nedersin"][i % 3], s), s: s }); });
-      if (konus) A.push({ tur: "soyle", s: sec(cum.filter(function (s) { return kelimelerOf(s.en).length <= 10; }).concat(cum), 1)[0] });
+      if (konus) {
+        var konusHavuz = sec(cum.filter(function (s) { return kelimelerOf(s.en).length <= 12; }).concat(cum), Math.min(2, cum.length));
+        konusHavuz.forEach(function (s) { A.push({ tur: "soyle", s: s }); });
+      }
       A.push({ tur: "diyalog" });
     } else {
       var T = o.tip === "test" ? ["dinle", "nedersin", "kur", "ceviri", "yaz"] : ["nedersin", "dinle", "kur", "yaz", "ceviri"];
@@ -339,12 +357,26 @@
   var TUR = {};
   TUR.kart = function (a, g, alt) {
     var s = a.s;
-    g.innerHTML = '<div class="ds-kartt"><p class="ds-etiket">Yeni ifade</p></div>';
+    var sv = s.level || (O && O.o && O.o.b && O.o.b.seviye) || DS.seviye();
+    var trOkunus = (global.DHPedagoji && global.DHPedagoji.trOkunusAcik) ? global.DHPedagoji.trOkunusAcik(sv) : false;
+    var ingOncelik = (global.DHPedagoji && global.DHPedagoji.ingilizceOncelik) ? global.DHPedagoji.ingilizceOncelik(sv) : false;
+    g.innerHTML = '<div class="ds-kartt"><p class="ds-etiket">Yeni ifade' + (ingOncelik ? ' · İngilizce öncelikli' : '') + "</p></div>";
     var kt = $(".ds-kartt", g);
     kt.appendChild(resimKutu(s));
     kt.appendChild(DS.el('<div class="ds-en-satir"><p class="ds-en card-en" data-ogretmen-en="' + esc(s.en) + '">' + esc(s.en) + "</p>" + sesBtn(s.en) + sesBtn(s.en, true) + "</div>"));
-    if (s.ipa || s.trPron) kt.appendChild(DS.el('<p class="ds-ipa">' + esc(s.ipa || "") + (s.trPron ? ' <span>· “' + esc(s.trPron) + "”</span>" : "") + "</p>"));
-    if (tr(s)) kt.appendChild(DS.el('<p class="ds-tr card-tr">' + esc(tr(s)) + "</p>"));
+    if (s.ipa || (trOkunus && s.trPron)) {
+      kt.appendChild(DS.el('<p class="ds-ipa">' + esc(s.ipa || "") + (trOkunus && s.trPron ? ' <span>· “' + esc(s.trPron) + "”</span>" : "") + "</p>"));
+    }
+    if (tr(s)) {
+      if (ingOncelik) {
+        var cevWrap = DS.el('<div style="margin:6px 0 8px"><button type="button" class="ds-btn kucuk ikincil" id="dsKartTrBtn">Türkçe çeviriyi göster</button><p class="ds-tr card-tr" id="dsKartTrMetin" hidden style="margin-top:8px">' + esc(tr(s)) + "</p></div>");
+        kt.appendChild(cevWrap);
+        var tb = $("#dsKartTrBtn", cevWrap), tm = $("#dsKartTrMetin", cevWrap);
+        tb.onclick = function () { tm.hidden = !tm.hidden; tb.textContent = tm.hidden ? "Türkçe çeviriyi göster" : "Türkçeyi gizle"; };
+      } else {
+        kt.appendChild(DS.el('<p class="ds-tr card-tr">' + esc(tr(s)) + "</p>"));
+      }
+    }
     kt.appendChild(notKutu(s));
     sesBagla(g);
     alt.innerHTML = '<button type="button" class="ds-btn genis" data-ilk>Anladım</button>';

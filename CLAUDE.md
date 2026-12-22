@@ -166,8 +166,8 @@ CLAUDE.md'de yalnız kısa özet. **Bu dosyayı kısa tut** (her mesajda okunuyo
 - **Konuşkan cross-origin isolated (v664):** dış kaynak iframe eklersen `credentialless` özniteliği ver, yoksa COEP engeller. Firebase Auth mobilde gizli iframe açabilir; giriş sorunu çıkarsa önce `?izole=0` ile dene.
 - Android'de tarayıcı sesi perde/hız 1 değilse dil geçişlerinde 2–6 sn bekliyor; perde ve hız 1'de sabit.
 
-## Şu anki sürümler (4 Aralık 2026)
-- **sw `dh-sw-v745`.** Ayrıntılı sürüm notları, her özelliğin nasıl çalıştığı, testleri ve bütün dosya sürümleri: **`SURUMLER.md`**
+## Şu anki sürümler (22 Aralık 2026)
+- **sw `dh-sw-v746`.** Birleşik 5 sekmeli gezinme (`dh-gecis.js` v9), pedagoji katmanı (`dh-cando.js` v1), FSRS-5 akıllı birikme/leech (`dh-fsrs.js` v2), mikro-döngü ders + bağlamsal okuma/oyun (`dilsahne/ders` 3, `oku` 2, `oyun` 2), `kolay-kullanim.js` 35, hafif SW kabuğu (39 dosya). Ayrıntı: **`SURUMLER.md`**. Yedek dal: `backup/pre-v746-transform`.
   (her oturumda okunmaz; gerekince aç). Yeni sürüm çıkınca notu SURUMLER.md'nin en üstüne yaz, burada yalnız numarayı güncelle.
 - Sık değişenler: coach-bubble.js t46 · gemini-bridge.js t24 · kolay-kullanim.js 34 (css 15) · auth-guard.js 38 · word-popup.js tm6 (her ekranda, tek dokunuş, sekmeli tasarım) · cloud-sync.js 60 · dh-ilerleme.js 7 · profile.js 3 · dh-gecis.js 8 · dh-not-defteri.js 1 · dilsahne/ders 2 (css 1) · yeni.js 5 (css 1) ·
   ai-providers.js t41 · dh-olay.js 6 · dh-koc-modu.js 7 · dh-koc-deniz.js 10 · dilyolu veri 11 / oynatici 6 / ekranlar 12 (css 10) · dh-ders-defteri.js 5 · dh-ogretmene-sor.js 2 · avatar-blink-sync.js 3 · konuskan.js 48 (css 19) · dh-fsrs.js 1 · learning-error-system.js 13 · konuskan/goruntulu.js 122 (css 57) ·

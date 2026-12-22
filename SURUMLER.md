@@ -4,6 +4,16 @@ Bu dosya **her oturumda okunmaz**; yalnız bir özelliğin nasıl çalıştığ�
 ölçüldüğünü öğrenmek gerektiğinde açılır. CLAUDE.md'de yalnız kısa özet var.
 Yeni bir sürüm çıkınca notunu **en üste** ekle (en yeni üstte).
 
+## v746 (22 Aralık) — Birleşik 5 Sekmeli Mimari, Menü Yenileme ve Pedagojik Yükseltme
+Kullanım ve pedagoji açısından büyük dönüşüm (tüm kuvvetli yönler — FSRS-5, Deniz koç, Konuşkan, Dil Sahne, Dil Yolu, YouTube, Piper, Hata Defteri, Bulut Senkron — aynen korundu):
+- **Birleşik 5 sekmeli ana gezinme (`dh-gecis.js` v9):** 4 rakip uygulama adı yerine tek ürün düzeni (**Bugün · Öğren · Konuş · Tekrar · Menü** + seviye rozeti + not defteri; Öğren ↔ Konuş arası aktif ünite bağlamı korunur; eski 4'lü çubuk Menü → Pedagoji Ayarları'ndan açılabilir). Ekran okuyucu çift etiket hatası giderildi.
+- **Kırık buton metni hatası giderildi (`kolay-kullanim.js` v35):** `dugmeSadelestir` artık `font-size: 0px` ile düğme/kart yazılarını silmiyor; modern birleşik sayfalarda çakışan ikinci alt çubuk gösterilmiyor.
+- **Yeni Bugün Merkezi (`index.html`) ve 4 Gruplu Temiz Menü (`menu.html`):** CEFR *Can-Do* hedefli "Kaldığın Yerden Devam Et" kahraman kartı, 4 beceri hızlı erişim ızgarası, Deniz Koçluk Paneli ve 4 mantıksal grupta toplanan menü + **Pedagoji & Öğrenme Ayarları** paneli.
+- **Pedagoji Katmanı (`dh-cando.js` v1):** 110 CEFR (A1–C1) ünitesinin tamamı için Türkçe iletişimsel *Can-Do* hedefleri, günlük tekrar limiti (vars. 25), B1–C1'de `trPron` fosilleşme koruması ve B2–C1 İngilizce öncelikli çalışma modu.
+- **FSRS-5 Akıllı Birikme ve Leech (`dh-fsrs.js` v2, `tekrar.html`, `dh-koc-deniz.js` v11, `dilsahne/ders.js` v3):** 1000+ kart birikmesinde hatırlama olasılığı %50–%88 aralığındaki kurtarılabilir kartlar önce gelir (`DHFSRS.akilliSira`), `isLeech` tespiti eklendi, Deniz bunaltıcı ham sayı yerine günlük kritik hedefi sunar.
+- **Ders, Okuma, Oyun ve Seviye Testi Yükseltmesi:** `dilsahne/ders.js` v3 (2–3 cümlelik çalışma belleği mikro-döngüsü, 2 konuşma adımı, B2–C1 İngilizce öncelikli çeviri aç/kapa, B1–C1 `trPron` gizleme), `dilsahne/oku.js` v2 (bağlamda İngilizce boşluk doldurma anlama sorusu), `dilsahne/oyun.js` v2 (**Bağlamda Tamamla** yüksek kalıcılık oyunu), `level-test.js` v8 (B2/C1 için 14–16 kelimelik gerçek sözdizimi desteği).
+- **Performans, Giriş, CI ve Temizlik:** `sw.js` `dh-sw-v746` (`SHELL` 171 dosyadan 39 çekirdek dosyaya indirildi, çevrimdışı `?v=` fallback eklendi), `login.html` (`<form>`, şifre göster/gizle, gizlilik linki, favicon), `basla.html` & `teacher.html` metin cilaları, `quality.yml` / `daily-report.yml` onarımı, `kıblenamaz.html` ve eski `.log` artıkları temizlendi. Yedek dal: `backup/pre-v746-transform`.
+
 ## v744–v745 (14 Aralık) — Altyazıda zaman damgası
 SRT biçiminde yapıştırınca bitiş zamanı ("--> 00:04:58,500") ve sıra numarası cümleye karışıyordu. `immersive-youtube-study.js` v21: `stripSrtTimes` (yapıştırırken), `repairSrtResidue` (kayıtlı videolar açılırken). Node ile örnek metinlerde denendi.
 

@@ -57,9 +57,13 @@
   if(!document.querySelector('script[src*="dh-ilerleme.js"]')){
     var il=document.createElement("script"); il.src="./dh-ilerleme.js?v=7"; document.head.appendChild(il);
   }
-  /* ÜÇ UYGULAMA DÜĞMESİ: her ekranın üstünde Dil Harita · Dil Yolu · Konuşkan; karşılık ekrana geçer (dh-gecis.js). */
+  /* PEDAGOJİ KATMANI (v746): CEFR Can-Do hedefleri, B1–C1 telaffuz/İngilizce öncelik politikası, günlük tekrar limiti. */
+  if(!document.querySelector('script[src*="dh-cando.js"]')){
+    var cd=document.createElement("script"); cd.src="./dh-cando.js?v=1"; document.head.appendChild(cd);
+  }
+  /* ÜÇ UYGULAMA DÜĞMESİ → BİRLEŞİK 5 SEKMELİ GEZİNME (dh-gecis.js v9). */
   if(!document.querySelector('script[src*="dh-gecis.js"]')){
-    var gc=document.createElement("script"); gc.src="./dh-gecis.js?v=8"; document.head.appendChild(gc);
+    var gc=document.createElement("script"); gc.src="./dh-gecis.js?v=9"; document.head.appendChild(gc);
   }
   /* KELİME PENCERESİ: her ekranda İngilizce kelimeye tek dokunuşla açıklama (word-popup.js v3). */
   (function(){

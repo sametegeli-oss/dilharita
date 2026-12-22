@@ -120,8 +120,52 @@
     return hatirlama(Math.max(0, ((simdi || Date.now()) - son) / GUN), s);
   }
 
+  /* Leech (sülük kart) tespiti: aynı kart çok kez unutulduysa sadece tekrar
+     döngüsünde bırakmak yerine farklı bağlam / öğretmen açıklaması önerilir. */
+  function isLeech(kart, esik) {
+    if (!kart) return false;
+    var lim = esik || (global.DHPedagoji && global.DHPedagoji.ayar ? global.DHPedagoji.ayar().leechEsik : 5) || 5;
+    return (+kart.lapses || +kart.hata || 0) >= lim;
+  }
+
+  /* Akıllı Birikme Sıralaması (Smart Backlog Queue):
+     1000+ kart biriktiğinde en yüksek öğrenme verimi "tamamen unutulmamış ama
+     unutulmak üzere olan" kartlardadır (R ≈ %50–%88). Önce bu kurtarılabilir
+     kartlar gelir, ardından zorlanan/yakın vadeli kartlar, en sonda eski birikme.
+     Günlük üst sınırla (vars. 25) psikolojik aşırı yük önlenir. */
+  function akilliSira(kartlar, sec) {
+    sec = sec || {};
+    var simdi = sec.simdi || Date.now();
+    var limit = sec.limit != null ? +sec.limit : ((global.DHPedagoji && global.DHPedagoji.ayar) ? global.DHPedagoji.ayar().gunlukTekrarLimit : 25);
+    var leechEsik = sec.leechEsik || 5;
+    var skorlu = (kartlar || []).map(function (item) {
+      var k = (item && item.kart) ? item.kart : item;
+      var R = olasilik(k, simdi, sec.alan);
+      var leech = isLeech(k, leechEsik);
+      /* En yüksek öncelik: R 0.50–0.88 bandı (unutma eşiği = maksimum bellek kazancı) */
+      var oncelik = 0;
+      if (R >= 0.45 && R <= 0.88) oncelik = 100 - Math.abs(R - 0.72) * 100;
+      else if (R > 0.88) oncelik = 45;
+      else if (R > 0.15) oncelik = 35 + R * 40;
+      else oncelik = 15 + R * 40;
+      if (leech) oncelik -= 12; /* sülük kartlar tüm oturumu kilitlemesin, dengeli dağılsın */
+      return { item: item, R: R, leech: leech, oncelik: oncelik };
+    });
+    skorlu.sort(function (a, b) { return b.oncelik - a.oncelik; });
+    var toplam = skorlu.length;
+    var secilen = (limit > 0 && toplam > limit) ? skorlu.slice(0, limit) : skorlu;
+    return {
+      liste: secilen.map(function (x) { return x.item; }),
+      toplamBekleyen: toplam,
+      bugunHedef: secilen.length,
+      kalanBirikme: Math.max(0, toplam - secilen.length),
+      leechSayisi: skorlu.filter(function (x) { return x.leech; }).length
+    };
+  }
+
   global.DHFSRS = {
-    SURUM: "fsrs5-1", W: W.slice(), notla: notla, grade: notla, olasilik: olasilik,
-    hatirlama: hatirlama, aralikGun: aralikGun, hedef: hedef, efdenD: efdenD, ddenEf: ddenEf
+    SURUM: "fsrs5-2", W: W.slice(), notla: notla, grade: notla, olasilik: olasilik,
+    hatirlama: hatirlama, aralikGun: aralikGun, hedef: hedef, efdenD: efdenD, ddenEf: ddenEf,
+    isLeech: isLeech, akilliSira: akilliSira
   };
 })(typeof window !== "undefined" ? window : globalThis);

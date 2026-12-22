@@ -7,6 +7,8 @@
 <!-- maximum-scale YAZILMAZ: yakinlastirma kapatilmaz -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0F7A5A">
+<meta name="description" content="Dil Harita menü, stüdyolar, pedagoji tercihleri ve hesap ayarları.">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <title>Menü · Dil Harita</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
@@ -46,7 +48,7 @@
 <link rel="stylesheet" href="./atlas-theme.css?v=1">
   <link rel="stylesheet" href="product-improvements.css">
 <link rel="stylesheet" href="./kolay-kullanim.css?v=15">
-<script src="./kolay-kullanim.js?v=34"></script>
+<script src="./kolay-kullanim.js?v=35"></script>
 </head>
 <body>
 
@@ -82,65 +84,127 @@
   <div id="dhStreakSlot" style="margin-bottom:var(--dh-b-4)"></div>
   <div id="dhBadges" class="satir" style="margin-bottom:var(--dh-b-5)"></div>
 
-  <!-- ÖĞREN -->
-  <details class="grup dh-group" id="grpLearn" open>
-    <summary>Öğren <span class="grup__alt">ders · cümle · kelime</span></summary>
+  <!-- 1. ÖĞRENME YOLLARI VE STÜDYOLAR -->
+  <details class="grup dh-group" id="grpLearn" open data-kk-yazili-kalsin>
+    <summary>Öğrenme Yolları &amp; Stüdyolar <span class="grup__alt">ders · okuma · video · kelime</span></summary>
     <div class="grup__ic">
-      <a class="oge" href="./dilyolu.html"><div class="oge__ad">🧭 Dil Yolu</div><div class="oge__alt">Bölüm bölüm kısa dersler, dil bilgisi haritası, sohbet, yazma ve kontrol noktaları</div></a>
-      <a class="oge" href="./dilsahne.html"><div class="oge__ad">🎭 Dil Sahne</div><div class="oge__alt">Sahne sahne kısa dersler, okuma köşesi, kelime oyunları, konuşma senaryoları ve Kelimelerim</div></a>
-      <a class="oge" href="./ders.html"><div class="oge__ad">Bugünkü dersim</div><div class="oge__alt">Öğretmen ders hazırlar</div></a>
-      <a class="oge" href="./index-app.html"><div class="oge__ad">Cümle çalış</div><div class="oge__alt">Modül modül ilerle</div></a>
-      <a class="oge" href="./kelime-ogren.html"><div class="oge__ad">Kelime öğren</div><div class="oge__alt">En sık kelimeler — kart ve soru</div></a>
-      <a class="oge" href="./phrasal-verbs.html"><div class="oge__ad">Öbek fiiller</div><div class="oge__alt">"get up" gibi kalıplar (phrasal verbs)</div></a>
-      <a class="oge" href="./teacher.html"><div class="oge__ad">Öğretmen</div><div class="oge__alt">Türkçe anlatımlı İngilizce öğretmeni</div></a>
-      <a class="oge" href="./library.html"><div class="oge__ad">Kütüphane</div><div class="oge__alt">Kitap ve metin okuma</div></a>
-      <a class="oge" href="./nasil-derim.html"><div class="oge__ad">💬 Bunu İngilizce nasıl derim?</div><div class="oge__alt">Türkçe yazın ya da söyleyin; İngilizcesi, okunuşu ve açıklaması</div></a>
-      <a class="oge" href="./ozel-ders.html"><div class="oge__ad">✨ Bana özel ders</div><div class="oge__alt">Amacınıza göre hazırlanan cümleler · amacı buradan değiştirin</div></a>
-      <a class="oge" href="./cumle-bankam.html"><div class="oge__ad">Cümle bankam</div><div class="oge__alt">Kendi cümlelerini içe aktar, ara ve tekrar et</div></a>
-      <a class="oge" href="./modullerim.html"><div class="oge__ad">Modüllerim</div><div class="oge__alt">Kendi ilgi alanında modül üret ve çalış</div></a>
+      <a class="oge" href="./dilsahne.html"><div class="oge__ad">Ana Öğrenme Yolu (Dil Sahne)</div><div class="oge__alt">CEFR A1–C1 mikro dersler, okuma köşesi, bağlamsal kelime oyunları ve Kelimelerim</div></a>
+      <a class="oge" href="./dilyolu.html"><div class="oge__ad">Tümevarımsal Dilbilgisi (Dil Yolu)</div><div class="oge__alt">Önce örnek sonra kural yaklaşımı, dilbilgisi haritası ve kontrol noktaları</div></a>
+      <a class="oge" href="./youtube-egitim.html"><div class="oge__ad">YouTube Eğitim Stüdyosu</div><div class="oge__alt">Gerçek videoları iki dilli cümlelerle dinle, gölgele, dikte yap ve öğren</div></a>
+      <a class="oge" href="./ozel-ders.html"><div class="oge__ad">Bana Özel Ders</div><div class="oge__alt">Amacına ve ilgi alanına göre kişiselleştirilmiş ders üret</div></a>
+      <a class="oge" href="./modullerim.html"><div class="oge__ad">Modüllerim</div><div class="oge__alt">Kendi konularında özel modül oluştur ve çalış</div></a>
+      <a class="oge" href="./phrasal-verbs.html"><div class="oge__ad">Öbek Fiiller (Phrasal Verbs)</div><div class="oge__alt">Günlük konuşmada en sık kullanılan kalıplar ve alıştırmalar</div></a>
+      <a class="oge" href="./library.html"><div class="oge__ad">Klasik Kitaplık</div><div class="oge__alt">Telifsiz İngilizce hikâye ve romanları kelimeye dokunarak oku</div></a>
+      <a class="oge" href="./foto-ekle.html"><div class="oge__ad">Fotoğraftan Cümle Tara (OCR)</div><div class="oge__alt">Kitap veya ekran fotoğrafındaki cümleleri tara, çevir ve çalış</div></a>
+      <details class="dh-gelismis" style="margin-top:4px">
+        <summary class="dh-btn dh-btn--sade dh-btn--tam" style="cursor:pointer">Klasik çalışma ekranları (arşiv)</summary>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+          <a class="oge" href="./index-app.html"><div class="oge__ad">Cümle Çalış (Klasik)</div><div class="oge__alt">Modül akordeonu ile cümle kartları</div></a>
+          <a class="oge" href="./ders.html"><div class="oge__ad">Bugünkü Dersim (Klasik)</div><div class="oge__alt">Klasik 4 aşamalı ders ekranı</div></a>
+          <a class="oge" href="./kelime-ogren.html"><div class="oge__ad">Kelime Kartları (Klasik)</div><div class="oge__alt">Sık kullanılan kelimeler</div></a>
+          <a class="oge" href="./practice.html"><div class="oge__ad">Cümle Yazma Pratiği</div><div class="oge__alt">Türkçesini gör, İngilizcesini yaz</div></a>
+          <a class="oge" href="./youtube-pratik.html"><div class="oge__ad">YouTube’dan Çalış</div><div class="oge__alt">Kayıtlı videolardan kısa pratik</div></a>
+          <a class="oge" href="./ocr-sentence.html"><div class="oge__ad">Taranan Cümleler</div><div class="oge__alt">Fotoğraftan eklediğin cümleler</div></a>
+        </div>
+      </details>
     </div>
   </details>
 
-  <!-- PRATİK -->
-  <details class="grup dh-group" id="grpPractice">
-    <summary>Pratik <span class="grup__alt">tekrar · konuşma · telaffuz</span></summary>
+  <!-- 2. KONUŞMA, TELAFFUZ VE YAPAY ZEKÂ ÖĞRETMEN -->
+  <details class="grup dh-group" id="grpPractice" open data-kk-yazili-kalsin>
+    <summary>Konuşma &amp; Yapay Zekâ Öğretmen <span class="grup__alt">canlı ders · telaffuz · sohbet</span></summary>
     <div class="grup__ic">
-      <a class="oge" href="./konuskan.html"><div class="oge__ad">🗣️ Konuşkan</div><div class="oge__alt">Yapay zekâyla sohbet, rol yapma, münazara, arama, fotoğraf ve hikâye modları</div></a>
-      <a class="oge" href="./avatar-ayarlari.html"><div class="oge__ad">🎛️ Avatar ayarları</div><div class="oge__alt">Deniz'in hareketleri, yüz ifadesi ve sesindeki duyguyu kendine göre ayarla</div></a>
-      <a class="oge" href="./avatar-lab.html"><div class="oge__ad">🧑‍🏫 Canlı Avatar (deneme)</div><div class="oge__alt">Duygularını ifade eden, cümleye göre jest yapan yeni öğretmen avatarı</div></a>
-      <a class="oge" href="./immersive.html"><div class="oge__ad">🌍 İngilizceyi Yaşa</div><div class="oge__alt">Sanal dünyalarda görev yap, konuş ve hikâyeyi yönlendir</div></a>
-      <a class="oge" href="./youtube-egitim.html"><div class="oge__ad">▶ YouTube Eğitim Stüdyosu</div><div class="oge__alt">Gerçek videoları iki dilli cümlelerle dinle, döndür, konuş ve öğren</div></a>
-      <a class="oge" href="./youtube-pratik.html"><div class="oge__ad">🎬 YouTube’dan Çalış</div><div class="oge__alt">İzlediğin videoları görüntü, ses, dikte ve duyduğunu taklit ederek tekrar et</div></a>
-      <a class="oge" href="./tekrar.html"><div class="oge__ad">Tekrar</div><div class="oge__alt">Vadesi gelen kelime ve cümleler</div></a>
-      <a class="oge" href="./sesli-calis.html"><div class="oge__ad">🎧 Sesli çalış</div><div class="oge__alt">Tam sesli mod: soru sesli okunur, siz sesle cevaplarsınız</div></a>
-      <a class="oge" href="./sesli-calis.html?yuz=1"><div class="oge__ad">🧑‍🏫 Öğretmenle çalış</div><div class="oge__alt">Konuşan öğretmen cümleyi söyler, siz tekrar edersiniz</div></a>
-      <a class="oge" href="./chat.html"><div class="oge__ad">Sohbet</div><div class="oge__alt">Konuşan avatarla senaryolar</div></a>
-      <a class="oge" href="./videopractice.html"><div class="oge__ad">Video</div><div class="oge__alt">Telaffuz çalışması</div></a>
-      <a class="oge" href="./pv-practice.html"><div class="oge__ad">Öbek fiil alıştırması</div><div class="oge__alt">Çoktan seçmeli, boşluk doldurma, dinle-yaz</div></a>
-      <a class="oge" href="./practice.html"><div class="oge__ad">Cümle yazma</div><div class="oge__alt">Türkçesini gör, İngilizcesini yaz</div></a>
+      <a class="oge" href="./konuskan.html"><div class="oge__ad">Konuşkan (Deniz Canlı Ders)</div><div class="oge__alt">Görüntülü yüz yüze konuşma, rol yapma, münazara, telefon ve fotoğraf anlatma</div></a>
+      <a class="oge" href="./sesdalga.html"><div class="oge__ad">Telaffuz Stüdyosu</div><div class="oge__alt">Ses dalgası hizalama, öğretmenle düet ve kelime vurgusu</div></a>
+      <a class="oge" href="./sesli-calis.html"><div class="oge__ad">Eller Serbest Sesli Çalış</div><div class="oge__alt">Ekrana bakmadan yürürken dinle ve sesli yanıtla</div></a>
+      <a class="oge" href="./teacher.html"><div class="oge__ad">Cümle Öğretmeni</div><div class="oge__alt">Herhangi bir İngilizce cümleyi Türkçe ayrıntılı analiz et</div></a>
+      <a class="oge" href="./nasil-derim.html"><div class="oge__ad">Bunu İngilizce Nasıl Derim?</div><div class="oge__alt">Türkçesini yaz veya söyle; doğal İngilizce karşılıklarını öğren</div></a>
+      <a class="oge" href="./immersive.html"><div class="oge__ad">İngilizceyi Yaşa (Senaryo Dünyası)</div><div class="oge__alt">Etkileşimli hikâye ve görevlerde konuşarak ilerle</div></a>
+      <a class="oge" href="./avatar-ayarlari.html"><div class="oge__ad">Deniz Avatar &amp; Ses Ayarları</div><div class="oge__alt">Öğretmenin mimikleri, jestleri ve ses tonunu özelleştir</div></a>
     </div>
   </details>
 
-  <!-- FOTOĞRAFTAN -->
-  <details class="grup dh-group" id="grpPhoto">
-    <summary>Fotoğraftan ekle <span class="grup__alt">tara · çevir · çalış</span></summary>
+  <!-- 3. TEKRAR, HATA DEFTERİ VE İLERLEME -->
+  <details class="grup dh-group" id="grpStats" data-kk-yazili-kalsin>
+    <summary>Tekrar &amp; İlerleme Analizi <span class="grup__alt">FSRS-5 · hatalar · raporlar</span></summary>
     <div class="grup__ic">
-      <a class="oge" href="./foto-ekle.html"><div class="oge__ad">Fotoğraftan ekle</div><div class="oge__alt">Fotoğraftaki cümleleri tara ve çevir</div></a>
-      <a class="oge" href="./ocr-sentence.html"><div class="oge__ad">Taranan cümleleri çalış</div><div class="oge__alt">Fotoğraftan eklediğin cümleler</div></a>
+      <a class="oge" href="./tekrar.html?plan=1"><div class="oge__ad">Akıllı Tekrar (FSRS-5)</div><div class="oge__alt">Günlük hedefli, birikme eritme destekli bilimsel tekrar</div></a>
+      <a class="oge" href="./hata-defteri.html"><div class="oge__ad">Hata Defteri</div><div class="oge__alt">Türkçe girişim analizli yanlış cümleler ve hedefli telafi</div></a>
+      <a class="oge" href="./cumle-bankam.html"><div class="oge__ad">Cümle Bankam</div><div class="oge__alt">Kendi kişisel cümle arşivini içe aktar, ara ve tekrar et</div></a>
+      <a class="oge" href="./seviye-testi.html"><div class="oge__ad">Seviye Belirleme Testi (A1–C1)</div><div class="oge__alt">5 becerili uyarlanabilir testle güncel CEFR seviyeni ölç</div></a>
+      <a class="oge" href="./ogretmen-ozeti.html"><div class="oge__ad">Aylık Öğretmen Özeti (PDF)</div><div class="oge__alt">Son 30 günün güçlü/zayıf becerileri ve en sık 5 hata türü</div></a>
+      <a class="oge" href="./rapor.html"><div class="oge__ad">30 Günlük Rapor &amp; Unutma Eğrisi</div><div class="oge__alt">Aktivite, hata eğilimi ve hatırlama grafikleri</div></a>
+      <a class="oge" href="./harita.html"><div class="oge__ad">Müfredat İlerleme Haritası</div><div class="oge__alt">Tüm A1–C1 birimlerinde tamamlama durumu</div></a>
+      <a class="oge" href="#" data-not-defteri><div class="oge__ad">Not Defterim</div><div class="oge__alt">Cümlelere bağlı kişisel ders notların</div></a>
     </div>
   </details>
 
-  <!-- ANALİZ -->
-  <details class="grup dh-group" id="grpStats">
-    <summary>İlerleme ve analiz <span class="grup__alt">harita · rapor · hatalar</span></summary>
+  <!-- 4. PEDAGOJİ VE ÖĞRENME TERCİHLERİ (v746) -->
+  <details class="grup dh-group" id="grpPedagogy" data-kk-yazili-kalsin>
+    <summary>Pedagoji &amp; Öğrenme Ayarları <span class="grup__alt">tekrar limiti · İngilizce modu · telaffuz</span></summary>
     <div class="grup__ic">
-      <a class="oge" href="./harita.html"><div class="oge__ad">İlerleme haritası</div><div class="oge__alt">Tüm modüllerde ne kadar yol aldın</div></a>
-      <a class="oge" href="./rapor.html"><div class="oge__ad">30 günlük rapor</div><div class="oge__alt">Aktivite, hata eğilimi, unutma eğrisi</div></a>
-      <a class="oge" href="./gemini-rapor-arsivi.html"><div class="oge__ad">Gemini rapor arşivi</div><div class="oge__alt">Son 30 günlük değerlendirmeler ve çalışma öncelikleri</div></a>
-      <a class="oge" href="./aktivite.html"><div class="oge__ad">Bugünkü aktivitem</div><div class="oge__alt">Saat saat ne yaptın</div></a>
-      <a class="oge" href="#" data-not-defteri><div class="oge__ad">Not defterim</div><div class="oge__alt">Kendi notların; her ekranda üstteki not simgesiyle de açılır</div></a>
-      <a class="oge" href="./hata-defteri.html"><div class="oge__ad">Hata defteri</div><div class="oge__alt">Yanlış yapılan cümleler ve analiz</div></a>
-      <a class="oge" href="./seviye-testi.html"><div class="oge__ad">Seviye belirleme</div><div class="oge__alt">Kısa bir testle seviyeni ölç</div></a>
+      <div class="dh-kart dh-kart--sessiz" style="padding:14px">
+        <label for="pedTekrarLimit" style="display:block;font-weight:700;margin-bottom:4px">Günlük tekrar üst sınırı (Birikme koruması)</label>
+        <div class="dh-ipucu" style="margin-bottom:8px">Çok kart biriktiğinde bunalmaman için FSRS-5 en kritik kartları seçer ve birikmeyi adım adım eritir.</div>
+        <select id="pedTekrarLimit" style="width:100%;padding:10px;border-radius:10px;background:var(--dh-yuzey-2);color:var(--dh-text);border:var(--dh-bd);font:inherit">
+          <option value="15">15 kart / gün (Hafif tempo)</option>
+          <option value="25">25 kart / gün (Önerilen)</option>
+          <option value="40">40 kart / gün (Yoğun)</option>
+          <option value="60">60 kart / gün (Hızlı eritme)</option>
+        </select>
+      </div>
+      <div class="dh-kart dh-kart--sessiz" style="padding:14px">
+        <label style="display:flex;align-items:center;gap:12px;cursor:pointer">
+          <input type="checkbox" id="pedIngOncelik" style="width:22px;height:22px;accent-color:#5b3fd6;flex:none">
+          <span><b>B2–C1’de İngilizce öncelikli mod</b><br><span class="dh-ipucu">Türkçe çeviri başta gizli kalır, tek dokunuşla açılır — İngilizce düşünme hızını artırır.</span></span>
+        </label>
+      </div>
+      <div class="dh-kart dh-kart--sessiz" style="padding:14px">
+        <label for="pedTrOkunus" style="display:block;font-weight:700;margin-bottom:4px">Türkçe harflerle okunuş ipucu</label>
+        <div class="dh-ipucu" style="margin-bottom:8px">B1 ve üzerinde Türkçe okunuş yazımı telaffuz hatalarını kalıcılaştırabilir; ses + IPA önerilir.</div>
+        <select id="pedTrOkunus" style="width:100%;padding:10px;border-radius:10px;background:var(--dh-yuzey-2);color:var(--dh-text);border:var(--dh-bd);font:inherit">
+          <option value="kapali">Kapalı — Ses + IPA (Önerilen)</option>
+          <option value="temel">Yalnız A1–A2 başlangıçta</option>
+          <option value="her-zaman">Her seviyede göster</option>
+        </select>
+      </div>
+      <div class="dh-kart dh-kart--sessiz" style="padding:14px">
+        <label style="display:flex;align-items:center;gap:12px;cursor:pointer">
+          <input type="checkbox" id="pedUstCubuk" style="width:22px;height:22px;accent-color:#5b3fd6;flex:none">
+          <span><b>Eski 4’lü uygulama çubuğunu kullan</b><br><span class="dh-ipucu">Kapalıyken tek birleşik 5 sekmeli menü (Bugün · Öğren · Konuş · Tekrar · Menü) görünür.</span></span>
+        </label>
+      </div>
+      <div class="dh-ipucu" id="pedDurum" role="status" aria-live="polite"></div>
+      <script>
+      (function(){
+        function yukle(){
+          if(!window.DHPedagoji) return setTimeout(yukle, 120);
+          var a = DHPedagoji.ayar();
+          var lim = document.getElementById("pedTekrarLimit"), ing = document.getElementById("pedIngOncelik"), tr = document.getElementById("pedTrOkunus"), cb = document.getElementById("pedUstCubuk"), dm = document.getElementById("pedDurum");
+          if(lim) lim.value = String(a.gunlukTekrarLimit || 25);
+          if(ing) ing.checked = a.ingilizceOncelik !== false;
+          if(tr) tr.value = a.trOkunusGoster || "kapali";
+          if(cb) try{ cb.checked = localStorage.getItem("dh-gecis-mod") === "uygulama"; }catch(e){}
+          function kaydet(){
+            DHPedagoji.ayarYaz({
+              gunlukTekrarLimit: Number(lim.value) || 25,
+              ingilizceOncelik: !!ing.checked,
+              trOkunusGoster: tr.value
+            });
+            if(dm) dm.textContent = "Pedagoji tercihlerin kaydedildi.";
+          }
+          if(lim) lim.onchange = kaydet;
+          if(ing) ing.onchange = kaydet;
+          if(tr) tr.onchange = kaydet;
+          if(cb) cb.onchange = function(){
+            try{ if(cb.checked) localStorage.setItem("dh-gecis-mod","uygulama"); else localStorage.removeItem("dh-gecis-mod"); }catch(e){}
+            if(dm) dm.textContent = "Üst menü tercihi kaydedildi; sayfa yenileniyor…";
+            setTimeout(function(){ location.reload(); }, 500);
+          };
+        }
+        yukle();
+      })();
+      </script>
     </div>
   </details>
 
@@ -242,7 +306,7 @@
 
 </main>
 
-<script src="./auth-guard.js?v=38"></script>
+<script src="./auth-guard.js?v=39"></script>
 <script src="./storage-bridge.js?v=4"></script>
 <script src="./progress-engine.js?v=2"></script>
 <script src="./teacher-policy.js?v=4"></script>
@@ -252,7 +316,7 @@
      harmanlayıp öğretmen sohbetine devreder. -->
 <script src="./dh-gun-sonu.js?v=2"></script>
 <script src="./pwa-install.js"></script>
-<script src="./dh-fsrs.js?v=1"></script><script src="./learning-error-system.js?v=13"></script>
+<script src="./dh-fsrs.js?v=2"></script><script src="./learning-error-system.js?v=13"></script>
 <script src="./study-tracker.js?v=1"></script>
 <script src="./streak-screen.js?v=1"></script>
 <!-- Tam yedek: TÜM IndexedDB veritabanlarını tek JSON'a alır.

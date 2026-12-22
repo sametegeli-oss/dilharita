@@ -2,13 +2,14 @@
 <html lang="tr">
 <head>
 <link rel="manifest" href="./manifest.webmanifest">
-<script src="./auth-guard.js?v=38"></script>
+<script src="./auth-guard.js?v=39"></script>
 <script src="./idb-uyum.js?v=1"></script><script src="./ai-metin.js?v=4"></script>
 <meta charset="utf-8">
 <script src="./dh-ses.js?v=3"></script>
 <!-- maximum-scale YOK: yakinlastirma kapatilmaz (erisilebilirlik) -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0F7A5A">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <title>Başlangıç · Dil Harita</title>
 <link rel="stylesheet" href="./dh-tokens.css">
 <link rel="stylesheet" href="./dh-ui.css">
@@ -22,9 +23,9 @@
 <link rel="stylesheet" href="./atlas-theme.css?v=1">
   <link rel="stylesheet" href="product-improvements.css">
 <link rel="stylesheet" href="./kolay-kullanim.css?v=15">
-<script src="./kolay-kullanim.js?v=34"></script>
+<script src="./kolay-kullanim.js?v=35"></script>
 </head>
-<body>
+<body data-kk-yazili-kalsin>
 
 <main class="dh-sayfa" id="sayfa">
 
@@ -74,9 +75,9 @@
 
   <div class="dh-alt">
     <button class="dh-btn dh-btn--birincil dh-btn--tam" id="devam" hidden>Devam et</button>
-    <button class="dh-btn dh-btn--sade dh-btn--tam" id="geriAdim" type="button" hidden style="margin-top:10px">← Önceki soruya dön</button>
+    <button class="dh-btn dh-btn--sade dh-btn--tam" id="geriAdim" type="button" hidden style="margin-top:10px">Önceki soruya dön</button>
     <p class="dh-ipucu" style="text-align:center;margin:12px 0 0" id="altNot">
-      Hesap açmadan devam ediyorsun
+      İlerlemen hesabına güvenle kaydedilir ve tüm cihazlarında eşitlenir
     </p>
   </div>
 
@@ -274,7 +275,7 @@
             '</div>';
           $("devam").hidden = false;
           $("devam").textContent = "Devam et";
-          $("altNot").textContent = "Hesap açmadan devam ediyorsun";
+          $("altNot").textContent = "İlerlemen hesabına güvenle kaydedilir";
         } else {
           b.style.borderColor = "var(--dh-err)";
           $("geriBildirim").innerHTML =

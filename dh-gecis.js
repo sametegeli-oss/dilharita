@@ -29,26 +29,30 @@
   if (/^(login|basla|pwa-reset|pwa-hard-reset|google-donus|veri-gizlilik)\.html$/.test(sayfa)) return;
   var BU = sayfa === "dilyolu.html" ? "dilyolu" : sayfa === "konuskan.html" ? "konuskan" : sayfa === "dilsahne.html" ? "dilsahne" : "dilharita";
 
-  /* YENİ GÖRÜNÜM (deneme, yeni.html): o sekmeden açılan ekranlarda üç uygulama yerine
-     Bugün · Öğren · Konuş · Tekrar · Diğer sekmeleri. Eski ana sayfa ya da menü açılınca işaret silinir. */
+  /* v746: BİRLEŞİK 5 SEKMELİ ANA GEZİNME (Bugün · Öğren · Konuş · Tekrar · Menü)
+     Eski 4 ayrı uygulama adı (Dil Harita / Dil Yolu / Konuşkan / Dil Sahne) yerine
+     kullanıcı tek bir bütünsel ürün görür. İsteyen localStorage "dh-gecis-mod"="uygulama"
+     ile eski 4'lü uygulama çubuğuna dönebilir. */
+  var ESKI_UYG_MOD = false;
+  try { ESKI_UYG_MOD = localStorage.getItem("dh-gecis-mod") === "uygulama"; } catch (e) {}
   var YENI = false;
   try {
     if (sayfa === "index.html" || sayfa === "menu.html") sessionStorage.removeItem("dh-yeni-gorunum");
-    YENI = sayfa === "yeni.html" || sessionStorage.getItem("dh-yeni-gorunum") === "1";
-  } catch (e) {}
+    YENI = !ESKI_UYG_MOD;
+  } catch (e) { YENI = !ESKI_UYG_MOD; }
   var SEKMELER = [
-    { id: "bugun", ad: "Bugün", ikon: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' },
-    { id: "ogren", ad: "Öğren", ikon: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m15.5 8.5-2 5-5 2 2-5z" fill="currentColor"/></svg>' },
-    { id: "konus", ad: "Konuş", ikon: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M5 6.5C5 5 6.2 4 7.6 4h8.8C17.8 4 19 5 19 6.5v6c0 1.5-1.2 2.5-2.6 2.5H12l-4.5 4v-4C6 15 5 14 5 12.5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>' },
-    { id: "tekrar", ad: "Tekrar", ikon: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M19 8a8 8 0 1 0 1 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20 3v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
-    { id: "diger", ad: "Diğer", ikon: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg>' }
+    { id: "bugun",  ad: "Bugün",  href: "./index.html",    ikon: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' },
+    { id: "ogren",  ad: "Öğren",  href: "./dilsahne.html", ikon: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H12v16H6.5A2.5 2.5 0 0 0 4 21.5zM20 6.5A2.5 2.5 0 0 0 17.5 4H12v16h5.5a2.5 2.5 0 0 1 2.5 1.5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>' },
+    { id: "konus",  ad: "Konuş",  href: "./konuskan.html", ikon: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M5 6.5C5 5 6.2 4 7.6 4h8.8C17.8 4 19 5 19 6.5v6c0 1.5-1.2 2.5-2.6 2.5H12l-4.5 4v-4C6 15 5 14 5 12.5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>' },
+    { id: "tekrar", ad: "Tekrar", href: "./tekrar.html",   ikon: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M19 8a8 8 0 1 0 1 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20 3v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
+    { id: "diger",  ad: "Menü",   href: "./menu.html",     ikon: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' }
   ];
   function sekmeOf() {
+    if (sayfa === "index.html" || sayfa === "" || /^(koc-paneli|ilerleme|harita|rapor|aktivite|gunluk-takip|gemini-rapor-arsivi|ogretmen-ozeti)\.html$/.test(sayfa)) return "bugun";
     if (sayfa === "yeni.html") { var h = (location.hash || "#bugun").slice(1); return SEKMELER.some(function (x) { return x.id === h; }) ? h : "bugun"; }
-    if (/^(dilyolu|dilsahne|index-app|kelime-ogren|practice|phrasal-verbs|pv-practice|modul-testi|ders|ogren|ogrenme-yolu)\.html$/.test(sayfa)) return "ogren";
-    if (/^(konuskan|teacher|teacher1|sesdalga|sesli-calis|chat[a-z0-9]*|ders-defteri|nasil-derim)\.html$/.test(sayfa)) return "konus";
-    if (/^(tekrar|hata-defteri|akilli-tekrar)\.html$/.test(sayfa)) return "tekrar";
-    if (/^(ilerleme|koc-paneli|harita|rapor|aktivite|gunluk-takip|gemini-rapor-arsivi)\.html$/.test(sayfa)) return "bugun";
+    if (/^(dilsahne|dilyolu|index-app|kelime-ogren|practice|phrasal-verbs|pv-practice|modul-testi|ders|ogren|ogrenme-yolu|ozel-ders|library|modullerim|youtube-egitim|youtube-pratik|videopractice)\.html$/.test(sayfa)) return "ogren";
+    if (/^(konuskan|teacher|teacher1|sesdalga|sesli-calis|chat[a-z0-9]*|ders-defteri|nasil-derim|immersive)\.html$/.test(sayfa)) return "konus";
+    if (/^(tekrar|hata-defteri|akilli-tekrar|cumle-bankam)\.html$/.test(sayfa)) return "tekrar";
     return "diger";
   }
 
@@ -311,12 +315,13 @@
   function kur() {
     if (document.querySelector(".dh-gecis") || !document.body) return;
     var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
-    var n = document.createElement("nav"); n.className = "dh-gecis" + (YENI ? " yeni" : ""); n.setAttribute("aria-label", YENI ? "Sekmeler" : "Uygulama geçişi");
+    var n = document.createElement("nav"); n.className = "dh-gecis" + (YENI ? " yeni" : ""); n.setAttribute("aria-label", YENI ? "Ana gezinme" : "Uygulama geçişi");
+    n.setAttribute("data-kk-yazili-kalsin", "");
     if (YENI) n.innerHTML = '<div class="dh-gecis-ic">' + SEKMELER.map(function (x) {
-      return '<a href="./yeni.html#' + x.id + '" data-s="' + x.id + '"' + (x.id === sekmeOf() ? ' aria-current="page"' : "") + ">" + x.ikon + "<span>" + x.ad + "</span></a>";
+      return '<a href="' + x.href + '" data-s="' + x.id + '"' + (x.id === sekmeOf() ? ' aria-current="page"' : "") + ">" + x.ikon + "<span>" + x.ad + "</span></a>";
     }).join("") + "</div>";
     else n.innerHTML = '<div class="dh-gecis-ic">' + UYG.map(function (u) {
-      return '<a href="' + (u.id === "dilharita" ? "./index.html" : "./" + u.id + ".html") + '" data-u="' + u.id + '" title="' + u.ad + '"' + (u.id === BU ? ' aria-current="page"' : "") + ">" + u.ikon + '<span class="u-ad">' + u.ad + '</span><span class="u-kisa">' + (u.kisa || u.ad) + "</span></a>";
+      return '<a href="' + (u.id === "dilharita" ? "./index.html" : "./" + u.id + ".html") + '" data-u="' + u.id + '" title="' + u.ad + '"' + (u.id === BU ? ' aria-current="page"' : "") + ">" + u.ikon + '<span class="u-ad">' + u.ad + '</span><span class="u-kisa" aria-hidden="true">' + (u.kisa || u.ad) + "</span></a>";
     }).join("") + "</div>";
     var svb = document.createElement("button"); svb.type = "button"; svb.className = "dh-gecis-sv"; svb.setAttribute("aria-haspopup", "dialog");
     n.appendChild(svb);
@@ -328,7 +333,22 @@
     nds.innerHTML = ND_IKON; document.body.appendChild(nds);
     nds.addEventListener("click", function (ev) { ev.preventDefault(); ev.stopPropagation(); notAc({ yeni: true }); });
     n.addEventListener("click", function (ev) {
-      if (YENI) return;   /* sekmeler düz bağlantı */
+      if (YENI) {
+        /* Birleşik 5 sekmede aktif ünite bağlamını Öğren ↔ Konuş arasında taşı */
+        var sa = ev.target.closest && ev.target.closest("a[data-s]"); if (!sa) return;
+        var sid = sa.getAttribute("data-s");
+        if (sid === "ogren" || sid === "konus") {
+          var c = baglam();
+          if (sid === "ogren" && BU !== "dilsahne" && (c.b || c.m)) {
+            ev.preventDefault();
+            location.href = c.m ? ("./dilsahne.html?modul=" + e(c.m)) : ("./dilsahne.html?birim=" + e(c.b));
+          } else if (sid === "konus" && BU !== "konuskan" && (c.b || c.m)) {
+            ev.preventDefault();
+            location.href = c.m ? ("./konuskan.html?modul=" + e(c.m)) : ("./konuskan.html?birim=" + e(c.b) + "&ex=roleplay");
+          }
+        }
+        return;
+      }
       var a = ev.target.closest && ev.target.closest("a[data-u]"); if (!a) return;
       ev.preventDefault();
       var u = a.getAttribute("data-u");
@@ -385,14 +405,7 @@
       }
     }
   }
-  /* Yeni görünümde eski ana sayfaya/menüye giden bağlantılar (alt çubuk, "Dil Harita" düğmeleri) yeni görünümde kalır.
-     Bilerek eskiye dönen bağlantılar data-eski taşır. */
-  if (YENI) document.addEventListener("click", function (ev) {
-    var a = ev.target.closest && ev.target.closest("a[href]"); if (!a || a.hasAttribute("data-eski") || a.closest(".dh-gecis")) return;
-    var h = a.getAttribute("href") || "", m = /^(?:\.\/)?(index|menu)\.html(?:[?#].*)?$/.exec(h.replace(location.origin + location.pathname.replace(/[^/]*$/, ""), ""));
-    if (!m || /[?&]/.test(h)) return;
-    ev.preventDefault(); location.href = "./yeni.html#" + (m[1] === "menu" ? "diger" : "bugun");
-  }, true);
+  /* Eski yeni.html bağlantıları yeni birleşik düzende doğrudan hedef sayfasını açar */
   function isaretle() { var n = document.querySelector(".dh-gecis.yeni"); if (!n) return; var s = sekmeOf(); n.querySelectorAll("a[data-s]").forEach(function (a) { if (a.getAttribute("data-s") === s) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }); }
   global.addEventListener("hashchange", isaretle);
   global.DHGecis = { hedef: hedef, buTur: buTur, kur: kur, isaretle: isaretle, yeni: YENI, notAc: notAc };
