@@ -59,7 +59,7 @@
   }
   /* TEK MARKA TEMA & MİKRO-SES KATMANI (v751): Açık/Koyu/Otomatik tema birliği + Web Audio SFX + PNG başarı kartı. */
   if(!document.querySelector('script[src*="dh-tema.js"]')){
-    var tm=document.createElement("script"); tm.src="./dh-tema.js?v=1"; document.head.appendChild(tm);
+    var tm=document.createElement("script"); tm.src="./dh-tema.js?v=2"; document.head.appendChild(tm);
   }
   /* PEDAGOJİ & GÖRSELLİK KATMANI (v746–v751): CEFR Can-Do, dil politikası, kelime derinliği, görsel diyagramlar. */
   if(!document.querySelector('script[src*="dh-cando.js"]')){

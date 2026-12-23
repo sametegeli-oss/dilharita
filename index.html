@@ -17,7 +17,7 @@
 <script src="./dh-cando.js?v=1"></script>
 
 <!-- KOC ZINCIRININ BAGIMLILIKLARI — koc.js en sonda yuklenir -->
-<script src="./auth-guard.js?v=43"></script>
+<script src="./auth-guard.js?v=44"></script>
 <script src="./storage-bridge.js?v=4"></script>
 <script src="./sentences-loader.js?v=1"></script>
 <!-- Karma gün sonu pratiği: o gün çalışılan cümle + kalıp + kelimeleri
@@ -35,7 +35,32 @@
 <script src="./kolay-kullanim.js?v=35"></script>
 <style>
 .dh-dahafazla{margin:22px 0 8px;border:1px solid rgba(148,163,184,.28);border-radius:16px;padding:0 14px;background:rgba(15,23,42,.55)}
-.dh-dahafazla>summary{cursor:pointer;list-style:none;padding:16px 4px;font-weight:800;font-size:18px;color:#e2e8f0;min-height:48px}
+.dh-dahafazla>summary{cursor:pointer;list-style:none;padding:16px 4px;font-weight:800;font-size:18px;color:var(--dh-text,#e2e8f0);min-height:48px}
+/* v752: Yüksek kontrastlı Pedagoji Stüdyosu çipleri (Koyu & Açık tema uyumlu) */
+.dh-ped-strip{display:flex;gap:7px;overflow-x:auto;padding:2px 0 14px;scrollbar-width:none}
+.dh-ped-strip::-webkit-scrollbar{display:none}
+.dh-ped-chip{flex:none;padding:8px 13px;border-radius:999px;text-decoration:none;font-size:13px;font-weight:800;white-space:nowrap;border:1.5px solid var(--c-bd);background:var(--c-bg);color:var(--c-fg);transition:transform .12s,filter .12s}
+.dh-ped-chip:hover{transform:translateY(-1px);filter:brightness(1.06)}
+.dh-ped-chip.c-ind{--c-bg:rgba(67,56,202,.32);--c-bd:rgba(165,180,252,.55);--c-fg:#eef2ff}
+.dh-ped-chip.c-teal{--c-bg:rgba(15,118,110,.34);--c-bd:rgba(94,234,212,.55);--c-fg:#e6fffa}
+.dh-ped-chip.c-org{--c-bg:rgba(194,65,12,.34);--c-bd:rgba(253,186,116,.55);--c-fg:#fff7ed}
+.dh-ped-chip.c-pnk{--c-bg:rgba(190,24,93,.32);--c-bd:rgba(249,168,212,.55);--c-fg:#fdf2f8}
+.dh-ped-chip.c-vio{--c-bg:rgba(91,33,182,.34);--c-bd:rgba(196,181,253,.55);--c-fg:#f5f3ff}
+.dh-ped-chip.c-amb{--c-bg:rgba(180,83,9,.34);--c-bd:rgba(252,211,77,.55);--c-fg:#fffbeb}
+.dh-ped-chip.c-emr{--c-bg:rgba(4,120,87,.34);--c-bd:rgba(110,231,183,.55);--c-fg:#ecfdf5}
+.dh-ped-chip.c-sky{--c-bg:rgba(3,105,161,.34);--c-bd:rgba(125,211,252,.55);--c-fg:#f0f9ff}
+.dh-ped-chip.c-pur{--c-bg:rgba(126,34,206,.34);--c-bd:rgba(216,180,254,.55);--c-fg:#faf5ff}
+.dh-ped-chip.c-ros{--c-bg:rgba(190,18,60,.34);--c-bd:rgba(253,164,175,.55);--c-fg:#fff1f2}
+html[data-dh-tema="acik"] .dh-ped-chip.c-ind,html[data-atlas-theme="light"] .dh-ped-chip.c-ind{--c-bg:#e0e7ff;--c-bd:#818cf8;--c-fg:#312e81}
+html[data-dh-tema="acik"] .dh-ped-chip.c-teal,html[data-atlas-theme="light"] .dh-ped-chip.c-teal{--c-bg:#ccfbf1;--c-bd:#2dd4bf;--c-fg:#115e59}
+html[data-dh-tema="acik"] .dh-ped-chip.c-org,html[data-atlas-theme="light"] .dh-ped-chip.c-org{--c-bg:#ffedd5;--c-bd:#fb923c;--c-fg:#9a3412}
+html[data-dh-tema="acik"] .dh-ped-chip.c-pnk,html[data-atlas-theme="light"] .dh-ped-chip.c-pnk{--c-bg:#fce7f3;--c-bd:#f472b6;--c-fg:#9d174d}
+html[data-dh-tema="acik"] .dh-ped-chip.c-vio,html[data-atlas-theme="light"] .dh-ped-chip.c-vio{--c-bg:#ede9fe;--c-bd:#a78bfa;--c-fg:#4c1d95}
+html[data-dh-tema="acik"] .dh-ped-chip.c-amb,html[data-atlas-theme="light"] .dh-ped-chip.c-amb{--c-bg:#fef3c7;--c-bd:#f59e0b;--c-fg:#78350f}
+html[data-dh-tema="acik"] .dh-ped-chip.c-emr,html[data-atlas-theme="light"] .dh-ped-chip.c-emr{--c-bg:#d1fae5;--c-bd:#34d399;--c-fg:#065f46}
+html[data-dh-tema="acik"] .dh-ped-chip.c-sky,html[data-atlas-theme="light"] .dh-ped-chip.c-sky{--c-bg:#e0f2fe;--c-bd:#38bdf8;--c-fg:#075985}
+html[data-dh-tema="acik"] .dh-ped-chip.c-pur,html[data-atlas-theme="light"] .dh-ped-chip.c-pur{--c-bg:#f3e8ff;--c-bd:#c084fc;--c-fg:#581c87}
+html[data-dh-tema="acik"] .dh-ped-chip.c-ros,html[data-atlas-theme="light"] .dh-ped-chip.c-ros{--c-bg:#ffe4e6;--c-bd:#fb7185;--c-fg:#9f1239}
 .dh-dahafazla>summary::-webkit-details-marker{display:none}
 .dh-dahafazla>summary::before{content:"▸ ";color:#93c5fd}.dh-dahafazla[open]>summary::before{content:"▾ "}
 .dh-dahafazla[open]{padding-bottom:14px}
@@ -167,17 +192,17 @@
   </a>
 
   <!-- v747 PEDAGOJİ STÜDYOSU HIZLI ERİŞİM ŞERİDİ -->
-  <section aria-label="Pedagoji stüdyosu kısayolları" data-kk-atla style="display:flex;gap:7px;overflow-x:auto;padding:2px 0 14px;scrollbar-width:none">
-    <a href="./pedagoji-studyo.html#gorsel" style="flex:none;padding:8px 12px;border-radius:999px;background:rgba(99,102,241,.18);border:1px solid rgba(165,180,252,.4);color:#e0e7ff;text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap">🗺️ Görsel Gramer</a>
-    <a href="./pedagoji-studyo.html#sahneler" style="flex:none;padding:8px 12px;border-radius:999px;background:rgba(20,184,166,.18);border:1px solid rgba(94,234,212,.4);color:#ccfbf1;text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap">🏠 12 Sahne &amp; Fiil</a>
-    <a href="./pedagoji-studyo.html#roman" style="flex:none;padding:8px 12px;border-radius:999px;background:rgba(249,115,22,.18);border:1px solid rgba(253,186,116,.45);color:#ffedd5;text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap">💬 Çizgi Roman</a>
-    <a href="./pedagoji-studyo.html#betimle" style="flex:none;padding:8px 12px;border-radius:999px;background:rgba(236,72,153,.16);border:1px solid rgba(249,168,212,.4);color:#fce7f3;text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap">📸 Resim Betimle</a>
-    <a href="./pedagoji-studyo.html#gorev" style="flex:none;padding:8px 12px;border-radius:999px;background:rgba(91,63,214,.18);border:1px solid rgba(167,139,250,.35);color:#e2e8f0;text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap">🎯 Gerçek Görev</a>
-    <a href="./pedagoji-studyo.html#klinik" style="flex:none;padding:8px 12px;border-radius:999px;background:rgba(245,158,11,.15);border:1px solid rgba(251,191,36,.35);color:#fde68a;text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap">🩺 L1 Kliniği</a>
-    <a href="./pedagoji-studyo.html#yazma" style="flex:none;padding:8px 12px;border-radius:999px;background:rgba(16,185,129,.15);border:1px solid rgba(52,211,153,.35);color:#a7f3d0;text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap">✍️ Native Upgrade</a>
-    <a href="./pedagoji-studyo.html#fonetik" style="flex:none;padding:8px 12px;border-radius:999px;background:rgba(56,189,248,.15);border:1px solid rgba(125,211,252,.35);color:#bae6fd;text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap">👂 Minimal Çiftler</a>
-    <a href="./pedagoji-studyo.html#derinlik" style="flex:none;padding:8px 12px;border-radius:999px;background:rgba(168,85,247,.15);border:1px solid rgba(216,180,254,.35);color:#e9d5ff;text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap">🌳 Kelime Derinliği</a>
-    <a href="./pedagoji-studyo.html#mezuniyet" style="flex:none;padding:8px 12px;border-radius:999px;background:rgba(244,63,94,.15);border:1px solid rgba(251,113,133,.35);color:#fecdd3;text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap">🎓 Seviye Mezuniyeti</a>
+  <section class="dh-ped-strip" aria-label="Pedagoji stüdyosu kısayolları" data-kk-atla>
+    <a class="dh-ped-chip c-ind" href="./pedagoji-studyo.html#gorsel">🗺️ Görsel Gramer</a>
+    <a class="dh-ped-chip c-teal" href="./pedagoji-studyo.html#sahneler">🏠 12 Sahne &amp; Fiil</a>
+    <a class="dh-ped-chip c-org" href="./pedagoji-studyo.html#roman">💬 Çizgi Roman</a>
+    <a class="dh-ped-chip c-pnk" href="./pedagoji-studyo.html#betimle">📸 Resim Betimle</a>
+    <a class="dh-ped-chip c-vio" href="./pedagoji-studyo.html#gorev">🎯 Gerçek Görev</a>
+    <a class="dh-ped-chip c-amb" href="./pedagoji-studyo.html#klinik">🩺 L1 Kliniği</a>
+    <a class="dh-ped-chip c-emr" href="./pedagoji-studyo.html#yazma">✍️ Native Upgrade</a>
+    <a class="dh-ped-chip c-sky" href="./pedagoji-studyo.html#fonetik">👂 Minimal Çiftler</a>
+    <a class="dh-ped-chip c-pur" href="./pedagoji-studyo.html#derinlik">🌳 Kelime Derinliği</a>
+    <a class="dh-ped-chip c-ros" href="./pedagoji-studyo.html#mezuniyet">🎓 Seviye Mezuniyeti</a>
   </section>
 
   <!-- v747 HAFTALIK 30 SN REFLEKSİYON KARTI (haftada bir görünür, yanıtlanınca gizlenir) -->

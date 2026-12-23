@@ -88,7 +88,7 @@
           var bd = leech ? "#ef4444" : gc === 3 ? "#10b981" : gc === 2 ? "#f59e0b" : "var(--ds-cizgi,#cbd5e1)";
           var badge = leech ? "🔴 Zorlanan" : gc === 3 ? "🟢 Usta" : gc === 2 ? "🟡 Orta" : "⚪ Yeni";
           var hue = (DY.ozet ? DY.ozet(x.word) : x.word.charCodeAt(0) * 19) % 360;
-          return '<li style="display:flex;flex-direction:column;padding:10px;border-radius:14px;border:2px solid ' + bd + ';background:var(--ds-kart,#fff);gap:6px">' +
+          return '<li style="display:flex;flex-direction:column;padding:10px;border-radius:14px;border:2px solid ' + bd + ';background:var(--dh-yuzey,#ffffff);color:var(--dh-text,#0f172a);gap:6px">' +
             '<div data-kfoto="' + esc(x.word) + '" style="height:82px;border-radius:10px;background:linear-gradient(135deg,hsl(' + hue + ',70%,92%),hsl(' + ((hue + 40) % 360) + ',65%,86%));display:grid;place-items:center;font-size:28px;font-weight:800;color:hsl(' + hue + ',55%,32%);overflow:hidden">' + esc(String(x.word || "?").charAt(0).toUpperCase()) + '</div>' +
             '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px"><b style="font-size:15px">' + esc(x.word) + '</b><button type="button" class="ds-s-ses" data-w="' + esc(x.word) + '" aria-label="Seslendir" style="padding:3px">🔊</button></div>' +
             '<span style="font-size:12.5px;opacity:.85">' + esc(DS.anlamTemiz(x.meaning) || "—") + '</span>' +

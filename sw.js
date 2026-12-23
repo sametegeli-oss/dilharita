@@ -13,7 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v751";  /* v751: Profesyonellestirme & Gorsel Ogrenme Paketi v2 — Surukle-Birak Edat Lab, 12 Interaktif SVG Sahne & 8 Hareketli Fiil, Cumle Melodisi & Tonlama Egrisi, 4 Panelli Dallanmali Cizgi Roman, Tek Marka Tema Birligi, 5 Eksenli Beceri Radari, Web Audio Mikro-Ses + Konfeti + PNG Basari Karti, Gorsel Kart Izgarasi */
+var SW_VERSION = "dh-sw-v752";  /* v752: Acik/Koyu tema kontrast duzeltmesi — Atlas + Kolay Kullanim + Pedagoji cipleri + Hata Defteri + Kelime kartlarinda yuksek kontrast */
+/* onceki v751: Profesyonellestirme & Gorsel Ogrenme Paketi v2 — Surukle-Birak Edat Lab, 12 Interaktif SVG Sahne & 8 Hareketli Fiil, Cumle Melodisi & Tonlama Egrisi, 4 Panelli Dallanmali Cizgi Roman, Tek Marka Tema Birligi, 5 Eksenli Beceri Radari, Web Audio Mikro-Ses + Konfeti + PNG Basari Karti, Gorsel Kart Izgarasi */
 /* onceki v750: Gorsellik Paketi — Zaman/Edat/Sozdizimi SVG, Agiz & Dil Konumu, 6 Interaktif Sahne Kesfi + Sahnede Bul, Resim Betimle, Zihin Haritasi & Resmiyet Termometresi, Cizgi Roman Hikaye, Unite Ikonlari & 110 Konu Isi Haritasi, Resimli Kelime Penceresi */
 /* onceki v749: Cift Gorunum (Tek Sistem <-> Klasik 4 Uygulama) acilis secimi + Dil Bilgisi Hakimiyet Haritasi & 3 Kova Cumle Dagarcigi (dilsahne/harita.js) + Saf Konusma Studyosu */
 /* onceki v748: Minimal-Fark (Near-Miss) Celdirici Motoru (dh-celdirici.js) — Seviye Testi, Dil Sahne, Dil Yolu ve Ders testlerinde tek kelimeyle sik elemeyi engeller */

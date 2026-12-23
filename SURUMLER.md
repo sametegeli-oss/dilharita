@@ -4,6 +4,12 @@ Bu dosya **her oturumda okunmaz**; yalnız bir özelliğin nasıl çalıştığ�
 ölçüldüğünü öğrenmek gerektiğinde açılır. CLAUDE.md'de yalnız kısa özet var.
 Yeni bir sürüm çıkınca notunu **en üste** ekle (en yeni üstte).
 
+## v752 (23 Aralık) — Açık/Koyu Tema Yüksek Kontrast Düzeltmesi (`dh-tema.js` v2, `index.html`, `dilsahne/profil.js` v3)
+Açık temada beyaz zemin üzerinde pastel/soluk kalan yazı ve çiplerin tamamı WCAG AA/AAA yüksek kontrastlı hâle getirildi:
+- **Atlas & Kolay Kullanım tema eşitlemesi (`dh-tema.js` v2):** `DHTema.uygula("acik"|"koyu"|"oto")` artık `data-dh-tema` ile birlikte `data-atlas-theme` niteliğini de senkronize eder ve `html.kk-acik` dahil tüm başlık, açıklama, kart, form ve Hata Defteri kayıtlarında koyu `#0f172a` / `#334155` yazı kontrastı sağlar.
+- **Pedagoji Stüdyosu çipleri (`index.html`):** 10 kısayol çipi sabit koyu-tema pastel stillerinden çıkarılıp Açık ve Koyu temada ayrı yüksek kontrastlı `.dh-ped-chip` sınıflarına taşındı.
+- **Görsel Kelime Kartları (`dilsahne/profil.js` v3):** Kart arka planı `--dh-yuzey` ve yazı rengi `--dh-text` ile eşleştirilerek koyu/açık her iki temada tam okunurluk sağlandı.
+
 ## v751 (23 Aralık) — Profesyonelleştirme & Görsel Öğrenme Paketi v2 (8 İleri Özellik · `dh-tema.js`, `dh-sahneler.js` v2, `dh-gorsel.js` v2)
 Etkileşim, görsel öğrenme ve ürün bütünlüğünü üst seviyeye taşıyan 8 özellik %100 çevrimdışı ve sıfır ek maliyetle eklendi:
 1. **Sürükle-Bırak İnteraktif Edat & Hareket Laboratuvarı (`dh-gorsel.js` v2, `pedagoji-studyo.html#gorsel`):** Topu 7 mekân hedefine (*on, under, over, in, between, beside, behind*) sürükleyip bırakarak (dokunmatik + fare + tek dokunuş erişilebilirlik desteğiyle) canlı İngilizce cümle ve sesli telaffuz üretme.
