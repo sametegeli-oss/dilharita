@@ -4,6 +4,10 @@ Bu dosya **her oturumda okunmaz**; yalnız bir özelliğin nasıl çalıştığ�
 ölçüldüğünü öğrenmek gerektiğinde açılır. CLAUDE.md'de yalnız kısa özet var.
 Yeni bir sürüm çıkınca notunu **en üste** ekle (en yeni üstte).
 
+## v763 (23 Aralık) — Kelime Açıklama Penceresi Katman Sırası (`z-index`) Düzeltmesi (`word-popup.js` v-tm9, `dilsahne/sahne.css` v2)
+- Dil Sahne tam ekran ders katmanı (`.ds-oyn`, `z-index: 2147482000`) kelime açıklama penceresinin (`.dh-wp-ov`, `z-index: 10050`) önünde kaldığı için kelime penceresi ekranın arkasında açılıyordu.
+- `.dh-wp-ov` (`2147483600`) ve `.dh-wp-gk` (`2147483620`) hem `word-popup.js` / `word-popup-eski.js` hem de `dilsahne/sahne.css` içinde en üst katmana alındı.
+
 ## v762 (23 Aralık) — Dil Sahne Kelime Tıklama & "Öğretmene Sor" Çakışması Düzeltmesi (`dilsahne/ders.js` v12, `dh-ogretmene-sor.js` v3)
 - `dilsahne/ders.js` içinde İngilizce cümle paragrafındaki (`<p class="ds-en card-en">`) hatalı `data-ogretmen-en` niteliği kaldırıldı; artık cümledeki herhangi bir kelimeye dokunulduğunda "Öğretmene sor" ekranı değil doğrudan **kelime anlam penceresi** açılıyor.
 - `dh-ogretmene-sor.js` tıklama ve işaretleme seçicisi `button[data-ogretmen-en], .dh-ogr-btn[data-ogretmen-en]` ile sınırlandırılarak metin bloklarının yanlışlıkla öğretmen ekranını tetiklemesi kalıcı olarak engellendi.

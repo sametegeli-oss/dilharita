@@ -268,7 +268,7 @@
     if(document.getElementById("dh-wordpop-css")) return;
     var st=document.createElement("style"); st.id="dh-wordpop-css";
     st.textContent =
-     ".dh-wp-ov{position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;animation:dhWpF .15s ease}"
+     ".dh-wp-ov{position:fixed;inset:0;z-index:2147483600;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;animation:dhWpF .15s ease}"
     +"@keyframes dhWpF{from{opacity:0}to{opacity:1}}"
     +".dh-wp{background:#0f1f3a;border:1px solid #1e3a5f;border-radius:20px 20px 0 0;width:100%;max-width:480px;max-height:88vh;overflow-y:auto;padding:20px 18px max(20px,env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.5);animation:dhWpUp .2s ease}"
     +"@media(min-width:520px){.dh-wp-ov{align-items:center}.dh-wp{border-radius:20px;max-height:90vh}}"
@@ -341,7 +341,7 @@
     +".dh-wp-syn-gno{background:#4c1d95;color:#ddd6fe;border-radius:6px;padding:1px 7px;font-size:11px;flex:0 0 auto}"
     +".dh-wp-syn-gbos{font-size:12px;color:#64748b;padding:2px 0 4px}"
     /* ---- yapıştırma kutusu ---- */
-    +".dh-wp-gk{position:fixed;inset:0;z-index:10060;background:rgba(2,6,23,.82);display:flex;align-items:center;justify-content:center;padding:14px}"
+    +".dh-wp-gk{position:fixed;inset:0;z-index:2147483620;background:rgba(2,6,23,.82);display:flex;align-items:center;justify-content:center;padding:14px}"
     +".dh-wp-gk-card{width:100%;max-width:480px;max-height:92vh;overflow:auto;background:#0d1b32;border:1px solid #7c3aed;border-radius:16px;padding:16px;color:#e8eef7}"
     +".dh-wp-gk-card h4{margin:0 0 4px;font-size:16px;font-weight:900}"
     +".dh-wp-gk-ad{font-size:12px;color:#9fb3d9;line-height:1.55;margin:0 0 11px}"

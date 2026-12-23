@@ -304,7 +304,7 @@
     var st=document.createElement("style"); st.id="dh-wordpop-css";
     st.textContent =
      ".dh-wp-ov{--wp-bg:#fff;--wp-ink:#0F1417;--wp-ink2:#5A646D;--wp-ink3:#99A2AA;--wp-line:#EDF0F2;--wp-line2:#D6DCE1;--wp-soft:#F7F9FA;--wp-chip:#EDF0F2;--wp-chip-ink:#2A3138;--wp-acc:#0F7A5A;--wp-acc-soft:#E4F1EB;--wp-acc-ink:#0B5C43;--wp-ok:#127A4B;--wp-ok-soft:#E3F2E9;--wp-uyari:#B45309;"
-      +"position:fixed;inset:0;z-index:10050;background:rgba(15,20,23,.42);display:flex;align-items:flex-end;justify-content:center;animation:dhWpF .15s ease;font-family:Figtree,Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}"
+      +"position:fixed;inset:0;z-index:2147483600;background:rgba(15,20,23,.42);display:flex;align-items:flex-end;justify-content:center;animation:dhWpF .15s ease;font-family:Figtree,Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}"
     +".dh-wp-ov.koyu{--wp-bg:#131b26;--wp-ink:#E8EEF4;--wp-ink2:#9FB0C2;--wp-ink3:#6B7C8F;--wp-line:#1F2A38;--wp-line2:#2C3A4C;--wp-soft:#182231;--wp-chip:#1F2A38;--wp-chip-ink:#D5DEE8;--wp-acc:#22A57A;--wp-acc-soft:#123A2D;--wp-acc-ink:#7EE2B8;--wp-ok:#4ADE80;--wp-ok-soft:#123A2D;--wp-uyari:#FBBF24;background:rgba(0,0,0,.55)}"
     +".wp-box{--wp-bg:#131b26;--wp-ink:#E8EEF4;--wp-ink2:#9FB0C2;--wp-ink3:#6B7C8F;--wp-line:#1F2A38;--wp-line2:#2C3A4C;--wp-soft:#182231;--wp-chip:#1F2A38;--wp-chip-ink:#D5DEE8;--wp-acc:#22A57A;--wp-acc-soft:#123A2D;--wp-acc-ink:#7EE2B8}" /* index-app React penceresi (word-gemini-addon) eş anlamlı çizimi */
     +"@keyframes dhWpF{from{opacity:0}to{opacity:1}}"
@@ -411,7 +411,7 @@
     +".dh-wp .dh-wsl-controls button{border:1px solid var(--wp-line2)!important;background:var(--wp-bg)!important;color:var(--wp-chip-ink)!important;border-radius:12px!important;min-height:46px}"
     +".dh-wp .dh-wsl-controls span{color:var(--wp-ok)!important}"
     /* ---- Gemini yapıştırma kutusu (ayrı pencere) ---- */
-    +".dh-wp-gk{position:fixed;inset:0;z-index:10060;background:rgba(2,6,23,.72);display:flex;align-items:center;justify-content:center;padding:14px}"
+    +".dh-wp-gk{position:fixed;inset:0;z-index:2147483620;background:rgba(2,6,23,.72);display:flex;align-items:center;justify-content:center;padding:14px}"
     +".dh-wp-gk-card{width:100%;max-width:480px;max-height:92vh;overflow:auto;background:#fff;border-radius:18px;padding:18px;color:#0F1417;font-family:Figtree,Inter,system-ui,sans-serif}"
     +".dh-wp-gk-card h4{margin:0 0 6px;font-size:18px;font-weight:800}"
     +".dh-wp-gk-ad{font-size:14px;color:#5A646D;line-height:1.55;margin:0 0 12px}"
