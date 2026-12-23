@@ -4,6 +4,10 @@ Bu dosya **her oturumda okunmaz**; yalnız bir özelliğin nasıl çalıştığ�
 ölçüldüğünü öğrenmek gerektiğinde açılır. CLAUDE.md'de yalnız kısa özet var.
 Yeni bir sürüm çıkınca notunu **en üste** ekle (en yeni üstte).
 
+## v762 (23 Aralık) — Dil Sahne Kelime Tıklama & "Öğretmene Sor" Çakışması Düzeltmesi (`dilsahne/ders.js` v12, `dh-ogretmene-sor.js` v3)
+- `dilsahne/ders.js` içinde İngilizce cümle paragrafındaki (`<p class="ds-en card-en">`) hatalı `data-ogretmen-en` niteliği kaldırıldı; artık cümledeki herhangi bir kelimeye dokunulduğunda "Öğretmene sor" ekranı değil doğrudan **kelime anlam penceresi** açılıyor.
+- `dh-ogretmene-sor.js` tıklama ve işaretleme seçicisi `button[data-ogretmen-en], .dh-ogr-btn[data-ogretmen-en]` ile sınırlandırılarak metin bloklarının yanlışlıkla öğretmen ekranını tetiklemesi kalıcı olarak engellendi.
+
 ## v761 (23 Aralık) — Çok-Tümceli & Devrik Yapı Destekli Sözdizimi Renklendirme Motoru (`dh-gorsel.js` v3)
 Eski basit kelime-sırası tabanlı renklendirme, devrik ve çok tümceli cümlelerde *"the"* gibi tanımlıkları fiil, bağlaç sonrası fiilleri ise nesne olarak işaretliyordu. Motor baştan yazıldı:
 - **Devrik Yapı (Inversion) & Soru Desteği:** *"Hardly had the boats left the harbour when the storm started."* → `Hardly` (**Zarf/Soru**) · `had` (**Yardımcı**) · `the boats` (**Özne**) · `left` (**Fiil**) · `the harbour` (**Nesne**) · `when` (**Bağlaç**) · `the storm` (**Özne**) · `started.` (**Fiil**).

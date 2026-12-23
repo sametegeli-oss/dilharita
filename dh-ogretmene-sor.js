@@ -37,7 +37,7 @@
     return g.DHDefter.bul(en).then(function (d) { return !!(d && d.aciklama); }, function () { return false; });
   }
   function isaretle(kok) {
-    var l = (kok || document).querySelectorAll ? (kok || document).querySelectorAll("[data-ogretmen-en]") : [];
+    var l = (kok || document).querySelectorAll ? (kok || document).querySelectorAll("button[data-ogretmen-en], .dh-ogr-btn[data-ogretmen-en]") : [];
     Array.prototype.forEach.call(l, function (b) {
       varMi(b.getAttribute("data-ogretmen-en")).then(function (v) {
         b.classList.toggle("var", v); b.textContent = v ? VAR : YOK;
@@ -73,7 +73,7 @@
 
   g.addEventListener("message", function (e) { if (e && e.data === "dh-teacher-close") kapat(); });
   document.addEventListener("click", function (e) {
-    var b = e.target && e.target.closest && e.target.closest("[data-ogretmen-en]");
+    var b = e.target && e.target.closest && e.target.closest("button[data-ogretmen-en], .dh-ogr-btn[data-ogretmen-en]");
     if (!b) return;
     e.preventDefault(); e.stopPropagation();
     ac(b.getAttribute("data-ogretmen-en"), b.getAttribute("data-ogretmen-tr"));

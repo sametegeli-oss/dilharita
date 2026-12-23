@@ -463,7 +463,7 @@
     g.innerHTML = '<div class="ds-kartt"><p class="ds-etiket">Yeni ifade' + (gorselCevirisiz ? ' · Görsel Öncelikli' : ingOncelik ? ' · İngilizce öncelikli' : '') + "</p></div>";
     var kt = $(".ds-kartt", g);
     kt.appendChild(resimKutu(s));
-    kt.appendChild(DS.el('<div class="ds-en-satir"><p class="ds-en card-en" data-ogretmen-en="' + esc(s.en) + '">' + esc(s.en) + "</p>" + sesBtn(s.en) + sesBtn(s.en, true) + "</div>"));
+    kt.appendChild(DS.el('<div class="ds-en-satir"><p class="ds-en card-en">' + esc(s.en) + "</p>" + sesBtn(s.en) + sesBtn(s.en, true) + "</div>"));
     if (s.ipa || (trOkunus && s.trPron)) {
       kt.appendChild(DS.el('<p class="ds-ipa">' + esc(s.ipa || "") + (trOkunus && s.trPron ? ' <span>· “' + esc(s.trPron) + "”</span>" : "") + "</p>"));
     }
