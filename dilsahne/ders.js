@@ -483,6 +483,22 @@
         if (global.DHMedya && DHMedya.bagla) DHMedya.bagla(mBox);
       }
     }
+    /* v759: Cümleye özel GIF üretici + kayıtlı özel GIF gösterimi */
+    if (global.DHGifUretici && DHGifUretici.modalAc) {
+      var cgWrap = DS.el('<div style="margin:6px 0"><div class="ds-ozel-gif"></div><button type="button" class="ds-btn kucuk ikincil" style="min-height:34px;padding:4px 10px;font-size:12px">✨ Bu Cümleye Özel GIF Üret</button></div>');
+      kt.appendChild(cgWrap);
+      var cgSlot = $(".ds-ozel-gif", cgWrap), cgBtn = $("button", cgWrap);
+      function ozelGoster(u) {
+        if (!u || !cgSlot) return;
+        cgSlot.innerHTML = '<div style="margin-bottom:6px;border-radius:12px;overflow:hidden;border:1.5px solid #cbd5e1;max-width:260px"><img src="' + esc(u) + '" alt="' + esc(s.en) + '" style="width:100%;height:auto;display:block"></div>';
+      }
+      if (global.DHMedya && DHMedya.ozelGifOku) {
+        DHMedya.ozelGifOku(s.en).then(function (rec) { if (rec && rec.url) ozelGoster(rec.url); });
+      }
+      cgBtn.onclick = function () {
+        DHGifUretici.modalAc(s.en, tr(s), s.en, function (u) { ozelGoster(u); });
+      };
+    }
     /* v750–v751: İsteğe bağlı Sözdizimi Renk Blokları + Tonlama & Melodi Eğrisi */
     if (global.DHGorsel && DHGorsel.sozdizimiBloklari) {
       var sz = DHGorsel.sozdizimiBloklari(s.en);

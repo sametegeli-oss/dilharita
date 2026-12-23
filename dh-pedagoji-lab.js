@@ -236,6 +236,7 @@
      ========================================================================= */
   var SEKMELER = [
     { id: "fiiller", ad: "🎬 1180+ Hareketli Fiil" },
+    { id: "gif-uret", ad: "✨ GIF Üretici" },
     { id: "atlas", ad: "🎨 6 Kavram Atlası" },
     { id: "sahne-canli", ad: "🎭 Canlı Eylem Odası" },
     { id: "oyunlar", ad: "🕹️ Görsel Oyunlar" },
@@ -270,6 +271,7 @@
     sekmeCiz();
     var s = aktifSekme();
     if (s === "fiiller") { if (global.DHFiilMotoru && DHFiilMotoru.kur) DHFiilMotoru.kur(root, { konus: konus }); else root.innerHTML = '<div class="pl-card">Fiil motoru yüklenemedi.</div>'; }
+    else if (s === "gif-uret") { if (global.DHGifUretici && DHGifUretici.kur) DHGifUretici.kur(root); else root.innerHTML = '<div class="pl-card">GIF üretici yüklenemedi.</div>'; }
     else if (s === "atlas") { if (global.DHKavramAtlas && DHKavramAtlas.atlasKur) DHKavramAtlas.atlasKur(root, { konus: konus }); else root.innerHTML = '<div class="pl-card">Kavram atlası yüklenemedi.</div>'; }
     else if (s === "sahne-canli") { if (global.DHKavramAtlas && DHKavramAtlas.sandboxKur) DHKavramAtlas.sandboxKur(root, { konus: konus }); else root.innerHTML = '<div class="pl-card">Canlı eylem odası yüklenemedi.</div>'; }
     else if (s === "oyunlar") { if (global.DHOyunLab && DHOyunLab.kur) DHOyunLab.kur(root, { konus: konus }); else root.innerHTML = '<div class="pl-card">Görsel oyunlar yüklenemedi.</div>'; }

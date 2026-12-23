@@ -578,7 +578,10 @@
           '<a href="https://giphy.com/search/' + encodeURIComponent(q) + '" target="_blank" rel="noopener" style="flex:1;display:flex;align-items:center;justify-content:center;padding:8px;border-radius:10px;background:#ede9fe;color:#4c1d95;text-decoration:none;font-weight:800;font-size:12.5px">🎞️ GIPHY\'de Ara ↗</a>' +
         '</div>' +
         '<div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1.5px solid #cbd5e1">' +
-          '<div style="font-size:13px;font-weight:800;color:#1e1b4b;margin-bottom:6px">📎 Bu Fiile Kendi GIF / WebP Görselini Ekle</div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px">' +
+            '<span style="font-size:13px;font-weight:800;color:#1e1b4b">📎 Bu Fiile Kendi GIF / WebP Görselini Ekle</span>' +
+            (global.DHGifUretici && DHGifUretici.modalAc ? '<button type="button" id="dhKmGifUret" style="padding:6px 10px;border:0;border-radius:8px;background:#0f766e;color:#fff;font:800 12px/1.2 inherit;cursor:pointer">✨ Özel GIF Üret</button>' : '') +
+          '</div>' +
           '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">' +
             '<input id="dhKmGifUrl" type="url" placeholder="Doğrudan .gif / .webp bağlantısı yapıştır (https://…)" style="flex:1;min-width:190px;padding:7px 9px;border:1px solid #94a3b8;border-radius:8px;font:600 12.5px/1.2 inherit;background:#fff;color:#0f172a">' +
             '<button type="button" id="dhKmGifUrlBtn" style="padding:7px 12px;border:0;border-radius:8px;background:#4f46e5;color:#fff;font:800 12.5px/1.2 inherit;cursor:pointer">Kaydet</button>' +
@@ -618,6 +621,18 @@
         onizle(son);
         sayfaKutulariniTazele(term);
       });
+    };
+
+    var urBtn = m.querySelector("#dhKmGifUret");
+    if (urBtn) urBtn.onclick = function () {
+      if (global.DHGifUretici && DHGifUretici.modalAc) {
+        DHGifUretici.modalAc(term, tr || "", term, function () {
+          durum.style.color = "#0f766e";
+          durum.textContent = "✓ Ürettiğin özel GIF kaydedildi!";
+          bul(term, { zorla: true }).then(onizle);
+          sayfaKutulariniTazele(term);
+        });
+      }
     };
 
     var urlBtn = m.querySelector("#dhKmGifUrlBtn");
@@ -744,7 +759,7 @@
   }
 
   global.DHMedya = {
-    SURUM: "4",
+    SURUM: "5",
     SORGULAR: SORGULAR,
     hareketSinifi: hareketSinifi,
     gifEfektAcik: gifEfektAcik,

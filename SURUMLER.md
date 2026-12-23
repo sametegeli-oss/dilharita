@@ -4,6 +4,12 @@ Bu dosya **her oturumda okunmaz**; yalnız bir özelliğin nasıl çalıştığ�
 ölçüldüğünü öğrenmek gerektiğinde açılır. CLAUDE.md'de yalnız kısa özet var.
 Yeni bir sürüm çıkınca notunu **en üste** ekle (en yeni üstte).
 
+## v759 (23 Aralık) — Cümleden Özel GIF Üretici Stüdyosu (`dh-gif-uretici.js` v1, `dh-medya.js` v5, `dilsahne/ders.js` v10)
+Kullanıcılar artık programın içinden herhangi bir İngilizce cümle veya fiil için kendi özel `.gif` dosyasını saniyeler içinde üretebiliyor:
+- **🧠 AI + Çevrimdışı Sahne Yönetmeni:** Kayıtlı Gemini/Groq/Cerebras/Mistral/OpenRouter anahtarı varsa yapay zekâ, yoksa 0 ms çevrimdışı ayrıştırıcı cümleyi mekan (12), hareket (33), ifade (8), hava/efekt (11), kişi sayısı (1–2), konuşma balonu ve Türkçe altyazı planına çevirir.
+- **🎞️ Saf JS GIF89a LZW Kodlayıcı (Dış Kütüphanesiz):** HTML5 Canvas üzerinde canlı önizlenen sahneyi 128 renk uyarlanabilir palet ve LZW sıkıştırmayla tarayıcı içinde < 0.4 sn'de gerçek 14 kareli `.gif` dosyasına dönüştürür; bilgisayara/telefona indirilebilir veya o cümleye/fiile kalıcı bağlanabilir (`img:custom:*`).
+- **🔗 Her Yerden Erişim:** Ana sayfa kısayolu (`#gif-uret`), Pedagoji Stüdyosu **✨ GIF Üretici** sekmesi, her fiilin **🎞️📎 → ✨ Özel GIF Üret** penceresi, Dil Sahne ders kartlarındaki **✨ Bu Cümleye Özel GIF Üret** düğmesi ve GIPHY akıllı cümle öneri sekmesi.
+
 ## v758 (23 Aralık) — 328 Gerçek Çok-Kareli Animasyonlu `.gif` Dosyası (`assets/gif/*.gif`, `data/gif-map.json`, `dh-medya.js` v4)
 Sabit resimleri büyütüp-küçültme / sallama yerine doğrudan **gerçek, 12 kareli animasyonlu `.gif` dosyaları** üretilip uygulamaya yerleştirildi:
 - **328 benzersiz gerçek `.gif` dosyası** (`assets/gif/*.gif`, toplam 4.82 MB, ortalama 15 KB/GIF): 220×146 px, 2× süper-örneklemeli, 64 renkli keskin karikatür tarzında eklemli 2D karakter, yakın plan mimik portreleri ve gerçek nesne/sahne animasyonları (*koşma, zıplama, hapşırma + mendil + damlacıklar, havuç doğrama, çaydanlıktan bardağa yükselen çay dökme, kutu itme, serbest stil yüzme, çekiçle çivi çakma, fermuar açma/kapama, yağmur + şemsiye, araba sürme, uçak kalkış/iniş vb.*).
