@@ -134,6 +134,25 @@ html[data-dh-tema="acik"] .kind .err,html[data-atlas-theme="light"] .kind .err{b
   padding:2px 8px; border-radius:999px; font-size:10.5px;
 }
 html[data-dh-tema="acik"] .kind .leech,html[data-atlas-theme="light"] .kind .leech{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+.kind .sv-badge{
+  background:rgba(99,102,241,.18); color:#a5b4fc; border:1px solid rgba(99,102,241,.38);
+  padding:2px 8px; border-radius:999px; font-size:10.5px; font-weight:800;
+}
+html[data-dh-tema="acik"] .kind .sv-badge,html[data-atlas-theme="light"] .kind .sv-badge{background:#eef2ff;color:#4338ca;border-color:#c7d2fe}
+.kind .pasif-badge{
+  background:rgba(6,182,212,.16); color:#67e8f9; border:1px solid rgba(6,182,212,.38);
+  padding:2px 8px; border-radius:999px; font-size:10.5px; font-weight:800;
+}
+html[data-dh-tema="acik"] .kind .pasif-badge,html[data-atlas-theme="light"] .kind .pasif-badge{background:#cffafe;color:#155e75;border-color:#67e8f9}
+.tk-pasif-not{
+  margin:8px 0 6px; padding:9px 12px; border-radius:11px; font-size:12.5px; font-weight:600;
+  background:rgba(6,182,212,.1); border:1px solid rgba(6,182,212,.3); color:var(--tk-tx);
+  display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;
+}
+.tk-pasif-not button{
+  padding:5px 10px; font-size:11.5px; border-radius:8px; background:var(--tk-soft);
+  color:var(--tk-tx); border:1px solid var(--tk-line2);
+}
 
 .q{
   font-size:clamp(21px, 3.6vw, 26px); font-weight:800; letter-spacing:-.02em;
@@ -295,12 +314,14 @@ html[data-dh-tema="acik"] .b-sem-chk,html[data-atlas-theme="light"] .b-sem-chk{b
 <div class="mode" role="toolbar" aria-label="Çalışma modu"><span class="mode-lbl">Mod</span>
   <button id="mProd">✍️ Yazarak üret</button>
   <button id="mClas">👁 Anlamı hatırla</button>
+  <button id="mLevel" title="Yalnız kendi seviyendeki ve altındaki kartları göster">🎯 Seviyem</button>
   <button id="mOnlyErrs">🚨 Sadece hatalarım</button>
   <button id="mSesli" type="button" onclick="location.href='./sesli-calis.html'" title="Ekrana bakmadan: soru sesli okunur, siz sesle cevaplarsınız">🎧 Tam sesli</button>
 </div>
 <div id="brickMeter"></div>
 <div class="card" id="card" style="display:none">
   <div class="kind" id="kind"></div>
+  <div id="pasifNot" class="tk-pasif-not" style="display:none"></div>
   <div class="q no-wordpop" id="q"></div>
   <div class="a hid no-wordpop" id="a"></div>
   <div class="tk-syntax-wrap" id="tkSyntaxWrap" style="display:none"></div>
@@ -567,6 +588,24 @@ try{
   var PLAN=/[?&]plan=1/.test(location.search);
   var mode=localStorage.getItem("dh-tekrar-mode")||"prod";
   var showOnlyErrors = localStorage.getItem("dh-only-errors") === "1";
+  var SV_SIRA = { A1: 1, A2: 2, B1: 3, B2: 4, C1: 5 };
+  var userLevel = "";
+  try { userLevel = (window.DHProfile && DHProfile.level && DHProfile.level()) || ""; } catch(e) {}
+  var onlyMyLevel = localStorage.getItem("dh-tekrar-tum-seviye") !== "1";
+  var ustSeviyeGizli = 0;
+
+  var aktifProd = false;
+  function kartSeviyesi(it){
+    if(!it || it.kind !== "s") return "";
+    var m = String(it.id || "").match(/^(A1|A2|B1|B2|C1)(?:[-_:\s]|$)/i);
+    if(m) return m[1].toUpperCase();
+    var s = sentMap[it.id];
+    if(s && s.level && SV_SIRA[String(s.level).toUpperCase()]) return String(s.level).toUpperCase();
+    return "";
+  }
+  function pasifEdebiMi(en){
+    return /^\s*(scarcely|hardly|barely|no sooner|seldom|rarely|never have|never had|never before|little did|not only did|not only had|not until|only after|only when|only by|under no circumstances|in no way|were i to|had i known|should you need)\b/i.test(String(en || ""));
+  }
   
   var defaultAiPrompt = "Sen deneyimli bir İngilizce öğretmenisin. Öğrencinin cümlesini referans cümleyle karşılaştırıp ANLAM ve DİLBİLGİSİ açısından değerlendiriyorsun.\n\nADİL OL: Yazım hatası (typo) ile anlam/yapı hatasını AYIR. Bir kelime yanlış yazılmış ama hangi kelime olduğu bariz belliyse (ör. 'roundabot' → 'roundabout', 'recieve' → 'receive') bu bir YAZIM hatasıdır, anlam hatası değildir. Kelime dizilimi farkı, birebir eş anlamlı alternatifler ('car'→'automobile', 'start'→'begin', 'I think'→'In my opinion') ve büyük harf/noktalama farkları KABUL EDİLİR; bunlar için reddetme. Anlam yalnızca şu durumlarda bozulur: zaman (tense) uyumsuzluğu, ana ögelerden birinin eksikliği, anlamın gerçekten uzaklaşması veya farklı anlamlı kelime seçimi.\n\nCEVAP BİÇİMİ — sırayla:\n1) İlk kelime SADECE şu üçünden biri: EVET / YAZIM / HAYIR\n2) Sonra TÜRKÇE olarak öğret. Tek satırla geçiştirme:\n   • Doğru yaptığın şey varsa tek cümleyle söyle.\n   • Hata varsa tam olarak NE yanlış ve NEDEN yanlış. Kuralı 2-3 cümleyle anlat — \"böyle olmalı\" deme, \"neden böyle\" anlat.\n   • Doğru cümleyi yaz.\n   • Aynı kuralı kullanan BİR örnek daha ver, altına Türkçesini yaz.\n   • Cümlen kabul edilebilir ama daha doğal bir söyleyiş varsa onu da göster.\nSadece Türkçe ve İngilizce kullan, başka dil kullanma.";
   
@@ -912,9 +951,24 @@ try{
     $("mProd").classList.toggle("on",mode==="prod"); 
     $("mClas").classList.toggle("on",mode==="clas"); 
     $("mOnlyErrs").classList.toggle("err-on", showOnlyErrors);
+    var ml = $("mLevel");
+    if(ml){
+      if(userLevel && SV_SIRA[userLevel]){
+        ml.style.display = "";
+        ml.classList.toggle("on", onlyMyLevel);
+        ml.textContent = onlyMyLevel ? ("🎯 Seviyem (≤ " + userLevel + ")") : "🌐 Tüm seviyeler";
+      } else {
+        ml.style.display = "none";
+      }
+    }
   }
   $("mProd").onclick=function(){ mode="prod"; localStorage.setItem("dh-tekrar-mode",mode); paintMode(); render(); };
   $("mClas").onclick=function(){ mode="clas"; localStorage.setItem("dh-tekrar-mode",mode); paintMode(); render(); };
+  if($("mLevel")) $("mLevel").onclick=function(){
+    onlyMyLevel = !onlyMyLevel;
+    localStorage.setItem("dh-tekrar-tum-seviye", onlyMyLevel ? "0" : "1");
+    location.reload();
+  };
   $("mOnlyErrs").onclick=function(){
     showOnlyErrors = !showOnlyErrors;
     localStorage.setItem("dh-only-errors", showOnlyErrors ? "1" : "0");
@@ -941,6 +995,19 @@ try{
     if (showOnlyErrors) {
       items = items.filter(function(x) { return x.tag === "hata" || x.tag === "leech"; });
     }
+    /* v767: Varsayılan Seviye Sınırı (≤ DHProfile.level()):
+       Kullanıcı B1 seçtiyse geçmiş test/hata kayıtlarındaki B2/C1 kartları beklemede tutulur (silinmez). */
+    ustSeviyeGizli = 0;
+    if (onlyMyLevel && userLevel && SV_SIRA[userLevel]) {
+      var maksSv = SV_SIRA[userLevel];
+      items = items.filter(function(x){
+        var ksv = kartSeviyesi(x);
+        if (!ksv || !SV_SIRA[ksv]) return true;
+        if (SV_SIRA[ksv] <= maksSv) return true;
+        ustSeviyeGizli++;
+        return false;
+      });
+    }
 
     /* v746 + v766: FSRS-5 Akıllı Birikme Sıralaması — hem cümle (srs) hem kelime (wsrs) kartlarıyla */
     if (window.DHFSRS && DHFSRS.akilliSira && items.length > 1) {
@@ -952,12 +1019,18 @@ try{
     total=items.length;
     try{ localStorage.setItem("dh-son-bekleyen",String(total)); }catch(e){}
     if(!total){
-      $("doneTitle").textContent = showOnlyErrors ? "🎉 Hatalı / inatçı kart kalmadı!" : "🎉 Bugünlük tekrar yok!";
-      $("doneSub").textContent = showOnlyErrors ? "Hata filtresinde bekleyen öğe yok. İstersen tüm tekrarlara dönebilirsin." : "Vadesi gelen öğe bulunmuyor.";
+      $("doneTitle").textContent = showOnlyErrors ? "🎉 Hatalı / inatçı kart kalmadı!" : (ustSeviyeGizli ? ("🎉 " + userLevel + " ve altı tekrarlar tamam!") : "🎉 Bugünlük tekrar yok!");
+      $("doneSub").textContent = showOnlyErrors
+        ? "Hata filtresinde bekleyen öğe yok. İstersen tüm tekrarlara dönebilirsin."
+        : (ustSeviyeGizli ? ("Seviyenin üstünde (" + userLevel + "+) bekleyen " + ustSeviyeGizli + " kart şimdilik gizli tutuluyor; istersen hepsini açabilirsin.") : "Vadesi gelen öğe bulunmuyor.");
       if(showOnlyErrors){
         var rst=document.createElement("button"); rst.className="b-more"; rst.textContent="🔁 Tüm tekrarlara dön";
         rst.onclick=function(){ localStorage.setItem("dh-only-errors","0"); location.reload(); };
         $("done").insertBefore(rst, $("done").querySelector("a"));
+      } else if(ustSeviyeGizli){
+        var rst2=document.createElement("button"); rst2.className="b-more"; rst2.textContent="🌐 Üst seviye kartları da göster ("+ustSeviyeGizli+")";
+        rst2.onclick=function(){ localStorage.setItem("dh-tekrar-tum-seviye","1"); location.reload(); };
+        $("done").insertBefore(rst2, $("done").querySelector("a"));
       }
       if(PLAN) $("planNext").style.display="block"; $("done").style.display="block"; dhTekrarDoneExtras(); try{window.dispatchEvent(new CustomEvent("dh-ekran-bitti",{detail:{bos:true}}))}catch(_e){} return; }
     // Günün hedefini İLK girişte dondur; sonraki girişlerde aynı kalır (25'e sıfırlanmaz).
@@ -1094,9 +1167,10 @@ try{
     try{ var oldHint=document.getElementById("micHintNote"); if(oldHint) oldHint.remove(); }catch(e){}
     if(cur.kind==="s" && !looksLikeSentence(curT.en)){ i++; return render(); } 
     if(cur.kind==="s" && curT.tr && similarity(curT.tr, curT.en)>=70){ i++; return render(); } 
-    var prod=(mode==="prod");
-    /* Etiket günün sayacından: eskiden oturum dizisinin sırası yazılıyordu ("12/13"),
-       üstteki ve tuğlalardaki sayıyla tutmuyordu. "Zor" denip yeniden gelenler ayrıca belirtilir. */
+    var isPasif = (cur.kind === "s" && pasifEdebiMi(curT.en));
+    var prod = (mode === "prod") && !(isPasif && !cur._zorlaYaz);
+    aktifProd = prod;
+    var kartSv = kartSeviyesi(cur);
     var __ad=(cur.kind==="s"?"Cümle":"Kelime");
     var lbl = __gun
       ? (((__gun.yapilan|0) < __gun.hedef) ? __ad+" "+((__gun.yapilan|0)+1)+" / "+__gun.hedef : __ad+" · ek tekrar")
@@ -1104,9 +1178,25 @@ try{
     if(cur.tries) lbl += " · ikinci deneme";
     render._etiket = function(){ try{ var k=$("kind"); if(k && k.firstChild && k.firstChild.nodeType===3 && __gun && (__gun.yapilan|0) < __gun.hedef) k.firstChild.nodeValue=__ad+" "+((__gun.yapilan|0)+1)+" / "+__gun.hedef+(cur.tries?" · ikinci deneme":""); }catch(e){} };
     $("kind").innerHTML=lbl
+      +(kartSv ? ' <span class="sv-badge">' + kartSv + '</span>' : '')
+      +(isPasif ? ' <span class="pasif-badge">📖 Pasif Tanıma (Edebî)</span>' : '')
       +(cur.tag==="hata"?' <span class="err">⚠ hata defterinden</span>':"")
       +(cur.tag==="leech"?' <span class="leech">🧲 inatçı</span>':"")
       +(cur.tag==="yeni"?" · yeni":"");
+    var pn = $("pasifNot");
+    if(pn){
+      if(isPasif && mode === "prod"){
+        pn.style.display = "flex";
+        pn.innerHTML = cur._zorlaYaz
+          ? '<span>✍️ Edebî devrik kalıbı yazma modundasın — günlük doğal eşdeğeri (ör. As soon as…) de anlamca geçerlidir.</span><button type="button" id="tkPasifGec">👁 Tanıma moduna dön</button>'
+          : '<span>📖 Edebî/devrik kalıp — günlük konuşmada yazmaya zorlanmazsın, görünce anlaman yeterli.</span><button type="button" id="tkPasifGec">✍️ Yine de yaz</button>';
+        var pgb = document.getElementById("tkPasifGec");
+        if(pgb) pgb.onclick = function(){ cur._zorlaYaz = !cur._zorlaYaz; render(); };
+      } else {
+        pn.style.display = "none";
+        pn.innerHTML = "";
+      }
+    }
     var __nn=document.getElementById("neverNote"); if(__nn){ __nn.style.display="none"; __nn.textContent=""; }
     
     var rawQuestion = prod ? (curT.tr||curT.en) : curT.en;
@@ -1198,8 +1288,8 @@ try{
        zaman/ifadeleri KABUL eder; sadece anlam gerçekten bozulduysa reddeder. */
     var refereePrompt =
       "Sen adil bir İngilizce sınav değerlendiricisisin. Öğrencinin cümlesi, referans cümleyle "
-      + "AYNI ANLAMI taşıyorsa (farklı ama geçerli bir zaman, kip veya eşanlamlı ifade kullanmış olsa bile) GEÇERLİdir. "
-      + "Örnek: 'I work from home' ile 'I have been working from home' aynı süregelen durumu anlatır → GEÇERLİ. "
+      + "AYNI ANLAMI taşıyorsa (farklı ama geçerli bir zaman, kip, günlük doğal karşılık veya eşanlamlı ifade kullanmış olsa bile) GEÇERLİdir. "
+      + "Örnek: 'I work from home' ↔ 'I have been working from home', veya edebî 'Scarcely had we put up the tent when the rain began' ↔ günlük 'As soon as we set up the tent, it started to rain' → GEÇERLİ. "
       + "'car'↔'automobile', 'begin'↔'start', geniş zaman↔present perfect gibi farklar KABUL edilir. "
       + "Büyük/küçük harf ve noktalama farkını YOK say. Sadece anlam gerçekten değiştiyse, bir ana öge "
       + "(özne/fiil/nesne) tamamen eksikse ya da yanlış kelime anlamı bozduysa GEÇERSİZ de. "
@@ -1413,7 +1503,7 @@ try{
   function reveal(auto){
     if(revealed) return;
     /* Boş cevapla "Kontrol et": %0 ve "farklı yapı kurmuşsun" demek yanlış. Önce yazmasını iste. */
-    if(!auto && mode==="prod" && $("inp") && !$("inp").value.trim() && !reveal._bosUyarildi){
+    if(!auto && aktifProd && $("inp") && !$("inp").value.trim() && !reveal._bosUyarildi){
       reveal._bosUyarildi=true;
       try{ $("inp").focus(); $("inp").placeholder="Cevabını buraya yaz…"; }catch(e){}
       try{ $("bChk").textContent="Bilmiyorum, cevabı göster"; }catch(e){}
@@ -1438,11 +1528,11 @@ try{
     $("grade").style.display="flex";
     $("bShow").style.display="none"; $("bChk").style.display="none";
 
-    if(mode==="prod" && !$("inp").value.trim()){
+    if(aktifProd && !$("inp").value.trim()){
       /* boş cevap = "bilmiyorum": analiz/benzerlik gösterme, nazikçe doğrusunu söyle */
       try{ $("score").textContent=""; }catch(e){}
       try{ if(window.dhCoachSay) dhCoachSay("Sorun değil. Doğrusu: “"+curT.en+"” — bir kez sesli tekrar et, sonra aşağıdan nasıl geldiğini seç.","tip"); }catch(e){}
-    } else if(mode==="prod"){
+    } else if(aktifProd){
       var userInputValue = $("inp").value;
       aiSession.push({reference:curT.en,studentAnswer:userInputValue,turkish:curT.tr||"",kind:cur.kind});
 
@@ -1563,7 +1653,7 @@ try{
     $("bListenRetry").style.display = "none";
     if (audioUrl) { URL.revokeObjectURL(audioUrl); audioUrl = null; }
     
-    if (mode === "prod") {
+    if (aktifProd) {
       $("bChk").style.display = "";
       $("inp").value = "";
       setTimeout(function(){ try { $("inp").focus(); } catch(e){} }, 30);
@@ -1797,11 +1887,11 @@ try{
     }catch(e){}
     try{
       var _coachDiff = (typeof computeWordDiff==="function")
-        ? computeWordDiff(curT.en, (mode==="prod"?($("inp")&&$("inp").value||""):""))
+        ? computeWordDiff(curT.en, (aktifProd?($("inp")&&$("inp").value||""):""))
         : null;
-      window.dhCoachEvaluate && window.dhCoachEvaluate({trackKind:"skip", sentenceId:it.id, en:curT.en, answer:(mode==="prod"?($("inp")&&$("inp").value||""):""), ok:!hard, commonMistake:curT.cm||"", layer:mode, wordDiff:_coachDiff, score:lastSc, semanticOk:lastSemanticOk});
+      window.dhCoachEvaluate && window.dhCoachEvaluate({trackKind:"skip", sentenceId:it.id, en:curT.en, answer:(aktifProd?($("inp")&&$("inp").value||""):""), ok:!hard, commonMistake:curT.cm||"", layer:aktifProd?"prod":"clas", wordDiff:_coachDiff, score:lastSc, semanticOk:lastSemanticOk});
     }catch(e){}
-    if(!hard && rating===3 && mode==="prod" && !lastSemanticOk && !(viaMic && !semanticNo) && lastSc>=0 && lastSc<50){
+    if(!hard && rating===3 && aktifProd && !lastSemanticOk && !(viaMic && !semanticNo) && lastSc>=0 && lastSc<50){
       rec.interval=Math.max(1,Math.round(rec.interval/2)); rec.due=Date.now()+rec.interval*DAY;
     }
     lastSc=-1; lastSemanticOk=false; semanticNo=false; var leech = hard && (rec.lapses||0)>=3;

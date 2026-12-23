@@ -4,6 +4,10 @@ Bu dosya **her oturumda okunmaz**; yalnız bir özelliğin nasıl çalıştığ�
 ölçüldüğünü öğrenmek gerektiğinde açılır. CLAUDE.md'de yalnız kısa özet var.
 Yeni bir sürüm çıkınca notunu **en üste** ekle (en yeni üstte).
 
+## v767 (23 Aralık) — `tekrar.html` Otomatik Seviye Sınırı (`≤ Seviyen`) & Edebî Pasif Tanıma Modu
+- **🎯 Otomatik Seviye Filtresi (`≤ DHProfile.level()`):** Profil seviyesi `B1` iken geçmiş test/hata kayıtlarındaki `B2` ve `C1` kartları otomatik olarak beklemede tutulur (silinmez; seviyeyi yükselttiğinde veya mod çubuğundaki **`🎯 Seviyem (≤ B1)`** düğmesine basarak *"🌐 Tüm seviyeler"*e geçtiğinde hazır bekler). Her kartın sol üstünde kendi CEFR rozeti (`A1`–`C1`) görünür.
+- **📖 Edebî / Devrik Pasif Tanıma Modu:** `Scarcely / Hardly / No sooner / Seldom / Rarely / Little did / Not only did…` gibi C1 edebî/devrik cümleler **`📖 Pasif Tanıma (Edebî)`** rozeti alır; *"Yazarak üret"* modunda bile ezberden yazmaya zorlanmaz, İngilizcesini görüp anlamını tanıma biçiminde gelir (isteyen tek tıkla **"✍️ Yine de yaz"** seçebilir; AI hakem günlük doğal karşılıkları da `As soon as…` gibi eksiksiz geçerli sayar).
+
 ## v766 (23 Aralık) — `tekrar.html` 5 Mantık Düzeltmesi + 4 Kademeli FSRS-5 + Canlı İlerleme Halkası
 - **🐛 Kelime Tekrarları (`wsrs:`) Kuyruğa Eklendi:** Fiil Atlası ve Kelimelerim'den FSRS kuyruğuna düşen kelimeler artık `tekrar.html` oturumuna alınıyor; anlamlar sözlük + çalışma listesi + AI hafızasından çözümleniyor.
 - **🐛 "🚨 Sadece hatalarım" Filtresi Düzeltildi:** Açılışta `localStorage["dh-only-errors"]` geri yükleniyor; filtrede kart kalmazsa tek tıkla *"Tüm tekrarlara dön"* düğmesi sunuluyor.
