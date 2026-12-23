@@ -4,6 +4,20 @@ Bu dosya **her oturumda okunmaz**; yalnız bir özelliğin nasıl çalıştığ�
 ölçüldüğünü öğrenmek gerektiğinde açılır. CLAUDE.md'de yalnız kısa özet var.
 Yeni bir sürüm çıkınca notunu **en üste** ekle (en yeni üstte).
 
+## v753 (23 Aralık) — 981 Hareketli Fiil Atlası & 5 İnteraktif Çalışma Laboratuvarı (`dh-fiil-motoru.js`, `dh-interaktif.js`)
+- **🎬 Tüm Fiiller & 881 Öbek Fiil Hareketli Atlası (`dh-fiil-motoru.js` v1, `pedagoji-studyo.html#fiiller`, `phrasal-verbs.html`):**
+  - 100 temel ve düzensiz fiil (V1·V2·V3, IPA, örnek cümle) + `data/phrasal-verbs.json` içindeki **tüm 881 öbek fiil** = **981 animasyonlu fiil**.
+  - 24 özel el yapımı SMIL animasyon + 36 hareket arketipiyle prosedürel canlı SVG motoru; anlık arama, 13 edat filtresi, seslendirme ve `+ Kelimelerime Ekle`.
+  - **🧩 Fiil + Edat Birleştirici (Particle Builder):** 16 kök fiile edat takıp anlam ve animasyon dönüşümünü canlı izleme.
+  - **🎯 Hareketi Tahmin Et! Quiz'i:** Animasyon + Türkçe ipucu + boşluklu cümle üzerinden yakın çeldiricili interaktif yarışma.
+  - **Öbek Fiiller ekranı (`phrasal-verbs.html`):** Herhangi bir öbek fiile tıklandığında detay penceresinde canlı hareket animasyonu görünür.
+- **⚡ 5 İnteraktif Çalışma Laboratuvarı (`dh-interaktif.js` v1, `pedagoji-studyo.html#interaktif`):**
+  1. **🔀 Cümle Mıknatısı:** Kelime taşlarıyla cümle kurarken canlı renkli sözdizimi analizi (*Özne · Yardımcı · Fiil · Nesne · Yer/Zaman*).
+  2. **⏱️ İnteraktif Zaman Makinesi:** 8 zamanlı sürgüyle aynı fiilin *Past Perfect → Will* dönüşümünü canlı zaman çizelgesinde izleme + *"Zamanı Yakala!"* oyunu.
+  3. **🔤 Düzensiz Fiil V1–V2–V3 Hız Arenası:** Ses kalıbı aileleri (*i-a-u*, *-ought*, *değişmeyenler*, *-ew/-own*) + 60 saniyelik rekorlu hız arenası.
+  4. **🎛️ Gramer Dönüştürücü:** *Olumlu/Olumsuz/Soru*, *Etken/Edilgen*, *Doğrudan/Dolaylı Soru* ve *Günlük/Nötr/Resmi* anahtarları.
+  5. **🃏 Görsel Hafıza Kartları:** Animasyonlu Fiiller, Öbek↔Resmi Eş Anlam ve V1↔V2 kart eşleştirme oyunu.
+
 ## v752 (23 Aralık) — Açık/Koyu Tema Yüksek Kontrast Düzeltmesi (`dh-tema.js` v2, `index.html`, `dilsahne/profil.js` v3)
 Açık temada beyaz zemin üzerinde pastel/soluk kalan yazı ve çiplerin tamamı WCAG AA/AAA yüksek kontrastlı hâle getirildi:
 - **Atlas & Kolay Kullanım tema eşitlemesi (`dh-tema.js` v2):** `DHTema.uygula("acik"|"koyu"|"oto")` artık `data-dh-tema` ile birlikte `data-atlas-theme` niteliğini de senkronize eder ve `html.kk-acik` dahil tüm başlık, açıklama, kart, form ve Hata Defteri kayıtlarında koyu `#0f172a` / `#334155` yazı kontrastı sağlar.

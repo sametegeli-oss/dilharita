@@ -235,11 +235,13 @@
      EKRAN YÖNETİCİSİ
      ========================================================================= */
   var SEKMELER = [
-    { id: "gorev", ad: "🎯 Gerçek Görev" },
+    { id: "fiiller", ad: "🎬 981 Hareketli Fiil" },
+    { id: "interaktif", ad: "⚡ İnteraktif Lab (5)" },
+    { id: "sahneler", ad: "🏠 12 Sahne" },
     { id: "gorsel", ad: "🗺️ Görsel Gramer" },
-    { id: "sahneler", ad: "🏠 12 Sahne & Fiil" },
     { id: "roman", ad: "💬 Çizgi Roman" },
     { id: "betimle", ad: "📸 Resim Betimle" },
+    { id: "gorev", ad: "🎯 Gerçek Görev" },
     { id: "klinik", ad: "🩺 L1 & Leech" },
     { id: "yazma", ad: "✍️ Native Upgrade" },
     { id: "fonetik", ad: "🎧 Minimal Çiftler" },
@@ -264,7 +266,9 @@
     var root = document.getElementById("plRoot"); if (!root) return;
     sekmeCiz();
     var s = aktifSekme();
-    if (s === "gorev") gorevEkrani(root);
+    if (s === "fiiller") { if (global.DHFiilMotoru && DHFiilMotoru.kur) DHFiilMotoru.kur(root, { konus: konus }); else root.innerHTML = '<div class="pl-card">Fiil motoru yüklenemedi.</div>'; }
+    else if (s === "interaktif") { if (global.DHInteraktif && DHInteraktif.kur) DHInteraktif.kur(root, { konus: konus }); else root.innerHTML = '<div class="pl-card">İnteraktif laboratuvar yüklenemedi.</div>'; }
+    else if (s === "gorev") gorevEkrani(root);
     else if (s === "gorsel") gorselGramerEkrani(root);
     else if (s === "sahneler") sahneKesfiEkrani(root);
     else if (s === "roman") { if (global.DHGorsel && DHGorsel.cizgiRomanKur) DHGorsel.cizgiRomanKur(root, konus); else root.innerHTML = '<div class="pl-card">Çizgi roman yüklenemedi.</div>'; }
@@ -911,18 +915,15 @@
           '<button type="button" class="pl-btn ' + (mod === "fiil" ? "ok" : "sec") + '" id="shModF">🎬 Hareketli Fiiller</button>' +
         '</div>' +
         (mod === "fiil"
-          ? '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px">' +
-              (S.EYLEMLER || []).map(function (e) {
-                return '<div style="padding:12px;border-radius:14px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;cursor:pointer" data-esay="' + esc(e.cumle) + '">' +
-                  '<svg viewBox="0 0 140 100" width="100%" style="max-height:110px;background:#fff;border-radius:10px;border:1px solid #e2e8f0;display:block;margin-bottom:8px">' + e.svg + '</svg>' +
-                  '<b style="font-size:16px;color:#312e81">' + esc(e.en) + '</b> <small style="color:#64748b">' + esc(e.ipa) + '</small>' +
-                  '<div style="font-size:13px;font-weight:700;color:#0f766e;margin:2px 0">' + esc(e.tr) + '</div>' +
-                  '<div style="font-size:12.5px;color:#334155">' + esc(e.cumle) + '</div></div>';
-              }).join("") + '</div>'
+          ? '<div id="shFiilAtlas"></div>'
           : (mod === "bul" ? '<div id="shSoruBar" style="margin-bottom:10px;padding:12px 14px;border-radius:12px;background:#fef3c7;border:1px solid #fcd34d;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"></div>' : '') +
             '<div class="pl-scene-wrap" id="shSvgKap">' + S.svgCiz(sh, { pinler: mod === "kesfet" }) + '</div>' +
             '<div id="shBilgi"></div>') +
       '</div>';
+
+      if (mod === "fiil" && global.DHFiilMotoru && DHFiilMotoru.kur) {
+        DHFiilMotoru.kur($("#shFiilAtlas", root), { konus: konus });
+      }
 
       $$("[data-shid]", root).forEach(function (b) { b.onclick = function () { secId = b.getAttribute("data-shid"); if (mod === "fiil") mod = "kesfet"; hedef = null; ciz(); }; });
       $("#shModK", root).onclick = function () { mod = "kesfet"; hedef = null; ciz(); };
