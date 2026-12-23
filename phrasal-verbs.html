@@ -132,7 +132,9 @@
   </div>
 </div>
 
-<script src="./dh-fiil-motoru.js?v=2"></script>
+<script src="./dh-resim-ara.js?v=3"></script>
+<script src="./dh-medya.js?v=1"></script>
+<script src="./dh-fiil-motoru.js?v=3"></script>
 <script src="./ai-teacher-prompt-tts.js?v=3"></script>
 <script src="./tts-avatar-long-sync-fix.js?v=4"></script>
 <script>
@@ -248,12 +250,15 @@
     try{ if(window.dhSetTopic) dhSetTopic({ baslik:item.pv, soru:item.pv+(item.examples&&item.examples[0]?" — "+item.examples[0]:""), ceviri:item.tr||"", baglam:"Phrasal verb" }); }catch(e){}
     var b=$("mBody");
     var h="";
-    // Canlı hareket animasyonu (v753)
+    // Gerçek fotoğraf/video + canlı hareket şeması (v755)
     if(window.DHFiilMotoru && DHFiilMotoru.animSvg){
       h+='<div style="display:flex;align-items:center;gap:12px;padding:10px;margin-bottom:12px;border-radius:12px;background:#f8fafc;border:1px solid #cbd5e1">'
-        +'<svg viewBox="0 0 140 100" width="112" height="80" style="flex:none;background:#fff;border-radius:10px;border:1px solid #e2e8f0">'+DHFiilMotoru.animSvg(item.pv)+'</svg>'
-        +'<div style="color:#0f172a;font-size:13px"><b>🎬 Canlı Hareket Şeması</b><div style="color:#475569;margin-top:2px">Öbeğin yönünü ve anlamını görselleştirir.</div>'
-        +'<a href="./pedagoji-studyo.html#fiiller" style="display:inline-block;margin-top:6px;color:#4f46e5;font-weight:800;text-decoration:none">Tüm 981 Hareketli Fiil &amp; Quiz →</a></div></div>';
+        +'<div data-mterm="'+esc(item.pv)+'" style="position:relative;width:136px;height:96px;flex:none;background:#fff;border-radius:10px;border:1px solid #e2e8f0;overflow:hidden;display:grid;place-items:center">'
+          +'<svg viewBox="0 0 140 100" width="112" height="80">'+DHFiilMotoru.animSvg(item.pv)+'</svg>'
+        +'</div>'
+        +'<div style="color:#0f172a;font-size:13px"><b>🎬 Gerçek Görsel &amp; Hareket</b><div style="color:#475569;margin-top:2px">Fotoğraf / HD video veya YouGlish gerçek konuşma klibiyle öğren.</div>'
+        +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button type="button" id="dKlip" style="border:0;border-radius:8px;background:#4f46e5;color:#fff;padding:5px 10px;font:800 12px/1.2 system-ui;cursor:pointer">🎞️ Gerçek Videoda İzle</button>'
+        +'<a href="./pedagoji-studyo.html#fiiller" style="color:#0f766e;font-weight:800;text-decoration:none;align-self:center">1188 Fiil Atlası →</a></div></div></div>';
     }
     // Türkçe
     h+='<h3>Türkçe</h3>';
@@ -300,6 +305,8 @@
       +'<button class="learn-btn'+(cur===2?" active-2":"")+'" data-st="2">✓ Öğrendim</button>'
       +'</div>';
     b.innerHTML=h;
+    if(window.DHMedya && DHMedya.bagla) DHMedya.bagla(b);
+    var dk=$("dKlip"); if(dk) dk.onclick=function(){ if(window.DHMedya && DHMedya.klipModalAc) DHMedya.klipModalAc(item.pv, item.tr||""); };
     // örnek varsa onu, yoksa öbeği dinlet
     var sayText=(item.examples&&item.examples[0])||item.pv;
     $("dPlay").onclick=function(){ speak(sayText); };

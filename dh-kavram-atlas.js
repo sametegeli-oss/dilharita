@@ -190,9 +190,11 @@
           '<div class="pl-row" style="margin-bottom:14px">' + SEKMELER.map(function (s) {
             return '<button type="button" class="pl-btn ' + (s.id === sekme ? "" : "ghost") + '" data-ka="' + s.id + '" style="padding:7px 11px;font-size:13px">' + s.ad + '</button>';
           }).join("") + '</div>' +
+          (global.DHMedya && DHMedya.ayarPanelHtml ? DHMedya.ayarPanelHtml() : '') +
           '<div id="kaAlan"></div>' +
         '</div>';
       kap.querySelectorAll("[data-ka]").forEach(function (b) { b.onclick = function () { sekme = b.getAttribute("data-ka"); sfx("tik"); ciz(); }; });
+      if (global.DHMedya && DHMedya.ayarPanelBagla) DHMedya.ayarPanelBagla(kap, ciz);
       var alan = kap.querySelector("#kaAlan");
       if (sekme === "sifat") sifatCiz(alan, konus);
       else if (sekme === "vucut") vucutCiz(alan, konus);
@@ -215,7 +217,9 @@
             var b = !!durum[i];
             var w = b ? z.b : z.a, tr = b ? z.btr : z.atr, ex = b ? z.exB : z.exA, svg = b ? z.svgB : z.svgA;
             return '<button type="button" data-zs="' + i + '" style="text-align:left;padding:11px;border-radius:14px;border:2px solid ' + (b ? "#0f766e" : "#4f46e5") + ';background:#ffffff;color:#0f172a;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:4px">' +
-              '<svg viewBox="0 0 140 100" width="100%" style="height:86px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;display:block">' + svg + '</svg>' +
+              '<div data-mterm="' + esc(w.split("/")[0].trim()) + '" style="position:relative;height:112px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;overflow:hidden;display:grid;place-items:center">' +
+                '<svg viewBox="0 0 140 100" width="100%" height="100%" style="max-height:96px;display:block">' + svg + '</svg>' +
+              '</div>' +
               '<div style="display:flex;justify-content:space-between;align-items:center">' +
                 '<b style="font-size:17px;color:' + (b ? "#0f766e" : "#312e81") + '">' + esc(w) + '</b>' +
                 '<span style="font-size:11px;font-weight:800;padding:2px 7px;border-radius:99px;background:#eef2ff;color:#312e81">↔ ' + esc(b ? z.a : z.b) + '</span>' +
@@ -225,6 +229,7 @@
             '</button>';
           }).join("") +
         '</div>';
+      if (global.DHMedya && DHMedya.bagla) DHMedya.bagla(alan);
       alan.querySelectorAll("[data-zs]").forEach(function (btn) {
         btn.onclick = function () {
           var i = +btn.getAttribute("data-zs");
@@ -388,17 +393,20 @@
       '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px">' +
         DUYGULAR.map(function (d) {
           return '<button type="button" data-dy="' + esc(d[0] + ". " + d[4]) + '" style="text-align:center;padding:11px;border-radius:14px;border:1.5px solid #cbd5e1;background:#ffffff;color:#0f172a;cursor:pointer;font:inherit">' +
-            '<svg viewBox="0 0 140 100" width="84" height="60" style="display:block;margin:0 auto 4px">' +
-              '<circle cx="70" cy="50" r="32" fill="' + d[2] + '" stroke="#334155" stroke-width="2.5"/>' +
-              '<circle cx="57" cy="42" r="4" fill="#0f172a"/><circle cx="83" cy="42" r="4" fill="#0f172a"/>' +
-              '<path d="' + d[3] + '" fill="none" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round"/>' +
-            '</svg>' +
+            '<div data-mterm="' + esc(d[0]) + '" style="position:relative;height:96px;border-radius:10px;overflow:hidden;background:#f8fafc;margin-bottom:6px;display:grid;place-items:center">' +
+              '<svg viewBox="0 0 140 100" width="84" height="60" style="display:block">' +
+                '<circle cx="70" cy="50" r="32" fill="' + d[2] + '" stroke="#334155" stroke-width="2.5"/>' +
+                '<circle cx="57" cy="42" r="4" fill="#0f172a"/><circle cx="83" cy="42" r="4" fill="#0f172a"/>' +
+                '<path d="' + d[3] + '" fill="none" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round"/>' +
+              '</svg>' +
+            '</div>' +
             '<b style="font-size:15.5px;color:#1e1b4b;display:block">' + esc(d[0]) + '</b>' +
             '<span style="font-size:12.5px;font-weight:700;color:#0f766e;display:block;margin:2px 0">' + esc(d[1]) + '</span>' +
             '<small style="font-size:11.5px;color:#475569;line-height:1.35;display:block">' + esc(d[4]) + '</small>' +
           '</button>';
         }).join("") +
       '</div>';
+    if (global.DHMedya && DHMedya.bagla) DHMedya.bagla(alan);
     alan.querySelectorAll("[data-dy]").forEach(function (b) { b.onclick = function () { sfx("tik"); konus(b.getAttribute("data-dy")); }; });
   }
 

@@ -4,6 +4,12 @@ Bu dosya **her oturumda okunmaz**; yalnız bir özelliğin nasıl çalıştığ�
 ölçüldüğünü öğrenmek gerektiğinde açılır. CLAUDE.md'de yalnız kısa özet var.
 Yeni bir sürüm çıkınca notunu **en üste** ekle (en yeni üstte).
 
+## v755 (23 Aralık) — Hibrit Gerçek HD Video, Gerçek Fotoğraf & YouGlish Konuşma Klipleri (`dh-medya.js` v1)
+Basit çizimlerin yetersiz kaldığı tüm fiil, sıfat, duygu ve öbek fiil kartları gerçek insan fotoğrafı ve gerçek kısa döngülü HD video desteğine kavuştu:
+- **📸 Anahtarsız Gerçek Fotoğraflar (`dh-medya.js` v1):** 200+ fiil, sıfat, duygu ve öbek fiil için özel hazırlanmış yüksek isabetli sahne sorgularıyla (`sneeze → person sneezing tissue`, `chop → chef chopping tomatoes cutting board`, `narrow → narrow cobblestone alley street`…) Openverse/Wikimedia/Wikipedia'dan gerçek fotoğraf çeker, `IntersectionObserver` ile yalnız ekrandaki kartları tembel yükler ve IndexedDB'de (`img:m1:`) önbellekler.
+- **🎬 Gerçek 3–6 sn HD Döngülü Videolar (Pexels / Pixabay):** Menü'de veya Fiil Atlası üst şeridinde isteğe bağlı ücretsiz Pexels veya Pixabay API anahtarı girildiğinde tüm hareket fiilleri kart içinde sessiz döngülü gerçek HD video olarak oynar (`dh-pexels-key` ve `dh-pixabay-key` `SECRET_KEYS` listesinde tutulur, buluta asla gitmez).
+- **🎞️ Gerçek Konuşma Klipleri (YouGlish US/UK + YouTube + Pexels):** Her fiil, 881 öbek fiil (`phrasal-verbs.html`) ve Dil Sahne ders kartında tek dokunuşla gerçek İngilizce konuşmacıların o ifadeyi söylediği video kliplerini açan modal eklendi.
+
 ## v754 (23 Aralık) — Tam Görsel & İnteraktif Dil Harita (6 Kapsamlı Paket · `dh-fiil-motoru.js` v2, `dh-kavram-atlas.js`, `dh-oyun-lab.js`)
 Görselle ifade edilebilecek tüm alanlar %100 çevrimdışı ve etkileşimli hâle getirildi:
 1. **🏃 300+ Hareket Fiili + 881 Öbek Fiil = 1.180+ Canlı Animasyon (`dh-fiil-motoru.js` v2):** 10 eksiksiz kategoride (*Beden, El/Nesne, Mimik, Mutfak, Doğa, Ulaşım, Spor, Ev/Teknoloji, Alışveriş/İş, Zihin*) insan figürü, mimik, doğa ve araç animasyonları, 0.5× yavaşlatma, zıt fiil geçişi (`push ↔ pull`) ve FSRS Tekrar'a otomatik ekleme.

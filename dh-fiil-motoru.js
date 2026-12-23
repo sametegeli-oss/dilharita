@@ -12,7 +12,7 @@
 */
 (function (global) {
   "use strict";
-  if (global.DHFiilMotoru && global.DHFiilMotoru.SURUM === "2") return;
+  if (global.DHFiilMotoru && global.DHFiilMotoru.SURUM === "3") return;
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -703,11 +703,13 @@
             '<button type="button" class="pl-btn ' + (sekme === "quiz" ? "" : "ghost") + '" data-fs="quiz">🎯 Hareketi Tahmin Et!</button>' +
             '<button type="button" class="pl-btn ' + (yavas ? "ok" : "sec") + '" id="fmYavas" style="margin-left:auto;padding:7px 11px;font-size:12.5px">' + (yavas ? "🐢 0.5× Yavaş" : "⚡ 1× Normal") + '</button>' +
           '</div>' +
+          (global.DHMedya && DHMedya.ayarPanelHtml ? DHMedya.ayarPanelHtml() : '') +
           '<div id="fmAlan"></div>' +
         '</div>';
 
       kap.querySelectorAll("[data-fs]").forEach(function (b) { b.onclick = function () { sekme = b.getAttribute("data-fs"); ciz(); }; });
       kap.querySelector("#fmYavas").onclick = function () { yavas = !yavas; ciz(); };
+      if (global.DHMedya && DHMedya.ayarPanelBagla) DHMedya.ayarPanelBagla(kap, ciz);
 
       var alan = kap.querySelector("#fmAlan");
       if (sekme === "atlas") atlasCiz(alan);
@@ -748,10 +750,15 @@
               : (it.freq >= 3 ? '<span style="font-size:11px;font-weight:800;color:#b45309">★★★ Çok yaygın</span>' : '');
             var zitBtn = it.zit ? '<button type="button" data-fzit="' + esc(it.zit) + '" style="border:1px solid #cbd5e1;background:#fef3c7;color:#78350f;border-radius:8px;padding:3px 7px;font-size:11px;font-weight:800;cursor:pointer">↔ ' + esc(it.zit) + '</button>' : '';
             return '<div style="padding:11px;border-radius:14px;border:1.5px solid #cbd5e1;background:#ffffff;color:#0f172a;display:flex;flex-direction:column;gap:4px">' +
-              '<svg viewBox="0 0 140 100" width="100%" style="height:94px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;display:block;cursor:pointer" data-fsay="' + esc(it.en + ". " + it.cumle) + '">' + animSvg(it, { yavas: yavas }) + '</svg>' +
+              '<div data-mterm="' + esc(it.en) + '" data-fsay="' + esc(it.en + ". " + it.cumle) + '" style="position:relative;height:132px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;overflow:hidden;cursor:pointer;display:grid;place-items:center">' +
+                '<svg viewBox="0 0 140 100" width="100%" height="100%" style="max-height:112px;display:block">' + animSvg(it, { yavas: yavas }) + '</svg>' +
+              '</div>' +
               '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-top:2px">' +
                 '<b style="font-size:16px;color:#1e1b4b">' + esc(it.en) + '</b>' +
-                '<div style="display:flex;gap:4px">' + zitBtn + '<button type="button" data-fsay="' + esc(it.en + ". " + it.cumle) + '" style="border:1px solid #cbd5e1;background:#eef2ff;color:#312e81;border-radius:8px;padding:3px 7px;font-size:12px;font-weight:700;cursor:pointer">🔊</button></div>' +
+                '<div style="display:flex;gap:4px">' + zitBtn +
+                  '<button type="button" data-fklip="' + esc(it.en) + '" data-fklip-tr="' + esc(it.tr || it.anlamEn) + '" title="Gerçek konuşma videolarında izle" style="border:1px solid #cbd5e1;background:#ffe4e6;color:#9f1239;border-radius:8px;padding:3px 7px;font-size:11.5px;font-weight:800;cursor:pointer">🎞️</button>' +
+                  '<button type="button" data-fsay="' + esc(it.en + ". " + it.cumle) + '" style="border:1px solid #cbd5e1;background:#eef2ff;color:#312e81;border-radius:8px;padding:3px 7px;font-size:12px;font-weight:700;cursor:pointer">🔊</button>' +
+                '</div>' +
               '</div>' +
               vBilgi +
               '<div style="font-size:13px;font-weight:700;color:#0f766e">' + esc(it.tr || it.anlamEn) + '</div>' +
@@ -772,6 +779,10 @@
       alan.querySelectorAll("[data-fe]").forEach(function (b) { b.onclick = function () { edat = b.getAttribute("data-fe"); limit = 24; atlasCiz(alan); }; });
       alan.querySelectorAll("[data-fzit]").forEach(function (b) { b.onclick = function () { ara = b.getAttribute("data-fzit"); kat = ""; grup = "temel"; atlasCiz(alan); }; });
       alan.querySelectorAll("[data-fsay]").forEach(function (b) { b.onclick = function () { konus(b.getAttribute("data-fsay")); }; });
+      alan.querySelectorAll("[data-fklip]").forEach(function (b) {
+        b.onclick = function () { if (global.DHMedya && DHMedya.klipModalAc) DHMedya.klipModalAc(b.getAttribute("data-fklip"), b.getAttribute("data-fklip-tr")); };
+      });
+      if (global.DHMedya && DHMedya.bagla) DHMedya.bagla(alan);
       alan.querySelectorAll("[data-fekle]").forEach(function (b) {
         b.onclick = function () {
           var ok = tekraraEkle(b.getAttribute("data-fekle"), b.getAttribute("data-ftr"), b.getAttribute("data-fc"));
@@ -804,15 +815,18 @@
             return '<button type="button" class="pl-btn ' + (ed === secEd ? "ok" : "sec") + '" data-be="' + esc(ed) + '" style="padding:6px 11px;font-size:13px">+ ' + esc(ed) + '</button>';
           }).join("") + '</div>' +
           (secItem
-            ? '<div style="padding:16px;border-radius:16px;border:2px solid #6366f1;background:#ffffff;color:#0f172a;display:grid;grid-template-columns:160px 1fr;gap:14px;align-items:center">' +
-                '<svg viewBox="0 0 140 100" width="160" height="114" style="background:#f8fafc;border-radius:12px;border:1px solid #cbd5e1">' + animSvg(secItem, { yavas: yavas }) + '</svg>' +
+            ? '<div style="padding:16px;border-radius:16px;border:2px solid #6366f1;background:#ffffff;color:#0f172a;display:grid;grid-template-columns:180px 1fr;gap:14px;align-items:center">' +
+                '<div data-mterm="' + esc(secItem.en) + '" style="position:relative;width:180px;height:132px;background:#f8fafc;border-radius:12px;border:1px solid #cbd5e1;overflow:hidden;display:grid;place-items:center">' +
+                  '<svg viewBox="0 0 140 100" width="150" height="108">' + animSvg(secItem, { yavas: yavas }) + '</svg>' +
+                '</div>' +
                 '<div>' +
                   '<div style="font-size:24px;font-weight:800;color:#312e81">' + esc(secKok) + ' <span style="color:#0f766e">' + esc(secItem.edat) + '</span></div>' +
                   '<div style="font-size:15px;font-weight:700;color:#0f766e;margin:4px 0">' + esc(secItem.tr || secItem.anlamEn) + '</div>' +
                   (secItem.anlamEn ? '<div style="font-size:13px;color:#475569;margin-bottom:6px">' + esc(secItem.anlamEn) + '</div>' : '') +
                   '<div style="padding:8px 10px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;font-size:14px;color:#0f172a"><b>Örnek:</b> ' + esc(secItem.cumle) +
                     (secItem.cumleTr ? '<div style="font-size:12.5px;color:#475569;margin-top:2px">' + esc(secItem.cumleTr) + '</div>' : '') + '</div>' +
-                  '<div class="pl-row" style="margin-top:8px"><button type="button" class="pl-btn ok" id="fbSes" style="padding:7px 12px;font-size:13px">🔊 Sesli Dinle</button></div>' +
+                  '<div class="pl-row" style="margin-top:8px"><button type="button" class="pl-btn ok" id="fbSes" style="padding:7px 12px;font-size:13px">🔊 Sesli Dinle</button>' +
+                  '<button type="button" class="pl-btn sec" id="fbKlip" style="padding:7px 12px;font-size:13px">🎞️ Gerçek Videoda İzle</button></div>' +
                 '</div></div>'
             : '<p class="pl-sub">Öbek fiiller yükleniyor…</p>');
 
@@ -820,6 +834,9 @@
         alan.querySelectorAll("[data-be]").forEach(function (b) { b.onclick = function () { secEd = b.getAttribute("data-be"); if (global.DHTema) global.DHTema.ses("tik"); cizB(); }; });
         var sb = alan.querySelector("#fbSes");
         if (sb && secItem) sb.onclick = function () { konus(secItem.en + ". " + secItem.cumle); };
+        var fk = alan.querySelector("#fbKlip");
+        if (fk && secItem) fk.onclick = function () { if (global.DHMedya && DHMedya.klipModalAc) DHMedya.klipModalAc(secItem.en, secItem.tr || secItem.anlamEn); };
+        if (global.DHMedya && DHMedya.bagla) DHMedya.bagla(alan);
       }
       cizB();
     }
@@ -848,8 +865,10 @@
               '<span class="pl-badge">🎯 Hareketi &amp; Bağlamı Tahmin Et</span>' +
               '<span style="font-weight:800;font-size:13.5px;color:#0f766e">Skor: ' + skor + '/' + toplam + (seri >= 2 ? ' · 🔥 ' + seri + ' seri' : '') + '</span>' +
             '</div>' +
-            '<div style="display:grid;grid-template-columns:160px 1fr;gap:14px;align-items:center;margin-bottom:12px">' +
-              '<svg viewBox="0 0 140 100" width="160" height="114" style="background:#f8fafc;border-radius:12px;border:1px solid #cbd5e1">' + animSvg(hedef, { yavas: yavas }) + '</svg>' +
+            '<div style="display:grid;grid-template-columns:180px 1fr;gap:14px;align-items:center;margin-bottom:12px">' +
+              '<div data-mterm="' + esc(hedef.en) + '" style="position:relative;width:180px;height:132px;background:#f8fafc;border-radius:12px;border:1px solid #cbd5e1;overflow:hidden;display:grid;place-items:center">' +
+                '<svg viewBox="0 0 140 100" width="150" height="108">' + animSvg(hedef, { yavas: yavas }) + '</svg>' +
+              '</div>' +
               '<div>' +
                 '<div style="font-size:16px;font-weight:800;color:#1e1b4b;margin-bottom:4px">Türkçe ipucu: <span style="color:#0f766e">' + esc(hedef.tr) + '</span></div>' +
                 '<div style="font-size:14.5px;color:#334155">' + esc(bosluklu) + '</div>' +
@@ -861,6 +880,7 @@
             '<div id="fqNot" style="margin-top:10px"></div>' +
           '</div>';
 
+        if (global.DHMedya && DHMedya.bagla) DHMedya.bagla(alan);
         alan.querySelectorAll("[data-qo]").forEach(function (b) {
           b.onclick = function () {
             var sec = ops[+b.getAttribute("data-qo")], ok = sec.en === hedef.en;
@@ -891,7 +911,7 @@
   }
 
   global.DHFiilMotoru = {
-    SURUM: "2",
+    SURUM: "3",
     KATEGORILER: KATEGORILER,
     TEMEL_FIILLER: TEMEL_FIILLER,
     OZEL_SVG: OZEL_SVG,

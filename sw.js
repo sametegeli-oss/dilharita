@@ -13,7 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v754";  /* v754: Tam Gorsel & Interaktif Paket (6 Modul) — 300+ Hareket Fiili + 881 Obek Fiil (1180+ animasyon), 6 Gorsel Kavram Atlasi, Canli Eylem Odasi (+ Sesli Komut), 3 Gorsel Oyun (Yol Tarifi, Mutfak Tarifi, Karsilastirma Surgusu), Ders/Tekrar/Kelime Kartlarina Otomatik Fiil Animasyonu ve FSRS Tekrar Bagi */
+var SW_VERSION = "dh-sw-v755";  /* v755: Hibrit Gercek HD Video (Pexels/Pixabay) + Gercek Fotograf (Anahtarsiz Openverse/Commons/Wikipedia) + YouGlish/YouTube Gercek Konusma Klipleri Motoru (dh-medya.js) */
+/* onceki v754: Tam Gorsel & Interaktif Paket (6 Modul) — 300+ Hareket Fiili + 881 Obek Fiil (1180+ animasyon), 6 Gorsel Kavram Atlasi, Canli Eylem Odasi (+ Sesli Komut), 3 Gorsel Oyun (Yol Tarifi, Mutfak Tarifi, Karsilastirma Surgusu), Ders/Tekrar/Kelime Kartlarina Otomatik Fiil Animasyonu ve FSRS Tekrar Bagi */
 /* onceki v753: 981 Hareketli Fiil Atlasi (100 temel/duzensiz + 881 obek fiil + Edat Birlestirici + Hareketi Tahmin Et) + 5 Interaktif Calisma Laboratuvari (Cumle Miknatisi, Zaman Makinesi, 60 Sn V1-V2-V3 Arenasi, Gramer Donusturucu, Hafiza Kartlari) */
 /* onceki v752: Acik/Koyu tema kontrast duzeltmesi — Atlas + Kolay Kullanim + Pedagoji cipleri + Hata Defteri + Kelime kartlarinda yuksek kontrast */
 /* onceki v751: Profesyonellestirme & Gorsel Ogrenme Paketi v2 — Surukle-Birak Edat Lab, 12 Interaktif SVG Sahne & 8 Hareketli Fiil, Cumle Melodisi & Tonlama Egrisi, 4 Panelli Dallanmali Cizgi Roman, Tek Marka Tema Birligi, 5 Eksenli Beceri Radari, Web Audio Mikro-Ses + Konfeti + PNG Basari Karti, Gorsel Kart Izgarasi */
@@ -120,6 +121,7 @@ var SHELL = [
   "./dh-gorsel.js",
   "./dh-sahneler.js",
   "./dh-fiil-motoru.js",
+  "./dh-medya.js",
   "./dh-kavram-atlas.js",
   "./dh-oyun-lab.js",
   "./dh-interaktif.js",
