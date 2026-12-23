@@ -4,6 +4,15 @@ Bu dosya **her oturumda okunmaz**; yalnız bir özelliğin nasıl çalıştığ�
 ölçüldüğünü öğrenmek gerektiğinde açılır. CLAUDE.md'de yalnız kısa özet var.
 Yeni bir sürüm çıkınca notunu **en üste** ekle (en yeni üstte).
 
+## v754 (23 Aralık) — Tam Görsel & İnteraktif Dil Harita (6 Kapsamlı Paket · `dh-fiil-motoru.js` v2, `dh-kavram-atlas.js`, `dh-oyun-lab.js`)
+Görselle ifade edilebilecek tüm alanlar %100 çevrimdışı ve etkileşimli hâle getirildi:
+1. **🏃 300+ Hareket Fiili + 881 Öbek Fiil = 1.180+ Canlı Animasyon (`dh-fiil-motoru.js` v2):** 10 eksiksiz kategoride (*Beden, El/Nesne, Mimik, Mutfak, Doğa, Ulaşım, Spor, Ev/Teknoloji, Alışveriş/İş, Zihin*) insan figürü, mimik, doğa ve araç animasyonları, 0.5× yavaşlatma, zıt fiil geçişi (`push ↔ pull`) ve FSRS Tekrar'a otomatik ekleme.
+2. **🎨 6 Görsel Kavram Atlası (`dh-kavram-atlas.js` v1, `#atlas`):** 60 zıt sıfat canlı dönüşüm laboratuvarı, 20 bölgeli tıklanabilir Vücut & Sağlık Haritası (+ Doktora Göster quiz'i), sürgülü Analog Saat & 8 yönlü Pusula, 18 Duygu & Mimik Çarkı, Kaplar & Quantifiers doluluk sürgüsü, Desenler/Şekiller/Malzemeler.
+3. **🎭 Canlı "Eylem Yap — Zamanı Gör!" Simülatörü (`dh-kavram-atlas.js`, `#sahne-canli`):** Tıklama veya **🎙️ Mikrofonla İngilizce Sesli Komut** (*"Jump!", "Open the window!", "Make it rain!"*) ver → karakter odada hareket ederken üstte *Present Continuous → Present Perfect → Past Simple* dönüşümünü canlı izle.
+4. **🕹️ 3 İnteraktif Görsel Oyun (`dh-oyun-lab.js` v1, `#oyunlar`):** Şehir Haritasında Yol Tarifi, Emir Kipli Mutfak Tarifi Pişirme ve Canlı Karşılaştırma/Üstünlük Sürgüsü (*big / bigger / biggest*).
+5. **🖼️ Mevcut Ekranlara Otomatik Görsel Enjeksiyonu (`dilsahne/ders.js` v8, `dilsahne/oyun.js` v5, `tekrar.html`, `kelime-ogren.html`):** Ders kartları, FSRS Akıllı Tekrar kartları ve Kelime Öğren kartlarında geçen hareket fiilleri otomatik canlı mini-animasyonla desteklenir.
+6. **🔗 FSRS Tekrar Köprüsü:** Fiil quiz'inde yanlış yapılan veya "+ FSRS Tekrar" seçilen her fiil doğrudan `dh-word-study-list-v1` + `wsrs:` FSRS kuyruğuna düşer ve Akıllı Tekrar'da animasyonuyla çıkar.
+
 ## v753 (23 Aralık) — 981 Hareketli Fiil Atlası & 5 İnteraktif Çalışma Laboratuvarı (`dh-fiil-motoru.js`, `dh-interaktif.js`)
 - **🎬 Tüm Fiiller & 881 Öbek Fiil Hareketli Atlası (`dh-fiil-motoru.js` v1, `pedagoji-studyo.html#fiiller`, `phrasal-verbs.html`):**
   - 100 temel ve düzensiz fiil (V1·V2·V3, IPA, örnek cümle) + `data/phrasal-verbs.json` içindeki **tüm 881 öbek fiil** = **981 animasyonlu fiil**.

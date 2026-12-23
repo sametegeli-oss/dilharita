@@ -235,7 +235,10 @@
      EKRAN YÖNETİCİSİ
      ========================================================================= */
   var SEKMELER = [
-    { id: "fiiller", ad: "🎬 981 Hareketli Fiil" },
+    { id: "fiiller", ad: "🎬 1180+ Hareketli Fiil" },
+    { id: "atlas", ad: "🎨 6 Kavram Atlası" },
+    { id: "sahne-canli", ad: "🎭 Canlı Eylem Odası" },
+    { id: "oyunlar", ad: "🕹️ Görsel Oyunlar" },
     { id: "interaktif", ad: "⚡ İnteraktif Lab (5)" },
     { id: "sahneler", ad: "🏠 12 Sahne" },
     { id: "gorsel", ad: "🗺️ Görsel Gramer" },
@@ -267,6 +270,9 @@
     sekmeCiz();
     var s = aktifSekme();
     if (s === "fiiller") { if (global.DHFiilMotoru && DHFiilMotoru.kur) DHFiilMotoru.kur(root, { konus: konus }); else root.innerHTML = '<div class="pl-card">Fiil motoru yüklenemedi.</div>'; }
+    else if (s === "atlas") { if (global.DHKavramAtlas && DHKavramAtlas.atlasKur) DHKavramAtlas.atlasKur(root, { konus: konus }); else root.innerHTML = '<div class="pl-card">Kavram atlası yüklenemedi.</div>'; }
+    else if (s === "sahne-canli") { if (global.DHKavramAtlas && DHKavramAtlas.sandboxKur) DHKavramAtlas.sandboxKur(root, { konus: konus }); else root.innerHTML = '<div class="pl-card">Canlı eylem odası yüklenemedi.</div>'; }
+    else if (s === "oyunlar") { if (global.DHOyunLab && DHOyunLab.kur) DHOyunLab.kur(root, { konus: konus }); else root.innerHTML = '<div class="pl-card">Görsel oyunlar yüklenemedi.</div>'; }
     else if (s === "interaktif") { if (global.DHInteraktif && DHInteraktif.kur) DHInteraktif.kur(root, { konus: konus }); else root.innerHTML = '<div class="pl-card">İnteraktif laboratuvar yüklenemedi.</div>'; }
     else if (s === "gorev") gorevEkrani(root);
     else if (s === "gorsel") gorselGramerEkrani(root);

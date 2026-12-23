@@ -467,6 +467,15 @@
     if (s.ipa || (trOkunus && s.trPron)) {
       kt.appendChild(DS.el('<p class="ds-ipa">' + esc(s.ipa || "") + (trOkunus && s.trPron ? ' <span>· “' + esc(s.trPron) + "”</span>" : "") + "</p>"));
     }
+    /* v754: Cümlede hareket fiili varsa canlı mini animasyon göster (Çift Kodlama) */
+    if (global.DHFiilMotoru && DHFiilMotoru.cumledeFiilBul && DHFiilMotoru.animSvg) {
+      var mf = DHFiilMotoru.cumledeFiilBul(s.en);
+      if (mf) {
+        kt.appendChild(DS.el('<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;margin:6px 0;border-radius:12px;background:var(--dh-yuzey-2,#f8fafc);border:1px solid var(--ds-cizgi,#cbd5e1)">' +
+          '<svg viewBox="0 0 140 100" width="76" height="54" style="flex:none;background:#fff;border-radius:8px;border:1px solid #e2e8f0">' + DHFiilMotoru.animSvg(mf) + '</svg>' +
+          '<div style="font-size:12.5px;line-height:1.35"><b style="color:var(--ds-mor-metin,#312e81)">🎬 Hareketli fiil: ' + esc(mf.en) + '</b>' + (mf.tr ? '<div style="opacity:.85">' + esc(mf.tr) + '</div>' : '') + '</div></div>'));
+      }
+    }
     /* v750–v751: İsteğe bağlı Sözdizimi Renk Blokları + Tonlama & Melodi Eğrisi */
     if (global.DHGorsel && DHGorsel.sozdizimiBloklari) {
       var sz = DHGorsel.sozdizimiBloklari(s.en);

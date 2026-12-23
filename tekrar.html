@@ -160,6 +160,7 @@ try{
 <script src="./gemini-quality-tools.js?v=4"></script>
 <script src="./word-popup.js?v=tm7"></script>
 <script src="./image-addon.js?v=4"></script>
+<script src="./dh-fiil-motoru.js?v=2"></script>
 
 <script>
 (async function(){
@@ -789,6 +790,12 @@ try{
     $("imgContainer").innerHTML = "";
     if(curT.img && curT.img.trim() !== "") {
       $("imgContainer").innerHTML = `<img src="${curT.img}" alt="Dil Harita Visual Context" loading="lazy">`;
+      $("imgContainer").style.display = "block";
+    } else if (window.DHFiilMotoru && DHFiilMotoru.cumledeFiilBul && DHFiilMotoru.cumledeFiilBul(curT.en)) {
+      var __fv = DHFiilMotoru.cumledeFiilBul(curT.en);
+      $("imgContainer").innerHTML = '<div style="display:flex;align-items:center;justify-content:center;gap:12px;padding:10px;background:#ffffff;border-radius:12px;border:1px solid #cbd5e1;color:#0f172a">' +
+        '<svg viewBox="0 0 140 100" width="118" height="84" style="background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0">' + DHFiilMotoru.animSvg(__fv) + '</svg>' +
+        '<div style="text-align:left;font-size:13px"><b>🎬 Görsel Hareket İpucu</b><div style="color:#475569;margin-top:2px">' + (prod ? 'Hareketten İngilizce fiili hatırla!' : (__fv.en + (__fv.tr ? ' · ' + __fv.tr : ''))) + '</div></div></div>';
       $("imgContainer").style.display = "block";
     } else if (window.DHImageAddon && window.DHImageAddon.renderFor) {
       window.DHImageAddon.renderFor(cur.id, $("imgContainer"));
