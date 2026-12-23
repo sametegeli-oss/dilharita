@@ -552,25 +552,105 @@
     _fiilIndeks[f.v1 + "es"] = f;
     _fiilIndeks[f.v1 + "ing"] = f;
     if (f.v1.slice(-1) === "e") _fiilIndeks[f.v1.slice(0, -1) + "ing"] = f;
+    if (/[^aeiou][aeiou][bcdfghlmnprstvwz]$/.test(f.v1)) {
+      _fiilIndeks[f.v1 + f.v1.slice(-1) + "ing"] = f;
+    }
   });
+
+  var YARDIMCI_FIIL = /^(is|are|was|were|be|been|being|have|has|had|do|does|did|will|would|can|could|may|might|must|shall|should|go|went|gone|going|come|came|coming|make|made|making|get|got|getting|take|took|taken|taking|say|said|saying|see|saw|seen)$/;
+  var SOYUT_FIIL = /^(learn|try|want|need|decide|plan|hope|begin|start|continue|stop|finish|keep|help|remember|forget|think|know|understand|imagine|compare|choose|study|teach|love|like|hate|prefer|promise|manage|seem|appear|practice|prepare|tell|ask|hear|feel|work|wait|spend|give|send|receive|borrow|lend|share|exchange|negotiate|vote|make|do|protect|check|count|connect|separate|find|search|hide|show|watch|listen)$/;
+  var ATLA_TANIM = /^(a|an|the|my|your|his|her|its|our|their|this|that|these|those|some|any|many|much|several|few|very|really|quite|just|all|both|each)$/;
+  var DUR_SINIR = /^(for|since|while|when|where|because|although|though|but|and|or|after|before|until|till|during|every|yesterday|today|tomorrow|tonight|ago|last|next|now|already|yet|always|never|often|usually|sometimes|here|there|still|too|very|so|then|however|instead|if|unless|whether|that|which|who|whom)$/;
+  var YER_EDAT = /^(in|on|at|to|into|onto|across|over|under|through|with|from|around|down|up|off|out|by)$/;
+
+  function cumleSorguUret(en, fiilObj, hitIdx) {
+    var s = String(en || "").toLowerCase();
+    var ws = s.match(/[a-z]+/g) || [];
+    if (!ws.length) return (fiilObj && fiilObj.en) || "";
+    var base = fiilObj && fiilObj.en ? fiilObj.en : "";
+    var start = (typeof hitIdx === "number" && hitIdx >= 0) ? (hitIdx + 1) : -1;
+    if (start < 0 && base) {
+      var bToks = base.split(/\s+/);
+      for (var i = 0; i < ws.length; i++) {
+        if (ws[i] === bToks[0] || (_fiilIndeks[ws[i]] && _fiilIndeks[ws[i]].en === base)) {
+          start = i + bToks.length;
+          break;
+        }
+      }
+    }
+    if (start < 0 || !base) return base;
+
+    /* 1) Fiilden hemen sonraki doğrudan nesne / sıfat öbeğini (en çok 3 anlamlı kelime) al */
+    var obj = [];
+    var edatIdx = -1;
+    for (var j = start; j < ws.length && obj.length < 3; j++) {
+      var w = ws[j];
+      if (DUR_SINIR.test(w)) break;
+      if (YER_EDAT.test(w)) {
+        if (!obj.length && edatIdx < 0) { edatIdx = j; continue; }
+        break;
+      }
+      if (ATLA_TANIM.test(w)) continue;
+      if (w.length <= 1) continue;
+      /* "learning to cook Italian food" gibi durumlarda sonsuzluk eki "to" sonrası yeni fiile atlama */
+      if (obj.length === 0 && _fiilIndeks[w] && SOYUT_FIIL.test(base)) {
+        base = _fiilIndeks[w].en;
+        continue;
+      }
+      obj.push(w);
+    }
+    if (obj.length) return (base + " " + obj.join(" ")).trim();
+
+    /* 2) Doğrudan nesne yoksa ama yer/araç edatından sonra nesne varsa onu al (ör. "swim across the lake") */
+    if (edatIdx >= 0) {
+      for (var k = edatIdx + 1; k < ws.length && obj.length < 2; k++) {
+        var wk = ws[k];
+        if (DUR_SINIR.test(wk) || YER_EDAT.test(wk)) break;
+        if (ATLA_TANIM.test(wk) || wk.length <= 1) continue;
+        obj.push(wk);
+      }
+      if (obj.length) return (base + " " + obj.join(" ")).trim();
+    }
+    return base;
+  }
 
   function cumledeFiilBul(en) {
     var s = String(en || "").toLowerCase();
+    var ws = s.match(/[a-z]+/g) || [];
     for (var k in OZEL_SVG) {
       if (OZEL_SVG.hasOwnProperty(k) && new RegExp("\\b" + k.replace(/\s+/g, "\\s+") + "\\b").test(s)) {
-        return { en: k, tr: "", hareket: k, ozel: true };
+        var ozelObj = { en: k, tr: "", hareket: k, ozel: true };
+        ozelObj.sorgu = cumleSorguUret(en, ozelObj, -1);
+        return ozelObj;
       }
     }
-    var ws = s.match(/[a-z]+/g) || [];
+    var enIyi = null, enPuan = -1, enIdx = -1;
     for (var i = 0; i < ws.length; i++) {
       var w = ws[i];
-      if (/^(is|are|was|were|be|have|has|had|do|does|did|go|went|come|came|make|made|get|got|take|took|say|said|see|saw)$/.test(w)) continue;
-      if (_fiilIndeks[w]) return _fiilIndeks[w];
+      var f = _fiilIndeks[w];
+      if (!f) continue;
+      var puan = 0;
+      if (YARDIMCI_FIIL.test(w)) {
+        puan = 5;
+      } else if (SOYUT_FIIL.test(f.en) || f.kat === "zihin") {
+        puan = 22;
+      } else if (f.kat === "sosyal") {
+        puan = 72;
+      } else {
+        puan = 100;
+      }
+      /* "learning to cook" / "trying to fix" / "decided to swim": "to + somut fiil" en yüksek öncelik! */
+      if (i > 0 && ws[i - 1] === "to" && puan >= 70) puan += 18;
+      if (puan > enPuan) {
+        enPuan = puan;
+        enIyi = f;
+        enIdx = i;
+      }
     }
-    for (var j = 0; j < ws.length; j++) {
-      if (_fiilIndeks[ws[j]]) return _fiilIndeks[ws[j]];
-    }
-    return null;
+    if (!enIyi) return null;
+    var kopya = Object.assign({}, enIyi);
+    kopya.sorgu = cumleSorguUret(en, enIyi, enIdx);
+    return kopya;
   }
 
   function animSvg(item, opts) {
@@ -911,11 +991,12 @@
   }
 
   global.DHFiilMotoru = {
-    SURUM: "4",
+    SURUM: "5",
     KATEGORILER: KATEGORILER,
     TEMEL_FIILLER: TEMEL_FIILLER,
     OZEL_SVG: OZEL_SVG,
     animSvg: animSvg,
+    cumleSorguUret: cumleSorguUret,
     cumledeFiilBul: cumledeFiilBul,
     tekraraEkle: tekraraEkle,
     pvYukle: pvYukle,

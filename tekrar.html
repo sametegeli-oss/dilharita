@@ -161,9 +161,9 @@ try{
 <script src="./word-popup.js?v=tm7"></script>
 <script src="./image-addon.js?v=4"></script>
 <script src="./dh-resim-ara.js?v=3"></script>
-<script src="./dh-medya.js?v=5"></script>
-<script src="./dh-gif-uretici.js?v=1"></script>
-<script src="./dh-fiil-motoru.js?v=4"></script>
+<script src="./dh-medya.js?v=6"></script>
+<script src="./dh-gif-uretici.js?v=2"></script>
+<script src="./dh-fiil-motoru.js?v=5"></script>
 
 <script>
 (async function(){
@@ -796,11 +796,12 @@ try{
       $("imgContainer").style.display = "block";
     } else if (window.DHFiilMotoru && DHFiilMotoru.cumledeFiilBul && DHFiilMotoru.cumledeFiilBul(curT.en)) {
       var __fv = DHFiilMotoru.cumledeFiilBul(curT.en);
+      var __fq = (__fv.sorgu || __fv.en || "").replace(/"/g, "");
       $("imgContainer").innerHTML = '<div style="display:flex;align-items:center;justify-content:center;gap:12px;padding:10px;background:#ffffff;border-radius:12px;border:1px solid #cbd5e1;color:#0f172a">' +
-        '<div data-mterm="' + __fv.en.replace(/"/g,"") + '" style="position:relative;width:140px;height:96px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;overflow:hidden;display:grid;place-items:center">' +
+        '<div data-mterm="' + __fv.en.replace(/"/g,"") + '" data-msorgu="' + __fq + '" style="position:relative;width:140px;height:96px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;overflow:hidden;display:grid;place-items:center">' +
           '<svg viewBox="0 0 140 100" width="118" height="84">' + DHFiilMotoru.animSvg(__fv) + '</svg>' +
         '</div>' +
-        '<div style="text-align:left;font-size:13px"><b>🎬 Görsel Hareket İpucu</b><div style="color:#475569;margin-top:2px">' + (prod ? 'Görselden İngilizce fiili hatırla!' : (__fv.en + (__fv.tr ? ' · ' + __fv.tr : ''))) + '</div></div></div>';
+        '<div style="text-align:left;font-size:13px"><b>🎬 Görsel Hareket İpucu</b><div style="color:#475569;margin-top:2px">' + (prod ? 'Görselden İngilizce eylemi hatırla!' : (__fq + (__fv.tr ? ' · ' + __fv.tr : ''))) + '</div></div></div>';
       $("imgContainer").style.display = "block";
       if (window.DHMedya && DHMedya.bagla) DHMedya.bagla($("imgContainer"));
     } else if (window.DHImageAddon && window.DHImageAddon.renderFor) {

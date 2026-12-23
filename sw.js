@@ -13,7 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v759";  /* v759: Cumleden Ozel GIF Uretici Studyosu (dh-gif-uretici.js — saf JS GIF89a LZW kodlayici + AI/cevrimdisi sahne yonetmeni + 12 mekan, 33 hareket, 11 efekt, konusma balonu, altyazi, .gif indirme & cumleye/fiile kalici baglama) */
+var SW_VERSION = "dh-sw-v760";  /* v760: Akilli Cumle Fiil-Nesne (VP) GIF Sorgusu — soyut cerceve fiilleri (learn/try/decide/forget/start...) yerine somut eylem fiili + nesne obegini ("We have been learning to cook Italian food for two weeks." -> "cook italian food") cikartir ve GIPHY/Tenor/Pexels aramalarini buna gore onbellekler */
+/* onceki v759: Cumleden Ozel GIF Uretici Studyosu (dh-gif-uretici.js — saf JS GIF89a LZW kodlayici + AI/cevrimdisi sahne yonetmeni + 12 mekan, 33 hareket, 11 efekt, konusma balonu, altyazi, .gif indirme & cumleye/fiile kalici baglama) */
 /* onceki v758: 328 Gercek Cok-Kareli Animasyonlu GIF Dosyasi (assets/gif/*.gif, data/gif-map.json — 307/307 tum hareket fiilleri + 10 duygu + 155 obek fiil = 472 kavram, anahtarsiz, 12 kareli gercek karakter & sahne animasyonu) */
 /* onceki v757: 3 Katmanli Canli GIF Motoru (dh-medya.js v3) — 738 ARASAAC illustrasyonuna fiile ozel CSS GIF fizigi (anahtarsiz) + ucretsiz GIPHY/Tenor gercek GIF & "Baska GIF" degistirici + fiil basina ozel GIF/WebP yukleme veya URL baglama */
 /* onceki v756: %100 Dogrulanmis ARASAAC Egitim Illustrasyonlari (738+ fiil/sifat/duygu/obek fiil — data/arasaac-map.json) + istege bagli Pexels/Pixabay HD Video + YouGlish Klipleri (alakasiz Openverse stok fotograflari kaldirildi) */

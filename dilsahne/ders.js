@@ -471,15 +471,16 @@
     if (global.DHFiilMotoru && DHFiilMotoru.cumledeFiilBul && DHFiilMotoru.animSvg) {
       var mf = DHFiilMotoru.cumledeFiilBul(s.en);
       if (mf) {
+        var mSorgu = mf.sorgu || mf.en;
         var mBox = DS.el('<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;margin:6px 0;border-radius:12px;background:var(--dh-yuzey-2,#f8fafc);border:1px solid var(--ds-cizgi,#cbd5e1)">' +
-          '<div data-mterm="' + esc(mf.en) + '" style="position:relative;width:88px;height:62px;flex:none;background:#fff;border-radius:8px;border:1px solid #e2e8f0;overflow:hidden;display:grid;place-items:center">' +
+          '<div data-mterm="' + esc(mf.en) + '" data-msorgu="' + esc(mSorgu) + '" style="position:relative;width:88px;height:62px;flex:none;background:#fff;border-radius:8px;border:1px solid #e2e8f0;overflow:hidden;display:grid;place-items:center">' +
             '<svg viewBox="0 0 140 100" width="76" height="54">' + DHFiilMotoru.animSvg(mf) + '</svg>' +
           '</div>' +
-          '<div style="flex:1;font-size:12.5px;line-height:1.35"><b style="color:var(--ds-mor-metin,#312e81)">🎬 Hareketli fiil: ' + esc(mf.en) + '</b>' + (mf.tr ? '<div style="opacity:.85">' + esc(mf.tr) + '</div>' : '') + '</div>' +
-          '<button type="button" class="ds-btn kucuk ikincil" data-dsklip="' + esc(mf.en) + '" data-dsklip-tr="' + esc(mf.tr || "") + '" style="min-height:34px;padding:4px 9px;font-size:12px">🎞️ Video</button></div>');
+          '<div style="flex:1;font-size:12.5px;line-height:1.35"><b style="color:var(--ds-mor-metin,#312e81)">🎬 ' + esc(mSorgu) + '</b>' + (mf.tr ? '<div style="opacity:.85">' + esc(mf.en + ' · ' + mf.tr) + '</div>' : '') + '</div>' +
+          '<button type="button" class="ds-btn kucuk ikincil" data-dsklip="' + esc(mf.en) + '" data-dsklip-tr="' + esc(mf.tr || "") + '" data-dsklip-q="' + esc(mSorgu) + '" style="min-height:34px;padding:4px 9px;font-size:12px">🎞️ Video</button></div>');
         kt.appendChild(mBox);
         var kb = $("[data-dsklip]", mBox);
-        if (kb) kb.onclick = function () { if (global.DHMedya && DHMedya.klipModalAc) DHMedya.klipModalAc(kb.getAttribute("data-dsklip"), kb.getAttribute("data-dsklip-tr")); };
+        if (kb) kb.onclick = function () { if (global.DHMedya && DHMedya.klipModalAc) DHMedya.klipModalAc(kb.getAttribute("data-dsklip"), kb.getAttribute("data-dsklip-tr"), kb.getAttribute("data-dsklip-q")); };
         if (global.DHMedya && DHMedya.bagla) DHMedya.bagla(mBox);
       }
     }

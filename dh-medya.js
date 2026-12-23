@@ -255,11 +255,13 @@
   };
 
   function sorguUret(term, ipucu) {
+    var ip = String(ipucu || "").trim();
+    if (ip && /^[a-z0-9 ,'-]{4,64}$/i.test(ip) && ip.indexOf(" ") > 0) return ip;
     var k = norm(term);
     if (SORGULAR[k]) return SORGULAR[k];
     var ilk = k.split(/[\s/]+/)[0];
     if (SORGULAR[ilk]) return SORGULAR[ilk];
-    if (ipucu && /^[a-z0-9 ,'-]{4,60}$/i.test(ipucu)) return ipucu;
+    if (ip && /^[a-z0-9 ,'-]{4,64}$/i.test(ip)) return ip;
     return k + " action";
   }
 
@@ -421,7 +423,7 @@
         return yerelGifBul(term).then(function (g) { return g || arasaacBul(term); });
       }
 
-      var ck = "v3:" + (kNorm || norm(q));
+      var ck = "v4:" + norm(opts.sorgu || term || q);
       return cacheGet(ck).then(function (hit) {
         var hedefIdx = opts.sonraki ? (((hit && typeof hit.idx === "number") ? hit.idx : 0) + 1) : (opts.idx || 0);
         if (!opts.yenile && !opts.sonraki) {
@@ -551,20 +553,21 @@
     return "https://www.youtube.com/results?search_query=" + encodeURIComponent('"' + String(term || "").trim() + '" english meaning example');
   }
 
-  function klipModalAc(term, tr) {
+  function klipModalAc(term, tr, sorgu) {
     var eski = document.getElementById("dhKlipModal");
     if (eski) eski.remove();
     var m = document.createElement("div");
     m.id = "dhKlipModal";
     m.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.75);display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto";
-    var q = sorguUret(term);
+    var q = sorguUret(term, sorgu);
+    var baslik = (sorgu && norm(sorgu) !== norm(term)) ? sorgu : term;
     m.innerHTML =
       '<div style="width:min(540px,100%);max-height:92vh;overflow-y:auto;background:#ffffff;color:#0f172a;border-radius:18px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.35);font:500 14.5px/1.45 system-ui,sans-serif">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">' +
-          '<div><b style="font-size:20px;color:#312e81">🎞️ ' + esc(term) + '</b>' + (tr ? '<div style="font-size:13px;color:#0f766e;font-weight:700">' + esc(tr) + '</div>' : '') + '</div>' +
+          '<div><b style="font-size:20px;color:#312e81">🎞️ ' + esc(baslik) + '</b>' + (tr ? '<div style="font-size:13px;color:#0f766e;font-weight:700">' + esc(tr) + '</div>' : '') + '</div>' +
           '<button type="button" id="dhKmKapat" style="width:36px;height:36px;border-radius:10px;border:1px solid #cbd5e1;background:#f1f5f9;color:#0f172a;font-size:18px;cursor:pointer">✕</button>' +
         '</div>' +
-        '<div id="dhKmMedya" data-mterm="' + esc(term) + '" style="position:relative;height:215px;border-radius:14px;overflow:hidden;background:#f8fafc;border:1px solid #cbd5e1;margin-bottom:10px;display:grid;place-items:center;color:#475569">Görsel / GIF yükleniyor…</div>' +
+        '<div id="dhKmMedya" data-mterm="' + esc(term) + '"' + (sorgu ? ' data-msorgu="' + esc(sorgu) + '"' : '') + ' style="position:relative;height:215px;border-radius:14px;overflow:hidden;background:#f8fafc;border:1px solid #cbd5e1;margin-bottom:10px;display:grid;place-items:center;color:#475569">Görsel / GIF yükleniyor…</div>' +
         (disKaynakVar()
           ? '<div style="display:flex;justify-content:flex-end;margin-bottom:10px"><button type="button" id="dhKmSonraki" style="padding:6px 12px;border-radius:9px;border:1px solid #4f46e5;background:#eef2ff;color:#312e81;font:800 12.5px/1.2 inherit;cursor:pointer">🔄 Başka GIF / Video Dene</button></div>'
           : '') +
@@ -611,12 +614,12 @@
       }
     }
 
-    bul(term, { zorla: true }).then(onizle);
+    bul(term, { sorgu: sorgu, zorla: true }).then(onizle);
 
     var sb = m.querySelector("#dhKmSonraki");
     if (sb) sb.onclick = function () {
       sb.disabled = true; sb.textContent = "⏳ Aranıyor…";
-      bul(term, { sonraki: true, ozelAtla: true, zorla: true }).then(function (son) {
+      bul(term, { sorgu: sorgu, sonraki: true, ozelAtla: true, zorla: true }).then(function (son) {
         sb.disabled = false; sb.textContent = "🔄 Başka GIF / Video Dene";
         onizle(son);
         sayfaKutulariniTazele(term);
@@ -759,7 +762,7 @@
   }
 
   global.DHMedya = {
-    SURUM: "5",
+    SURUM: "6",
     SORGULAR: SORGULAR,
     hareketSinifi: hareketSinifi,
     gifEfektAcik: gifEfektAcik,

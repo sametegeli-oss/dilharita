@@ -4,6 +4,12 @@ Bu dosya **her oturumda okunmaz**; yalnız bir özelliğin nasıl çalıştığ�
 ölçüldüğünü öğrenmek gerektiğinde açılır. CLAUDE.md'de yalnız kısa özet var.
 Yeni bir sürüm çıkınca notunu **en üste** ekle (en yeni üstte).
 
+## v760 (23 Aralık) — Akıllı Cümle Fiil+Nesne (VP) GIF Sorgu Motoru (`dh-fiil-motoru.js` v5, `dh-medya.js` v6, `dilsahne/ders.js` v11)
+Cümlelerdeki soyut çerçeve fiilleri (*learn, try, decide, start, forget, want…*) yerine asıl **somut görsel eylem fiili + nesne öbeği** otomatik seçilip GIF/video aramasına verilir:
+- Örnek: *"We have been learning to cook Italian food for two weeks."* cümlesi artık `learn` yerine **`cook italian food`** olarak eşleşir ve GIPHY/Tenor/Pexels'te doğrudan İtalyan yemeği pişirme GIF'ini arar.
+- `DHMedya.sorguUret(term, ipucu)` artık cümleden çıkarılan çok kelimeli `ipucu` sorgusunu tek kelimelik genel sözlükten önce kullanır ve önbellek anahtarını (`v4:`) sorguya göre ayırır (`cook italian food` ile `cook soup` birbirini ezmez).
+- Dil Sahne ders kartları, FSRS Akıllı Tekrar kartları ve Cümleden GIF Üretici (`dh-gif-uretici.js` v2) bu yeni cümle-öbeği sorgusunu doğrudan kullanır.
+
 ## v759 (23 Aralık) — Cümleden Özel GIF Üretici Stüdyosu (`dh-gif-uretici.js` v1, `dh-medya.js` v5, `dilsahne/ders.js` v10)
 Kullanıcılar artık programın içinden herhangi bir İngilizce cümle veya fiil için kendi özel `.gif` dosyasını saniyeler içinde üretebiliyor:
 - **🧠 AI + Çevrimdışı Sahne Yönetmeni:** Kayıtlı Gemini/Groq/Cerebras/Mistral/OpenRouter anahtarı varsa yapay zekâ, yoksa 0 ms çevrimdışı ayrıştırıcı cümleyi mekan (12), hareket (33), ifade (8), hava/efekt (11), kişi sayısı (1–2), konuşma balonu ve Türkçe altyazı planına çevirir.

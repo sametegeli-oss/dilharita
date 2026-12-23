@@ -332,6 +332,14 @@
     var qm = String(en || "").match(/["“]([^"”]{2,18})["”]/);
     if (qm) bubble = qm[1];
 
+    var akilliSorgu = "";
+    try {
+      if (global.DHFiilMotoru && DHFiilMotoru.cumledeFiilBul) {
+        var fm = DHFiilMotoru.cumledeFiilBul(en);
+        if (fm && fm.sorgu) akilliSorgu = fm.sorgu;
+      }
+    } catch (e) {}
+
     return {
       bg: bg, action: action, expr: expr, fx: fx, people: people,
       bubble: bubble,
@@ -339,7 +347,7 @@
       captionTr: String(tr || "").trim(),
       showCaption: true,
       speed: 1,
-      giphyQuery: (action === "walk" ? String(en || "").split(/\s+/).slice(0, 3).join(" ") : (action + " " + (bg !== "room" ? bg : ""))).trim()
+      giphyQuery: (akilliSorgu || (action === "walk" ? String(en || "").split(/\s+/).slice(0, 3).join(" ") : (action + " " + (bg !== "room" ? bg : "")))).trim()
     };
   }
 
@@ -1212,7 +1220,7 @@
   }
 
   global.DHGifUretici = {
-    SURUM: "1",
+    SURUM: "2",
     MEKANLAR: MEKANLAR,
     HAREKETLER: HAREKETLER,
     IFADELER: IFADELER,
