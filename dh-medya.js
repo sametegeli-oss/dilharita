@@ -96,7 +96,31 @@
     return "dh-gif-pulse";
   }
 
-  /* ==================== ARASAAC DOĞRULANMIŞ EĞİTİM İLLÜSTRASYONLARI ==================== */
+  /* ==================== YEREL GERÇEK ANİMASYONLU GIF'LER (328+ DOSYA · 472 KAVRAM) ==================== */
+  var _gifMap = null, _gifP = null;
+  function yerelGifYukle() {
+    if (_gifMap) return Promise.resolve(_gifMap);
+    if (_gifP) return _gifP;
+    _gifP = fetch("./data/gif-map.json")
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (j) { _gifMap = j || {}; return _gifMap; })
+      .catch(function () { _gifP = null; return {}; });
+    return _gifP;
+  }
+  function yerelGifBul(term) {
+    return yerelGifYukle().then(function (m) {
+      var k = String(term || "").toLowerCase().trim();
+      var slug = m[k] || m[k.split("/")[0].trim()];
+      if (!slug) return null;
+      return {
+        tip: "localgif",
+        url: "./assets/gif/" + slug + ".gif",
+        kaynak: "Canlı GIF"
+      };
+    });
+  }
+
+  /* ==================== ARASAAC DOĞRULANMIŞ EĞİTİM İLLÜSTRASYONLARI (YEDEK) ==================== */
   var _araMap = null, _araP = null;
   function arasaacYukle() {
     if (_araMap) return Promise.resolve(_araMap);
@@ -394,7 +418,7 @@
       var q = sorguUret(term, opts.sorgu);
       var dis = (mod === "oto" || mod === "video") && disKaynakVar();
       if (!dis) {
-        return arasaacBul(term);
+        return yerelGifBul(term).then(function (g) { return g || arasaacBul(term); });
       }
 
       var ck = "v3:" + (kNorm || norm(q));
@@ -402,7 +426,7 @@
         var hedefIdx = opts.sonraki ? (((hit && typeof hit.idx === "number") ? hit.idx : 0) + 1) : (opts.idx || 0);
         if (!opts.yenile && !opts.sonraki) {
           if (hit && hit.url) return hit;
-          if (hit && hit.yok) return arasaacBul(term);
+          if (hit && hit.yok) return yerelGifBul(term).then(function (g) { return g || arasaacBul(term); });
         }
         return sirali(function () {
           return Promise.resolve(null)
@@ -413,7 +437,7 @@
             .then(function (son) {
               if (son && son.url) { cacheSet(ck, son); return son; }
               cacheSet(ck, { yok: true, t: Date.now() });
-              return arasaacBul(term);
+              return yerelGifBul(term).then(function (g) { return g || arasaacBul(term); });
             });
         });
       });
@@ -457,6 +481,11 @@
         '<img src="' + esc(m.url) + '" alt="' + esc(term) + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit" onerror="this.style.display=\'none\'">' +
         '<span style="position:absolute;left:6px;bottom:6px;padding:2px 6px;border-radius:6px;background:rgba(15,23,42,.78);color:#fff;font-size:9.5px;font-weight:800;pointer-events:none">🎞️ ' + esc(m.kaynak || "GIF") + '</span>';
       if (disKaynakVar()) el.appendChild(sonrakiGifButon(el, term, sorgu));
+    } else if (m.tip === "localgif") {
+      el.style.background = "#f8fafc";
+      el.innerHTML =
+        '<img src="' + esc(m.url) + '" alt="' + esc(term) + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit" onerror="this.style.display=\'none\'">' +
+        '<span style="position:absolute;left:6px;bottom:6px;padding:2px 6px;border-radius:6px;background:rgba(15,23,42,.74);color:#fff;font-size:9.5px;font-weight:800;pointer-events:none">🎞️ GIF</span>';
     } else if (m.tip === "custom") {
       el.style.background = "#ffffff";
       el.innerHTML =
@@ -464,10 +493,8 @@
         '<span style="position:absolute;left:6px;bottom:6px;padding:2px 6px;border-radius:6px;background:rgba(79,70,229,.88);color:#fff;font-size:9.5px;font-weight:800;pointer-events:none">📎 Özel GIF</span>';
     } else if (m.tip === "illu") {
       el.style.background = "#ffffff";
-      var sinif = gifEfektAcik() ? hareketSinifi(term) : "";
-      var cls = sinif ? ("dh-gif-anim " + sinif + (yavas ? " dh-gif-slow" : "")) : "";
       el.innerHTML =
-        '<img src="' + esc(m.url) + '" alt="' + esc(term) + '" class="' + cls + '" loading="lazy" style="width:100%;height:100%;object-fit:contain;padding:6px;display:block;border-radius:inherit" onerror="this.style.display=\'none\'">';
+        '<img src="' + esc(m.url) + '" alt="' + esc(term) + '" loading="lazy" style="width:100%;height:100%;object-fit:contain;padding:6px;display:block;border-radius:inherit" onerror="this.style.display=\'none\'">';
     } else {
       el.innerHTML =
         '<img src="' + esc(m.url) + '" alt="' + esc(term) + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit" onerror="this.style.display=\'none\'">';
@@ -648,22 +675,21 @@
     var m = modOku(), gp = giphyKey(), tn = tenorKey(), px = pexelsKey(), pb = pixabayKey();
     var gifHazir = !!(gp || tn), videoHazir = !!(px || pb), efekt = gifEfektAcik();
     var ozet = gifHazir
-      ? "Gerçek Hareketli GIF (GIPHY/Tenor) + Canlı İllüstrasyon"
+      ? "GIPHY/Tenor GIF + 328 Yerleşik Gerçek GIF"
       : (videoHazir
-          ? "Gerçek HD Video (Pexels/Pixabay) + Canlı İllüstrasyon"
+          ? "Pexels/Pixabay HD Video + 328 Yerleşik Gerçek GIF"
           : (m === "svg"
               ? "Hareketli Şema (Çevrimdışı)"
-              : (efekt ? "Canlı GIF Fizikli Eğitim İllüstrasyonları (738+ Kavram · Anahtarsız)" : "Sabit Eğitim İllüstrasyonları (738+ Kavram)")));
+              : "328 Yerleşik Gerçek Animasyonlu GIF (472 Kavram · Anahtarsız)"));
 
     return '<div style="padding:12px 14px;border-radius:14px;border:1.5px solid #cbd5e1;background:#ffffff;color:#0f172a;margin-bottom:12px">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' +
         '<div style="font-size:13.5px;font-weight:800;color:#1e1b4b">🎞️ Görsel &amp; GIF Modu: <span style="color:#0f766e">' + ozet + '</span></div>' +
         '<div style="display:flex;gap:5px;flex-wrap:wrap">' +
-          [["oto", "🎨 Canlı İllüstrasyon / GIF"], ["svg", "✏️ Hareketli Şema"]].map(function (x) {
+          [["oto", "🎞️ Gerçek GIF'ler (Varsayılan)"], ["svg", "✏️ Hareketli Şema"]].map(function (x) {
             var ak = (m === "svg") === (x[0] === "svg");
             return '<button type="button" data-dhmedmod="' + x[0] + '" style="padding:5px 10px;border-radius:99px;border:1.5px solid ' + (ak ? "#4f46e5" : "#cbd5e1") + ';background:' + (ak ? "#4f46e5" : "#f8fafc") + ';color:' + (ak ? "#fff" : "#0f172a") + ';font:700 12px/1.2 inherit;cursor:pointer">' + x[1] + '</button>';
           }).join("") +
-          '<button type="button" data-dhgifefekt="1" style="padding:5px 10px;border-radius:99px;border:1.5px solid ' + (efekt ? "#0f766e" : "#cbd5e1") + ';background:' + (efekt ? "#ccfbf1" : "#f8fafc") + ';color:' + (efekt ? "#115e59" : "#334155") + ';font:800 12px/1.2 inherit;cursor:pointer">' + (efekt ? "✨ GIF Fiziği: Açık" : "⏸️ GIF Fiziği: Kapalı") + '</button>' +
         '</div>' +
       '</div>' +
       '<details style="margin-top:8px"><summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:#4f46e5">🎞️🎬 Gerçek GIF (GIPHY / Tenor) veya HD Video (Pexels / Pixabay) Aç — Ücretsiz 1 Dk Kurulum</summary>' +
@@ -718,11 +744,13 @@
   }
 
   global.DHMedya = {
-    SURUM: "3",
+    SURUM: "4",
     SORGULAR: SORGULAR,
     hareketSinifi: hareketSinifi,
     gifEfektAcik: gifEfektAcik,
     gifEfektAyarla: gifEfektAyarla,
+    yerelGifYukle: yerelGifYukle,
+    yerelGifBul: yerelGifBul,
     arasaacYukle: arasaacYukle,
     arasaacBul: arasaacBul,
     ozelGifOku: ozelGifOku,

@@ -4,6 +4,12 @@ Bu dosya **her oturumda okunmaz**; yalnız bir özelliğin nasıl çalıştığ�
 ölçüldüğünü öğrenmek gerektiğinde açılır. CLAUDE.md'de yalnız kısa özet var.
 Yeni bir sürüm çıkınca notunu **en üste** ekle (en yeni üstte).
 
+## v758 (23 Aralık) — 328 Gerçek Çok-Kareli Animasyonlu `.gif` Dosyası (`assets/gif/*.gif`, `data/gif-map.json`, `dh-medya.js` v4)
+Sabit resimleri büyütüp-küçültme / sallama yerine doğrudan **gerçek, 12 kareli animasyonlu `.gif` dosyaları** üretilip uygulamaya yerleştirildi:
+- **328 benzersiz gerçek `.gif` dosyası** (`assets/gif/*.gif`, toplam 4.82 MB, ortalama 15 KB/GIF): 220×146 px, 2× süper-örneklemeli, 64 renkli keskin karikatür tarzında eklemli 2D karakter, yakın plan mimik portreleri ve gerçek nesne/sahne animasyonları (*koşma, zıplama, hapşırma + mendil + damlacıklar, havuç doğrama, çaydanlıktan bardağa yükselen çay dökme, kutu itme, serbest stil yüzme, çekiçle çivi çakma, fermuar açma/kapama, yağmur + şemsiye, araba sürme, uçak kalkış/iniş vb.*).
+- **%100 kapsama:** Tüm **307/307 hareket fiili** + **10 duygu** + **155 öbek fiil** = **472 kavram** (`data/gif-map.json`) sıfır API anahtarıyla doğrudan gerçek `.gif` olarak oynar.
+- Kalan soyut kavramlar için doğrulanmış ARASAAC illüstrasyonları temiz yedek olarak korunur; isteğe bağlı GIPHY/Tenor/Pexels/Pixabay anahtarları ve fiile özel GIF yükleme (`🎞️📎`) aynen devam eder.
+
 ## v757 (23 Aralık) — 3 Katmanlı Canlı GIF Motoru (`dh-medya.js` v3, `dh-fiil-motoru.js` v4)
 Hareket fiilleri ve öbek fiiller artık sabit görsel değil, 3 katmanlı canlı GIF yapısıyla çalışır:
 1. **✨ Anahtarsız Canlı GIF Fiziği (738+ ARASAAC İllüstrasyonu):** Tüm doğrulanmış eğitim illüstrasyonları fiilin hareket ailesine özel 9 CSS `@keyframes` fiziğiyle (*zıplama, koşu, it/çek, hapşır/titreşim, dönme, yükselme, düşme, salınım, nefes/parlama*) gerçek döngülü GIF gibi hareket eder; `0.5×` yavaşlatma düğmesiyle uyumludur ve `prefers-reduced-motion` / Kolay Kullanım modlarına saygı duyar (üst çubuktan açılıp kapatılabilir).
