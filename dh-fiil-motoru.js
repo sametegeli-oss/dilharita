@@ -750,13 +750,13 @@
               : (it.freq >= 3 ? '<span style="font-size:11px;font-weight:800;color:#b45309">★★★ Çok yaygın</span>' : '');
             var zitBtn = it.zit ? '<button type="button" data-fzit="' + esc(it.zit) + '" style="border:1px solid #cbd5e1;background:#fef3c7;color:#78350f;border-radius:8px;padding:3px 7px;font-size:11px;font-weight:800;cursor:pointer">↔ ' + esc(it.zit) + '</button>' : '';
             return '<div style="padding:11px;border-radius:14px;border:1.5px solid #cbd5e1;background:#ffffff;color:#0f172a;display:flex;flex-direction:column;gap:4px">' +
-              '<div data-mterm="' + esc(it.en) + '" data-fsay="' + esc(it.en + ". " + it.cumle) + '" style="position:relative;height:132px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;overflow:hidden;cursor:pointer;display:grid;place-items:center">' +
+              '<div data-mterm="' + esc(it.en) + '"' + (yavas ? ' data-myavas="1"' : '') + ' data-fsay="' + esc(it.en + ". " + it.cumle) + '" style="position:relative;height:132px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;overflow:hidden;cursor:pointer;display:grid;place-items:center">' +
                 '<svg viewBox="0 0 140 100" width="100%" height="100%" style="max-height:112px;display:block">' + animSvg(it, { yavas: yavas }) + '</svg>' +
               '</div>' +
               '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-top:2px">' +
                 '<b style="font-size:16px;color:#1e1b4b">' + esc(it.en) + '</b>' +
                 '<div style="display:flex;gap:4px">' + zitBtn +
-                  '<button type="button" data-fklip="' + esc(it.en) + '" data-fklip-tr="' + esc(it.tr || it.anlamEn) + '" title="Gerçek konuşma videolarında izle" style="border:1px solid #cbd5e1;background:#ffe4e6;color:#9f1239;border-radius:8px;padding:3px 7px;font-size:11.5px;font-weight:800;cursor:pointer">🎞️</button>' +
+                  '<button type="button" data-fklip="' + esc(it.en) + '" data-fklip-tr="' + esc(it.tr || it.anlamEn) + '" title="Gerçek klipler & Özel GIF ekle" style="border:1px solid #cbd5e1;background:#ffe4e6;color:#9f1239;border-radius:8px;padding:3px 7px;font-size:11.5px;font-weight:800;cursor:pointer">🎞️📎</button>' +
                   '<button type="button" data-fsay="' + esc(it.en + ". " + it.cumle) + '" style="border:1px solid #cbd5e1;background:#eef2ff;color:#312e81;border-radius:8px;padding:3px 7px;font-size:12px;font-weight:700;cursor:pointer">🔊</button>' +
                 '</div>' +
               '</div>' +
@@ -816,7 +816,7 @@
           }).join("") + '</div>' +
           (secItem
             ? '<div style="padding:16px;border-radius:16px;border:2px solid #6366f1;background:#ffffff;color:#0f172a;display:grid;grid-template-columns:180px 1fr;gap:14px;align-items:center">' +
-                '<div data-mterm="' + esc(secItem.en) + '" style="position:relative;width:180px;height:132px;background:#f8fafc;border-radius:12px;border:1px solid #cbd5e1;overflow:hidden;display:grid;place-items:center">' +
+                '<div data-mterm="' + esc(secItem.en) + '"' + (yavas ? ' data-myavas="1"' : '') + ' style="position:relative;width:180px;height:132px;background:#f8fafc;border-radius:12px;border:1px solid #cbd5e1;overflow:hidden;display:grid;place-items:center">' +
                   '<svg viewBox="0 0 140 100" width="150" height="108">' + animSvg(secItem, { yavas: yavas }) + '</svg>' +
                 '</div>' +
                 '<div>' +
@@ -866,7 +866,7 @@
               '<span style="font-weight:800;font-size:13.5px;color:#0f766e">Skor: ' + skor + '/' + toplam + (seri >= 2 ? ' · 🔥 ' + seri + ' seri' : '') + '</span>' +
             '</div>' +
             '<div style="display:grid;grid-template-columns:180px 1fr;gap:14px;align-items:center;margin-bottom:12px">' +
-              '<div data-mterm="' + esc(hedef.en) + '" style="position:relative;width:180px;height:132px;background:#f8fafc;border-radius:12px;border:1px solid #cbd5e1;overflow:hidden;display:grid;place-items:center">' +
+              '<div data-mterm="' + esc(hedef.en) + '"' + (yavas ? ' data-myavas="1"' : '') + ' style="position:relative;width:180px;height:132px;background:#f8fafc;border-radius:12px;border:1px solid #cbd5e1;overflow:hidden;display:grid;place-items:center">' +
                 '<svg viewBox="0 0 140 100" width="150" height="108">' + animSvg(hedef, { yavas: yavas }) + '</svg>' +
               '</div>' +
               '<div>' +
@@ -911,7 +911,7 @@
   }
 
   global.DHFiilMotoru = {
-    SURUM: "3",
+    SURUM: "4",
     KATEGORILER: KATEGORILER,
     TEMEL_FIILLER: TEMEL_FIILLER,
     OZEL_SVG: OZEL_SVG,

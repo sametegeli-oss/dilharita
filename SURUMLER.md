@@ -4,6 +4,12 @@ Bu dosya **her oturumda okunmaz**; yalnız bir özelliğin nasıl çalıştığ�
 ölçüldüğünü öğrenmek gerektiğinde açılır. CLAUDE.md'de yalnız kısa özet var.
 Yeni bir sürüm çıkınca notunu **en üste** ekle (en yeni üstte).
 
+## v757 (23 Aralık) — 3 Katmanlı Canlı GIF Motoru (`dh-medya.js` v3, `dh-fiil-motoru.js` v4)
+Hareket fiilleri ve öbek fiiller artık sabit görsel değil, 3 katmanlı canlı GIF yapısıyla çalışır:
+1. **✨ Anahtarsız Canlı GIF Fiziği (738+ ARASAAC İllüstrasyonu):** Tüm doğrulanmış eğitim illüstrasyonları fiilin hareket ailesine özel 9 CSS `@keyframes` fiziğiyle (*zıplama, koşu, it/çek, hapşır/titreşim, dönme, yükselme, düşme, salınım, nefes/parlama*) gerçek döngülü GIF gibi hareket eder; `0.5×` yavaşlatma düğmesiyle uyumludur ve `prefers-reduced-motion` / Kolay Kullanım modlarına saygı duyar (üst çubuktan açılıp kapatılabilir).
+2. **🎞️ Gerçek GIPHY & Tenor GIF Desteği + "🔄 Başka GIF":** Ayarlar şeridine ücretsiz GIPHY veya Tenor v2 API anahtarı (1 dakikalık 3 adımlı rehberle) girildiğinde her fiil gerçek döngülü GIF olarak açılır; kart üzerindeki **🔄 Başka GIF** düğmesi sıradaki GIF'e geçip seçimi kalıcı olarak IndexedDB'ye kaydeder (`dh-giphy-key` ve `dh-tenor-key` `SECRET_KEYS`/`SECRET_NAMES` korumasındadır, buluta asla gitmez).
+3. **📎 Fiil Başına Özel GIF/WebP Yükleme veya URL Bağlama:** Her karttaki `🎞️📎` penceresinden cihazdan ≤ 2.5 MB `.gif`/`.webp` yüklenebilir veya doğrudan GIF bağlantısı yapıştırılabilir (`img:custom:*` yerel deposunda saklanır ve istendiğinde tek tıkla kaldırılır).
+
 ## v756 (23 Aralık) — %100 Doğrulanmış ARASAAC Eğitim İllüstrasyonları (`data/arasaac-map.json`, `dh-medya.js` v2)
 - Openverse/Wikimedia rastgele stok fotoğraf aramalarındaki alakasız görsel sorunu kökten kaldırıldı.
 - **738 doğrulanmış ARASAAC eğitim illüstrasyonu** (302/307 hareket fiili, 52/60 zıt sıfat, 18/18 duygu, 357/881 öbek fiil) tek 11 KB dizinle (`data/arasaac-map.json`) sıfır API anahtarı ve 0 ms gecikmeyle bağlandı; fiil/sıfat homonim çakışmaları (`chop`, `watch`, `park`, `box`, `ring`, `board`, `fall`) gerçek eylem sınıfına (`type=3`) sabitlendi.

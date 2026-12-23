@@ -1,25 +1,102 @@
-/* dh-medya.js — Hibrit Gerçek Video + Gerçek Fotoğraf + YouGlish Klip Motoru (v1)
-   ================================================================================
-   1) Katman 1 (Varsa Yerel Özel Görsel): assets/gorsel/*.webp|png (0 ms çevrimdışı)
-   2) Katman 2 (Gerçek Kısa Döngülü HD Video): Pexels veya Pixabay ücretsiz API
-      anahtarı girildiyse 3–6 sn sessiz, otomatik döngülü gerçek insan videosu!
-   3) Katman 3 (Gerçek HD Fotoğraf — Anahtarsız!): Her hareket fiili, sıfat, duygu,
-      kap ve öbek fiil için özenle seçilmiş 2–3 kelimelik sahne sorgusuyla
-      Openverse → Wikimedia Commons → Wikipedia üzerinden gerçek fotoğraf (IndexedDB
-      önbellekli + IntersectionObserver tembel yüklemeli).
-   4) Katman 4 (🎞️ Gerçek Konuşma Klipleri — Anahtarsız!): Herhangi bir fiil veya
-      öbek fiili gerçek İngilizce konuşmacıların videolarında (YouGlish / YouTube)
-      tam geçtiği saniyeden anında açma penceresi.
-   5) Yedek: İnternet yoksa veya fotoğraf eşleşmezse mevcut animasyonlu SVG görünür.
+/* dh-medya.js — Hibrit Canlı GIF + Gerçek HD Video + Doğrulanmış Eğitim İllüstrasyonu + YouGlish Klip Motoru (v3)
+   =================================================================================================================
+   1) Katman 1 (📎 Özel Kullanıcı GIF/WebP): Kullanıcının bir fiile bilgisayardan yüklediği (≤2.5 MB)
+      veya URL olarak yapıştırdığı özel GIF/WebP (IndexedDB img:custom:*, yalnız bu cihazda, buluta gitmez).
+   2) Katman 2 (🎞️ Gerçek Hareketli GIF & 🎬 HD Döngülü Video): İsteğe bağlı ücretsiz GIPHY / Tenor
+      (GIF) veya Pexels / Pixabay (HD Video) anahtarı girildiyse gerçek döngülü GIF/video oynar;
+      karttaki "🔄 Başka GIF" düğmesiyle aynı fiil için sıradaki GIF'e geçilip kalıcı kaydedilir.
+   3) Katman 3 (✨ Anahtarsız Canlı GIF Fizikli Eğitim İllüstrasyonları — 738+ Kavram):
+      data/arasaac-map.json üzerinden %100 doğrulanmış ARASAAC illüstrasyonları, fiilin hareket
+      ailesine özel CSS @keyframes fiziğiyle (zıpla, koş, it-çek, titreşim/hapşır, dön, yüksel,
+      düş, salın, nefes/parla) gerçek GIF gibi canlı oynar (0.5× yavaşlatma + erişilebilirlik uyumlu).
+   4) Katman 4 (🎞️ Gerçek Konuşma Klipleri — Anahtarsız!): YouGlish US/UK & YouTube + Özel GIF penceresi.
+   5) Yedek: Çevrimdışı veya eşleşme yoksa animasyonlu SVG görünür.
 */
 (function (global) {
   "use strict";
   if (global.DHMedya) return;
 
-  var K_MOD     = "dh-medya-mod-v1";     /* "oto" | "video" | "svg" */
-  var K_PEXELS  = "dh-pexels-key";       /* yerel, buluta gitmez */
-  var K_PIXABAY = "dh-pixabay-key";      /* yerel, buluta gitmez */
-  var DB_NAME   = "sentence-mode", STORE = "kv", CACHE_PRE = "img:m2:";
+  var K_MOD       = "dh-medya-mod-v1";     /* "oto" | "video" | "svg" */
+  var K_GIF_EFEKT = "dh-gif-efekt-v1";     /* "1" | "0" */
+  var K_GIPHY     = "dh-giphy-key";        /* yerel, buluta gitmez */
+  var K_TENOR     = "dh-tenor-key";        /* yerel, buluta gitmez */
+  var K_PEXELS    = "dh-pexels-key";       /* yerel, buluta gitmez */
+  var K_PIXABAY   = "dh-pixabay-key";      /* yerel, buluta gitmez */
+  var DB_NAME     = "sentence-mode", STORE = "kv", CACHE_PRE = "img:m3:", CUSTOM_PRE = "img:custom:";
+  var MAX_UPLOAD_BYTES = Math.round(2.5 * 1024 * 1024);
+
+  /* ==================== 0) CANLI GIF FİZİĞİ CSS ANİMASYONLARI ==================== */
+  var GIF_CSS =
+    "@keyframes dhGifJump{0%,100%{transform:translateY(3px) scale(1.05,.95)}35%{transform:translateY(-11px) scale(.97,1.05)}65%{transform:translateY(2px) scale(1.04,.96)}}" +
+    "@keyframes dhGifRun{0%,100%{transform:translateX(-7px) translateY(0) rotate(-4deg)}25%{transform:translateX(0) translateY(-5px) rotate(1deg)}50%{transform:translateX(7px) translateY(0) rotate(4deg)}75%{transform:translateX(0) translateY(-4px) rotate(-1deg)}}" +
+    "@keyframes dhGifPush{0%,100%{transform:translateX(-8px) scaleX(.97)}50%{transform:translateX(8px) scaleX(1.04)}}" +
+    "@keyframes dhGifShake{0%,100%{transform:translate(0,0) rotate(0)}15%{transform:translate(-4px,-2px) rotate(-5deg)}30%{transform:translate(4px,2px) rotate(5deg)}45%{transform:translate(-4px,1px) rotate(-4deg)}60%{transform:translate(3px,-1px) rotate(4deg)}75%{transform:translate(-2px,0) rotate(-2deg)}}" +
+    "@keyframes dhGifSpin{0%,100%{transform:translate(0,-4px) rotate(-10deg) scale(1.02)}33%{transform:translate(5px,2px) rotate(11deg) scale(1.04)}66%{transform:translate(-5px,2px) rotate(-6deg) scale(1.01)}}" +
+    "@keyframes dhGifUp{0%,100%{transform:translateY(8px) scale(.96)}55%{transform:translateY(-9px) scale(1.04)}}" +
+    "@keyframes dhGifDown{0%,100%{transform:translateY(-8px) scale(.98)}55%{transform:translateY(8px) scale(1.04,.95)}}" +
+    "@keyframes dhGifSway{0%,100%{transform:rotate(-6deg) translateY(-2px)}50%{transform:rotate(6deg) translateY(2px)}}" +
+    "@keyframes dhGifPulse{0%,100%{transform:scale(.94)}50%{transform:scale(1.07)}}" +
+    ".dh-gif-anim{will-change:transform;transform-origin:center center}" +
+    ".dh-gif-jump{animation:dhGifJump 1.25s cubic-bezier(.34,1.3,.64,1) infinite}" +
+    ".dh-gif-run{animation:dhGifRun 1.15s ease-in-out infinite}" +
+    ".dh-gif-push{animation:dhGifPush 1.2s ease-in-out infinite}" +
+    ".dh-gif-shake{animation:dhGifShake 1.1s ease-in-out infinite}" +
+    ".dh-gif-spin{animation:dhGifSpin 1.6s ease-in-out infinite}" +
+    ".dh-gif-up{animation:dhGifUp 1.55s ease-in-out infinite}" +
+    ".dh-gif-down{animation:dhGifDown 1.55s ease-in-out infinite}" +
+    ".dh-gif-sway{animation:dhGifSway 2.1s ease-in-out infinite}" +
+    ".dh-gif-pulse{animation:dhGifPulse 1.85s ease-in-out infinite}" +
+    ".dh-gif-slow{animation-duration:3.2s!important}" +
+    "@media (prefers-reduced-motion:reduce){.dh-gif-anim{animation:none!important}}" +
+    "html.kk-acik .dh-gif-anim{animation:none!important}";
+
+  function gifCssEkle() {
+    if (typeof document === "undefined" || !document.head) return;
+    if (document.getElementById("dhMedyaGifCss")) return;
+    var st = document.createElement("style");
+    st.id = "dhMedyaGifCss";
+    st.textContent = GIF_CSS;
+    document.head.appendChild(st);
+  }
+  gifCssEkle();
+
+  var HAREKET_AILE = {
+    jump:  ["jump","hop","leap","bounce","skip","dance","cheer","dribble","kick","squat","celebrate","spring","bound","thrilled"],
+    run:   ["run","walk","jog","sprint","march","chase","escape","flee","race","drive","ride","skate","ski","surf","hike","cross","hurry","rush","commute","deliver","travel","crawl","tiptoe","follow","lead","pass","go","come","fast","slow"],
+    push:  ["push","pull","drag","wipe","scrub","sweep","mop","vacuum","iron","brush","comb","shave","saw","chop","slice","grate","spread","peel","rub","scratch","polish","paint","dig","row","punch","box","hit","cut","tear","fold","wrap","tie","squeeze","pinch","stretch","shoot","throw","catch","clean","wash"],
+    shake: ["sneeze","cough","shake","shiver","tremble","vibrate","ring","knock","hammer","clap","laugh","giggle","shout","scream","cry","sob","stamp","drill","type","click","break","thunder","crash","furious","anxious","surprised","alarm","bark"],
+    spin:  ["spin","stir","mix","whisk","turn","twist","screw","roll","pedal","rotate","swirl","whirl","flip","tumble","blend","exchange","recycle","confused"],
+    up:    ["climb","lift","rise","raise","grow","bloom","build","stack","fly","soar","launch","zip","upload","wake","stand","tall","win","score","take off","pick up","stand up","wake up","grow up","look up","get up","blow up","fill in"],
+    down:  ["fall","drop","sink","dive","slide","slip","trip","descend","kneel","crouch","sit","lie","pour","spill","drip","rain","snow","melt","wilt","download","unzip","bow","heavy","sad","exhausted","sit down","calm down","slow down","break down","pull over","throw away"],
+    sway:  ["swing","wave","nod","shrug","lean","bend","balance","float","swim","sail","rock","hang","drift","glide","hug","wink","smile","frown","yawn","sigh","wait","sleep","rest","listen","watch","read","look","search","weigh","compare","negotiate","bored","relieved","happy","look after","give up"],
+    pulse: ["breathe","blow","gasp","whisper","speak","sing","cook","boil","fry","bake","grill","roast","steam","burn","smoke","shine","glow","freeze","sparkle","expand","zoom","charge","scan","print","lock","unlock","open","close","eat","drink","sip","think","know","understand","learn","teach","study","remember","forget","imagine","decide","choose","find","show","hide","protect","buy","sell","pay","give","take","send","receive","share","meet","make","do","work","write","sign","count","connect","separate","boil over","turn on","turn off","work out","check in","find out","hot","cold","bright","dim","full","empty","clean","dirty","wet","dry","fresh"]
+  };
+  var HAREKET_HARITA = {};
+  Object.keys(HAREKET_AILE).forEach(function (aile) {
+    HAREKET_AILE[aile].forEach(function (kelime) { HAREKET_HARITA[kelime] = "dh-gif-" + aile; });
+  });
+  var SABIT_TERIMLER = { striped: 1, checkered: 1, wooden: 1, metallic: 1, square: 1, triangle: 1, circle: 1, modern: 1, ancient: 1, neat: 1, messy: 1, wide: 1, narrow: 1, short: 1, light: 1, crowded: 1 };
+
+  function hareketSinifi(term) {
+    var k = String(term || "").toLowerCase().trim();
+    if (!k) return "";
+    if (HAREKET_HARITA[k]) return HAREKET_HARITA[k];
+    if (SABIT_TERIMLER[k]) return "";
+    var parcalar = k.split(/[\s/]+/);
+    var kok = parcalar[0] || "";
+    var edat = parcalar.slice(1).join(" ");
+    if (edat) {
+      if (/\bup\b/.test(edat)) return "dh-gif-up";
+      if (/\bdown\b/.test(edat)) return "dh-gif-down";
+      if (/\b(around|over)\b/.test(edat)) return "dh-gif-spin";
+      if (/\b(away|off|out|through|forward|past)\b/.test(edat)) return "dh-gif-run";
+      if (/\b(back|in|into|together)\b/.test(edat)) return "dh-gif-push";
+    }
+    if (HAREKET_HARITA[kok]) return HAREKET_HARITA[kok];
+    return "dh-gif-pulse";
+  }
+
+  /* ==================== ARASAAC DOĞRULANMIŞ EĞİTİM İLLÜSTRASYONLARI ==================== */
   var _araMap = null, _araP = null;
   function arasaacYukle() {
     if (_araMap) return Promise.resolve(_araMap);
@@ -50,121 +127,111 @@
   }
   function lsGet(k, def) { try { var v = localStorage.getItem(k); return v == null ? def : v; } catch (e) { return def; } }
   function lsSet(k, v) { try { if (v) localStorage.setItem(k, String(v).trim()); else localStorage.removeItem(k); } catch (e) {} }
+  function norm(s) { return String(s || "").toLowerCase().trim(); }
 
   function modOku() {
     var m = lsGet(K_MOD, "oto");
     return (m === "oto" || m === "foto" || m === "video" || m === "svg") ? m : "oto";
   }
   function modAyarla(m) { lsSet(K_MOD, m || "oto"); return modOku(); }
+  function gifEfektAcik() { return lsGet(K_GIF_EFEKT, "1") !== "0"; }
+  function gifEfektAyarla(acik) { lsSet(K_GIF_EFEKT, acik ? "1" : "0"); return gifEfektAcik(); }
+  function giphyKey(v) { if (arguments.length) lsSet(K_GIPHY, v); return lsGet(K_GIPHY, ""); }
+  function tenorKey(v) { if (arguments.length) lsSet(K_TENOR, v); return lsGet(K_TENOR, ""); }
   function pexelsKey(v) { if (arguments.length) lsSet(K_PEXELS, v); return lsGet(K_PEXELS, ""); }
   function pixabayKey(v) { if (arguments.length) lsSet(K_PIXABAY, v); return lsGet(K_PIXABAY, ""); }
+  function disKaynakVar() { return !!(giphyKey() || tenorKey() || pexelsKey() || pixabayKey()); }
 
-  /* ==================== ÖZEL YÜKSEK İSABETLİ SAHNE SORGULARI ====================
-     Alakasız stok fotoğraf çıkmasını engellemek için fiil/sıfat/duygu başına
-     somut, görsel sahne sorgusu (ör. "sneeze" -> "person sneezing tissue") */
+  /* ==================== ÖZEL YÜKSEK İSABETLİ SAHNE SORGULARI ==================== */
   var SORGULAR = {
     /* Beden & Hareket */
-    "walk": "person walking park path", "run": "person running jogging park", "jog": "runner jogging morning park",
-    "sprint": "athlete sprinting track running", "jump": "person jumping air happy", "hop": "rabbit hopping grass",
-    "leap": "athlete leaping jumping hurdle", "crawl": "baby crawling floor", "kneel": "person kneeling grass garden",
-    "crouch": "person crouching down ground", "stretch": "person stretching yoga exercise", "bend": "person bending forward stretching",
-    "lean": "person leaning against wall", "balance": "person balancing yoga beam", "trip": "person stumbling sidewalk",
-    "slip": "slippery icy sidewalk caution", "fall": "autumn leaves falling ground", "climb": "climber climbing mountain rock",
-    "descend": "hiker walking downstairs mountain", "march": "marching band parade street", "tiptoe": "ballet feet tiptoeing floor",
-    "skip": "child jumping rope park", "spin": "ballet dancer spinning stage", "turn": "car turning street corner",
-    "dive": "swimmer diving swimming pool", "swim": "person swimming blue pool", "float": "person floating water pool",
-    "sink": "pebbles underwater sinking", "sit": "person sitting wooden chair", "stand": "person standing park smiling",
-    "lie": "person lying hammock relaxing", "slide": "child sliding playground slide", "swing": "child swinging playground swing",
-    "dance": "couple dancing music joy", "bow": "musician bowing stage concert", "chase": "dog chasing ball park",
-    "escape": "bird flying open sky", "follow": "hikers walking trail line",
+    "walk": "person walking", "run": "person running jogging", "jog": "runner jogging",
+    "sprint": "athlete sprinting track", "jump": "person jumping air", "hop": "rabbit hopping",
+    "leap": "athlete leaping hurdle", "crawl": "baby crawling floor", "kneel": "person kneeling",
+    "crouch": "person crouching down", "stretch": "person stretching exercise", "bend": "person bending forward",
+    "lean": "person leaning wall", "balance": "person balancing yoga", "trip": "person stumbling trip",
+    "slip": "person slipping ice", "fall": "falling down slip", "climb": "person climbing mountain",
+    "descend": "walking downstairs", "march": "marching parade", "tiptoe": "tiptoeing quietly",
+    "skip": "jumping rope skip", "spin": "dancer spinning twirl", "turn": "turning around",
+    "dive": "swimmer diving pool", "swim": "person swimming pool", "float": "floating water pool",
+    "sink": "sinking underwater", "sit": "sitting chair", "stand": "standing up",
+    "lie": "lying down hammock", "slide": "sliding playground slide", "swing": "swinging playground swing",
+    "dance": "happy dancing", "bow": "bowing stage", "chase": "dog chasing ball",
+    "escape": "running away escape", "follow": "walking behind follow",
     /* El & Nesne */
-    "push": "person pushing shopping cart", "pull": "person pulling suitcase luggage", "lift": "person lifting cardboard box",
-    "drop": "water drop falling splash", "throw": "person throwing ball park", "catch": "person catching baseball glove",
-    "carry": "person carrying grocery bags", "hold": "hands holding coffee mug", "grab": "hand grabbing door handle",
-    "squeeze": "hand squeezing fresh lemon", "pinch": "chef adding pinch salt", "wipe": "hand wiping kitchen counter cloth",
-    "scrub": "hands scrubbing dish sponge", "open": "hand opening wooden door", "close": "hand closing window shutter",
-    "fold": "hands folding clothes laundry", "wrap": "hands wrapping gift paper ribbon", "tie": "hands tying shoelaces sneaker",
-    "zip": "hand zipping jacket zipper", "cut": "scissors cutting paper craft", "tear": "hands tearing paper sheet",
-    "break": "broken ceramic mug pieces", "build": "carpenter building wooden house", "fix": "mechanic repairing bicycle wrench",
-    "hammer": "carpenter hammering nail wood", "saw": "carpenter sawing wooden plank", "drill": "handyman drilling wood drill",
-    "screw": "hand using screwdriver screw", "glue": "craft gluing paper hands", "paint": "person painting wall roller",
-    "dig": "gardener digging soil shovel", "plant": "hands planting seedling soil",
+    "push": "person pushing cart", "pull": "person pulling rope", "lift": "lifting heavy box",
+    "drop": "dropping object fall", "throw": "throwing ball", "catch": "catching ball",
+    "carry": "carrying heavy bags", "hold": "holding coffee cup", "grab": "grabbing handle",
+    "squeeze": "squeezing lemon", "pinch": "chef pinch salt", "wipe": "wiping table cloth",
+    "scrub": "scrubbing dishes sponge", "open": "opening door", "close": "closing door",
+    "fold": "folding laundry clothes", "wrap": "wrapping gift ribbon", "tie": "tying shoelaces",
+    "zip": "zipping jacket zipper", "cut": "scissors cutting paper", "tear": "tearing paper",
+    "break": "breaking mug shatter", "build": "building blocks house", "fix": "fixing repairing wrench",
+    "hammer": "hammering nail wood", "saw": "sawing wood plank", "drill": "drilling wood",
+    "screw": "screwdriver turning screw", "glue": "gluing paper craft", "paint": "painting wall roller",
+    "dig": "digging soil shovel", "plant": "planting seedling",
     /* Mimik & İletişim */
-    "smile": "smiling person happy portrait", "laugh": "friends laughing together happy", "frown": "person frowning upset portrait",
-    "cry": "sad person crying tears", "wink": "person winking smiling eye", "yawn": "tired person yawning morning",
-    "sneeze": "person sneezing tissue cold", "cough": "person coughing cold winter", "sigh": "tired person sighing desk",
-    "gasp": "surprised person amazed face", "nod": "business people agreeing meeting", "shrug": "person shrugging shoulders confused",
-    "wave": "person waving hand hello", "clap": "audience clapping hands applause", "point": "hand pointing direction map",
-    "hug": "friends hugging airport warm", "shake": "business people shaking hands", "speak": "person speaking microphone stage",
-    "whisper": "friend whispering ear secret", "shout": "person shouting megaphone loud", "sing": "singer singing microphone concert",
-    "cheer": "stadium fans cheering celebration", "listen": "person listening headphones music", "watch": "family watching movie television",
+    "smile": "happy smiling face", "laugh": "laughing hard funny", "frown": "frowning upset face",
+    "cry": "crying tears sad", "wink": "winking eye smile", "yawn": "tired yawning sleepy",
+    "sneeze": "person sneezing tissue", "cough": "person coughing cold", "sigh": "deep sigh tired",
+    "gasp": "shocked gasp surprised", "nod": "nodding head yes", "shrug": "shrugging shoulders dunno",
+    "wave": "waving hand hello", "clap": "clapping hands applause", "point": "pointing finger direction",
+    "hug": "warm hug embrace", "shake": "shaking hands greeting", "speak": "speaking microphone",
+    "whisper": "whispering secret ear", "shout": "shouting megaphone loud", "sing": "singing microphone",
+    "cheer": "cheering celebration", "listen": "listening headphones music", "watch": "watching movie tv",
     /* Mutfak & Yeme */
-    "cook": "chef cooking frying pan kitchen", "boil": "boiling water pot steam stove", "fry": "frying vegetables skillet stove",
-    "bake": "baking bread oven kitchen", "grill": "grilling vegetables barbecue fire", "roast": "roasted potatoes herbs oven",
-    "steam": "steaming broccoli vegetables kitchen", "pour": "pouring hot tea teapot cup", "spill": "spilled coffee cup table",
-    "splash": "water splashing swimming pool", "stir": "wooden spoon stirring soup pot", "mix": "mixing dough bowl whisk",
-    "whisk": "whisking eggs bowl kitchen", "chop": "chef chopping tomatoes cutting board", "slice": "slicing fresh bread knife",
-    "peel": "hands peeling apple orange", "grate": "grating cheese kitchen grater", "spread": "spreading butter warm toast",
-    "toast": "toasted bread toaster breakfast", "eat": "person eating healthy salad", "drink": "person drinking glass water",
-    "sip": "woman sipping hot coffee cup", "rinse": "rinsing strawberries sink water", "serve": "waiter serving restaurant plate",
+    "cook": "cooking frying pan", "boil": "boiling water pot steam", "fry": "frying pan skillet",
+    "bake": "baking bread oven", "grill": "grilling barbecue fire", "roast": "roasting oven food",
+    "steam": "steaming food kitchen", "pour": "pouring tea cup", "spill": "spilling coffee cup",
+    "splash": "water splash pool", "stir": "stirring soup pot", "mix": "mixing dough bowl",
+    "whisk": "whisking eggs bowl", "chop": "chopping vegetables knife", "slice": "slicing bread knife",
+    "peel": "peeling orange fruit", "grate": "grating cheese", "spread": "spreading butter toast",
+    "toast": "bread toaster pop", "eat": "eating food delicious", "drink": "drinking glass water",
+    "sip": "sipping hot coffee", "rinse": "rinsing fruit water", "serve": "waiter serving food",
     /* Doğa & Fizik */
-    "rain": "rainy city street umbrella", "snow": "snowy winter street trees", "thunder": "lightning storm dark clouds",
-    "shine": "bright sunshine blue sky", "glow": "glowing city lights night", "rise": "golden sunrise horizon ocean",
-    "set": "orange sunset sea horizon", "blow": "wind blowing trees leaves", "freeze": "frozen icy lake winter",
-    "melt": "melting ice cubes sun", "burn": "campfire flames burning wood", "smoke": "chimney smoke winter roof",
-    "grow": "green plant growing sprout", "bloom": "colorful tulips blooming garden", "wilt": "wilted dry flower vase",
-    "bounce": "basketball bouncing gym floor", "roll": "bowling ball rolling lane", "drip": "water droplet dripping faucet",
+    "rain": "raining umbrella", "snow": "snowing winter", "thunder": "lightning thunder storm",
+    "shine": "sun shining bright", "glow": "glowing light", "rise": "sunrise morning",
+    "set": "sunset ocean", "blow": "wind blowing leaves", "freeze": "freezing cold ice",
+    "melt": "melting ice cube", "burn": "fire burning flames", "smoke": "smoke rising",
+    "grow": "plant growing timelapse", "bloom": "flower blooming timelapse", "wilt": "flower wilting",
+    "bounce": "ball bouncing", "roll": "bowling ball rolling", "drip": "water dripping faucet",
     /* Ulaşım & Spor */
-    "drive": "driver steering wheel car road", "park": "car parked city street", "brake": "red car brake lights traffic",
-    "fly": "airplane flying blue sky clouds", "land": "airplane landing airport runway", "board": "passengers boarding airplane gate",
-    "sail": "sailboat sailing blue sea", "row": "rowing wooden boat lake", "ride": "cyclist riding bicycle road",
-    "hike": "hikers walking mountain trail", "cross": "pedestrians crossing zebra crosswalk", "pack": "packing suitcase clothes travel",
-    "queue": "people waiting line queue", "kick": "soccer player kicking football", "dribble": "basketball player dribbling ball",
-    "shoot": "basketball shooting hoop", "box": "boxer punching bag gym", "squat": "athlete doing squat gym",
-    "surf": "surfer riding ocean wave", "ski": "skier skiing snowy mountain", "skate": "ice skating winter rink",
-    "race": "runners racing marathon track", "win": "athlete celebrating trophy victory", "train": "workout dumbbell fitness gym",
+    "drive": "driving car steering", "park": "parking car", "brake": "car braking stop",
+    "fly": "airplane flying sky", "land": "airplane landing runway", "board": "boarding airplane",
+    "sail": "sailboat sailing sea", "row": "rowing boat lake", "ride": "riding bicycle",
+    "hike": "hiking mountain", "cross": "crossing street crosswalk", "pack": "packing suitcase",
+    "queue": "waiting in line", "kick": "kicking soccer ball", "dribble": "dribbling basketball",
+    "shoot": "shooting basketball hoop", "box": "boxing punching bag", "squat": "doing squats gym",
+    "surf": "surfing ocean wave", "ski": "skiing mountain snow", "skate": "ice skating rink",
+    "race": "runners racing", "win": "celebrating trophy win", "train": "gym workout dumbbell",
     /* Ev & Teknoloji */
-    "type": "hands typing laptop keyboard", "click": "hand clicking computer mouse", "scroll": "hand scrolling smartphone screen",
-    "charge": "smartphone charging cable plug", "scan": "scanning qr code smartphone", "print": "office printer printing paper",
-    "lock": "hand locking door key", "knock": "hand knocking wooden door", "ring": "ringing smartphone desk call",
-    "sweep": "broom sweeping wooden floor", "mop": "mopping clean tile floor", "vacuum": "vacuum cleaner cleaning carpet",
-    "wash": "washing hands soap water", "iron": "ironing white shirt board", "hang": "hanging clothes coat rack",
-    "water": "watering can garden plants", "wake": "alarm clock morning bedroom", "sleep": "person sleeping pillow bed",
-    "brush": "brushing teeth bathroom mirror", "comb": "combing hair brush mirror", "write": "hand writing notebook pen",
-    "read": "person reading book library", "work": "person working laptop office", "wait": "traveler waiting train station",
+    "type": "typing laptop keyboard", "click": "clicking mouse", "scroll": "scrolling phone",
+    "charge": "charging phone battery", "scan": "scanning qr code", "print": "printer printing paper",
+    "lock": "locking door key", "knock": "knocking on door", "ring": "phone ringing",
+    "sweep": "sweeping floor broom", "mop": "mopping floor", "vacuum": "vacuuming carpet",
+    "wash": "washing hands soap", "iron": "ironing shirt", "hang": "hanging clothes",
+    "water": "watering plants", "wake": "waking up alarm", "sleep": "sleeping bed pillow",
+    "brush": "brushing teeth", "comb": "combing hair", "write": "writing notebook pen",
+    "read": "reading book", "work": "working laptop", "wait": "waiting impatiently",
     /* Sosyal & İş */
-    "buy": "shopper paying supermarket checkout", "pay": "contactless credit card payment", "give": "hand giving gift box",
-    "send": "sending envelope mail post", "deliver": "delivery courier cardboard box", "weigh": "weighing fruit market scale",
-    "measure": "measuring tape carpenter ruler", "sign": "hand signing contract pen", "present": "speaker presenting office screen",
-    "meet": "colleagues meeting coffee table", "think": "person thinking notebook window", "study": "student studying books desk",
-    "search": "magnifying glass searching map", "find": "finding keys table happy",
+    "buy": "shopping checkout pay", "pay": "credit card payment", "give": "giving gift box",
+    "send": "sending mail envelope", "deliver": "delivery package box", "weigh": "weighing scale",
+    "measure": "measuring tape", "sign": "signing paper pen", "present": "giving presentation",
+    "meet": "meeting handshake", "think": "thinking hard idea", "study": "studying books",
+    "search": "magnifying glass searching", "find": "finding keys eureka",
     /* Öbek Fiiller */
-    "boil over": "boiling pot stove steam", "take off": "airplane taking off runway", "pull over": "car parked roadside shoulder",
-    "turn on": "turning on light switch lamp", "turn off": "desk lamp dark room", "work out": "gym fitness workout weights",
-    "look up": "reading dictionary book desk", "check in": "airport check in counter desk", "pick up": "picking up cardboard parcel",
-    "give up": "tired runner resting track", "break down": "broken car open hood road", "wake up": "morning alarm clock bed",
-    "throw away": "throwing paper trash bin", "grow up": "growing green plant seedling", "fill in": "writing pen paper form",
-    "calm down": "peaceful calm lake meditation", "run away": "runner running road fast", "sit down": "person sitting cozy chair",
-    "stand up": "person standing office desk", "slow down": "traffic speed limit road sign", "call off": "canceled flight board airport",
-    "put off": "calendar schedule planner desk", "find out": "magnifying glass discovery light", "look after": "parent caring child park",
-    /* Sıfatlar & Kavramlar */
-    "tall": "tall skyscraper tower city", "short": "small wooden stool chair", "wide": "wide city boulevard road",
-    "narrow": "narrow cobblestone alley street", "full": "full glass water table", "empty": "empty glass table minimal",
-    "heavy": "heavy metal barbell weights", "light": "white bird feather air", "hot": "steaming hot tea cup",
-    "cold": "iced cold drink cubes", "fast": "high speed bullet train", "slow": "snail garden leaf close",
-    "bright": "bright sunlit living room", "dim": "dim candle light hallway", "crowded": "crowded subway train station",
-    "clean": "clean sparkling white kitchen", "dirty": "muddy hiking boots outdoor", "wet": "raindrops wet window glass",
-    "dry": "dry desert sand sun", "neat": "organized tidy office desk", "messy": "messy papers desk clutter",
-    "modern": "modern glass skyscraper architecture", "ancient": "ancient roman stone ruins", "fresh": "fresh baked artisan bread",
-    "happy": "happy smiling person portrait", "thrilled": "excited joyful person celebrating", "relieved": "calm relaxed person smiling",
-    "surprised": "surprised person amazed portrait", "confused": "confused person thinking question", "anxious": "stressed worried person desk",
-    "bored": "bored student resting chin", "exhausted": "exhausted tired worker desk", "sad": "sad person window rain",
-    "furious": "angry frustrated person portrait", "striped": "blue white striped fabric", "checkered": "red checkered picnic cloth",
-    "wooden": "natural oak wooden texture", "metallic": "brushed steel metallic surface"
+    "boil over": "pot boiling over stove", "take off": "airplane taking off", "pull over": "car pulling over",
+    "turn on": "turning light on", "turn off": "turning light off", "work out": "gym workout exercise",
+    "look up": "looking up dictionary", "check in": "hotel check in", "pick up": "picking up box",
+    "give up": "giving up exhausted", "break down": "car broken down smoke", "wake up": "waking up stretching",
+    "throw away": "throwing trash bin", "grow up": "growing up plant", "fill in": "filling out form",
+    "calm down": "take deep breath calm", "run away": "running away fast", "sit down": "sitting down chair",
+    "stand up": "standing up chair", "slow down": "slowing down brake", "call off": "cancelled stamp",
+    "put off": "procrastinating later", "find out": "eureka discovery lightbulb", "look after": "caring helping child"
   };
 
   function sorguUret(term, ipucu) {
-    var k = String(term || "").toLowerCase().trim();
+    var k = norm(term);
     if (SORGULAR[k]) return SORGULAR[k];
     var ilk = k.split(/[\s/]+/)[0];
     if (SORGULAR[ilk]) return SORGULAR[ilk];
@@ -172,8 +239,8 @@
     return k + " action";
   }
 
-  /* ==================== INDEXEDDB ÖNBELLEK ==================== */
-  var _db = null, _mem = {};
+  /* ==================== INDEXEDDB ÖNBELLEK & ÖZEL GIF DEPOSU ==================== */
+  var _db = null, _mem = {}, _customMem = {};
   function openDB() {
     if (_db) return Promise.resolve(_db);
     return new Promise(function (res, rej) {
@@ -184,78 +251,122 @@
       r.onerror = function () { rej(r.error); };
     });
   }
-  function cacheGet(key) {
-    if (_mem[key] !== undefined) return Promise.resolve(_mem[key]);
+  function dbGet(fullKey) {
     return openDB().then(function (db) {
       return new Promise(function (res) {
-        var q = db.transaction(STORE, "readonly").objectStore(STORE).get(CACHE_PRE + key);
-        q.onsuccess = function () { _mem[key] = q.result || null; res(_mem[key]); };
+        var q = db.transaction(STORE, "readonly").objectStore(STORE).get(fullKey);
+        q.onsuccess = function () { res(q.result || null); };
         q.onerror = function () { res(null); };
       });
     }).catch(function () { return null; });
   }
-  function cacheSet(key, val) {
-    _mem[key] = val;
+  function dbSet(fullKey, val) {
     return openDB().then(function (db) {
       return new Promise(function (res) {
         var tx = db.transaction(STORE, "readwrite");
-        tx.objectStore(STORE).put(val, CACHE_PRE + key);
+        tx.objectStore(STORE).put(val, fullKey);
+        tx.oncomplete = function () { res(true); };
+        tx.onerror = function () { res(false); };
+      });
+    }).catch(function () { return false; });
+  }
+  function dbDel(fullKey) {
+    return openDB().then(function (db) {
+      return new Promise(function (res) {
+        var tx = db.transaction(STORE, "readwrite");
+        tx.objectStore(STORE).delete(fullKey);
         tx.oncomplete = function () { res(true); };
         tx.onerror = function () { res(false); };
       });
     }).catch(function () { return false; });
   }
 
-  /* ==================== GERÇEK VİDEO ARAMA (PEXELS / PIXABAY) ==================== */
-  function pexelsVideo(q) {
+  function cacheGet(key) {
+    if (_mem[key] !== undefined) return Promise.resolve(_mem[key]);
+    return dbGet(CACHE_PRE + key).then(function (v) { _mem[key] = v || null; return _mem[key]; });
+  }
+  function cacheSet(key, val) {
+    _mem[key] = val;
+    return dbSet(CACHE_PRE + key, val);
+  }
+
+  function ozelGifOku(term) {
+    var k = norm(term);
+    if (!k) return Promise.resolve(null);
+    if (_customMem[k] !== undefined) return Promise.resolve(_customMem[k]);
+    return dbGet(CUSTOM_PRE + k).then(function (v) { _customMem[k] = v || null; return _customMem[k]; });
+  }
+  function ozelGifKaydet(term, urlOrData) {
+    var k = norm(term);
+    var u = String(urlOrData || "").trim();
+    if (!k || !u) return Promise.resolve(false);
+    if (!/^(https?:\/\/|data:image\/)/i.test(u)) return Promise.resolve(false);
+    var rec = { tip: "custom", url: u, kaynak: "Özel GIF", t: Date.now() };
+    _customMem[k] = rec;
+    return dbSet(CUSTOM_PRE + k, rec);
+  }
+  function ozelGifSil(term) {
+    var k = norm(term);
+    if (!k) return Promise.resolve(false);
+    _customMem[k] = null;
+    return dbDel(CUSTOM_PRE + k);
+  }
+
+  /* ==================== GERÇEK GIF & VİDEO ARAMA (GIPHY / TENOR / PEXELS / PIXABAY) ==================== */
+  function giphyGif(q, idx) {
+    var k = giphyKey(); if (!k) return Promise.resolve(null);
+    return fetch("https://api.giphy.com/v1/gifs/search?api_key=" + encodeURIComponent(k) + "&q=" + encodeURIComponent(q) + "&limit=8&rating=g&lang=en")
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (j) {
+        var list = (j && j.data) || [];
+        if (!list.length) return null;
+        var i = Math.abs(idx || 0) % list.length;
+        var g = list[i], im = g && g.images;
+        var u = im && ((im.fixed_height_small && im.fixed_height_small.url) || (im.downsized_medium && im.downsized_medium.url) || (im.fixed_height && im.fixed_height.url));
+        return u ? { tip: "gif", url: u, kaynak: "GIPHY GIF", idx: i, toplam: list.length } : null;
+      }).catch(function () { return null; });
+  }
+
+  function tenorGif(q, idx) {
+    var k = tenorKey(); if (!k) return Promise.resolve(null);
+    return fetch("https://tenor.googleapis.com/v2/search?key=" + encodeURIComponent(k) + "&q=" + encodeURIComponent(q) + "&limit=8&contentfilter=high&media_filter=tinygif,gif")
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (j) {
+        var list = (j && j.results) || [];
+        if (!list.length) return null;
+        var i = Math.abs(idx || 0) % list.length;
+        var mf = list[i] && list[i].media_formats;
+        var u = mf && ((mf.tinygif && mf.tinygif.url) || (mf.gif && mf.gif.url));
+        return u ? { tip: "gif", url: u, kaynak: "Tenor GIF", idx: i, toplam: list.length } : null;
+      }).catch(function () { return null; });
+  }
+
+  function pexelsVideo(q, idx) {
     var k = pexelsKey(); if (!k) return Promise.resolve(null);
-    return fetch("https://api.pexels.com/videos/search?query=" + encodeURIComponent(q) + "&per_page=3&orientation=landscape", {
+    return fetch("https://api.pexels.com/videos/search?query=" + encodeURIComponent(q) + "&per_page=8&orientation=landscape", {
       headers: { Authorization: k }
     }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
-      var v = (j.videos || [])[0]; if (!v || !v.video_files) return null;
+      var list = (j && j.videos) || [];
+      if (!list.length) return null;
+      var i = Math.abs(idx || 0) % list.length;
+      var v = list[i]; if (!v || !v.video_files) return null;
       var files = v.video_files.filter(function (f) { return f.file_type === "video/mp4" && f.link; });
       files.sort(function (a, b) { return Math.abs((a.width || 640) - 540) - Math.abs((b.width || 640) - 540); });
       var f = files[0];
-      return f ? { tip: "video", url: f.link, poster: v.image || "", kaynak: "Pexels Video" } : null;
+      return f ? { tip: "video", url: f.link, poster: v.image || "", kaynak: "Pexels Video", idx: i, toplam: list.length } : null;
     }).catch(function () { return null; });
   }
 
-  function pexelsFoto(q) {
-    var k = pexelsKey(); if (!k) return Promise.resolve(null);
-    return fetch("https://api.pexels.com/v1/search?query=" + encodeURIComponent(q) + "&per_page=3&orientation=landscape", {
-      headers: { Authorization: k }
-    }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
-      var p = (j.photos || [])[0];
-      return (p && p.src && (p.src.medium || p.src.small))
-        ? { tip: "img", url: p.src.medium || p.src.small, kaynak: "Pexels Foto" }
-        : null;
-    }).catch(function () { return null; });
-  }
-
-  function pixabayVideo(q) {
+  function pixabayVideo(q, idx) {
     var k = pixabayKey(); if (!k) return Promise.resolve(null);
-    return fetch("https://pixabay.com/api/videos/?key=" + encodeURIComponent(k) + "&q=" + encodeURIComponent(q) + "&per_page=3")
+    return fetch("https://pixabay.com/api/videos/?key=" + encodeURIComponent(k) + "&q=" + encodeURIComponent(q) + "&per_page=8")
       .then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
-        var h = (j.hits || [])[0], v = h && h.videos && (h.videos.tiny || h.videos.small);
-        return (v && v.url) ? { tip: "video", url: v.url, poster: "", kaynak: "Pixabay Video" } : null;
+        var list = (j && j.hits) || [];
+        if (!list.length) return null;
+        var i = Math.abs(idx || 0) % list.length;
+        var h = list[i], v = h && h.videos && (h.videos.tiny || h.videos.small);
+        return (v && v.url) ? { tip: "video", url: v.url, poster: "", kaynak: "Pixabay Video", idx: i, toplam: list.length } : null;
       }).catch(function () { return null; });
-  }
-
-  function pixabayFoto(q) {
-    var k = pixabayKey(); if (!k) return Promise.resolve(null);
-    return fetch("https://pixabay.com/api/?key=" + encodeURIComponent(k) + "&q=" + encodeURIComponent(q) + "&image_type=photo&orientation=horizontal&per_page=3&safesearch=true")
-      .then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
-        var h = (j.hits || [])[0];
-        return (h && h.webformatURL) ? { tip: "img", url: h.webformatURL, kaynak: "Pixabay Foto" } : null;
-      }).catch(function () { return null; });
-  }
-
-  /* Anahtarsız gerçek fotoğraf (DHResimAra: Openverse + Wikimedia Commons + Wikipedia) */
-  function ucretsizFoto(q, term) {
-    if (!global.DHResimAra || !DHResimAra.bul) return Promise.resolve(null);
-    return DHResimAra.bul(q, term || q).then(function (url) {
-      return url ? { tip: "img", url: url, kaynak: "Gerçek Fotoğraf" } : null;
-    }).catch(function () { return null; });
   }
 
   /* ==================== ANA MEDYA BULUCU (ÖNBELLEKLİ + SIRA GARANTİLİ) ==================== */
@@ -273,50 +384,105 @@
 
   function bul(term, opts) {
     opts = opts || {};
+    var kNorm = norm(term);
     var mod = modOku();
-    if (mod === "svg" && !opts.zorla) return Promise.resolve(null);
-    var q = sorguUret(term, opts.sorgu);
-    var videoIste = (mod === "oto" || mod === "video") && (pexelsKey() || pixabayKey());
-    if (!videoIste) {
-      /* Anahtarsız varsayılan: %100 doğrulanmış ARASAAC eğitim illüstrasyonu (0 alakasız stok foto!) */
-      return arasaacBul(term);
-    }
-    var ck = "v2:" + String(term || q).toLowerCase().trim();
-    if (opts.yenile) { delete _mem[ck]; }
 
-    return (opts.yenile ? Promise.resolve(null) : cacheGet(ck)).then(function (hit) {
-      if (hit && hit.url) return hit;
-      if (hit && hit.yok && !opts.yenile) return arasaacBul(term);
-      return sirali(function () {
-        return Promise.resolve(null)
-          .then(function (r) { return r || pexelsVideo(q); })
-          .then(function (r) { return r || pixabayVideo(q); })
-          .then(function (son) {
-            if (son && son.url) { cacheSet(ck, son); return son; }
-            cacheSet(ck, { yok: true, t: Date.now() });
-            return arasaacBul(term);
-          });
+    return (opts.ozelAtla ? Promise.resolve(null) : ozelGifOku(kNorm)).then(function (ozel) {
+      if (ozel && ozel.url) return ozel;
+      if (mod === "svg" && !opts.zorla) return null;
+
+      var q = sorguUret(term, opts.sorgu);
+      var dis = (mod === "oto" || mod === "video") && disKaynakVar();
+      if (!dis) {
+        return arasaacBul(term);
+      }
+
+      var ck = "v3:" + (kNorm || norm(q));
+      return cacheGet(ck).then(function (hit) {
+        var hedefIdx = opts.sonraki ? (((hit && typeof hit.idx === "number") ? hit.idx : 0) + 1) : (opts.idx || 0);
+        if (!opts.yenile && !opts.sonraki) {
+          if (hit && hit.url) return hit;
+          if (hit && hit.yok) return arasaacBul(term);
+        }
+        return sirali(function () {
+          return Promise.resolve(null)
+            .then(function (r) { return r || giphyGif(q, hedefIdx); })
+            .then(function (r) { return r || tenorGif(q, hedefIdx); })
+            .then(function (r) { return r || pexelsVideo(q, hedefIdx); })
+            .then(function (r) { return r || pixabayVideo(q, hedefIdx); })
+            .then(function (son) {
+              if (son && son.url) { cacheSet(ck, son); return son; }
+              cacheSet(ck, { yok: true, t: Date.now() });
+              return arasaacBul(term);
+            });
+        });
       });
     });
   }
 
-  /* ==================== TEMBEL YÜKLEYİCİ (INTERSECTION OBSERVER) ==================== */
+  /* ==================== TEMBEL YÜKLEYİCİ & KART GÖSTERİMİ ==================== */
   var _obs = null;
+  function sonrakiGifButon(el, term, sorgu) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.title = "Bu fiil için başka GIF / video dene";
+    b.textContent = "🔄 Başka GIF";
+    b.style.cssText = "position:absolute;right:6px;bottom:6px;z-index:3;padding:3px 7px;border-radius:7px;border:1px solid rgba(255,255,255,.35);background:rgba(15,23,42,.82);color:#fff;font:800 10px/1.2 system-ui,sans-serif;cursor:pointer";
+    b.onclick = function (ev) {
+      ev.stopPropagation();
+      b.textContent = "⏳…";
+      b.disabled = true;
+      bul(term, { sorgu: sorgu, sonraki: true, ozelAtla: true, zorla: true }).then(function (yeni) {
+        if (yeni) kutuyaUygula(el, yeni);
+      });
+    };
+    return b;
+  }
+
   function kutuyaUygula(el, m) {
     if (!el || !el.isConnected || !m || !m.url) return;
+    var term = el.getAttribute("data-mterm") || "";
+    var sorgu = el.getAttribute("data-msorgu") || "";
+    var yavas = el.getAttribute("data-myavas") === "1";
+
     if (m.tip === "video") {
       el.innerHTML =
         '<video src="' + esc(m.url) + '"' + (m.poster ? ' poster="' + esc(m.poster) + '"' : '') +
         ' autoplay loop muted playsinline style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit"></video>' +
-        '<span style="position:absolute;left:6px;bottom:6px;padding:2px 6px;border-radius:6px;background:rgba(15,23,42,.78);color:#fff;font-size:9.5px;font-weight:800;pointer-events:none">🎬 HD Video</span>';
-    } else if (m.tip === "illu") {
+        '<span style="position:absolute;left:6px;bottom:6px;padding:2px 6px;border-radius:6px;background:rgba(15,23,42,.78);color:#fff;font-size:9.5px;font-weight:800;pointer-events:none">🎬 ' + esc(m.kaynak || "HD Video") + '</span>';
+      if (disKaynakVar()) el.appendChild(sonrakiGifButon(el, term, sorgu));
+    } else if (m.tip === "gif") {
+      el.style.background = "#0f172a";
+      el.innerHTML =
+        '<img src="' + esc(m.url) + '" alt="' + esc(term) + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit" onerror="this.style.display=\'none\'">' +
+        '<span style="position:absolute;left:6px;bottom:6px;padding:2px 6px;border-radius:6px;background:rgba(15,23,42,.78);color:#fff;font-size:9.5px;font-weight:800;pointer-events:none">🎞️ ' + esc(m.kaynak || "GIF") + '</span>';
+      if (disKaynakVar()) el.appendChild(sonrakiGifButon(el, term, sorgu));
+    } else if (m.tip === "custom") {
       el.style.background = "#ffffff";
       el.innerHTML =
-        '<img src="' + esc(m.url) + '" alt="' + esc(el.getAttribute("data-mterm") || "") + '" loading="lazy" style="width:100%;height:100%;object-fit:contain;padding:4px;display:block;border-radius:inherit" onerror="this.style.display=\'none\'">';
+        '<img src="' + esc(m.url) + '" alt="' + esc(term) + '" style="width:100%;height:100%;object-fit:contain;display:block;border-radius:inherit" onerror="this.style.display=\'none\'">' +
+        '<span style="position:absolute;left:6px;bottom:6px;padding:2px 6px;border-radius:6px;background:rgba(79,70,229,.88);color:#fff;font-size:9.5px;font-weight:800;pointer-events:none">📎 Özel GIF</span>';
+    } else if (m.tip === "illu") {
+      el.style.background = "#ffffff";
+      var sinif = gifEfektAcik() ? hareketSinifi(term) : "";
+      var cls = sinif ? ("dh-gif-anim " + sinif + (yavas ? " dh-gif-slow" : "")) : "";
+      el.innerHTML =
+        '<img src="' + esc(m.url) + '" alt="' + esc(term) + '" class="' + cls + '" loading="lazy" style="width:100%;height:100%;object-fit:contain;padding:6px;display:block;border-radius:inherit" onerror="this.style.display=\'none\'">';
     } else {
       el.innerHTML =
-        '<img src="' + esc(m.url) + '" alt="' + esc(el.getAttribute("data-mterm") || "") + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit" onerror="this.style.display=\'none\'">';
+        '<img src="' + esc(m.url) + '" alt="' + esc(term) + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit" onerror="this.style.display=\'none\'">';
     }
+  }
+
+  function sayfaKutulariniTazele(term) {
+    if (typeof document === "undefined") return;
+    var k = norm(term);
+    document.querySelectorAll("[data-mterm]").forEach(function (el) {
+      if (norm(el.getAttribute("data-mterm")) === k) {
+        el.removeAttribute("data-myuk");
+        yukleKutu(el, false);
+      }
+    });
   }
 
   function yukleKutu(el, yenile) {
@@ -330,7 +496,7 @@
   }
 
   function bagla(kap) {
-    if (!kap || modOku() === "svg") return;
+    if (!kap) return;
     var els = kap.querySelectorAll("[data-mterm]");
     if (!els.length) return;
     if (global.IntersectionObserver) {
@@ -350,7 +516,7 @@
     }
   }
 
-  /* ==================== YOUGLISH & YOUTUBE GERÇEK KONUŞMA KLİPLERİ ==================== */
+  /* ==================== YOUGLISH, YOUTUBE & ÖZEL GIF PENCERESİ ==================== */
   function youglishUrl(term, aksan) {
     return "https://youglish.com/pronounce/" + encodeURIComponent(String(term || "").trim()) + "/english/" + (aksan || "us");
   }
@@ -363,59 +529,160 @@
     if (eski) eski.remove();
     var m = document.createElement("div");
     m.id = "dhKlipModal";
-    m.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.75);display:flex;align-items:center;justify-content:center;padding:16px";
+    m.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.75);display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto";
     var q = sorguUret(term);
     m.innerHTML =
-      '<div style="width:min(520px,100%);background:#ffffff;color:#0f172a;border-radius:18px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.35);font:500 14.5px/1.45 system-ui,sans-serif">' +
+      '<div style="width:min(540px,100%);max-height:92vh;overflow-y:auto;background:#ffffff;color:#0f172a;border-radius:18px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.35);font:500 14.5px/1.45 system-ui,sans-serif">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">' +
           '<div><b style="font-size:20px;color:#312e81">🎞️ ' + esc(term) + '</b>' + (tr ? '<div style="font-size:13px;color:#0f766e;font-weight:700">' + esc(tr) + '</div>' : '') + '</div>' +
           '<button type="button" id="dhKmKapat" style="width:36px;height:36px;border-radius:10px;border:1px solid #cbd5e1;background:#f1f5f9;color:#0f172a;font-size:18px;cursor:pointer">✕</button>' +
         '</div>' +
-        '<div id="dhKmMedya" style="position:relative;height:210px;border-radius:14px;overflow:hidden;background:#f8fafc;border:1px solid #cbd5e1;margin-bottom:12px;display:grid;place-items:center;color:#475569">Gerçek fotoğraf/video yükleniyor…</div>' +
-        '<p style="margin:0 0 10px;font-size:13px;color:#334155">Bu ifadenin gerçek İngilizce konuşmacılar tarafından kullanıldığı yüzlerce video klibini tam o saniyeden izle:</p>' +
+        '<div id="dhKmMedya" data-mterm="' + esc(term) + '" style="position:relative;height:215px;border-radius:14px;overflow:hidden;background:#f8fafc;border:1px solid #cbd5e1;margin-bottom:10px;display:grid;place-items:center;color:#475569">Görsel / GIF yükleniyor…</div>' +
+        (disKaynakVar()
+          ? '<div style="display:flex;justify-content:flex-end;margin-bottom:10px"><button type="button" id="dhKmSonraki" style="padding:6px 12px;border-radius:9px;border:1px solid #4f46e5;background:#eef2ff;color:#312e81;font:800 12.5px/1.2 inherit;cursor:pointer">🔄 Başka GIF / Video Dene</button></div>'
+          : '') +
+        '<p style="margin:0 0 8px;font-size:13px;color:#334155">Bu ifadenin gerçek İngilizce konuşmacılar tarafından kullanıldığı video kliplerini tam o saniyeden izle:</p>' +
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">' +
-          '<a href="' + youglishUrl(term, "us") + '" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;border-radius:12px;background:#4f46e5;color:#fff;text-decoration:none;font-weight:800;font-size:13.5px">🇺🇸 YouGlish US Klipleri ↗</a>' +
-          '<a href="' + youglishUrl(term, "uk") + '" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;border-radius:12px;background:#0f766e;color:#fff;text-decoration:none;font-weight:800;font-size:13.5px">🇬🇧 YouGlish UK Klipleri ↗</a>' +
+          '<a href="' + youglishUrl(term, "us") + '" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:10px;border-radius:12px;background:#4f46e5;color:#fff;text-decoration:none;font-weight:800;font-size:13px">🇺🇸 YouGlish US ↗</a>' +
+          '<a href="' + youglishUrl(term, "uk") + '" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:10px;border-radius:12px;background:#0f766e;color:#fff;text-decoration:none;font-weight:800;font-size:13px">🇬🇧 YouGlish UK ↗</a>' +
         '</div>' +
-        '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-          '<a href="' + youtubeUrl(term) + '" target="_blank" rel="noopener" style="flex:1;display:flex;align-items:center;justify-content:center;padding:9px;border-radius:10px;background:#fee2e2;color:#991b1b;text-decoration:none;font-weight:800;font-size:13px">▶ YouTube Örnek Videolar ↗</a>' +
-          '<a href="https://www.pexels.com/search/videos/' + encodeURIComponent(q) + '/" target="_blank" rel="noopener" style="flex:1;display:flex;align-items:center;justify-content:center;padding:9px;border-radius:10px;background:#e0f2fe;color:#075985;text-decoration:none;font-weight:800;font-size:13px">🎬 Pexels HD Videolar ↗</a>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">' +
+          '<a href="' + youtubeUrl(term) + '" target="_blank" rel="noopener" style="flex:1;display:flex;align-items:center;justify-content:center;padding:8px;border-radius:10px;background:#fee2e2;color:#991b1b;text-decoration:none;font-weight:800;font-size:12.5px">▶ YouTube Klipleri ↗</a>' +
+          '<a href="https://giphy.com/search/' + encodeURIComponent(q) + '" target="_blank" rel="noopener" style="flex:1;display:flex;align-items:center;justify-content:center;padding:8px;border-radius:10px;background:#ede9fe;color:#4c1d95;text-decoration:none;font-weight:800;font-size:12.5px">🎞️ GIPHY\'de Ara ↗</a>' +
+        '</div>' +
+        '<div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1.5px solid #cbd5e1">' +
+          '<div style="font-size:13px;font-weight:800;color:#1e1b4b;margin-bottom:6px">📎 Bu Fiile Kendi GIF / WebP Görselini Ekle</div>' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">' +
+            '<input id="dhKmGifUrl" type="url" placeholder="Doğrudan .gif / .webp bağlantısı yapıştır (https://…)" style="flex:1;min-width:190px;padding:7px 9px;border:1px solid #94a3b8;border-radius:8px;font:600 12.5px/1.2 inherit;background:#fff;color:#0f172a">' +
+            '<button type="button" id="dhKmGifUrlBtn" style="padding:7px 12px;border:0;border-radius:8px;background:#4f46e5;color:#fff;font:800 12.5px/1.2 inherit;cursor:pointer">Kaydet</button>' +
+          '</div>' +
+          '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
+            '<label style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:8px;border:1px solid #94a3b8;background:#ffffff;color:#0f172a;font:700 12px/1.2 inherit;cursor:pointer">📁 Cihazdan GIF/WebP Seç (≤2.5 MB)<input id="dhKmGifDosya" type="file" accept="image/gif,image/webp,image/png,image/jpeg" style="display:none"></label>' +
+            '<button type="button" id="dhKmGifSil" style="display:none;padding:6px 10px;border-radius:8px;border:1px solid #fca5a5;background:#fef2f2;color:#991b1b;font:800 12px/1.2 inherit;cursor:pointer">🗑️ Özel GIF\'i Kaldır</button>' +
+          '</div>' +
+          '<div id="dhKmGifDurum" style="margin-top:6px;font-size:12px;font-weight:700;color:#0f766e"></div>' +
         '</div>' +
       '</div>';
     document.body.appendChild(m);
     m.querySelector("#dhKmKapat").onclick = function () { m.remove(); };
     m.onclick = function (e) { if (e.target === m) m.remove(); };
-    bul(term, { zorla: true }).then(function (son) {
-      var box = m.querySelector("#dhKmMedya");
+
+    var box = m.querySelector("#dhKmMedya");
+    var silBtn = m.querySelector("#dhKmGifSil");
+    var durum = m.querySelector("#dhKmGifDurum");
+
+    function onizle(son) {
       if (!box) return;
-      if (son) kutuyaUygula(box, son);
-      else box.innerHTML = '<span style="font-size:13px">Anlık önizleme bulunamadı — yukarıdaki YouGlish veya Pexels düğmesiyle gerçek videoyu açabilirsin.</span>';
-    });
+      if (son) {
+        kutuyaUygula(box, son);
+        if (silBtn) silBtn.style.display = (son.tip === "custom") ? "inline-flex" : "none";
+      } else {
+        box.innerHTML = '<span style="font-size:13px">Anlık önizleme bulunamadı — yukarıdaki YouGlish veya GIPHY düğmelerini kullanabilirsin.</span>';
+      }
+    }
+
+    bul(term, { zorla: true }).then(onizle);
+
+    var sb = m.querySelector("#dhKmSonraki");
+    if (sb) sb.onclick = function () {
+      sb.disabled = true; sb.textContent = "⏳ Aranıyor…";
+      bul(term, { sonraki: true, ozelAtla: true, zorla: true }).then(function (son) {
+        sb.disabled = false; sb.textContent = "🔄 Başka GIF / Video Dene";
+        onizle(son);
+        sayfaKutulariniTazele(term);
+      });
+    };
+
+    var urlBtn = m.querySelector("#dhKmGifUrlBtn");
+    if (urlBtn) urlBtn.onclick = function () {
+      var u = (m.querySelector("#dhKmGifUrl").value || "").trim();
+      if (!/^https?:\/\//i.test(u)) {
+        durum.style.color = "#b91c1c";
+        durum.textContent = "Lütfen https:// ile başlayan geçerli bir GIF/görsel bağlantısı yapıştır.";
+        return;
+      }
+      ozelGifKaydet(term, u).then(function (ok) {
+        if (!ok) return;
+        durum.style.color = "#0f766e";
+        durum.textContent = "✓ Özel GIF kaydedildi! Bu fiil artık her yerde bu görselle açılacak.";
+        bul(term, { zorla: true }).then(onizle);
+        sayfaKutulariniTazele(term);
+      });
+    };
+
+    var dosyaInp = m.querySelector("#dhKmGifDosya");
+    if (dosyaInp) dosyaInp.onchange = function () {
+      var f = dosyaInp.files && dosyaInp.files[0];
+      if (!f) return;
+      if (f.size > MAX_UPLOAD_BYTES) {
+        durum.style.color = "#b91c1c";
+        durum.textContent = "Dosya çok büyük (" + (f.size / 1048576).toFixed(1) + " MB). Lütfen 2.5 MB altında bir GIF/WebP seç.";
+        return;
+      }
+      var fr = new FileReader();
+      fr.onload = function () {
+        ozelGifKaydet(term, String(fr.result || "")).then(function (ok) {
+          if (!ok) return;
+          durum.style.color = "#0f766e";
+          durum.textContent = "✓ \"" + f.name + "\" kalıcı olarak bu fiile bağlandı!";
+          bul(term, { zorla: true }).then(onizle);
+          sayfaKutulariniTazele(term);
+        });
+      };
+      fr.readAsDataURL(f);
+    };
+
+    if (silBtn) silBtn.onclick = function () {
+      ozelGifSil(term).then(function () {
+        durum.style.color = "#0f766e";
+        durum.textContent = "✓ Özel GIF kaldırıldı; varsayılan görsele dönüldü.";
+        silBtn.style.display = "none";
+        bul(term, { zorla: true }).then(onizle);
+        sayfaKutulariniTazele(term);
+      });
+    };
   }
 
   /* ==================== AYAR ŞERİDİ (STÜDYO & MENÜ) ==================== */
   function ayarPanelHtml() {
-    var m = modOku(), px = pexelsKey(), pb = pixabayKey();
-    var videoHazir = !!(px || pb);
+    var m = modOku(), gp = giphyKey(), tn = tenorKey(), px = pexelsKey(), pb = pixabayKey();
+    var gifHazir = !!(gp || tn), videoHazir = !!(px || pb), efekt = gifEfektAcik();
+    var ozet = gifHazir
+      ? "Gerçek Hareketli GIF (GIPHY/Tenor) + Canlı İllüstrasyon"
+      : (videoHazir
+          ? "Gerçek HD Video (Pexels/Pixabay) + Canlı İllüstrasyon"
+          : (m === "svg"
+              ? "Hareketli Şema (Çevrimdışı)"
+              : (efekt ? "Canlı GIF Fizikli Eğitim İllüstrasyonları (738+ Kavram · Anahtarsız)" : "Sabit Eğitim İllüstrasyonları (738+ Kavram)")));
+
     return '<div style="padding:12px 14px;border-radius:14px;border:1.5px solid #cbd5e1;background:#ffffff;color:#0f172a;margin-bottom:12px">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' +
-        '<div style="font-size:13.5px;font-weight:800;color:#1e1b4b">🎨🎬 Görsel Mod: <span style="color:#0f766e">' +
-          (videoHazir ? "Gerçek HD Video + Doğrulanmış Eğitim İllüstrasyonu" : (m === "svg" ? "Hareketli Şema (Çevrimdışı)" : "Doğrulanmış Eğitim İllüstrasyonları (738+ Kavram · %100 İlgili)")) + '</span></div>' +
+        '<div style="font-size:13.5px;font-weight:800;color:#1e1b4b">🎞️ Görsel &amp; GIF Modu: <span style="color:#0f766e">' + ozet + '</span></div>' +
         '<div style="display:flex;gap:5px;flex-wrap:wrap">' +
-          [["oto", "🎨 İllüstrasyon / HD Video"], ["svg", "✏️ Hareketli Şema"]].map(function (x) {
+          [["oto", "🎨 Canlı İllüstrasyon / GIF"], ["svg", "✏️ Hareketli Şema"]].map(function (x) {
             var ak = (m === "svg") === (x[0] === "svg");
             return '<button type="button" data-dhmedmod="' + x[0] + '" style="padding:5px 10px;border-radius:99px;border:1.5px solid ' + (ak ? "#4f46e5" : "#cbd5e1") + ';background:' + (ak ? "#4f46e5" : "#f8fafc") + ';color:' + (ak ? "#fff" : "#0f172a") + ';font:700 12px/1.2 inherit;cursor:pointer">' + x[1] + '</button>';
           }).join("") +
+          '<button type="button" data-dhgifefekt="1" style="padding:5px 10px;border-radius:99px;border:1.5px solid ' + (efekt ? "#0f766e" : "#cbd5e1") + ';background:' + (efekt ? "#ccfbf1" : "#f8fafc") + ';color:' + (efekt ? "#115e59" : "#334155") + ';font:800 12px/1.2 inherit;cursor:pointer">' + (efekt ? "✨ GIF Fiziği: Açık" : "⏸️ GIF Fiziği: Kapalı") + '</button>' +
         '</div>' +
       '</div>' +
-      '<details style="margin-top:8px"><summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:#4f46e5">🎬 Gerçek 3–6 sn HD Döngülü Video Aç (Ücretsiz Pexels / Pixabay Anahtarı)</summary>' +
-        '<p style="margin:6px 0 8px;font-size:12.5px;color:#334155">Ücretsiz bir <a href="https://www.pexels.com/api/" target="_blank" rel="noopener" style="color:#4f46e5;font-weight:700">Pexels API anahtarı ↗</a> veya <a href="https://pixabay.com/api/docs/" target="_blank" rel="noopener" style="color:#4f46e5;font-weight:700">Pixabay anahtarı ↗</a> yapıştırırsan tüm hareket fiilleri kart içinde gerçek HD video olarak oynar (yalnız bu cihazda saklanır).</p>' +
-        '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">' +
-          '<input id="dhPxInp" type="password" value="' + esc(px) + '" placeholder="Pexels API Key (isteğe bağlı)" style="flex:1;min-width:170px;padding:8px 10px;border:1px solid #94a3b8;border-radius:9px;font:600 13px/1.2 inherit">' +
-          '<input id="dhPbInp" type="password" value="' + esc(pb) + '" placeholder="Pixabay API Key (isteğe bağlı)" style="flex:1;min-width:170px;padding:8px 10px;border:1px solid #94a3b8;border-radius:9px;font:600 13px/1.2 inherit">' +
-          '<button type="button" id="dhMedKaydet" style="padding:8px 14px;border:0;border-radius:9px;background:#0f766e;color:#fff;font:800 13px/1.2 inherit;cursor:pointer">Kaydet</button>' +
+      '<details style="margin-top:8px"><summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:#4f46e5">🎞️🎬 Gerçek GIF (GIPHY / Tenor) veya HD Video (Pexels / Pixabay) Aç — Ücretsiz 1 Dk Kurulum</summary>' +
+        '<div style="margin:8px 0;padding:9px 11px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;font-size:12.5px;color:#334155;line-height:1.5">' +
+          '<b style="color:#1e1b4b">⚡ 1 Dakikada Ücretsiz GIF Anahtarı Nasıl Alınır?</b><br>' +
+          '1. <a href="https://developers.giphy.com/dashboard/" target="_blank" rel="noopener" style="color:#4f46e5;font-weight:700">developers.giphy.com ↗</a> adresinde ücretsiz hesap aç → <b>Create an API Key → API</b> seç ve anahtarı kopyala.<br>' +
+          '2. Aşağıdaki <b>GIPHY</b> kutusuna yapıştırıp <b>Kaydet</b>\'e bas <i>(yalnız bu cihazda saklanır, buluta asla gönderilmez)</i>.<br>' +
+          '3. Artık her fiil gerçek hareketli GIF olarak açılır; karttaki <b>🔄 Başka GIF</b> ile alternatife geçebilir veya <b>🎞️ → 📎</b> ile kendi GIF\'ini yükleyebilirsin!' +
         '</div>' +
-        '<div id="dhMedDurum" style="font-size:12px;color:#0f766e;font-weight:700"></div>' +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:6px;margin-bottom:8px">' +
+          '<input id="dhGpInp" type="password" value="' + esc(gp) + '" placeholder="🎞️ GIPHY API Key (önerilen)" style="padding:8px 10px;border:1px solid #94a3b8;border-radius:9px;font:600 13px/1.2 inherit;background:#fff;color:#0f172a">' +
+          '<input id="dhTnInp" type="password" value="' + esc(tn) + '" placeholder="🎞️ Tenor v2 API Key (isteğe bağlı)" style="padding:8px 10px;border:1px solid #94a3b8;border-radius:9px;font:600 13px/1.2 inherit;background:#fff;color:#0f172a">' +
+          '<input id="dhPxInp" type="password" value="' + esc(px) + '" placeholder="🎬 Pexels Video Key (isteğe bağlı)" style="padding:8px 10px;border:1px solid #94a3b8;border-radius:9px;font:600 13px/1.2 inherit;background:#fff;color:#0f172a">' +
+          '<input id="dhPbInp" type="password" value="' + esc(pb) + '" placeholder="🎬 Pixabay Video Key (isteğe bağlı)" style="padding:8px 10px;border:1px solid #94a3b8;border-radius:9px;font:600 13px/1.2 inherit;background:#fff;color:#0f172a">' +
+        '</div>' +
+        '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+          '<button type="button" id="dhMedKaydet" style="padding:8px 16px;border:0;border-radius:9px;background:#0f766e;color:#fff;font:800 13px/1.2 inherit;cursor:pointer">Anahtarları Kaydet</button>' +
+          '<span id="dhMedDurum" style="font-size:12px;color:#0f766e;font-weight:700"></span>' +
+        '</div>' +
       '</details>' +
     '</div>';
   }
@@ -425,26 +692,49 @@
     kap.querySelectorAll("[data-dhmedmod]").forEach(function (b) {
       b.onclick = function () { modAyarla(b.getAttribute("data-dhmedmod")); if (yenidenCiz) yenidenCiz(); };
     });
+    var efBtn = kap.querySelector("[data-dhgifefekt]");
+    if (efBtn) efBtn.onclick = function () {
+      gifEfektAyarla(!gifEfektAcik());
+      if (yenidenCiz) yenidenCiz();
+    };
     var kb = kap.querySelector("#dhMedKaydet");
     if (kb) kb.onclick = function () {
+      var gp = (kap.querySelector("#dhGpInp") || {}).value || "";
+      var tn = (kap.querySelector("#dhTnInp") || {}).value || "";
       var px = (kap.querySelector("#dhPxInp") || {}).value || "";
       var pb = (kap.querySelector("#dhPbInp") || {}).value || "";
-      pexelsKey(px); pixabayKey(pb);
+      giphyKey(gp); tenorKey(tn); pexelsKey(px); pixabayKey(pb);
+      _mem = {};
       var dm = kap.querySelector("#dhMedDurum");
-      if (dm) dm.textContent = (px || pb) ? "✓ Video anahtarı kaydedildi! Kartlar artık gerçek HD videoları çekecek." : "✓ Video anahtarları temizlendi; anahtarsız gerçek fotoğraf modu aktif.";
-      if (yenidenCiz) setTimeout(yenidenCiz, 500);
+      if (dm) {
+        dm.textContent = (gp || tn)
+          ? "✓ GIF anahtarı kaydedildi! Kartlar artık gerçek hareketli GIF'leri çekecek."
+          : ((px || pb)
+              ? "✓ HD Video anahtarı kaydedildi! Kartlar artık gerçek videoları çekecek."
+              : "✓ Anahtarlar temizlendi; anahtarsız canlı GIF fizikli illüstrasyon modu aktif.");
+      }
+      if (yenidenCiz) setTimeout(yenidenCiz, 450);
     };
   }
 
   global.DHMedya = {
-    SURUM: "2",
+    SURUM: "3",
     SORGULAR: SORGULAR,
+    hareketSinifi: hareketSinifi,
+    gifEfektAcik: gifEfektAcik,
+    gifEfektAyarla: gifEfektAyarla,
     arasaacYukle: arasaacYukle,
     arasaacBul: arasaacBul,
+    ozelGifOku: ozelGifOku,
+    ozelGifKaydet: ozelGifKaydet,
+    ozelGifSil: ozelGifSil,
     modOku: modOku,
     modAyarla: modAyarla,
+    giphyKey: giphyKey,
+    tenorKey: tenorKey,
     pexelsKey: pexelsKey,
     pixabayKey: pixabayKey,
+    disKaynakVar: disKaynakVar,
     sorguUret: sorguUret,
     bul: bul,
     bagla: bagla,

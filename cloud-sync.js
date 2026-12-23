@@ -48,7 +48,7 @@
   var GUNOZET = "dh-gun-ozet-v1";   // tek aktivite kaydının günlük özeti (dh-olay.js)
   /* API anahtarlari cihaz sirridir. Yerelde kalir; Firestore'a asla
      gonderilmez ve eski surumlerin yukledigi kopyalar ilk senkronda silinir. */
-  var SECRET_KEYS = ["nvidiaApiKeys", "groqApiKeys", "cerebrasApiKeys", "geminiApiKeys", "mistralApiKeys", "openrouterApiKeys", "youtubeApiKeys", "dh-disabled-keys", "apiKeys", "dh-pexels-key", "dh-pixabay-key"];
+  var SECRET_KEYS = ["nvidiaApiKeys", "groqApiKeys", "cerebrasApiKeys", "geminiApiKeys", "mistralApiKeys", "openrouterApiKeys", "youtubeApiKeys", "dh-disabled-keys", "apiKeys", "dh-pexels-key", "dh-pixabay-key", "dh-giphy-key", "dh-tenor-key"];
   function isSecretKey(key){ return SECRET_KEYS.indexOf(key)>=0; }
 
   var firebaseConfig = {
