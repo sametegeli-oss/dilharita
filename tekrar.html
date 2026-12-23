@@ -86,20 +86,28 @@ html[data-dh-tema="acik"] .tk-fsrs-tag,html[data-atlas-theme="light"] .tk-fsrs-t
   box-shadow:0 4px 12px rgba(220,38,38,.32);
 }
 
-/* İlerleme & Tuğla Şeridi */
+/* Profesyonel İlerleme Halkası + Canlı Telemetri + Akış Şeridi */
 #brickMeter{
-  max-width:740px; margin:0 auto 14px; padding:10px 14px; border-radius:15px;
+  max-width:740px; margin:0 auto 14px; padding:12px 16px; border-radius:18px;
   background:var(--tk-card); border:1px solid var(--tk-line);
-  display:flex; flex-direction:column; gap:7px; align-items:stretch;
+  display:flex; flex-direction:column; gap:10px;
 }
-.tk-prog-track{height:8px; border-radius:999px; background:var(--tk-soft); overflow:hidden; border:1px solid var(--tk-line)}
-.tk-prog-fill{height:100%; border-radius:999px; background:linear-gradient(90deg,#10b981,#0ea5e9,#6366f1); transition:width .35s cubic-bezier(.4,0,.2,1)}
-.tk-bricks-row{display:flex; flex-wrap:wrap; gap:4px; align-items:center; justify-content:center}
-.tk-brick{height:9px; flex:1 1 16px; max-width:28px; min-width:10px; border-radius:999px; transition:all .25s ease}
-.tk-brick.kalan{background:linear-gradient(90deg,#f59e0b,#fbbf24); box-shadow:0 0 8px rgba(245,158,11,.28)}
-.tk-brick.bitti{background:#10b981; opacity:.85}
-.tk-prog-meta{display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:12px; font-weight:700; color:var(--tk-mut)}
-.tk-prog-meta b{color:var(--tk-tx)}
+.tk-tele-top{display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+.tk-ring-wrap{position:relative; width:56px; height:56px; flex:none; display:grid; place-items:center}
+.tk-ring-wrap svg{width:56px; height:56px; transform:rotate(-90deg)}
+.tk-ring-bg{fill:none; stroke:var(--tk-soft); stroke-width:5.5}
+.tk-ring-fg{fill:none; stroke:url(#tkRingGrad); stroke-width:5.5; stroke-linecap:round; transition:stroke-dashoffset .45s cubic-bezier(.4,0,.2,1)}
+.tk-ring-pct{position:absolute; font-size:12.5px; font-weight:800; color:var(--tk-tx); letter-spacing:-.02em}
+.tk-tele-stats{flex:1; min-width:210px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
+.tk-stat{padding:7px 10px; border-radius:12px; background:var(--tk-soft); border:1px solid var(--tk-line); display:flex; flex-direction:column; gap:2px}
+.tk-stat small{font-size:10.5px; font-weight:700; color:var(--tk-mut); text-transform:uppercase; letter-spacing:.04em}
+.tk-stat b{font-size:13.5px; font-weight:800; color:var(--tk-tx); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.tk-flow-bar{display:flex; gap:3px; align-items:center; width:100%}
+.tk-flow-seg{height:6px; flex:1; border-radius:999px; background:var(--tk-soft); border:1px solid var(--tk-line); transition:all .28s ease}
+.tk-flow-seg.bitti{background:linear-gradient(90deg,#10b981,#34d399); border-color:transparent}
+.tk-flow-seg.zor{background:linear-gradient(90deg,#f43f5e,#fb923c); border-color:transparent}
+.tk-flow-seg.aktif{background:linear-gradient(90deg,#6366f1,#38bdf8); border-color:transparent; height:8px; box-shadow:0 0 10px rgba(99,102,241,.55)}
+@media(max-width:560px){.tk-tele-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.tk-stat:last-child{grid-column:span 2}}
 
 /* Ana Çalışma Kartı */
 .card{
@@ -175,18 +183,17 @@ button:disabled{opacity:.5; cursor:default}
 .b-say:hover{border-color:var(--tk-pri)}
 .b-mic{background:linear-gradient(135deg,#7c3aed,#6366f1); min-width:48px; box-shadow:0 4px 12px rgba(124,58,237,.28)}
 
-/* İki kademeli profesyonel notlandırma ızgarası */
+/* 4 Kademeli FSRS Notlandırma + Yardımcı Araç Şeridi */
 #grade{gap:8px; margin-top:14px; padding-top:14px; border-top:1px solid var(--tk-line)}
-.b-hard{
-  order:1; flex:1 1 44%; min-height:48px; font-size:15px;
-  background:linear-gradient(135deg,#dc2626,#e11d48);
-  box-shadow:0 6px 16px rgba(220,38,38,.28);
+.b-rate{
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  min-height:54px; padding:8px 10px; flex:1 1 calc(25% - 8px); min-width:128px;
 }
-.b-easy{
-  order:2; flex:1 1 44%; min-height:48px; font-size:15px;
-  background:linear-gradient(135deg,#059669,#16a34a);
-  box-shadow:0 6px 16px rgba(16,185,129,.28);
-}
+.b-rate small{font-size:11px; font-weight:700; opacity:.88}
+.b-hard{order:1; background:linear-gradient(135deg,#dc2626,#e11d48); box-shadow:0 6px 16px rgba(220,38,38,.26)}
+.b-zorok{order:2; background:linear-gradient(135deg,#d97706,#ea580c); box-shadow:0 6px 16px rgba(217,119,6,.24)}
+.b-easy{order:3; background:linear-gradient(135deg,#059669,#16a34a); box-shadow:0 6px 16px rgba(16,185,129,.26)}
+.b-super{order:4; background:linear-gradient(135deg,#0284c7,#4f46e5); box-shadow:0 6px 16px rgba(79,70,229,.26)}
 .b-retry,.b-trans,.b-gemini,.b-never{
   min-height:38px; padding:8px 12px; font-size:12.5px; font-weight:700;
   background:var(--tk-soft); color:var(--tk-tx); border:1px solid var(--tk-line2);
@@ -199,6 +206,7 @@ html[data-dh-tema="acik"] .b-trans,html[data-atlas-theme="light"] .b-trans{color
 .b-never{order:13; flex:1 1 auto; color:var(--tk-mut)}
 #bNever{order:13; margin-left:0}
 .b-never:hover{border-color:#ef4444; color:#f87171}
+@media(max-width:600px){.b-rate{flex:1 1 calc(50% - 6px); min-width:120px}}
 
 .never-note{margin-top:10px; font-size:13px; color:var(--tk-mut); display:none; padding:9px 12px; border-radius:10px; background:var(--tk-soft); border:1px solid var(--tk-line)}
 .exp{
@@ -317,17 +325,19 @@ html[data-dh-tema="acik"] .b-sem-chk,html[data-atlas-theme="light"] .b-sem-chk{b
     <button class="b-say" id="bStudio" title="Telaffuz Stüdyosu">🎙️</button>
   </div>
   <div class="row" id="grade" style="display:none">
-    <button class="b-hard" id="bHard">🔴 Zor · Tekrarla</button>
+    <button class="b-rate b-hard" id="bHard"><span>🔴 Tekrarla</span><small id="gInt1">3–4 kart sonra</small></button>
+    <button class="b-rate b-zorok" id="bZorOk"><span>🟠 Zor Bildim</span><small id="gInt2">1 gün</small></button>
+    <button class="b-rate b-easy" id="bEasy"><span>🟢 Bildim ✓</span><small id="gInt3">4 gün</small></button>
+    <button class="b-rate b-super" id="bSuperEasy"><span>⚡ Kolay</span><small id="gInt4">10+ gün</small></button>
     <button class="b-retry" id="bRetry">🔄 Tekrar dene</button>
     <button class="b-never" id="bNever" title="Bu kaydı tamamen çıkar — bir daha sorulmaz">🚫 Bir daha sorma</button>
     <button class="b-trans" id="bTrans">🌐 Çeviri</button>
     <button class="b-gemini" id="bGemini">✨ Gemini Hakem</button>
-    <button class="b-easy" id="bEasy">🟢 Bildim ✓</button>
   </div>
   <div class="never-note" id="neverNote" aria-live="polite"></div>
   <div class="exp" id="exp"></div>
 </div>
-<div class="tk-kbd-hint">İpucu: <kbd>Enter</kbd> Kontrol et · Herhangi bir İngilizce kelimeye tıklayarak sözlüğü açabilirsin</div>
+<div class="tk-kbd-hint">Kısayollar: <kbd>Enter</kbd> Kontrol et · <kbd>1</kbd> Tekrarla · <kbd>2</kbd> Zor · <kbd>3</kbd> Bildim · <kbd>4</kbd> Kolay · İngilizce kelimelere tıklayarak sözlüğü aç</div>
 <div class="done" id="done" style="display:none">
   <b id="doneTitle">🎉</b><span id="doneSub"></span><br>
   <button class="b-more" id="bMore" style="display:none">Sonraki 25'i getir →</button>
@@ -417,19 +427,75 @@ try{
     setTimeout(tGuncelle, 50);
   })();
 
+  var sessOk = 0, sessTotal = 0, sessSeri = 0, slotDurum = [];
+
+  function fsrsSureMetin(gun){
+    if(!gun || gun <= 0) return "3–4 kart sonra";
+    if(gun === 1) return "1 gün";
+    if(gun < 30) return gun + " gün";
+    if(gun < 365) return Math.round(gun / 30) + " ay";
+    return (gun / 365).toFixed(1) + " yıl";
+  }
+  function notOnizleGuncelle(){
+    try{
+      if(!cur) return;
+      var rec = (cur.kind === "s" ? srs[cur.id] : wsrs[cur.id]) || {};
+      var leechOlur = ((rec.lapses || 0) + 1) >= 3;
+      var e1 = $("gInt1"), e2 = $("gInt2"), e3 = $("gInt3"), e4 = $("gInt4");
+      if(e1) e1.textContent = leechOlur ? "Yarın (İnatçı)" : "3–4 kart sonra";
+      if(window.DHFSRS && DHFSRS.notla){
+        var simdi = Date.now();
+        if(e2) e2.textContent = fsrsSureMetin(DHFSRS.notla(rec, 2, { simdi: simdi }).interval);
+        if(e3) e3.textContent = fsrsSureMetin(DHFSRS.notla(rec, 3, { simdi: simdi }).interval);
+        if(e4) e4.textContent = fsrsSureMetin(DHFSRS.notla(rec, 4, { simdi: simdi }).interval);
+      }
+    }catch(e){}
+  }
+
   function paintBricks(){
     try{
       var box=document.getElementById("brickMeter"); if(!box||!__gun) return;
       var h=__gun.hedef|0, y=Math.min(__gun.yapilan|0, h), kalan=Math.max(0,h-y);
       var pct = h > 0 ? Math.round((y / h) * 100) : 0;
-      var bricks="";
-      for(var b=0;b<h;b++){
-        var on=b<kalan;
-        bricks+='<span class="tk-brick '+(on?'kalan':'bitti')+'"></span>';
+      var C_CIRC = 138.23;
+      var dashOff = (C_CIRC * (1 - pct / 100)).toFixed(2);
+      var accTxt = sessTotal > 0 ? ("%" + Math.round((sessOk / sessTotal) * 100) + (sessSeri >= 2 ? " · 🔥 " + sessSeri : "")) : "Başlamaya hazır";
+      var bellekTxt = "✨ Yeni kart";
+      try{
+        if(cur && window.DHFSRS && DHFSRS.olasilik){
+          var rec = (cur.kind === "s" ? srs[cur.id] : wsrs[cur.id]) || null;
+          var rOlas = DHFSRS.olasilik(rec, Date.now());
+          if(rOlas > 0){
+            bellekTxt = "Hatırlama %" + Math.round(rOlas * 100) + ((rec && rec.rep) ? (" · " + rec.rep + ". tekrar") : "");
+          } else if(cur.tag === "hata") {
+            bellekTxt = "⚠ Hata kurtarma";
+          }
+        }
+      }catch(_){}
+
+      var segs = "";
+      var gosterH = Math.min(Math.max(h, 1), 40);
+      for(var b = 0; b < gosterH; b++){
+        var cls = b < y ? (slotDurum[b] === "zor" ? "zor" : "bitti") : (b === y && kalan > 0 ? "aktif" : "");
+        segs += '<span class="tk-flow-seg ' + cls + '"></span>';
       }
-      var html = '<div class="tk-prog-meta"><span>🎯 Günlük hedef: <b>'+y+' / '+h+'</b> (%'+pct+')</span><span>'+(kalan?'⏳ '+kalan+' kart kaldı':'🎉 Hedef tamam!')+'</span></div>'
-        + '<div class="tk-prog-track"><div class="tk-prog-fill" style="width:'+pct+'%"></div></div>'
-        + '<div class="tk-bricks-row">'+bricks+'</div>';
+
+      var html =
+        '<div class="tk-tele-top">' +
+          '<div class="tk-ring-wrap" aria-label="Günlük ilerleme %' + pct + '">' +
+            '<svg viewBox="0 0 56 56"><defs><linearGradient id="tkRingGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#6366f1"/></linearGradient></defs>' +
+            '<circle class="tk-ring-bg" cx="28" cy="28" r="22"/>' +
+            '<circle class="tk-ring-fg" cx="28" cy="28" r="22" stroke-dasharray="' + C_CIRC + '" stroke-dashoffset="' + dashOff + '"/></svg>' +
+            '<span class="tk-ring-pct">%' + pct + '</span>' +
+          '</div>' +
+          '<div class="tk-tele-stats">' +
+            '<div class="tk-stat"><small>🎯 Hedef</small><b>' + y + ' / ' + h + (kalan ? (' · ' + kalan + ' kaldı') : ' ✓') + '</b></div>' +
+            '<div class="tk-stat"><small>🔥 Oturum</small><b>' + accTxt + '</b></div>' +
+            '<div class="tk-stat"><small>🧠 FSRS Bellek</small><b>' + bellekTxt + '</b></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="tk-flow-bar" title="Oturum akışı: yeşil=bildim, mor=aktif kart, kırmızı=zor">' + segs + '</div>';
+
       var bek = (typeof remaining==="number") ? remaining : 0;
       if (bek > 100 && h > 0) {
         var gun = Math.ceil(bek / Math.max(1, h));
@@ -500,7 +566,7 @@ try{
   }
   var PLAN=/[?&]plan=1/.test(location.search);
   var mode=localStorage.getItem("dh-tekrar-mode")||"prod";
-  var showOnlyErrors = false; 
+  var showOnlyErrors = localStorage.getItem("dh-only-errors") === "1";
   
   var defaultAiPrompt = "Sen deneyimli bir İngilizce öğretmenisin. Öğrencinin cümlesini referans cümleyle karşılaştırıp ANLAM ve DİLBİLGİSİ açısından değerlendiriyorsun.\n\nADİL OL: Yazım hatası (typo) ile anlam/yapı hatasını AYIR. Bir kelime yanlış yazılmış ama hangi kelime olduğu bariz belliyse (ör. 'roundabot' → 'roundabout', 'recieve' → 'receive') bu bir YAZIM hatasıdır, anlam hatası değildir. Kelime dizilimi farkı, birebir eş anlamlı alternatifler ('car'→'automobile', 'start'→'begin', 'I think'→'In my opinion') ve büyük harf/noktalama farkları KABUL EDİLİR; bunlar için reddetme. Anlam yalnızca şu durumlarda bozulur: zaman (tense) uyumsuzluğu, ana ögelerden birinin eksikliği, anlamın gerçekten uzaklaşması veya farklı anlamlı kelime seçimi.\n\nCEVAP BİÇİMİ — sırayla:\n1) İlk kelime SADECE şu üçünden biri: EVET / YAZIM / HAYIR\n2) Sonra TÜRKÇE olarak öğret. Tek satırla geçiştirme:\n   • Doğru yaptığın şey varsa tek cümleyle söyle.\n   • Hata varsa tam olarak NE yanlış ve NEDEN yanlış. Kuralı 2-3 cümleyle anlat — \"böyle olmalı\" deme, \"neden böyle\" anlat.\n   • Doğru cümleyi yaz.\n   • Aynı kuralı kullanan BİR örnek daha ver, altına Türkçesini yaz.\n   • Cümlen kabul edilebilir ama daha doğal bir söyleyiş varsa onu da göster.\nSadece Türkçe ve İngilizce kullan, başka dil kullanma.";
   
@@ -581,16 +647,20 @@ try{
     if(sc>=70) return 4;                               // ef sabit
     return 3;                                          // ef bir miktar düşer
   }
-  function srsStep(n, hard, q){
-    if(window.DHFSRS) return window.DHFSRS.notla(n, hard?1:(typeof q!=="number"||q>=4?3:2));
+  function srsStep(n, ratingOrHard, q){
+    var gNum = (typeof ratingOrHard === "number")
+      ? ratingOrHard
+      : (ratingOrHard ? 1 : (typeof q !== "number" || q >= 4 ? 3 : 2));
+    if(window.DHFSRS) return window.DHFSRS.notla(n, gNum);
+    var hard = (gNum === 1);
     n=n&&typeof n==="object"?n:{rep:0,ef:2.5,interval:0,due:0,last:0};
     var r=Date.now();
     if(hard){ n.rep=0; n.interval=0; n.ef=Math.max(1.3,(n.ef||2.5)-0.2); n.lapses=(n.lapses||0)+1; }
     else{ n.rep=(n.rep||0)+1;
-      if(typeof q!=="number") q=4;
-      n.ef=Math.max(1.3,Math.min(3.0,(n.ef||2.5)+(0.1-(5-q)*(0.08+(5-q)*0.02))));
-      if(n.rep===1) n.interval=1; else if(n.rep===2) n.interval=4;
-      else n.interval=Math.round((n.interval||4)*n.ef);
+      var qq = gNum === 4 ? 5 : (gNum === 2 ? 3 : (typeof q === "number" ? q : 4));
+      n.ef=Math.max(1.3,Math.min(3.0,(n.ef||2.5)+(0.1-(5-qq)*(0.08+(5-qq)*0.02))));
+      if(n.rep===1) n.interval=(gNum===4?4:1); else if(n.rep===2) n.interval=(gNum===4?8:4);
+      else n.interval=Math.round((n.interval||4)*n.ef*(gNum===4?1.3:(gNum===2?0.75:1)));
     }
     n.last=r; n.due=r+n.interval*DAY;
     return n;
@@ -769,13 +839,25 @@ try{
   }
 
   var sentMap={}, dict={};
+  var wordStudyMap = {}, wordAiMap = {};
+  try {
+    (JSON.parse(localStorage.getItem("dh-word-study-list-v1") || "[]") || []).forEach(function(x){
+      if(x && x.word) wordStudyMap[String(x.word).toLowerCase().trim()] = x;
+    });
+    wordAiMap = JSON.parse(localStorage.getItem("dh-word-ai-cache-v2") || "{}") || {};
+  } catch(e) {}
+
   function texts(it){
     if(it.kind==="s"){ var s=sentMap[it.id]||errText[it.id]||{};
       return {en:s.en||it.id,tr:s.tr||"",exp:s.aiExplain||"",img:s.img||s.imageUrl||"",cm:s.commonMistake||"",
         co:Array.isArray(s.collocations)?s.collocations.slice(0,4).join(" · "):String(s.collocations||"")};
     }
-    var d=dict[it.id]||dict[it.id.toLowerCase()];
-    return {en:it.id,tr:(d&&d.anlamlar)?d.anlamlar.slice(0,3).join(", "):"",img:"",exp:"",cm:"",co:""};
+    var low = String(it.id || "").toLowerCase().trim();
+    var d = dict[it.id] || dict[low];
+    var ws = wordStudyMap[low];
+    var ai = wordAiMap[low];
+    var anlam = (ws && ws.meaning) || (d && d.anlamlar && d.anlamlar.slice(0, 3).join(", ")) || (ai && Array.isArray(ai.v) && ai.v.slice(0, 3).join(", ")) || "";
+    return {en:it.id, tr:anlam, img:"", exp:(ws && ws.sentence ? ("Örnek: " + ws.sentence) : ""), cm:"", co:""};
   }
 
   function showExplain(t, leech){
@@ -840,7 +922,10 @@ try{
   };
   
   async function initApp() {
+    paintMode();
     for(var sid in srs){ if(srs.hasOwnProperty(sid)&&!sohbetId[sid]){ var r0=srs[sid]||{}; if((r0.due||0)<=now) push("s",sid,r0.due,(r0.lapses||0)>=3?"leech":""); } }
+    /* v766: Kelime tekrarları (wsrs: — Fiil Atlası + Kelimelerim'den gelenler) de kuyruğa dahil! */
+    for(var wid in wsrs){ if(wsrs.hasOwnProperty(wid)){ var rw=wsrs[wid]||{}; if((rw.due||0)<=now) push("w",wid,rw.due,(rw.lapses||0)>=3?"leech":""); } }
     for(var mid in mirror){ if(!mirror.hasOwnProperty(mid)) continue;
       if(mirror[mid]&&mirror[mid][0]===1){
         if(mid.indexOf("sentence:")===0){ var s1=mid.slice(9); if(!srs[s1]) push("s",s1,0,"yeni"); }
@@ -857,28 +942,46 @@ try{
       items = items.filter(function(x) { return x.tag === "hata" || x.tag === "leech"; });
     }
 
-    /* v746: FSRS-5 Akıllı Birikme Sıralaması — tamamen unutulmuş 1 yıllık kartlar yerine
-       hatırlama olasılığı en kritik eşikteki (%50–%88) kurtarılabilir kartlar önce gelir. */
+    /* v746 + v766: FSRS-5 Akıllı Birikme Sıralaması — hem cümle (srs) hem kelime (wsrs) kartlarıyla */
     if (window.DHFSRS && DHFSRS.akilliSira && items.length > 1) {
-      var ak = DHFSRS.akilliSira(items.map(function(it){ return { item: it, kart: srs[it.id] || { due: it.due } }; }), { limit: items.length, simdi: now });
+      var ak = DHFSRS.akilliSira(items.map(function(it){ return { item: it, kart: (it.kind==="w"?wsrs[it.id]:srs[it.id]) || { due: it.due } }; }), { limit: items.length, simdi: now });
       items = ak.liste.map(function(x){ return x.item; });
     } else {
       items.sort(function(a,b){ return (a.due||0)-(b.due||0); });
     }
     total=items.length;
     try{ localStorage.setItem("dh-son-bekleyen",String(total)); }catch(e){}
-    if(!total){ $("doneTitle").textContent="🎉 Bugünlük tekrar yok!"; $("doneSub").textContent="Vadesi gelen öğe bulunmuyor.";
+    if(!total){
+      $("doneTitle").textContent = showOnlyErrors ? "🎉 Hatalı / inatçı kart kalmadı!" : "🎉 Bugünlük tekrar yok!";
+      $("doneSub").textContent = showOnlyErrors ? "Hata filtresinde bekleyen öğe yok. İstersen tüm tekrarlara dönebilirsin." : "Vadesi gelen öğe bulunmuyor.";
+      if(showOnlyErrors){
+        var rst=document.createElement("button"); rst.className="b-more"; rst.textContent="🔁 Tüm tekrarlara dön";
+        rst.onclick=function(){ localStorage.setItem("dh-only-errors","0"); location.reload(); };
+        $("done").insertBefore(rst, $("done").querySelector("a"));
+      }
       if(PLAN) $("planNext").style.display="block"; $("done").style.display="block"; dhTekrarDoneExtras(); try{window.dispatchEvent(new CustomEvent("dh-ekran-bitti",{detail:{bos:true}}))}catch(_e){} return; }
     // Günün hedefini İLK girişte dondur; sonraki girişlerde aynı kalır (25'e sıfırlanmaz).
     if(!__gun){ __gun={ hedef: Math.max(1, Math.min(total, SESSION)), yapilan:0 }; saveGun(); }
     var __kalanHedef=Math.max(0, __gun.hedef - __gun.yapilan);
     session=items.slice(0, __kalanHedef); remaining=Math.max(0, total-session.length);
     __sonrakiIdx = session.length;
-    /* Birikme önerisi: bugüne N öğe daha ekle (sayfa yenilenmeden) */
-    window.__tekrarEkle = function(nEk){
+    /* v766: Bugüne +N ekle — yeni cümle/kelime metinlerini de eksiksiz indir! */
+    window.__tekrarEkle = async function(nEk){
       var ek = items.slice(__sonrakiIdx, __sonrakiIdx + nEk);
       if(!ek.length || !__gun) return;
       __sonrakiIdx += ek.length;
+      try {
+        var yeniS = ek.filter(function(x){ return x.kind==="s" && !sentMap[x.id]; }).map(function(x){ return x.id; });
+        if(yeniS.length && window.DHSent && DHSent.byIds){
+          var mm = await DHSent.byIds(yeniS);
+          Object.keys(mm || {}).forEach(function(k){ sentMap[k] = mm[k]; });
+          ek = ek.filter(function(x){ return x.kind!=="s" || sentMap[x.id] || (errText[x.id] && errText[x.id].en); });
+        }
+        if(ek.some(function(x){ return x.kind==="w"; }) && !Object.keys(dict || {}).length){
+          dict = await (await fetch("./data/dictionary.json")).json() || {};
+        }
+      } catch(e){}
+      if(!ek.length) return;
       var bitmisti = (i >= session.length);
       Array.prototype.push.apply(session, ek);
       __gun.hedef = (__gun.hedef|0) + ek.length; saveGun(); syncGunPlan();
@@ -1053,6 +1156,8 @@ try{
     $("grade").style.display="none";
     $("exp").style.display="none";
     $("card").style.display="block";
+    notOnizleGuncelle();
+    paintBricks();
     $("bSay").onclick=function(){ speak(curT.en); };
     $("bStudio").onclick=function(){ location.href='./sesdalga.html?en='+encodeURIComponent(curT.en)+'&tr='+encodeURIComponent(curT.tr||''); };
     if(prod) setTimeout(function(){ try{$("inp").focus();}catch(e){} },50);
@@ -1484,8 +1589,15 @@ try{
     if (activeTag === "textarea") return; 
     if (revealed && $("grade").style.display === "flex") {
       var key = e.key.toLowerCase();
-      if (key === "z") {
+      if (key === "z" || key === "1") {
         $("bHard").click();
+      } else if (key === "2") {
+        $("bZorOk").click();
+      } else if (key === "3" || key === "b" || e.key === " ") {
+        e.preventDefault();
+        $("bEasy").click();
+      } else if (key === "4") {
+        $("bSuperEasy").click();
       } else if (key === "g") {
         $("bGemini").click();
       } else if (key === "t") {
@@ -1494,9 +1606,6 @@ try{
         $("bRetry").click();
       } else if (key === "x") {
         $("bNever").click();
-      } else if (key === "b" || e.key === " ") {
-        e.preventDefault();
-        $("bEasy").click();
       }
     }
   });
@@ -1669,20 +1778,18 @@ try{
     return { missing:missing, extra:extra, refLen:ref.length };
   }
 
-  async function grade(hard){
-    /* 📊 GÜNÜN KARNESİ bu sayaca bakar: her notlanan kalem 1 TEKRAR.
-       (Eskiden hiç yazılmıyordu → karne 0/10'da kilitli kalıyor, kutlama ve
-       gün-sonu paneli asla gelmiyordu.) */
+  async function grade(ratingOrHard){
+    var rating = (typeof ratingOrHard === "number") ? ratingOrHard : (ratingOrHard ? 1 : 3);
+    var hard = (rating === 1);
+    sessTotal++;
+    if(hard){ sessSeri = 0; } else { sessOk++; sessSeri++; }
+    if(window.DHTema && DHTema.ses){ try{ DHTema.ses(hard ? "yanlis" : (sessSeri >= 3 ? "seri" : "dogru")); }catch(_){} }
     try{ window.dhBumpDailyTracker && window.dhBumpDailyTracker("review"); }catch(e){}
     var it=cur; var key=(it.kind==="s"?"srs:":"wsrs:")+it.id;
     var __prev=(it.kind==="s"?srs[it.id]:wsrs[it.id])||{};        // 🔬 eski kayıt (srsStep ezmeden)
     try{ dhRecallLog(it.kind, it.id, __prev.last||0, __prev.rep||0, !hard); }catch(e){}
-    var __q = qualityOf(lastSc, lastSemanticOk);
-    var rec=srsStep(it.kind==="s"?srs[it.id]:wsrs[it.id], hard, __q);
-    /* Tekrar aktivitesi ortak ilerleme katmanına da işlensin.
-       ogren.html bunu yapıyordu, tekrar.html hiç yapmıyordu: tekrar ederek
-       pekiştirdiğin cümleler modül ilerleme çubuklarına ve koçun "öğrenildi"
-       sayısına yansımıyordu. */
+    var __q = rating === 4 ? 5 : (rating === 2 ? 3 : qualityOf(lastSc, lastSemanticOk));
+    var rec=srsStep(it.kind==="s"?srs[it.id]:wsrs[it.id], rating, __q);
     try{
       if(window.DHProgress && window.DHProgress.recordResult){
         window.DHProgress.recordResult((it.kind==="s"?"sentence:":"word:")+it.id, !hard);
@@ -1694,7 +1801,7 @@ try{
         : null;
       window.dhCoachEvaluate && window.dhCoachEvaluate({trackKind:"skip", sentenceId:it.id, en:curT.en, answer:(mode==="prod"?($("inp")&&$("inp").value||""):""), ok:!hard, commonMistake:curT.cm||"", layer:mode, wordDiff:_coachDiff, score:lastSc, semanticOk:lastSemanticOk});
     }catch(e){}
-    if(!hard && mode==="prod" && !lastSemanticOk && !(viaMic && !semanticNo) && lastSc>=0 && lastSc<50){
+    if(!hard && rating===3 && mode==="prod" && !lastSemanticOk && !(viaMic && !semanticNo) && lastSc>=0 && lastSc<50){
       rec.interval=Math.max(1,Math.round(rec.interval/2)); rec.due=Date.now()+rec.interval*DAY;
     }
     lastSc=-1; lastSemanticOk=false; semanticNo=false; var leech = hard && (rec.lapses||0)>=3;
@@ -1702,7 +1809,7 @@ try{
     if(it.kind==="s") srs[it.id]=rec; else wsrs[it.id]=rec;
     try { await kvPut(key, rec); } catch(e) {}
     if(hard){
-      /* 🌙 gün sonu antrenmanı için: bugün "Zor" denen kalemleri kaydet (tekilleştirilmiş) */
+      it._zor = true;
       try{
         var __hk="dh-hard-reviews-"+new Date().toISOString().slice(0,10);
         var __hl=JSON.parse(localStorage.getItem(__hk)||"[]")||[];
@@ -1711,21 +1818,42 @@ try{
           localStorage.setItem(__hk, JSON.stringify(__hl.slice(0,30)));
         }
       }catch(e){}
-      showExplain(curT, leech); if(!leech && it.tries<2){ it.tries++; session.push(it); }
-      $("grade").style.display="none"; var go=document.createElement("button"); go.className="b-chk"; go.style.marginTop="10px"; go.textContent="Devam →";
+      showExplain(curT, leech);
+      /* v766: Aktif geri çağırma — yanlış kartı 25 kart sona değil, 3–4 kart sonraya yerleştir! */
+      var tekrarEklendi = false;
+      if(!leech && it.tries<2){
+        it.tries++;
+        var hedefIdx = Math.min(i + 4, session.length);
+        session.splice(hedefIdx, 0, it);
+        tekrarEklendi = true;
+      }
+      $("grade").style.display="none";
+      if(tekrarEklendi){
+        var spNot=document.createElement("div");
+        spNot.style.cssText="margin-top:8px;font-size:12.5px;font-weight:700;color:#fbbf24";
+        spNot.textContent="🔁 Pekiştirme için 3–4 kart sonra tekrar karşına çıkacak.";
+        $("exp").appendChild(spNot);
+      }
+      var go=document.createElement("button"); go.className="b-chk"; go.style.marginTop="10px"; go.textContent="Devam →";
       go.onclick=function(){ go.remove(); doneOrNext(); };
-      /* Açıklaması olmayan cümlede (ör. hata defterinden gelen) showExplain kutuyu
-         gizliyordu; "Devam →" gizli kutuya eklenip görünmüyor, kullanıcı takılıyordu. */
       $("exp").style.display="block"; $("exp").appendChild(go);
+      paintBricks();
       try{ go.scrollIntoView({block:"center",behavior:"smooth"}); }catch(e){}
       function doneOrNext(){ i++; render(); } return;
     }
     doneCount++;
-    if(__gun){ __gun.yapilan=(__gun.yapilan|0)+1; saveGun(); syncGunPlan(); sayacGuncelle(); }
+    if(__gun){
+      var idxSlot = Math.min(__gun.yapilan|0, Math.max(0, (__gun.hedef|0) - 1));
+      slotDurum[idxSlot] = (rating === 2 || it._zor) ? "zor" : "bitti";
+      __gun.yapilan=(__gun.yapilan|0)+1; saveGun(); syncGunPlan(); sayacGuncelle();
+    }
     try{ localStorage.setItem("dh-son-bekleyen",String(Math.max(0,remaining+session.length-i-1))); }catch(e){}
     i++; render();
   }
-  $("bHard").onclick=function(){ grade(true); }; $("bEasy").onclick=function(){ grade(false); };
+  $("bHard").onclick=function(){ grade(1); };
+  $("bZorOk").onclick=function(){ grade(2); };
+  $("bEasy").onclick=function(){ grade(3); };
+  $("bSuperEasy").onclick=function(){ grade(4); };
 
   /* ══════════════════════════════════════════════════════════════════
      🚫 BUNU TEKRAR SORMA

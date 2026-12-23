@@ -13,7 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v765";  /* v765: tekrar.html profesyonel tasarim yukseltmesi — Figtree tipografi, Acik/Koyu yuksek kontrast tema dugmesi, FSRS ilerleme cubugu + modern tugla seridi, 2 kademeli Zor/Bildim + yardimci arac duzeni, cevap sonrasi renkli sozdizimi bloklari ve cumleye ozel GIF uretici bagi */
+var SW_VERSION = "dh-sw-v766";  /* v766: tekrar.html 5 mantik iyilestirmesi + dairesel FSRS ilerleme halkasi & akis seridi (wsrs kelime tekrarlari kuyruga alindi, Sadece Hatalarim filtresi kalici duzeltildi, 4 kademeli FSRS + canli gun onizlemesi, yanlis kart 3-4 kart sonra aktif geri cagirma, +10 eklemede metin indirme) */
+/* onceki v765: tekrar.html profesyonel tasarim yukseltmesi — Figtree tipografi, Acik/Koyu yuksek kontrast tema dugmesi, FSRS ilerleme cubugu + modern tugla seridi, 2 kademeli Zor/Bildim + yardimci arac duzeni, cevap sonrasi renkli sozdizimi bloklari ve cumleye ozel GIF uretici bagi */
 /* onceki v764: AI ile ogrenilen kelimeler artik kalici hafizadan aninda acilir (word-popup.js findEntry artik dh-word-ai-cache-v2 + dh-word-package-v3 depolarini kontrol eder; 30 gunluk silinme kaldirildi; bulut senkrona eklendi) */
 /* onceki v763: Kelime aciklama penceresi (.dh-wp-ov / .dh-wp-gk) z-index 10050 -> 2147483600 yukseltildi — Dil Sahne tam ekran ders katmaninin (.ds-oyn: 2147482000) arkasinda kalma sorunu giderildi */
 /* onceki v762: Dil Sahne ders cumlesinde kelimeye tiklayinca otomatik "Ogretmene sor" acilma cakismasi giderildi (ders.js <p class="ds-en"> uzerinden data-ogretmen-en kaldirildi, dh-ogretmene-sor.js yalniz button/.dh-ogr-btn dugmelerinde tetiklenir) */

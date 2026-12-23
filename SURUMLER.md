@@ -4,6 +4,14 @@ Bu dosya **her oturumda okunmaz**; yalnız bir özelliğin nasıl çalıştığ�
 ölçüldüğünü öğrenmek gerektiğinde açılır. CLAUDE.md'de yalnız kısa özet var.
 Yeni bir sürüm çıkınca notunu **en üste** ekle (en yeni üstte).
 
+## v766 (23 Aralık) — `tekrar.html` 5 Mantık Düzeltmesi + 4 Kademeli FSRS-5 + Canlı İlerleme Halkası
+- **🐛 Kelime Tekrarları (`wsrs:`) Kuyruğa Eklendi:** Fiil Atlası ve Kelimelerim'den FSRS kuyruğuna düşen kelimeler artık `tekrar.html` oturumuna alınıyor; anlamlar sözlük + çalışma listesi + AI hafızasından çözümleniyor.
+- **🐛 "🚨 Sadece hatalarım" Filtresi Düzeltildi:** Açılışta `localStorage["dh-only-errors"]` geri yükleniyor; filtrede kart kalmazsa tek tıkla *"Tüm tekrarlara dön"* düğmesi sunuluyor.
+- **⚖️ 4 Kademeli FSRS-5 + Canlı Gün Önizlemesi:** **🔴 Tekrarla (1)** · **🟠 Zor Bildim (2)** · **🟢 Bildim ✓ (3)** · **⚡ Kolay (4)** düğmeleri (klavye `1/2/3/4`) altında bir sonraki tekrar aralığı (*3–4 kart sonra · 1 gün · 4 gün · 12 gün*) canlı hesaplanıp gösteriliyor.
+- **🔄 Aktif Geri Çağırma (3–4 Kart Sonra):** Yanlış yapılan kart oturumun en sonuna atılmak yerine **3–4 kart sonra** araya yerleştiriliyor.
+- **📦 "+10 Ekle" Metin Garanti:** Yeni eklenen cümle/kelime kartlarının metinleri `DHSent.byIds` ile anında indiriliyor.
+- **🎯 Profesyonel İlerleme Halkası & Akış Çizgisi:** Eski tuğlalar yerine animasyonlu SVG dairesel ilerleme halkası (`%XX`), canlı oturum doğruluğu/serisi, o anki kartın FSRS hatırlama olasılığı ve 6px kapsül akış çizgisi eklendi.
+
 ## v765 (23 Aralık) — `tekrar.html` Profesyonel Tasarım & Arayüz Yükseltmesi
 - **Modern Marka Tipografisi & Çift Tema:** `Figtree` fontu, `dh-tokens.css` ve `dh-tema.js` entegre edildi; üst çubuğa **☀️ / 🌙 Tema** düğmesi eklendi (hem Koyu hem Açık temada WCAG yüksek kontrast).
 - **Yeni Üst Çubuk & FSRS İlerleme Paneli:** Cam efektli geri düğmesi, `FSRS` rozeti, yüzdeli pürüzsüz ilerleme çubuğu + modern kapsül tuğla şeridi ve segmente çalışma modu çubuğu.
