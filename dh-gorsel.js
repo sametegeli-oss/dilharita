@@ -498,11 +498,395 @@
     return "";
   }
 
+  /* ==================== 8) CÜMLE MELODİSİ & TONLAMA EĞRİSİ ==================== */
+  var FONK_K = new Set("a an the to of in on at for with from by about into and or but so if is am are was were be been do does did have has had will would can could should i you he she it we they my your his her our their this that".split(" "));
+  function tonlamaEgrisi(en) {
+    var metin = String(en || "").trim();
+    var ws = metin.split(/\s+/).filter(Boolean);
+    if (ws.length < 2 || ws.length > 16) return "";
+    var soru = /\?$/.test(metin);
+    var whSoru = soru && /^(what|where|when|why|who|whom|whose|which|how)\b/i.test(metin);
+    var yukselen = soru && !whSoru;
+    var kural = yukselen
+      ? "Evet/Hayır sorusu: sonda ses YÜKSELİR ↗"
+      : whSoru
+        ? "Wh- sorusu (What/Where/How): sonda ses DÜŞER ↘"
+        : "Düz cümle: içerik kelimeleri vurgulu, sonda ses DÜŞER ↘";
+
+    var W = Math.max(320, ws.length * 64), H = 96;
+    var pts = ws.map(function (raw, i) {
+      var low = raw.toLowerCase().replace(/[^a-z']/g, "");
+      var vurgulu = !FONK_K.has(low) && low.length >= 2;
+      var x = Math.round(32 + (i * (W - 64)) / Math.max(1, ws.length - 1));
+      var y = vurgulu ? 32 : 52;
+      if (i === ws.length - 1) y = yukselen ? 18 : 66;
+      else if (i === ws.length - 2 && vurgulu) y = yukselen ? 42 : 26;
+      return { x: x, y: y, w: raw, vurgulu: vurgulu };
+    });
+    var d = "M" + pts[0].x + " " + pts[0].y;
+    for (var i = 1; i < pts.length; i++) {
+      var mx = Math.round((pts[i - 1].x + pts[i].x) / 2);
+      d += " C" + mx + " " + pts[i - 1].y + "," + mx + " " + pts[i].y + "," + pts[i].x + " " + pts[i].y;
+    }
+    var sonOk = yukselen
+      ? '<text x="' + (W - 14) + '" y="22" font-size="16" font-weight="800" fill="#10b981">↗</text>'
+      : '<text x="' + (W - 14) + '" y="70" font-size="16" font-weight="800" fill="#6366f1">↘</text>';
+
+    return '<div style="padding:10px 12px;border-radius:12px;background:#f8fafc;border:1px solid #cbd5e1;color:#0f172a;overflow-x:auto">' +
+      '<div style="font-size:11.5px;font-weight:800;color:' + (yukselen ? "#047857" : "#4338ca") + ';margin-bottom:4px">🎵 ' + esc(kural) + '</div>' +
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="min-width:' + Math.min(W, 300) + 'px;max-height:96px;display:block" role="img" aria-label="Tonlama eğrisi">' +
+        '<path d="' + d + '" fill="none" stroke="' + (yukselen ? "#10b981" : "#6366f1") + '" stroke-width="3" stroke-linecap="round"/>' +
+        pts.map(function (p) {
+          return '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + (p.vurgulu ? 7 : 4) + '" fill="' + (p.vurgulu ? "#5b3fd6" : "#94a3b8") + '" stroke="#fff" stroke-width="2"/>' +
+            '<text x="' + p.x + '" y="88" text-anchor="middle" font-size="' + (p.vurgulu ? 12 : 10.5) + '" font-weight="' + (p.vurgulu ? 800 : 500) + '" fill="' + (p.vurgulu ? "#0f172a" : "#64748b") + '">' + esc(p.w) + '</text>';
+        }).join("") +
+        sonOk +
+      '</svg></div>';
+  }
+
+  /* ==================== 9) SÜRÜKLE-BIRAK EDAT LABORATUVARI ==================== */
+  var EDAT_GOREVLER = [
+    { id: "on", en: "Put the ball ON the table.", tr: "Topu masanın ÜSTÜNE koy.", x: 165, y: 122, r: 44 },
+    { id: "under", en: "Put the ball UNDER the table.", tr: "Topu masanın ALTINA koy.", x: 165, y: 205, r: 46 },
+    { id: "over", en: "Hold the ball OVER the table.", tr: "Topu masanın ÜZERİNDE (temassız) tut.", x: 165, y: 58, r: 44 },
+    { id: "in", en: "Put the ball IN the blue box.", tr: "Topu mavi kutunun İÇİNE koy.", x: 355, y: 175, r: 42 },
+    { id: "between", en: "Put the ball BETWEEN the two boxes.", tr: "Topu iki kutunun ARASINA koy.", x: 432, y: 182, r: 38 },
+    { id: "beside", en: "Put the ball BESIDE the green box.", tr: "Topu yeşil kutunun YANINA (sağına) koy.", x: 562, y: 186, r: 44 },
+    { id: "behind", en: "Put the ball BEHIND the blue box.", tr: "Topu mavi kutunun ARKASINA (üst kenarına) koy.", x: 355, y: 118, r: 40 }
+  ];
+
+  function edatSurukleKur(kap, konusFn) {
+    if (!kap) return;
+    var idx = 0, skor = 0;
+    function ciz() {
+      var g = EDAT_GOREVLER[idx % EDAT_GOREVLER.length];
+      kap.innerHTML =
+        '<div style="padding:14px;border-radius:16px;background:#f8fafc;border:1px solid #cbd5e1;color:#0f172a">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">' +
+            '<div><b style="font-size:17px;color:#312e81">🎯 ' + esc(g.en) + '</b><div style="font-size:13px;color:#475569">' + esc(g.tr) + ' · Skor: ' + skor + '</div></div>' +
+            '<div style="display:flex;gap:6px"><button type="button" class="pl-btn sec" id="edSes" style="padding:6px 10px;font-size:12.5px">🔊 Dinle</button><button type="button" class="pl-btn ghost" id="edAtla" style="padding:6px 10px;font-size:12.5px">Sonraki →</button></div>' +
+          '</div>' +
+          '<svg id="edSvg" viewBox="0 0 620 260" width="100%" style="background:linear-gradient(180deg,#e0f2fe 0%,#f8fafc 74%,#e2d2b8 74%);border-radius:14px;border:1px solid #cbd5e1;touch-action:none;user-select:none;display:block">' +
+            /* Masa */
+            '<rect x="92" y="138" width="146" height="16" rx="5" fill="#b45309" stroke="#78350f" stroke-width="2"/>' +
+            '<rect x="106" y="154" width="12" height="72" fill="#78350f"/><rect x="212" y="154" width="12" height="72" fill="#78350f"/>' +
+            '<text x="165" y="150" text-anchor="middle" font-size="10" font-weight="800" fill="#fef3c7">TABLE</text>' +
+            /* Mavi kutu (içi açık) */
+            '<rect x="315" y="142" width="80" height="82" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/>' +
+            '<text x="355" y="214" text-anchor="middle" font-size="10" font-weight="800" fill="#1d4ed8">BLUE BOX</text>' +
+            /* Yeşil kutu */
+            '<rect x="468" y="142" width="68" height="82" rx="8" fill="#dcfce7" stroke="#059669" stroke-width="3"/>' +
+            '<text x="502" y="214" text-anchor="middle" font-size="10" font-weight="800" fill="#047857">GREEN</text>' +
+            /* İpucu hedefleri (dokunarak da yerleştirebilmek için) */
+            EDAT_GOREVLER.map(function (z) {
+              return '<circle class="ed-zone" data-zid="' + z.id + '" cx="' + z.x + '" cy="' + z.y + '" r="22" fill="rgba(99,102,241,0.10)" stroke="rgba(99,102,241,0.35)" stroke-width="1.5" stroke-dasharray="4 3" style="cursor:pointer"/>';
+            }).join("") +
+            /* Sürüklenebilir kırmızı top */
+            '<g id="edTop" transform="translate(52,58)" style="cursor:grab">' +
+              '<circle r="21" fill="#ef4444" stroke="#fff" stroke-width="3"/>' +
+              '<circle cx="-6" cy="-6" r="5" fill="#fca5a5" opacity=".8"/>' +
+            '</g>' +
+          '</svg>' +
+          '<p id="edMsg" style="margin:8px 0 0;font-size:13.5px;font-weight:700;color:#475569">Kırmızı topu sürükle ve doğru yere bırak (veya kesikli hedef noktasına dokun).</p>' +
+        '</div>';
+
+      var svg = kap.querySelector("#edSvg"), top = kap.querySelector("#edTop"), msg = kap.querySelector("#edMsg");
+      var bx = 52, by = 58, suruk = false;
+      function pos(ev) {
+        var r = svg.getBoundingClientRect();
+        return { x: (ev.clientX - r.left) * 620 / r.width, y: (ev.clientY - r.top) * 260 / r.height };
+      }
+      function koy(x, y) {
+        bx = Math.max(24, Math.min(596, x));
+        by = Math.max(24, Math.min(236, y));
+        top.setAttribute("transform", "translate(" + Math.round(bx) + "," + Math.round(by) + ")");
+      }
+      function kontrol(x, y) {
+        var dist = Math.hypot(x - g.x, y - g.y);
+        if (dist <= g.r + 12) {
+          koy(g.x, g.y);
+          skor++;
+          msg.style.color = "#15803d";
+          msg.textContent = "✓ Harika! " + g.en;
+          if (global.DHTema) global.DHTema.ses("dogru");
+          if (konusFn) konusFn("Great! The ball is " + g.id + (g.id === "between" ? " the boxes." : g.id === "in" || g.id === "behind" ? " the blue box." : g.id === "beside" ? " the green box." : " the table."), 0.96);
+          setTimeout(function () { idx++; ciz(); }, 1350);
+        } else {
+          var yakin = EDAT_GOREVLER.slice().sort(function (a, b) { return Math.hypot(x - a.x, y - a.y) - Math.hypot(x - b.x, y - b.y); })[0];
+          msg.style.color = "#b91c1c";
+          msg.textContent = "✗ Burası '" + yakin.id.toUpperCase() + "' konumu — tekrar dene: " + g.tr;
+          if (global.DHTema) global.DHTema.ses("yanlis");
+        }
+      }
+
+      top.addEventListener("pointerdown", function (ev) {
+        suruk = true;
+        top.style.cursor = "grabbing";
+        try { top.setPointerCapture(ev.pointerId); } catch (e) {}
+      });
+      svg.addEventListener("pointermove", function (ev) {
+        if (!suruk) return;
+        var p = pos(ev);
+        koy(p.x, p.y);
+      });
+      svg.addEventListener("pointerup", function (ev) {
+        if (!suruk) return;
+        suruk = false;
+        top.style.cursor = "grab";
+        var p = pos(ev);
+        kontrol(p.x, p.y);
+      });
+      kap.querySelectorAll(".ed-zone").forEach(function (z) {
+        z.addEventListener("click", function () {
+          var zObj = EDAT_GOREVLER.find(function (o) { return o.id === z.getAttribute("data-zid"); });
+          if (zObj) { koy(zObj.x, zObj.y); kontrol(zObj.x, zObj.y); }
+        });
+      });
+      kap.querySelector("#edSes").onclick = function () { if (konusFn) konusFn(g.en, 0.94); };
+      kap.querySelector("#edAtla").onclick = function () { idx++; ciz(); };
+      if (konusFn) konusFn(g.en, 0.95);
+    }
+    ciz();
+  }
+
+  /* ==================== 10) İNTERAKTİF 4 PANELLİ ÇİZGİ ROMAN DİYALOGLARI ==================== */
+  var CIZGI_ROMANLAR = [
+    {
+      id: "cr-kafe", ad: "Kafede Yanlış Sipariş", sv: "A2–B1", sahne: "kafe", karakter: "Barista Deniz",
+      kareler: [
+        { ifade: "base", soz: "Here you go—one large iced mocha with whipped cream!", tr: "Buyurun—kremalı büyük bir buzlu moka!",
+          sec: [
+            { en: "Excuse me, I actually ordered a hot americano.", ok: true, tepki: "Oh, I'm so sorry! Let me make a fresh hot americano right away." },
+            { en: "Give me coffee hot now.", ok: false, tepki: "Uh, sure… A politer way is 'Excuse me, I ordered a hot americano.'" }
+          ] },
+        { ifade: "anlayisli-kirp", soz: "Would you like oat milk or regular milk on the side?", tr: "Yanında yulaf sütü mü normal süt mü istersiniz?",
+          sec: [
+            { en: "No milk, thanks—I drink it black.", ok: true, tepki: "Got it! One black americano coming right up." },
+            { en: "I am not want milk.", ok: false, tepki: "Remember: 'I don't want milk' (not 'I am not want')." }
+          ] },
+        { ifade: "dinleyen-kirp", soz: "Since I mixed up your order, would you like a croissant on the house?", tr: "Siparişinizi karıştırdığım için ikramımız olarak bir kruvasan ister misiniz?",
+          sec: [
+            { en: "That's really kind of you—yes, please!", ok: true, tepki: "My pleasure! Enjoy your coffee and warm croissant." },
+            { en: "Free bread yes.", ok: false, tepki: "More natural: 'That's very kind of you—yes, please!'" }
+          ] },
+        { ifade: "base", soz: "Everything looks good? Let me know if you need the Wi-Fi password!", tr: "Her şey yolunda mı? Wi-Fi şifresi gerekirse haber verin!",
+          sec: [
+            { en: "Thanks so much! Could I have the password, actually?", ok: true, tepki: "Of course! It's written on your receipt. Have a wonderful day!" },
+            { en: "Where Wi-Fi?", ok: false, tepki: "Try: 'Could I have the Wi-Fi password, please?'" }
+          ] }
+      ]
+    },
+    {
+      id: "cr-havalimani", ad: "Havalimanında Kapı Değişikliği", sv: "B1–B2", sahne: "havalimani", karakter: "Görevli Deniz",
+      kareler: [
+        { ifade: "ciddi-kirp", soz: "Attention! Flight TK412 to London has just moved from Gate B4 to Gate C12.", tr: "Dikkat! Londra uçuşu B4 kapısından C12'ye alındı.",
+          sec: [
+            { en: "Excuse me, how long does it take to walk to Gate C12?", ok: true, tepki: "About ten minutes—take the moving walkway on your right." },
+            { en: "How many time to C12?", ok: false, tepki: "Use 'How long does it take to get to Gate C12?'" }
+          ] },
+        { ifade: "dinleyen-kirp", soz: "Do you have your boarding pass and passport ready for inspection?", tr: "Biniş kartınız ve pasaportunuz kontrol için hazır mı?",
+          sec: [
+            { en: "Yes, here they are. Is the flight still boarding on time?", ok: true, tepki: "Yes, boarding closes in twenty minutes, so you'll make it easily." },
+            { en: "Yes, I am have passport.", ok: false, tepki: "Say 'Yes, I have it right here' (no 'am' before 'have')." }
+          ] },
+        { ifade: "anlayisli-kirp", soz: "Your carry-on bag looks slightly full—would you like to check it for free?", tr: "Kabin çantanız biraz dolu görünüyor—ücretsiz bagaja vermek ister misiniz?",
+          sec: [
+            { en: "I have my laptop inside, so I'd rather keep it with me.", ok: true, tepki: "No problem at all! Just place it under the seat in front of you." },
+            { en: "No, laptop in bag, I take.", ok: false, tepki: "Very natural phrasing: 'I'd rather keep it with me.'" }
+          ] },
+        { ifade: "base", soz: "You're all set! Enjoy your flight to London.", tr: "Her şey hazır! Londra uçuşunuzun tadını çıkarın.",
+          sec: [
+            { en: "Thank you so much for your help!", ok: true, tepki: "Safe travels!" },
+            { en: "Thanks for help me.", ok: false, tepki: "Use 'Thank you for your help' or 'Thanks for helping me.'" }
+          ] }
+      ]
+    },
+    {
+      id: "cr-ofis", ad: "Ofiste Son Dakika Sunumu", sv: "B2–C1", sahne: "toplanti", karakter: "Direktör Deniz",
+      kareler: [
+        { ifade: "ciddi-kirp", soz: "The client moved our meeting up by an hour. Are the Q3 slides ready?", tr: "Müşteri toplantıyı bir saat öne çekti. Q3 slaytları hazır mı?",
+          sec: [
+            { en: "Almost—I just need ten minutes to double-check the final numbers.", ok: true, tepki: "Great, take ten minutes and I'll handle the opening remarks." },
+            { en: "Wait ten minute, I check numbers.", ok: false, tepki: "In a professional setting, say 'I just need ten minutes to double-check.'" }
+          ] },
+        { ifade: "dinleyen-kirp", soz: "Should we highlight the cost savings first, or start with customer growth?", tr: "Önce maliyet tasarrufunu mu vurgulayalım, müşteri büyümesiyle mi başlayalım?",
+          sec: [
+            { en: "Starting with customer growth sets a stronger tone before discussing costs.", ok: true, tepki: "Smart call—that frames the budget as an investment." },
+            { en: "Customer growth very good first.", ok: false, tepki: "Upgrade: 'Starting with customer growth sets a stronger tone.'" }
+          ] },
+        { ifade: "anlayisli-kirp", soz: "What if they push back on the two-week delivery timeline?", tr: "İki haftalık teslim takvimine itiraz ederlerse ne deriz?",
+          sec: [
+            { en: "We can propose a phased rollout so they receive the core module next week.", ok: true, tepki: "Brilliant backup plan. Let's add one slide for that option." },
+            { en: "We say two week is must.", ok: false, tepki: "Diplomatic phrasing: 'We can propose a phased rollout.'" }
+          ] },
+        { ifade: "base", soz: "The client loved the presentation—well done!", tr: "Müşteri sunuma bayıldı—harika iş!",
+          sec: [
+            { en: "Thanks! It was a real team effort.", ok: true, tepki: "Let's celebrate with coffee after we send the follow-up notes!" },
+            { en: "Yes I am very success.", ok: false, tepki: "Natural workplace reply: 'Thanks! It was a real team effort.'" }
+          ] }
+      ]
+    }
+  ];
+
+  function cizgiRomanKur(kap, konusFn) {
+    if (!kap) return;
+    var secIdx = 0, kareNo = 0, dogruSay = 0, gecmis = [];
+    function ciz() {
+      var h = CIZGI_ROMANLAR[secIdx];
+      var bitti = kareNo >= h.kareler.length;
+      var k = h.kareler[Math.min(kareNo, h.kareler.length - 1)];
+      var sahneSvg = (global.DHSahneler && DHSahneler.svgCiz) ? DHSahneler.svgCiz(DHSahneler.bul(h.sahne), { kapak: true }) : "";
+      var avSrc = "./assets/avatars_v4/teacher/" + (k.ifade || "base") + ".webp";
+
+      kap.innerHTML =
+        '<div class="pl-card">' +
+          '<div class="pl-row" style="justify-content:space-between;margin-bottom:8px"><h2>💬 4 Panelli İnteraktif Çizgi Roman</h2><span class="pl-badge">' + esc(h.sv) + '</span></div>' +
+          '<div class="pl-row" style="margin-bottom:10px">' + CIZGI_ROMANLAR.map(function (x, i) {
+            return '<button type="button" class="pl-btn ' + (i === secIdx ? "" : "ghost") + '" data-cr="' + i + '" style="padding:6px 10px;font-size:12.5px">' + esc(x.ad) + '</button>';
+          }).join("") + '</div>' +
+          /* 4 kare ilerleme şeridi */
+          '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px">' +
+            h.kareler.map(function (_, i) {
+              var bg = i < kareNo ? "#10b981" : (i === kareNo ? "#5b3fd6" : "#e2e8f0");
+              return '<div style="height:8px;border-radius:99px;background:' + bg + '"></div>';
+            }).join("") +
+          '</div>' +
+          /* Çizgi roman karesi */
+          '<div style="position:relative;border-radius:16px;overflow:hidden;border:2px solid #1e293b;background:#0f172a;margin-bottom:12px">' +
+            '<div style="opacity:.45;max-height:210px;overflow:hidden">' + sahneSvg + '</div>' +
+            '<div style="position:absolute;inset:0;display:flex;align-items:flex-end;gap:12px;padding:14px;background:linear-gradient(180deg,rgba(15,23,42,.15),rgba(15,23,42,.82))">' +
+              '<img src="' + esc(avSrc) + '" alt="' + esc(h.karakter) + '" style="width:74px;height:74px;border-radius:16px;object-fit:cover;border:3px solid #fff;background:#eef2ff;flex:none">' +
+              '<div style="background:#fff;color:#0f172a;padding:10px 13px;border-radius:16px 16px 16px 4px;border:2px solid #1e293b;flex:1;box-shadow:0 4px 12px rgba(0,0,0,.2)">' +
+                '<div style="font-size:11px;font-weight:800;color:#5b3fd6;margin-bottom:2px">KARE ' + Math.min(kareNo + 1, 4) + '/4 · ' + esc(h.karakter) + '</div>' +
+                '<div style="font-size:15px;font-weight:700;line-height:1.35">' + esc(bitti ? "Tebrikler! Çizgi roman sahnesini tamamladın." : k.soz) + '</div>' +
+                (!bitti ? '<div style="font-size:12px;color:#475569;margin-top:3px">' + esc(k.tr) + '</div>' : '') +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          (bitti
+            ? '<div style="padding:14px;border-radius:14px;background:#dcfce7;color:#14532d"><b>🎉 Sahne Tamamlandı: ' + dogruSay + '/4 doğal yanıt!</b><div class="pl-row" style="margin-top:10px"><button type="button" class="pl-btn" id="crTekrar">Tekrar oyna</button><button type="button" class="pl-btn ok" id="crKart">🏅 Başarı Kartı İndir (PNG)</button></div></div>'
+            : '<div><div class="pl-row" style="justify-content:space-between;margin-bottom:8px"><b style="font-size:14px">Sen ne derdin?</b><button type="button" class="pl-btn sec" id="crSes" style="padding:5px 10px;font-size:12.5px">🔊 Dinle</button></div>' +
+                k.sec.map(function (s, i) {
+                  return '<button type="button" class="pl-op" data-cs="' + i + '">' + esc(s.en) + '</button>';
+                }).join("") +
+                '<div id="crGeri"></div></div>') +
+        '</div>';
+
+      kap.querySelectorAll("[data-cr]").forEach(function (b) {
+        b.onclick = function () { secIdx = +b.getAttribute("data-cr"); kareNo = 0; dogruSay = 0; gecmis = []; ciz(); };
+      });
+      if (bitti) {
+        if (global.DHTema) { global.DHTema.ses("zafer"); global.DHTema.konfeti(); }
+        kap.querySelector("#crTekrar").onclick = function () { kareNo = 0; dogruSay = 0; ciz(); };
+        kap.querySelector("#crKart").onclick = function () {
+          if (global.DHTema) global.DHTema.basariKarti({ baslik: h.ad, alt: "4 Panelli İnteraktif Çizgi Roman Tamamlandı", seviye: h.sv.split("–")[0], skor: dogruSay + "/4" });
+        };
+        return;
+      }
+      if (konusFn) konusFn(k.soz, 0.95);
+      kap.querySelector("#crSes").onclick = function () { if (konusFn) konusFn(k.soz, 0.95); };
+      kap.querySelectorAll("[data-cs]").forEach(function (b) {
+        b.onclick = function () {
+          var s = k.sec[+b.getAttribute("data-cs")];
+          kap.querySelectorAll("[data-cs]").forEach(function (x, j) {
+            x.disabled = true;
+            if (k.sec[j].ok) x.classList.add("dogru"); else if (x === b) x.classList.add("yanlis");
+          });
+          if (s.ok) { dogruSay++; if (global.DHTema) global.DHTema.ses("dogru"); }
+          else if (global.DHTema) global.DHTema.ses("yanlis");
+          if (konusFn) konusFn(s.tepki, 0.96);
+          kap.querySelector("#crGeri").innerHTML = '<div style="margin-top:8px;padding:11px 13px;border-radius:12px;background:' + (s.ok ? "#dcfce7" : "#fef3c7") + ';color:#0f172a"><b>' + esc(h.karakter) + ':</b> ' + esc(s.tepki) + '<div style="margin-top:8px"><button type="button" class="pl-btn" id="crIleri">Sonraki kare →</button></div></div>';
+          kap.querySelector("#crIleri").onclick = function () { kareNo++; ciz(); };
+        };
+      });
+    }
+    ciz();
+  }
+
+  /* ==================== 11) 5 EKSENLİ GÖRSEL BECERİ RADARI (SVG) ==================== */
+  function beceriSkorlariOku() {
+    var eksenler = [
+      { id: "dinleme", ad: "Dinleme", href: "./pedagoji-studyo.html#fonetik" },
+      { id: "konusma", ad: "Konuşma", href: "./konuskan.html" },
+      { id: "okuma", ad: "Okuma", href: "./dilsahne.html#oku" },
+      { id: "yazma", ad: "Yazma", href: "./pedagoji-studyo.html#yazma" },
+      { id: "dilbilgisi", ad: "Dilbilgisi", href: "./dilsahne.html#harita" }
+    ];
+    var yeni = { dinleme: { d: 0, t: 0 }, konusma: { d: 0, t: 0 }, okuma: { d: 0, t: 0 }, yazma: { d: 0, t: 0 }, dilbilgisi: { d: 0, t: 0 } };
+    var eski = { dinleme: { d: 0, t: 0 }, konusma: { d: 0, t: 0 }, okuma: { d: 0, t: 0 }, yazma: { d: 0, t: 0 }, dilbilgisi: { d: 0, t: 0 } };
+    try {
+      var raw = JSON.parse(localStorage.getItem("dh-olay-v1") || "null");
+      var gunler = (raw && raw.gunler) || (raw && raw.days) || {};
+      var now = Date.now();
+      Object.keys(gunler).forEach(function (gk) {
+        var dt = Date.parse(gk); if (!dt) return;
+        var farkGun = (now - dt) / 86400000;
+        if (farkGun > 35) return;
+        var hedef = farkGun <= 7 ? yeni : eski;
+        var bc = (gunler[gk] && gunler[gk].beceri) || {};
+        Object.keys(bc).forEach(function (b) {
+          var key = b === "kelime" ? "dilbilgisi" : b;
+          if (!hedef[key]) return;
+          hedef[key].d += +(bc[b].d || bc[b].dogru || 0);
+          hedef[key].t += +(bc[b].t || bc[b].toplam || 0);
+        });
+      });
+    } catch (e) {}
+    return eksenler.map(function (e) {
+      var y = yeni[e.id], es = eski[e.id];
+      var yVal = y.t ? Math.round(Math.min(100, (y.d / y.t) * 75 + Math.min(25, y.t * 2))) : 25;
+      var eVal = es.t ? Math.round(Math.min(100, (es.d / es.t) * 75 + Math.min(25, es.t * 1.2))) : 20;
+      return { id: e.id, ad: e.ad, href: e.href, buHafta: yVal, gecenAy: eVal, sayi: y.t };
+    });
+  }
+
+  function beceriRadari(opts) {
+    opts = opts || {};
+    var veri = beceriSkorlariOku();
+    var cx = 160, cy = 128, R = 86;
+    function pt(i, oran) {
+      var a = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
+      return [cx + R * oran * Math.cos(a), cy + R * oran * Math.sin(a)];
+    }
+    function poly(oranlar) {
+      return oranlar.map(function (o, i) { var p = pt(i, o); return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" ");
+    }
+    var izgaralar = [0.25, 0.5, 0.75, 1].map(function (r) {
+      return '<polygon points="' + poly([r, r, r, r, r]) + '" fill="none" stroke="rgba(148,163,184,.35)" stroke-width="1"/>';
+    }).join("");
+    var eksenCiz = veri.map(function (_, i) {
+      var p = pt(i, 1);
+      return '<line x1="' + cx + '" y1="' + cy + '" x2="' + p[0].toFixed(1) + '" y2="' + p[1].toFixed(1) + '" stroke="rgba(148,163,184,.3)" stroke-width="1"/>';
+    }).join("");
+    var gecenPoly = '<polygon points="' + poly(veri.map(function (v) { return Math.max(0.15, v.gecenAy / 100); })) + '" fill="rgba(148,163,184,.22)" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4 3"/>';
+    var buPoly = '<polygon points="' + poly(veri.map(function (v) { return Math.max(0.18, v.buHafta / 100); })) + '" fill="rgba(99,102,241,.28)" stroke="#6366f1" stroke-width="2.6"/>';
+    var noktalar = veri.map(function (v, i) {
+      var p = pt(i, Math.max(0.18, v.buHafta / 100));
+      var lp = pt(i, 1.24);
+      return '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="4.5" fill="#10b981" stroke="#fff" stroke-width="1.5"/>' +
+        '<a href="' + v.href + '"><text x="' + lp[0].toFixed(1) + '" y="' + (lp[1] + 4).toFixed(1) + '" text-anchor="middle" font-size="11.5" font-weight="800" fill="currentColor" style="cursor:pointer">' + esc(v.ad) + '</text></a>';
+    }).join("");
+
+    var enZayif = veri.slice().sort(function (a, b) { return a.buHafta - b.buHafta; })[0];
+    return '<div style="text-align:center">' +
+      '<svg viewBox="0 0 320 258" width="100%" style="max-width:330px;display:block;margin:0 auto" role="img" aria-label="5 eksenli beceri radarı">' +
+        izgaralar + eksenCiz + gecenPoly + buPoly + noktalar +
+      '</svg>' +
+      '<div style="display:flex;justify-content:center;gap:14px;font-size:12px;margin-top:2px;opacity:.85">' +
+        '<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#6366f1;margin-right:4px"></i>Bu hafta</span>' +
+        '<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#94a3b8;margin-right:4px"></i>Önceki ay</span>' +
+      '</div>' +
+      (enZayif ? '<p style="margin:8px 0 0;font-size:12.5px">En hızlı yükseltebileceğin beceri: <a href="' + enZayif.href + '" style="font-weight:800;color:#6366f1">' + esc(enZayif.ad) + ' çalış →</a></p>' : '') +
+    '</div>';
+  }
+
   global.DHGorsel = {
-    SURUM: "1",
+    SURUM: "2",
     ZAMANLAR: ZAMANLAR,
     EDATLAR: EDATLAR,
     SESLER: SESLER,
+    EDAT_GOREVLER: EDAT_GOREVLER,
+    CIZGI_ROMANLAR: CIZGI_ROMANLAR,
     zamanHtml: zamanHtml,
     edatKarti: edatKarti,
     sozdizimiBloklari: sozdizimiBloklari,
@@ -513,6 +897,11 @@
     uniteIkon: uniteIkon,
     avatarFor: avatarFor,
     sahneFor: sahneFor,
-    gramerDiyagram: gramerDiyagram
+    gramerDiyagram: gramerDiyagram,
+    tonlamaEgrisi: tonlamaEgrisi,
+    edatSurukleKur: edatSurukleKur,
+    cizgiRomanKur: cizgiRomanKur,
+    beceriRadari: beceriRadari,
+    beceriSkorlariOku: beceriSkorlariOku
   };
 })(typeof window !== "undefined" ? window : globalThis);

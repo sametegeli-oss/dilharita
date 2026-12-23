@@ -8,7 +8,7 @@
 <title>Koçluk Paneli · Dil Harita</title>
 <link rel="stylesheet" href="./dh-tokens.css">
 <script src="./idb-uyum.js?v=1"></script>
-<script src="./auth-guard.js?v=40"></script>
+<script src="./auth-guard.js?v=43"></script>
 <script src="./cloud-sync.js?v=60"></script>
 <script src="./ai-providers.js?v=t41"></script>
 <script src="./dh-amac.js"></script>
@@ -94,6 +94,21 @@ a{color:var(--dh-marka-metin)}
     <button class="btn" id="kocModu" type="button" style="background:#1E2F6B;border-color:#1E2F6B;color:#fff;min-height:48px;font-size:15px">Koç moduyla başla: Deniz ekranları sırayla açsın</button>
     <div class="ikili"><button class="btn" id="dinle" type="button">Sesli dinle</button><button class="btn" id="yenile" type="button">Planı yenile</button></div>
   </section>
+
+  <section class="k" aria-labelledby="h-radar">
+    <h2 id="h-radar">5 Eksenli Görsel Beceri Radarı</h2>
+    <div id="kocRadar"></div>
+  </section>
+  <script>
+  (function(){
+    function ciz(){
+      var r=document.getElementById("kocRadar");
+      if(r && window.DHGorsel && DHGorsel.beceriRadari) r.innerHTML=DHGorsel.beceriRadari();
+      else setTimeout(ciz, 200);
+    }
+    if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", ciz); else ciz();
+  })();
+  </script>
 
   <section class="k" aria-labelledby="h-plan">
     <h2 id="h-plan">Bugünün planı</h2>

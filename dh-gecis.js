@@ -300,20 +300,60 @@
   function svAc(btn) {
     if (document.querySelector(".dh-sv-pop")) return svKapat();
     var l = seviye(), r = btn.getBoundingClientRect(), m = modOku();
+    var temaTercih = (global.DHTema && global.DHTema.tercih) ? global.DHTema.tercih() : "oto";
+    var sfxAcik = (global.DHTema && global.DHTema.sfxAcik) ? global.DHTema.sfxAcik() : true;
     var p = document.createElement("div"); p.className = "dh-sv-pop"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "Seviyen ve Görünüm");
     p.style.top = Math.round(r.bottom + 8) + "px";
+    var temaBtn = function (k, ad) {
+      var ak = temaTercih === k;
+      return '<button type="button" data-tema="' + k + '" aria-pressed="' + ak + '" style="padding:7px 4px;border-radius:10px;border:1px solid ' + (ak ? "#38bdf8" : "rgba(148,163,184,.35)") + ';background:' + (ak ? "rgba(56,189,248,.22)" : "transparent") + ';color:inherit;font:700 12px/1.2 system-ui,sans-serif;cursor:pointer">' + ad + "</button>";
+    };
     p.innerHTML = "<h4>Seviyen: " + (l ? l + " · " + SV_AD[l] : "seçilmedi") + "</h4>" +
       "<p>Tüm dersler, konuşma ve tekrarlar bu seviyeden gelir. Değiştirmek için seç:</p>" +
       '<div class="sv-l">' + SV.map(function (x) { return '<button type="button" data-sv="' + x + '" aria-pressed="' + (x === l) + '" title="' + SV_AD[x] + '">' + x + "</button>"; }).join("") + "</div>" +
-      '<div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(148,163,184,.25)">' +
+      '<div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(148,163,184,.25)">' +
         '<div style="font-size:12px;font-weight:700;opacity:.8;margin-bottom:6px">Görünüm Modu (veriler %100 ortak)</div>' +
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' +
           '<button type="button" data-mod="tek" aria-pressed="' + (m === "tek") + '" style="padding:8px 6px;border-radius:10px;border:1px solid ' + (m === "tek" ? "#6366f1" : "rgba(148,163,184,.35)") + ';background:' + (m === "tek" ? "rgba(99,102,241,.22)" : "transparent") + ';color:inherit;font:700 12px/1.2 system-ui,sans-serif;cursor:pointer">✨ Tek Sistem</button>' +
           '<button type="button" data-mod="uygulama" aria-pressed="' + (m === "uygulama") + '" style="padding:8px 6px;border-radius:10px;border:1px solid ' + (m === "uygulama" ? "#6366f1" : "rgba(148,163,184,.35)") + ';background:' + (m === "uygulama" ? "rgba(99,102,241,.22)" : "transparent") + ';color:inherit;font:700 12px/1.2 system-ui,sans-serif;cursor:pointer">🗂️ 4 Uygulama</button>' +
         '</div>' +
       '</div>' +
-      '<div class="sv-alt"><a href="./seviye-testi.html">Seviyeni bilmiyor musun? Seviye testi</a><button type="button" class="sv-kapat">Kapat</button></div>';
+      '<div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(148,163,184,.25)">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
+          '<span style="font-size:12px;font-weight:700;opacity:.8">Tema Birliği &amp; Efekt</span>' +
+          '<button type="button" data-sfx="1" aria-pressed="' + sfxAcik + '" style="padding:4px 9px;border-radius:999px;border:1px solid ' + (sfxAcik ? "#10b981" : "rgba(148,163,184,.35)") + ';background:' + (sfxAcik ? "rgba(16,185,129,.2)" : "transparent") + ';color:inherit;font:700 11.5px/1.2 system-ui,sans-serif;cursor:pointer">' + (sfxAcik ? "🔊 Sesler Açık" : "🔇 Sesler Kapalı") + "</button>" +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">' +
+          temaBtn("acik", "☀️ Açık") + temaBtn("koyu", "🌙 Koyu") + temaBtn("oto", "⚙️ Oto") +
+        '</div>' +
+      '</div>' +
+      '<div class="sv-alt" style="margin-top:10px"><a href="./seviye-testi.html">Seviyeni bilmiyor musun? Seviye testi</a><button type="button" class="sv-kapat">Kapat</button></div>';
     p.addEventListener("click", function (ev) {
+      var tm = ev.target.closest && ev.target.closest("[data-tema]");
+      if (tm) {
+        var yeniT = tm.getAttribute("data-tema");
+        if (global.DHTema && global.DHTema.uygula) global.DHTema.uygula(yeniT);
+        p.querySelectorAll("[data-tema]").forEach(function (b) {
+          var ak = b.getAttribute("data-tema") === yeniT;
+          b.setAttribute("aria-pressed", String(ak));
+          b.style.borderColor = ak ? "#38bdf8" : "rgba(148,163,184,.35)";
+          b.style.background = ak ? "rgba(56,189,248,.22)" : "transparent";
+        });
+        if (global.DHTema && global.DHTema.ses) global.DHTema.ses("tik");
+        return;
+      }
+      var sx = ev.target.closest && ev.target.closest("[data-sfx]");
+      if (sx) {
+        var suan = (global.DHTema && global.DHTema.sfxAcik) ? global.DHTema.sfxAcik() : true;
+        var yeniS = !suan;
+        if (global.DHTema && global.DHTema.sfxAyarla) global.DHTema.sfxAyarla(yeniS);
+        sx.setAttribute("aria-pressed", String(yeniS));
+        sx.textContent = yeniS ? "🔊 Sesler Açık" : "🔇 Sesler Kapalı";
+        sx.style.borderColor = yeniS ? "#10b981" : "rgba(148,163,184,.35)";
+        sx.style.background = yeniS ? "rgba(16,185,129,.2)" : "transparent";
+        if (yeniS && global.DHTema && global.DHTema.ses) global.DHTema.ses("dogru");
+        return;
+      }
       var md = ev.target.closest && ev.target.closest("[data-mod]");
       if (md) {
         var yeniM = md.getAttribute("data-mod");

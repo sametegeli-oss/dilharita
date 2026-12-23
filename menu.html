@@ -90,8 +90,10 @@
     <div class="grup__ic">
       <a class="oge" href="./dilsahne.html"><div class="oge__ad">Ana Öğrenme Yolu (Dil Sahne)</div><div class="oge__alt">CEFR A1–C1 mikro dersler, B1 senaryo köprüleri, sarmal sentez, seviyeli hikâyeler ve oyunlar</div></a>
       <a class="oge" href="./dilsahne.html#harita"><div class="oge__ad">🗺️ Hâkimiyet Haritası (Dil Bilgisi &amp; 3 Kova Cümle)</div><div class="oge__alt">110 konunun FSRS hâkimiyet grafiği + cümlelerini güç seviyesine göre (Zayıf/Orta/İyi) çalış</div></a>
-      <a class="oge" href="./pedagoji-studyo.html#gorsel"><div class="oge__ad">🗺️ Görsel Gramer · Sahne Keşfi · Resim Betimle</div><div class="oge__alt">Zaman çizelgeleri, edat şemaları, 6 interaktif eşya sahnesi (Sahnede Bul!) ve IELTS resim betimleme stüdyosu</div></a>
-      <a class="oge" href="./pedagoji-studyo.html#gorev"><div class="oge__ad">🎯 Pedagoji Stüdyosu (9 İleri Modül)</div><div class="oge__alt">Gerçek Hayat Görevleri, L1 Klinikleri, Native Upgrade Yazma, Minimal Çiftler, Zihin Haritası ve Seviye Mezuniyeti</div></a>
+      <a class="oge" href="./pedagoji-studyo.html#gorsel"><div class="oge__ad">🗺️ Görsel Gramer · Sürükle-Bırak Edat · Tonlama</div><div class="oge__alt">Sürükle-bırak edat laboratuvarı, cümle melodisi eğrisi, zaman çizelgeleri ve renkli sözdizimi</div></a>
+      <a class="oge" href="./pedagoji-studyo.html#sahneler"><div class="oge__ad">🏠 12 İnteraktif Sahne &amp; Hareketli Fiiller</div><div class="oge__alt">Mutfak, Havalimanı, Süpermarket, Sokak, İstasyon, Spor, Eczane, Toplantı + 8 animasyonlu fiil kartı</div></a>
+      <a class="oge" href="./pedagoji-studyo.html#roman"><div class="oge__ad">💬 4 Panelli İnteraktif Çizgi Roman Diyalogları</div><div class="oge__alt">Dallanmalı hikâyelerle kendi cevabını seç, karakterin tepkisini ve doğru İngilizce karşılığını gör</div></a>
+      <a class="oge" href="./pedagoji-studyo.html#gorev"><div class="oge__ad">🎯 Pedagoji Stüdyosu (10 İleri Modül)</div><div class="oge__alt">Gerçek Hayat Görevleri, L1 Klinikleri, Native Upgrade Yazma, Minimal Çiftler, Zihin Haritası ve Seviye Mezuniyeti</div></a>
       <a class="oge" href="./pedagoji-studyo.html#yazma"><div class="oge__ad">✍️ Native Upgrade Yazma Stüdyosu</div><div class="oge__alt">Kısa e-posta/paragraf yaz; 4 boyutlu değerlendirme ve anadili doğal yükseltmesi al</div></a>
       <a class="oge" href="./pedagoji-studyo.html#klinik"><div class="oge__ad">🩺 Türkçe L1 Girişim &amp; Sülük Kart Kliniği</div><div class="oge__alt">False Friends, edatlar, tanımlıklar, am/is/are tuzakları ve zorlanan kart kurtarma</div></a>
       <a class="oge" href="./dilyolu.html"><div class="oge__ad">Tümevarımsal Dilbilgisi (Dil Yolu)</div><div class="oge__alt">Önce örnek sonra kural yaklaşımı, dilbilgisi haritası ve kontrol noktaları</div></a>
@@ -184,6 +186,19 @@
         </label>
       </div>
       <div class="dh-kart dh-kart--sessiz" style="padding:14px">
+        <label for="pedTema" style="display:block;font-weight:700;margin-bottom:4px">Tema Birliği (Tüm Ekranlar)</label>
+        <div class="dh-ipucu" style="margin-bottom:8px">Ana Sayfa, Dil Sahne, Pedagoji Stüdyosu ve Menü aynı görsel dilde açılır.</div>
+        <select id="pedTema" style="width:100%;padding:10px;border-radius:10px;background:var(--dh-yuzey-2);color:var(--dh-text);border:var(--dh-bd);font:inherit;margin-bottom:10px">
+          <option value="oto">⚙️ Otomatik (Cihaz ayarına göre)</option>
+          <option value="acik">☀️ Açık Tema</option>
+          <option value="koyu">🌙 Koyu Tema</option>
+        </select>
+        <label style="display:flex;align-items:center;gap:12px;cursor:pointer">
+          <input type="checkbox" id="pedSfx" style="width:22px;height:22px;accent-color:#5b3fd6;flex:none">
+          <span><b>Mikro-ses efektleri &amp; titreşim</b><br><span class="dh-ipucu">Doğru cevap, seri, ünite bitişi ve konfeti anlarında yumuşak Web Audio sesi ve hafif titreşim.</span></span>
+        </label>
+      </div>
+      <div class="dh-kart dh-kart--sessiz" style="padding:14px">
         <label style="display:flex;align-items:center;gap:12px;cursor:pointer">
           <input type="checkbox" id="pedUstCubuk" style="width:22px;height:22px;accent-color:#5b3fd6;flex:none">
           <span><b>Klasik 4 Uygulama düzenini kullan</b><br><span class="dh-ipucu">Kapalıyken <b>Tek Sistem</b> (5 sekme + Harita + Saf Konuşma Stüdyosu), açıkken eski 4 ayrı uygulama (Dil Harita · Dil Yolu · Konuşkan · Dil Sahne) görünür. Verilerin %100 ortaktır.</span></span>
@@ -233,6 +248,13 @@
             if(dm) dm.textContent = "Ana sayfada seçim kartı yeniden açılacak…";
             setTimeout(function(){ location.href = "./index.html"; }, 450);
           };
+          var tm = document.getElementById("pedTema"), sx = document.getElementById("pedSfx");
+          function temaBagla(){
+            if(!window.DHTema) return setTimeout(temaBagla, 120);
+            if(tm){ tm.value = DHTema.tercih(); tm.onchange = function(){ DHTema.uygula(tm.value); DHTema.ses("tik"); if(dm) dm.textContent = "Tema güncellendi."; }; }
+            if(sx){ sx.checked = DHTema.sfxAcik(); sx.onchange = function(){ DHTema.sfxAyarla(sx.checked); if(sx.checked) DHTema.ses("dogru"); if(dm) dm.textContent = sx.checked ? "Mikro-sesler açıldı." : "Mikro-sesler kapatıldı."; }; }
+          }
+          temaBagla();
         }
         yukle();
       })();
@@ -338,7 +360,7 @@
 
 </main>
 
-<script src="./auth-guard.js?v=42"></script>
+<script src="./auth-guard.js?v=43"></script>
 <script src="./storage-bridge.js?v=4"></script>
 <script src="./progress-engine.js?v=2"></script>
 <script src="./teacher-policy.js?v=4"></script>

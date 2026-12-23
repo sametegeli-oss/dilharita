@@ -23,6 +23,7 @@
         [top, "toplam puan"], [s.seri, "günlük seri"], [d.kalkan.n, "seri kalkanı"], [s.ders, "biten sahne"],
         ["…", "öğrenilen kelime", "dsOgr"], [Math.round(okDk), "okuma dakikası"], [s.oyun, "oyun"], [Object.keys(d.basari).length + "/" + DS.ROZET.length, "rozet"]
       ].map(function (x) { return "<div><b" + (x[2] ? ' id="' + x[2] + '"' : "") + ">" + x[0] + "</b><span>" + x[1] + "</span></div>"; }).join("") + "</div>" +
+      '<h2>5 Eksenli Beceri Radarı</h2><div class="ds-unite" style="padding:14px;margin:0 0 14px">' + ((global.DHGorsel && DHGorsel.beceriRadari) ? DHGorsel.beceriRadari() : '') + '</div>' +
       '<h2>Son 7 gün</h2><div class="ds-grafik" role="img" aria-label="Son 7 günün puanları">' + gunler.map(function (x) {
         var dt = new Date(+x.g.slice(0, 4), +x.g.slice(5, 7) - 1, +x.g.slice(8));
         return '<div class="ds-gr-s"><span class="ds-gr-d" style="height:' + Math.round(x.p / enCok * 100) + '%"><em>' + (x.p || "") + "</em></span><i>" + "PSÇPCCP".charAt((dt.getDay() + 6) % 7) + "</i></div>";
@@ -66,20 +67,59 @@
   DS.ekran("kelimeler", function (ana) {
     var l = DS.kelimeListe().slice().sort(function (a, b) { return (+b.updatedAt || +b.createdAt || 0) - (+a.updatedAt || +a.createdAt || 0); });
     ana.innerHTML = '<section class="ds-sayfa"><div class="ds-ok-ust"><a class="ds-geri-l" href="#profil" aria-label="Profile dön"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a><div><h1>Kelimelerim</h1><p class="ds-ipucu">Dil Harita kelime listenle aynı. Herhangi bir ekranda kelimeye dokunup ekleyebilirsin.</p></div></div>' +
-      '<div class="ds-kl-ust"><button type="button" class="ds-btn" id="dsKAnt"' + (l.length ? "" : " disabled") + '>Kelime antrenmanı</button><form id="dsKEkle" class="ds-kl-ekle"><input type="text" id="dsKYeni" placeholder="Kelime ekle (ör. borrow)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Eklenecek kelime"><button type="submit" class="ds-btn ikincil">Ekle</button></form></div>' +
+      '<div class="ds-kl-ust"><button type="button" class="ds-btn" id="dsKAnt"' + (l.length ? "" : " disabled") + '>Kelime antrenmanı</button><button type="button" class="ds-btn ikincil" id="dsKGor" aria-pressed="false">🖼️ Görsel Kartlar</button><form id="dsKEkle" class="ds-kl-ekle"><input type="text" id="dsKYeni" placeholder="Kelime ekle (ör. borrow)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Eklenecek kelime"><button type="submit" class="ds-btn ikincil">Ekle</button></form></div>' +
       '<input type="search" class="ds-ara" id="dsKAra" placeholder="Listede ara" aria-label="Listede ara"' + (l.length > 8 ? "" : " hidden") + '><div id="dsKAnt2"></div><ul class="ds-kl" id="dsKl"></ul></section>';
-    var kartlar = {};
+    var kartlar = {}, gorselIzgara = false;
     function ciz(f) {
       f = String(f || "").toLowerCase().trim();
       var u = document.getElementById("dsKl"); if (!u) return;
       var g = l.filter(function (x) { return !f || String(x.word).indexOf(f) >= 0 || String(x.meaning || "").toLowerCase().indexOf(f) >= 0; });
-      u.innerHTML = g.slice(0, 300).map(function (x) {
-        var c = kartlar[x.word], gc = c ? DY.gucSeviyesi(c) : 0;
-        return '<li><div><b>' + esc(x.word) + "</b><span>" + esc(DS.anlamTemiz(x.meaning) || "—") + "</span>" + (x.sentence ? "<small>" + esc(x.sentence) + "</small>" : "") + "</div>" +
-          '<span class="ds-guc g' + gc + '" title="' + ["Henüz çalışılmadı", "Zayıf", "Orta", "Güçlü"][gc] + '"><i></i><i></i><i></i></span><button type="button" class="ds-s-ses" data-w="' + esc(x.word) + '" aria-label="Seslendir"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/></svg></button></li>';
-      }).join("") || '<li class="ds-bos">' + (l.length ? "Bulunamadı." : "Listen boş. Bir metinde kelimeye dokun ya da yukarıdan ekle.") + "</li>";
+      if (gorselIzgara) {
+        /* Zorlanan (zayıf/leech) kelimeler kırmızı çerçeveyle en üstte, ustalaştıkların yeşil rozetle */
+        g = g.slice().sort(function (a, b) {
+          var ca = kartlar[a.word], cb = kartlar[b.word];
+          var la = (ca && (+ca.lapses || 0) >= 3) ? 0 : (ca ? (DY.gucSeviyesi(ca) || 1) : 1);
+          var lb = (cb && (+cb.lapses || 0) >= 3) ? 0 : (cb ? (DY.gucSeviyesi(cb) || 1) : 1);
+          return la - lb;
+        });
+        u.style.cssText = "display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;list-style:none;padding:0";
+        u.innerHTML = g.slice(0, 120).map(function (x) {
+          var c = kartlar[x.word], gc = c ? DY.gucSeviyesi(c) : 0, leech = c && (+c.lapses || 0) >= 3;
+          var bd = leech ? "#ef4444" : gc === 3 ? "#10b981" : gc === 2 ? "#f59e0b" : "var(--ds-cizgi,#cbd5e1)";
+          var badge = leech ? "🔴 Zorlanan" : gc === 3 ? "🟢 Usta" : gc === 2 ? "🟡 Orta" : "⚪ Yeni";
+          var hue = (DY.ozet ? DY.ozet(x.word) : x.word.charCodeAt(0) * 19) % 360;
+          return '<li style="display:flex;flex-direction:column;padding:10px;border-radius:14px;border:2px solid ' + bd + ';background:var(--ds-kart,#fff);gap:6px">' +
+            '<div data-kfoto="' + esc(x.word) + '" style="height:82px;border-radius:10px;background:linear-gradient(135deg,hsl(' + hue + ',70%,92%),hsl(' + ((hue + 40) % 360) + ',65%,86%));display:grid;place-items:center;font-size:28px;font-weight:800;color:hsl(' + hue + ',55%,32%);overflow:hidden">' + esc(String(x.word || "?").charAt(0).toUpperCase()) + '</div>' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px"><b style="font-size:15px">' + esc(x.word) + '</b><button type="button" class="ds-s-ses" data-w="' + esc(x.word) + '" aria-label="Seslendir" style="padding:3px">🔊</button></div>' +
+            '<span style="font-size:12.5px;opacity:.85">' + esc(DS.anlamTemiz(x.meaning) || "—") + '</span>' +
+            '<small style="font-size:11px;font-weight:700;margin-top:auto">' + badge + '</small></li>';
+        }).join("") || '<li class="ds-bos">Listen boş.</li>';
+        if (global.DHResimAra && DHResimAra.bul) {
+          $$("[data-kfoto]", u).slice(0, 18).forEach(function (box) {
+            var kw = box.getAttribute("data-kfoto");
+            if (!/^[a-z]{3,14}$/i.test(kw)) return;
+            DHResimAra.bul(kw, kw).then(function (url) {
+              if (!url || !box.isConnected) return;
+              box.innerHTML = '<img src="' + esc(url) + '" alt="' + esc(kw) + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block">';
+            }).catch(function () {});
+          });
+        }
+      } else {
+        u.style.cssText = "";
+        u.innerHTML = g.slice(0, 300).map(function (x) {
+          var c = kartlar[x.word], gc = c ? DY.gucSeviyesi(c) : 0;
+          return '<li><div><b>' + esc(x.word) + "</b><span>" + esc(DS.anlamTemiz(x.meaning) || "—") + "</span>" + (x.sentence ? "<small>" + esc(x.sentence) + "</small>" : "") + "</div>" +
+            '<span class="ds-guc g' + gc + '" title="' + ["Henüz çalışılmadı", "Zayıf", "Orta", "Güçlü"][gc] + '"><i></i><i></i><i></i></span><button type="button" class="ds-s-ses" data-w="' + esc(x.word) + '" aria-label="Seslendir"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/></svg></button></li>';
+        }).join("") || '<li class="ds-bos">' + (l.length ? "Bulunamadı." : "Listen boş. Bir metinde kelimeye dokun ya da yukarıdan ekle.") + "</li>";
+      }
       $$("[data-w]", u).forEach(function (b) { b.onclick = function () { DY.konus(b.getAttribute("data-w"), { hiz: 0.9 }); }; });
     }
+    $("#dsKGor").onclick = function () {
+      gorselIzgara = !gorselIzgara;
+      this.setAttribute("aria-pressed", gorselIzgara);
+      this.textContent = gorselIzgara ? "📋 Liste Görünümü" : "🖼️ Görsel Kartlar";
+      ciz($("#dsKAra") && $("#dsKAra").value);
+    };
     ciz();
     DY.kvOnek("wsrs:").then(function (m) { kartlar = m || {}; ciz($("#dsKAra") && $("#dsKAra").value); }).catch(function () {});
     $("#dsKAra").oninput = function () { ciz(this.value); };

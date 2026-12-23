@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <link rel="manifest" href="./manifest.webmanifest">
-<script src="./auth-guard.js?v=40"></script>
+<script src="./auth-guard.js?v=43"></script>
 <script src="./idb-uyum.js?v=1"></script><script src="./ai-metin.js?v=4"></script>
   <meta charset="UTF-8">
 <script src="./dh-ses.js?v=3"></script>
@@ -437,7 +437,23 @@
     <div class="phrase-card">
       <div class="target-en" id="targetEn" data-raw-text="This shirt is nice but it is too small for me.">This <span class="stress">SHIRT</span> is nice but it is too small for me.</div>
       <div class="target-tr">Bu gömlek güzel ama benim için çok küçük.</div>
+      <div id="dhTonlamaSlot" style="margin-top:10px"></div>
     </div>
+    <script>
+    (function(){
+      function cizTon(){
+        var el=document.getElementById("targetEn"), sl=document.getElementById("dhTonlamaSlot");
+        if(!el||!sl||!window.DHGorsel||!DHGorsel.tonlamaEgrisi) return;
+        var txt=el.getAttribute("data-raw-text")||el.textContent||"";
+        sl.innerHTML=DHGorsel.tonlamaEgrisi(txt);
+      }
+      var obsTarget=document.getElementById("targetEn");
+      if(obsTarget && window.MutationObserver){
+        new MutationObserver(cizTon).observe(obsTarget,{childList:true,characterData:true,subtree:true,attributes:true});
+      }
+      setTimeout(cizTon, 350); setTimeout(cizTon, 1200);
+    })();
+    </script>
 
     <div class="interactive-coach">
       <div class="avatar-wrapper">

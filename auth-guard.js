@@ -57,7 +57,11 @@
   if(!document.querySelector('script[src*="dh-ilerleme.js"]')){
     var il=document.createElement("script"); il.src="./dh-ilerleme.js?v=7"; document.head.appendChild(il);
   }
-  /* PEDAGOJİ & GÖRSELLİK KATMANI (v746–v750): CEFR Can-Do, dil politikası, kelime derinliği, görsel diyagramlar. */
+  /* TEK MARKA TEMA & MİKRO-SES KATMANI (v751): Açık/Koyu/Otomatik tema birliği + Web Audio SFX + PNG başarı kartı. */
+  if(!document.querySelector('script[src*="dh-tema.js"]')){
+    var tm=document.createElement("script"); tm.src="./dh-tema.js?v=1"; document.head.appendChild(tm);
+  }
+  /* PEDAGOJİ & GÖRSELLİK KATMANI (v746–v751): CEFR Can-Do, dil politikası, kelime derinliği, görsel diyagramlar. */
   if(!document.querySelector('script[src*="dh-cando.js"]')){
     var cd=document.createElement("script"); cd.src="./dh-cando.js?v=2"; document.head.appendChild(cd);
   }
@@ -65,11 +69,11 @@
     var kd=document.createElement("script"); kd.src="./dh-kelime-derinlik.js?v=1"; document.head.appendChild(kd);
   }
   if(!document.querySelector('script[src*="dh-gorsel.js"]')){
-    var gv=document.createElement("script"); gv.src="./dh-gorsel.js?v=1"; document.head.appendChild(gv);
+    var gv=document.createElement("script"); gv.src="./dh-gorsel.js?v=2"; document.head.appendChild(gv);
   }
-  /* ÜÇ UYGULAMA DÜĞMESİ ↔ TEK SİSTEM 5 SEKMELİ GEZİNME (dh-gecis.js v11). */
+  /* ÜÇ UYGULAMA DÜĞMESİ ↔ TEK SİSTEM 5 SEKMELİ GEZİNME (dh-gecis.js v12). */
   if(!document.querySelector('script[src*="dh-gecis.js"]')){
-    var gc=document.createElement("script"); gc.src="./dh-gecis.js?v=11"; document.head.appendChild(gc);
+    var gc=document.createElement("script"); gc.src="./dh-gecis.js?v=12"; document.head.appendChild(gc);
   }
   /* KELİME PENCERESİ: her ekranda İngilizce kelimeye tek dokunuşla açıklama (word-popup.js v3 + derinlik). */
   (function(){

@@ -4,6 +4,17 @@ Bu dosya **her oturumda okunmaz**; yalnız bir özelliğin nasıl çalıştığ�
 ölçüldüğünü öğrenmek gerektiğinde açılır. CLAUDE.md'de yalnız kısa özet var.
 Yeni bir sürüm çıkınca notunu **en üste** ekle (en yeni üstte).
 
+## v751 (23 Aralık) — Profesyonelleştirme & Görsel Öğrenme Paketi v2 (8 İleri Özellik · `dh-tema.js`, `dh-sahneler.js` v2, `dh-gorsel.js` v2)
+Etkileşim, görsel öğrenme ve ürün bütünlüğünü üst seviyeye taşıyan 8 özellik %100 çevrimdışı ve sıfır ek maliyetle eklendi:
+1. **Sürükle-Bırak İnteraktif Edat & Hareket Laboratuvarı (`dh-gorsel.js` v2, `pedagoji-studyo.html#gorsel`):** Topu 7 mekân hedefine (*on, under, over, in, between, beside, behind*) sürükleyip bırakarak (dokunmatik + fare + tek dokunuş erişilebilirlik desteğiyle) canlı İngilizce cümle ve sesli telaffuz üretme.
+2. **12 İnteraktif SVG Sahne + 8 Hareketli Fiil & Phrasal Verb Kartı (`dh-sahneler.js` v2, `pedagoji-studyo.html#sahneler`):** Mevcut 6 sahneye *Süpermarket, Sokak & Trafik, Tren İstasyonu, Spor Salonu, Eczane, Toplantı Odası* eklendi (= 12 hayat alanı, 100+ tıklanabilir nesne) + *boil over, take off, pull over, turn on/off, work out, look up, check in, pick up* SMIL animasyonlu fiil kartları.
+3. **Cümle Melodisi & Tonlama Eğrisi (`dh-gorsel.js` v2, `dilsahne/ders.js` v7, `sesdalga.html`, `pedagoji-studyo.html#gorsel`):** Wh- sorusu (↘ düşen) vs Yes/No sorusu (↗ yükselen) tonlama dalgası ve vurgulu içerik kelimesi noktaları.
+4. **4 Panelli Dallanmalı Çizgi Roman Diyalogları (`dh-gorsel.js` v2, `pedagoji-studyo.html#roman`):** 3 gerçek hayat senaryosunda (`assets/avatars_v4/teacher/` duygu ifadeleri + `DHSahneler` arka planlarıyla) kendi cevabını seç, karakter tepkisini ve doğal İngilizce karşılığını gör.
+5. **Tek Marka Tasarım Sistemi & Tema Birliği (`dh-tema.js` v1, `auth-guard.js` v43, `dh-gecis.js` v12, `menu.html`):** Açık / Koyu / Otomatik tema tercihi tüm ekranlarda (`index`, `dilsahne`, `pedagoji-studyo`, `menu`, `koc-paneli`) tek noktadan senkronize çalışır.
+6. **5 Eksenli Görsel Beceri Radarı (`dh-gorsel.js` v2, `index.html`, `koc-paneli.html`, `dilsahne/profil.js` v2):** *Dinleme · Konuşma · Okuma · Yazma · Dilbilgisi* eksenlerinde Geçen Ay vs Bu Hafta karşılaştırmalı SVG örümcek ağı grafiği.
+7. **Mikro-Sesler (Web Audio API), Titreşim, Konfeti & PNG Başarı Kartı (`dh-tema.js` v1, `dilsahne/ders.js` v7, `dh-pedagoji-lab.js` v3):** Sıfır MP3 yüküyle yumuşak ses efektleri, mobil titreşim, ünite/mezuniyet konfetisi ve 1080×620 indirilebilir paylaşılabilir PNG başarı kartı.
+8. **Görsel "Kelimelerim & Hatalarım" Kart Izgarası (`dilsahne/profil.js` v2, `hata-defteri.html`):** FSRS bellek halkalı, sülük kart (kırmızı çerçeve) öncelikli ve önbellekli fotoğraflı görsel ızgara görünümü.
+
 ## v750 (22 Aralık) — Tam Pedagojik Görsellik Paketi (8 Özellik · `dh-gorsel.js` & `dh-sahneler.js`)
 Çift Kodlama (Dual Coding) ilkesiyle %100 çevrimdışı, 0 ms ve sıfır API maliyetli 8 görsellik katmanı eklendi:
 1. **İnteraktif Gramer Diyagramları (`dh-gorsel.js` v1, `pedagoji-studyo.html#gorsel`, `dilsahne/ders.js` v6):** 10 zaman çizelgesi (Timeline SVG), 10 interaktif edat mekân şeması ve canlı sözdizimi renk blokları (*Özne · Yardımcı · Fiil · Nesne · Yer/Zaman*).

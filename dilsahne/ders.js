@@ -467,10 +467,14 @@
     if (s.ipa || (trOkunus && s.trPron)) {
       kt.appendChild(DS.el('<p class="ds-ipa">' + esc(s.ipa || "") + (trOkunus && s.trPron ? ' <span>· “' + esc(s.trPron) + "”</span>" : "") + "</p>"));
     }
-    /* v750: İsteğe bağlı Sözdizimi Renk Blokları */
+    /* v750–v751: İsteğe bağlı Sözdizimi Renk Blokları + Tonlama & Melodi Eğrisi */
     if (global.DHGorsel && DHGorsel.sozdizimiBloklari) {
       var sz = DHGorsel.sozdizimiBloklari(s.en);
-      if (sz) kt.appendChild(DS.el('<details style="margin:4px 0 8px"><summary style="cursor:pointer;font-size:12px;font-weight:700;color:#4f46e5">🧱 Cümle yapısı (renkli bloklar)</summary>' + sz + '</details>'));
+      if (sz) kt.appendChild(DS.el('<details style="margin:4px 0 6px"><summary style="cursor:pointer;font-size:12px;font-weight:700;color:#4f46e5">🧱 Cümle yapısı (renkli bloklar)</summary>' + sz + '</details>'));
+    }
+    if (global.DHGorsel && DHGorsel.tonlamaEgrisi) {
+      var tn = DHGorsel.tonlamaEgrisi(s.en);
+      if (tn) kt.appendChild(DS.el('<details style="margin:0 0 8px"><summary style="cursor:pointer;font-size:12px;font-weight:700;color:#0f766e">🎵 Tonlama &amp; vurgu melodisi</summary><div style="margin-top:4px">' + tn + '</div></details>'));
     }
     if (tr(s)) {
       if (gizleTr) {
@@ -708,7 +712,15 @@
     alt.innerHTML = ""; alt.appendChild(gb); sesBagla(gb);
     if (!ok && global.DHOgretmeneSor && DHOgretmeneSor.isaretle) DHOgretmeneSor.isaretle(gb);
     var b = $(".ds-btn", gb); b.onclick = ileri; b.focus({ preventScroll: true });
-    if (!ok) soyle(s.en); else try { if (navigator.vibrate) navigator.vibrate(18); } catch (e) {}
+    if (ok) {
+      O._seri = (O._seri || 0) + 1;
+      if (global.DHTema) global.DHTema.ses(O._seri >= 3 && O._seri % 3 === 0 ? "seri" : "dogru");
+      else try { if (navigator.vibrate) navigator.vibrate(18); } catch (e) {}
+    } else {
+      O._seri = 0;
+      if (global.DHTema) global.DHTema.ses("yanlis");
+      soyle(s.en);
+    }
   }
 
   /* ---------- çıkış ---------- */
@@ -775,8 +787,13 @@
       '<details class="ds-ozet-l"><summary>Bu derste geçen cümleler (' + O.cum.length + ")</summary><ul>" + O.cum.map(function (s) {
         var x = O.not[s.id]; return '<li class="' + (x ? (x.ilk ? "ok" : "zor") : "") + '"><div><p class="ds-en">' + esc(s.en) + "</p><small>" + esc(tr(s)) + "</small></div>" + sesBtn(s.en) + "</li>";
       }).join("") + "</ul></details>" +
-      '<div class="ds-sonuc-btn">' + (sonraki ? '<button type="button" class="ds-btn genis" id="dsSonraki">Sıradaki: ' + esc(sonraki.ad) + "</button>" : "") + '<button type="button" class="ds-btn genis ' + (sonraki ? "ikincil" : "") + '" id="dsYola">Yola dön</button></div></div>';
+      '<div class="ds-sonuc-btn">' + (sonraki ? '<button type="button" class="ds-btn genis" id="dsSonraki">Sıradaki: ' + esc(sonraki.ad) + "</button>" : "") + (gecti && yildiz >= 2 ? '<button type="button" class="ds-btn genis ikincil" id="dsBasariKart">🏅 Başarı Kartı İndir (PNG)</button>' : '') + '<button type="button" class="ds-btn genis ' + (sonraki ? "ikincil" : "") + '" id="dsYola">Yola dön</button></div></div>';
     sesBagla(k);
+    if (gecti && yildiz >= 2 && global.DHTema) { global.DHTema.ses("zafer"); if (yildiz === 3 || o.tip === "test" || o.tip === "ontest") global.DHTema.konfeti(); }
+    var bk = document.getElementById("dsBasariKart");
+    if (bk) bk.onclick = function () {
+      if (global.DHTema) global.DHTema.basariKarti({ baslik: (b && b.tr) || o.baslik || "Sahne Tamamlandı", alt: "Dil Sahne · " + (o.baslik || "Ders"), seviye: (b && b.seviye) || DS.seviye(), skor: "%" + skor });
+    };
     var bitir = function (sonra) {
       var go = function () { kapat(); if (sonra) setTimeout(function () { DS.dugumAc(b, sonraki); }, 450); };
       if (ilkBugun || kalkan || hp.yeniUlasti) seriEkrani(ilkBugun, kalkan, hp, go); else go();

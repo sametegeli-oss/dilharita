@@ -486,6 +486,351 @@
         /* Kruvasan */
         '<g data-item="croissant" class="ds-hs"><ellipse cx="566" cy="450" rx="38" ry="9" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>' +
         '<path d="M538 446 Q566 416 594 446 Q566 436 538 446 Z" fill="#d97706" stroke="#92400e" stroke-width="2"/></g>'
+    },
+
+    /* ===================== 7) SÜPERMARKET (SUPERMARKET) ===================== */
+    {
+      id: "supermarket",
+      ad: "Süpermarket",
+      en: "Supermarket Aisle",
+      sv: "A1–B1",
+      ipucu: "Alışveriş, fiyat sorma ve kasa diyaloglarında en sık geçen market nesnelerine dokun.",
+      betimleIpucu: "Müşteri sepetine neler koymuş olabilir? · Kasada ne sorulur?",
+      nesneler: [
+        { id: "aisle", en: "grocery shelves", ipa: "/ʃɛlvz/", tr: "market rafları", cumle: "Pasta is on the top shelf in Aisle 4.", ipucu: "Rows stocked with packaged groceries.", x: 25, y: 34 },
+        { id: "produce", en: "fresh produce", ipa: "/ˈproʊ.duːs/", tr: "taze meyve-sebze", cumle: "Let's pick up some fresh produce first.", ipucu: "Crates of colorful fruits and vegetables.", x: 64, y: 36 },
+        { id: "scale", en: "weighing scale", ipa: "/skeɪl/", tr: "terazi / tartı", cumle: "Weigh the tomatoes on the scale and print a label.", ipucu: "Measures weight in kilograms.", x: 65, y: 18 },
+        { id: "milk", en: "milk carton", ipa: "/mɪlk ˈkɑːr.tən/", tr: "süt kutusu", cumle: "Check the expiration date on the milk carton.", ipucu: "Dairy drink on the cool shelf.", x: 14, y: 40 },
+        { id: "bread", en: "loaf of bread", ipa: "/loʊf əv brɛd/", tr: "somun ekmek", cumle: "Could you grab a fresh loaf of bread?", ipucu: "Baked golden loaf from the bakery.", x: 40, y: 44 },
+        { id: "cart", en: "shopping cart", ipa: "/ˈʃɑː.pɪŋ kɑːrt/", tr: "alışveriş arabası", cumle: "Push the shopping cart slowly near the corner.", ipucu: "Wheeled metal cart for groceries.", x: 32, y: 74 },
+        { id: "basket", en: "shopping basket", ipa: "/ˈbæs.kɪt/", tr: "el sepeti", cumle: "I only need a few items, so I'll take a basket.", ipucu: "Handheld basket for quick shopping.", x: 56, y: 76 },
+        { id: "checkout", en: "checkout counter", ipa: "/ˈtʃɛk.aʊt/", tr: "kasa bandı", cumle: "Put your items on the checkout conveyor belt.", ipucu: "Where groceries are scanned and paid.", x: 84, y: 66 },
+        { id: "receipt", en: "receipt", ipa: "/rɪˈsiːt/", tr: "fiş / makbuz", cumle: "Would you like your receipt in the bag?", ipucu: "Paper proof of payment (silent 'p'!).", x: 88, y: 50 }
+      ],
+      svg:
+        '<rect width="1000" height="430" fill="#f8fafc"/>' +
+        '<rect y="430" width="1000" height="170" fill="#e2e8f0"/>' +
+        /* Raflar */
+        '<g data-item="aisle" class="ds-hs"><rect x="40" y="76" width="420" height="270" rx="10" fill="#e2e8f0" stroke="#64748b" stroke-width="3"/>' +
+        '<rect x="52" y="148" width="396" height="12" fill="#64748b"/><rect x="52" y="226" width="396" height="12" fill="#64748b"/><rect x="52" y="302" width="396" height="12" fill="#64748b"/>' +
+        '<rect x="74" y="102" width="38" height="46" rx="5" fill="#ef4444"/><rect x="122" y="108" width="34" height="40" rx="5" fill="#f59e0b"/><rect x="172" y="98" width="44" height="50" rx="5" fill="#10b981"/>' +
+        '<rect x="234" y="104" width="40" height="44" rx="5" fill="#3b82f6"/><rect x="292" y="100" width="48" height="48" rx="5" fill="#8b5cf6"/><rect x="356" y="106" width="42" height="42" rx="5" fill="#ec4899"/></g>' +
+        /* Süt kutusu */
+        '<g data-item="milk" class="ds-hs"><rect x="116" y="182" width="42" height="44" rx="4" fill="#fff" stroke="#2563eb" stroke-width="2.5"/>' +
+        '<polygon points="116,182 137,166 158,182" fill="#3b82f6"/><rect x="124" y="196" width="26" height="14" rx="2" fill="#93c5fd"/></g>' +
+        /* Ekmek */
+        '<g data-item="bread" class="ds-hs"><rect x="354" y="256" width="84" height="44" rx="20" fill="#d97706" stroke="#92400e" stroke-width="2.5"/>' +
+        '<path d="M372 266 L384 282 M394 266 L406 282 M414 266 L426 282" stroke="#fef3c7" stroke-width="3" stroke-linecap="round"/></g>' +
+        /* Taze meyve-sebze */
+        '<g data-item="produce" class="ds-hs"><rect x="506" y="176" width="248" height="174" rx="10" fill="#a16207" stroke="#78350f" stroke-width="3"/>' +
+        '<circle cx="546" cy="216" r="18" fill="#ef4444"/><circle cx="580" cy="218" r="18" fill="#dc2626"/><circle cx="622" cy="216" r="18" fill="#22c55e"/><circle cx="658" cy="216" r="18" fill="#16a34a"/>' +
+        '<circle cx="704" cy="216" r="18" fill="#f97316"/><ellipse cx="566" cy="284" rx="26" ry="14" fill="#facc15"/><ellipse cx="636" cy="284" rx="26" ry="14" fill="#a855f7"/><ellipse cx="702" cy="284" rx="24" ry="14" fill="#22c55e"/></g>' +
+        /* Terazi */
+        '<g data-item="scale" class="ds-hs"><line x1="646" y1="42" x2="646" y2="96" stroke="#475569" stroke-width="4"/>' +
+        '<circle cx="646" cy="108" r="24" fill="#fff" stroke="#0f172a" stroke-width="3"/><line x1="646" y1="108" x2="658" y2="98" stroke="#ef4444" stroke-width="3"/>' +
+        '<path d="M612 152 Q646 172 680 152 Z" fill="#94a3b8" stroke="#475569" stroke-width="2"/></g>' +
+        /* Alışveriş arabası */
+        '<g data-item="cart" class="ds-hs"><polygon points="212,380 422,380 398,478 238,478" fill="none" stroke="#475569" stroke-width="6" stroke-linejoin="round"/>' +
+        '<line x1="258" y1="380" x2="270" y2="478" stroke="#64748b" stroke-width="3"/><line x1="312" y1="380" x2="316" y2="478" stroke="#64748b" stroke-width="3"/><line x1="364" y1="380" x2="356" y2="478" stroke="#64748b" stroke-width="3"/>' +
+        '<line x1="224" y1="428" x2="410" y2="428" stroke="#64748b" stroke-width="3"/><path d="M188 358 L212 380" stroke="#ef4444" stroke-width="9" stroke-linecap="round"/>' +
+        '<circle cx="256" cy="502" r="14" fill="#1e293b"/><circle cx="384" cy="502" r="14" fill="#1e293b"/></g>' +
+        /* El sepeti */
+        '<g data-item="basket" class="ds-hs"><polygon points="502,424 620,424 606,496 516,496" fill="#0d9488" stroke="#115e59" stroke-width="3"/>' +
+        '<path d="M524 424 Q561 384 598 424" fill="none" stroke="#1e293b" stroke-width="5"/></g>' +
+        /* Kasa */
+        '<g data-item="checkout" class="ds-hs"><rect x="764" y="346" width="204" height="148" rx="10" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>' +
+        '<rect x="780" y="362" width="172" height="24" rx="5" fill="#475569"/><rect x="810" y="294" width="66" height="52" rx="6" fill="#cbd5e1" stroke="#475569" stroke-width="2.5"/></g>' +
+        /* Fiş */
+        '<g data-item="receipt" class="ds-hs"><rect x="862" y="254" width="40" height="52" rx="3" fill="#fff" stroke="#94a3b8" stroke-width="2"/>' +
+        '<line x1="870" y1="268" x2="894" y2="268" stroke="#64748b" stroke-width="3"/><line x1="870" y1="280" x2="890" y2="280" stroke="#64748b" stroke-width="3"/><line x1="870" y1="292" x2="886" y2="292" stroke="#64748b" stroke-width="3"/></g>'
+    },
+
+    /* ===================== 8) SOKAK & TRAFİK (STREET) ===================== */
+    {
+      id: "sokak",
+      ad: "Sokak & Trafik",
+      en: "City Street & Traffic",
+      sv: "A1–B2",
+      ipucu: "Yol tarifi, ulaşım ve şehir içi günlük konuşma kelimelerini sokakta keşfet.",
+      betimleIpucu: "Trafik ışığı ne renk? · Yayalar nereden geçiyor? · Hangi araçlar var?",
+      nesneler: [
+        { id: "light", en: "traffic light", ipa: "/ˈtræf.ɪk laɪt/", tr: "trafik ışığı", cumle: "Wait until the traffic light turns green.", ipucu: "Red, yellow, and green signal for cars.", x: 24, y: 28 },
+        { id: "crosswalk", en: "crosswalk / zebra crossing", ipa: "/ˈkrɔːs.wɔːk/", tr: "yaya geçidi", cumle: "Always cross the street at the crosswalk.", ipucu: "White painted stripes on the road.", x: 46, y: 80 },
+        { id: "busstop", en: "bus stop", ipa: "/ˈbʌs stɑːp/", tr: "otobüs durağı", cumle: "The bus stop is right across from the bank.", ipucu: "Sheltered place where passengers wait for the bus.", x: 58, y: 48 },
+        { id: "taxi", en: "taxi / cab", ipa: "/ˈtæk.si/", tr: "taksi", cumle: "Let's hail a taxi—we're running late!", ipucu: "Yellow car for hire.", x: 76, y: 74 },
+        { id: "bike", en: "bicycle", ipa: "/ˈbaɪ.sɪ.kəl/", tr: "bisiklet", cumle: "She commutes to work by bicycle every day.", ipucu: "Two-wheeled eco-friendly ride.", x: 18, y: 74 },
+        { id: "stopsign", en: "stop sign", ipa: "/stɑːp saɪn/", tr: "dur tabelası", cumle: "The driver slowed down at the red stop sign.", ipucu: "Red octagonal sign on the roadside.", x: 88, y: 38 },
+        { id: "lamp", en: "street lamp", ipa: "/striːt læmp/", tr: "sokak lambası", cumle: "The street lamps turn on automatically at dusk.", ipucu: "Tall pole lighting the sidewalk at night.", x: 40, y: 24 },
+        { id: "mailbox", en: "mailbox / postbox", ipa: "/ˈmeɪl.bɑːks/", tr: "posta kutusu", cumle: "Drop the letter in the mailbox on the corner.", ipucu: "Red box for sending letters.", x: 82, y: 54 }
+      ],
+      svg:
+        '<rect width="1000" height="360" fill="#bae6fd"/>' +
+        /* Binalar */
+        '<rect x="30" y="130" width="180" height="230" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/><rect x="230" y="96" width="160" height="264" fill="#fde68a" stroke="#b45309" stroke-width="2"/>' +
+        '<rect x="640" y="114" width="180" height="246" fill="#fecdd3" stroke="#be123c" stroke-width="2"/><rect x="836" y="148" width="144" height="212" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>' +
+        /* Kaldırım & Yol */
+        '<rect y="360" width="1000" height="62" fill="#cbd5e1"/><rect y="422" width="1000" height="178" fill="#334155"/>' +
+        '<line x1="0" y1="510" x2="1000" y2="510" stroke="#facc15" stroke-width="6" stroke-dasharray="32 24"/>' +
+        /* Trafik ışığı */
+        '<g data-item="light" class="ds-hs"><rect x="236" y="182" width="12" height="184" fill="#334155"/>' +
+        '<rect x="214" y="88" width="56" height="114" rx="12" fill="#0f172a" stroke="#475569" stroke-width="3"/>' +
+        '<circle cx="242" cy="114" r="12" fill="#ef4444"/><circle cx="242" cy="145" r="12" fill="#facc15"/><circle cx="242" cy="176" r="12" fill="#22c55e"/></g>' +
+        /* Sokak lambası */
+        '<g data-item="lamp" class="ds-hs"><rect x="394" y="102" width="10" height="262" fill="#475569"/>' +
+        '<path d="M399 102 Q430 82 448 106" fill="none" stroke="#475569" stroke-width="8"/><circle cx="448" cy="112" r="14" fill="#fef08a"/></g>' +
+        /* Otobüs durağı */
+        '<g data-item="busstop" class="ds-hs"><rect x="488" y="236" width="194" height="128" fill="#e0f2fe" opacity=".75" stroke="#0284c7" stroke-width="5"/>' +
+        '<rect x="476" y="220" width="218" height="20" rx="6" fill="#0369a1"/><rect x="518" y="330" width="134" height="18" rx="5" fill="#92400e"/></g>' +
+        /* Yaya geçidi */
+        '<g data-item="crosswalk" class="ds-hs"><rect x="380" y="438" width="160" height="18" rx="3" fill="#fff"/><rect x="380" y="472" width="160" height="18" rx="3" fill="#fff"/>' +
+        '<rect x="380" y="506" width="160" height="18" rx="3" fill="#fff"/><rect x="380" y="540" width="160" height="18" rx="3" fill="#fff"/></g>' +
+        /* Bisiklet */
+        '<g data-item="bike" class="ds-hs"><circle cx="122" cy="482" r="34" fill="none" stroke="#1e293b" stroke-width="7"/><circle cx="236" cy="482" r="34" fill="none" stroke="#1e293b" stroke-width="7"/>' +
+        '<path d="M122 482 L176 432 L236 482 M176 432 L170 482 L122 482 M224 416 L236 482" fill="none" stroke="#e11d48" stroke-width="6" stroke-linecap="round"/></g>' +
+        /* Taksi */
+        '<g data-item="taxi" class="ds-hs"><path d="M624 468 L654 414 L816 414 L852 468 Z" fill="#facc15" stroke="#a16207" stroke-width="3"/>' +
+        '<rect x="606" y="464" width="276" height="58" rx="16" fill="#eab308" stroke="#a16207" stroke-width="3"/>' +
+        '<rect x="668" y="424" width="60" height="36" rx="5" fill="#bae6fd"/><rect x="742" y="424" width="64" height="36" rx="5" fill="#bae6fd"/>' +
+        '<rect x="716" y="396" width="44" height="18" rx="4" fill="#1e293b"/><circle cx="668" cy="524" r="24" fill="#0f172a"/><circle cx="822" cy="524" r="24" fill="#0f172a"/></g>' +
+        /* Posta kutusu */
+        '<g data-item="mailbox" class="ds-hs"><rect x="798" y="290" width="50" height="72" rx="18" fill="#dc2626" stroke="#991b1b" stroke-width="3"/>' +
+        '<rect x="808" y="314" width="30" height="8" rx="3" fill="#0f172a"/></g>' +
+        /* Dur tabelası */
+        '<g data-item="stopsign" class="ds-hs"><rect x="880" y="264" width="10" height="102" fill="#475569"/>' +
+        '<polygon points="866,196 904,196 924,216 924,254 904,274 866,274 846,254 846,216" fill="#dc2626" stroke="#fff" stroke-width="4"/></g>'
+    },
+
+    /* ===================== 9) TREN İSTASYONU (TRAIN STATION) ===================== */
+    {
+      id: "istasyon",
+      ad: "Tren İstasyonu",
+      en: "Train Station Platform",
+      sv: "A2–B2",
+      ipucu: "Peron, bilet makinesi ve tren aktarması kalıplarını istasyon sahnesinde gör.",
+      betimleIpucu: "Tren hangi peronda? · Yolcular neye bakıyor?",
+      nesneler: [
+        { id: "train", en: "high-speed train", ipa: "/treɪn/", tr: "hızlı tren", cumle: "The express train departs from Platform 3.", ipucu: "Sleek passenger train parked on the tracks.", x: 30, y: 50 },
+        { id: "platform", en: "platform", ipa: "/ˈplæt.fɔːrm/", tr: "peron", cumle: "Mind the gap between the train and the platform.", ipucu: "Walkway where passengers board the train.", x: 52, y: 78 },
+        { id: "timetable", en: "timetable / schedule", ipa: "/ˈtaɪm.teɪ.bəl/", tr: "sefer tablosu", cumle: "Check the timetable to see if there is a delay.", ipucu: "Digital board showing arrival times.", x: 64, y: 24 },
+        { id: "clock", en: "station clock", ipa: "/klɑːk/", tr: "istasyon saati", cumle: "We have five minutes according to the station clock.", ipucu: "Large hanging round clock.", x: 36, y: 20 },
+        { id: "ticketm", en: "ticket machine", ipa: "/ˈtɪk.ɪt məˈʃiːn/", tr: "bilet makinesi", cumle: "You can buy a return ticket at the ticket machine.", ipucu: "Self-service kiosk for buying train tickets.", x: 84, y: 54 },
+        { id: "turnstile", en: "ticket gate / turnstile", ipa: "/ˈtɜːrn.staɪl/", tr: "turnike", cumle: "Scan your QR code at the ticket gate.", ipucu: "Barrier that opens when you tap your ticket.", x: 68, y: 66 },
+        { id: "bench", en: "platform bench", ipa: "/bɛntʃ/", tr: "bekleme bankı", cumle: "Let's wait on the bench until the train arrives.", ipucu: "Wooden seat on the platform.", x: 46, y: 66 }
+      ],
+      svg:
+        '<rect width="1000" height="390" fill="#e0f2fe"/><path d="M0 120 Q500 10 1000 120 L1000 0 L0 0 Z" fill="#334155"/>' +
+        '<rect y="390" width="1000" height="210" fill="#94a3b8"/>' +
+        /* Raylar & Tren */
+        '<rect x="0" y="346" width="540" height="44" fill="#475569"/>' +
+        '<g data-item="train" class="ds-hs"><path d="M24 218 L430 218 Q496 218 522 292 L522 356 L24 356 Z" fill="#fff" stroke="#1e3a8a" stroke-width="4"/>' +
+        '<rect x="24" y="312" width="494" height="20" fill="#2563eb"/>' +
+        '<rect x="64" y="246" width="84" height="48" rx="8" fill="#38bdf8"/><rect x="172" y="246" width="84" height="48" rx="8" fill="#38bdf8"/><rect x="280" y="246" width="84" height="48" rx="8" fill="#38bdf8"/>' +
+        '<path d="M396 244 L452 244 Q482 260 492 292 L396 292 Z" fill="#0f172a"/></g>' +
+        /* Peron sarı güvenlik çizgisi */
+        '<g data-item="platform" class="ds-hs"><rect x="0" y="408" width="1000" height="16" fill="#facc15"/><rect x="0" y="424" width="1000" height="176" fill="#cbd5e1"/></g>' +
+        /* Saat */
+        '<g data-item="clock" class="ds-hs"><line x1="360" y1="60" x2="360" y2="96" stroke="#1e293b" stroke-width="6"/>' +
+        '<circle cx="360" cy="134" r="40" fill="#fff" stroke="#1e293b" stroke-width="5"/><line x1="360" y1="134" x2="360" y2="108" stroke="#1e293b" stroke-width="4"/><line x1="360" y1="134" x2="384" y2="134" stroke="#ef4444" stroke-width="3"/></g>' +
+        /* Sefer tablosu */
+        '<g data-item="timetable" class="ds-hs"><rect x="524" y="96" width="234" height="114" rx="10" fill="#0f172a" stroke="#334155" stroke-width="5"/>' +
+        '<rect x="542" y="116" width="144" height="12" rx="3" fill="#facc15"/><rect x="542" y="142" width="196" height="10" rx="3" fill="#38bdf8"/><rect x="542" y="166" width="176" height="10" rx="3" fill="#22c55e"/><rect x="542" y="188" width="154" height="10" rx="3" fill="#e2e8f0"/></g>' +
+        /* Bank */
+        '<g data-item="bench" class="ds-hs"><rect x="372" y="368" width="184" height="24" rx="6" fill="#b45309"/><rect x="372" y="396" width="184" height="20" rx="6" fill="#92400e"/>' +
+        '<rect x="390" y="416" width="12" height="36" fill="#334155"/><rect x="528" y="416" width="12" height="36" fill="#334155"/></g>' +
+        /* Turnike */
+        '<g data-item="turnstile" class="ds-hs"><rect x="614" y="346" width="38" height="108" rx="8" fill="#475569"/><rect x="708" y="346" width="38" height="108" rx="8" fill="#475569"/>' +
+        '<rect x="652" y="376" width="56" height="26" rx="4" fill="#ef4444" opacity=".8"/><circle cx="633" cy="364" r="7" fill="#22c55e"/></g>' +
+        /* Bilet makinesi */
+        '<g data-item="ticketm" class="ds-hs"><rect x="782" y="230" width="128" height="214" rx="12" fill="#2563eb" stroke="#1e3a8a" stroke-width="3"/>' +
+        '<rect x="798" y="256" width="96" height="72" rx="6" fill="#bae6fd"/><rect x="814" y="348" width="64" height="20" rx="4" fill="#0f172a"/><rect x="822" y="392" width="48" height="28" rx="4" fill="#1e293b"/></g>'
+    },
+
+    /* ===================== 10) SPOR SALONU (GYM) ===================== */
+    {
+      id: "spor",
+      ad: "Spor Salonu",
+      en: "Fitness Gym",
+      sv: "A2–B1",
+      ipucu: "Sağlıklı yaşam, rutin ve spor sohbetlerinde geçen ekipmanları görerek öğren.",
+      betimleIpucu: "Salonda hangi egzersizler yapılabilir? · Hangi aletler var?",
+      nesneler: [
+        { id: "treadmill", en: "treadmill", ipa: "/ˈtrɛd.mɪl/", tr: "koşu bandı", cumle: "I warm up on the treadmill for ten minutes.", ipucu: "Machine for walking or running indoors.", x: 24, y: 56 },
+        { id: "bike", en: "exercise bike", ipa: "/ˈɛk.sər.saɪz baɪk/", tr: "kondisyon bisikleti", cumle: "She cycled 15 kilometers on the exercise bike.", ipucu: "Stationary bicycle for cardio.", x: 48, y: 56 },
+        { id: "dumbbells", en: "dumbbells / weights", ipa: "/ˈdʌm.bɛlz/", tr: "dambıllar / ağırlıklar", cumle: "Don't forget to put the dumbbells back on the rack.", ipucu: "Handheld weights for strength training.", x: 68, y: 74 },
+        { id: "mat", en: "yoga mat", ipa: "/ˈjoʊ.ɡə mæt/", tr: "egzersiz / yoga matı", cumle: "Stretch on the yoga mat after your workout.", ipucu: "Soft purple mat on the floor.", x: 34, y: 84 },
+        { id: "locker", en: "gym locker", ipa: "/ˈlɑː.kər/", tr: "soyunma dolabı", cumle: "Lock your bag inside the gym locker.", ipucu: "Tall metal cabinets on the right.", x: 88, y: 46 },
+        { id: "bottle", en: "water bottle", ipa: "/ˈwɔː.tər ˈbɑː.təl/", tr: "su matarası", cumle: "Stay hydrated—keep your water bottle nearby.", ipucu: "Blue bottle on the bench.", x: 64, y: 56 },
+        { id: "towel", en: "gym towel", ipa: "/taʊ.əl/", tr: "spor havlusu", cumle: "Always bring a clean towel to the gym.", ipucu: "Folded towel for wiping sweat.", x: 74, y: 58 }
+      ],
+      svg:
+        '<rect width="1000" height="430" fill="#f1f5f9"/><rect y="430" width="1000" height="170" fill="#334155"/>' +
+        /* Ayna duvar */
+        '<rect x="40" y="64" width="680" height="270" rx="8" fill="#dbeafe" stroke="#64748b" stroke-width="6"/>' +
+        '<line x1="120" y1="84" x2="210" y2="314" stroke="#fff" stroke-width="10" opacity=".45"/><line x1="390" y1="84" x2="480" y2="314" stroke="#fff" stroke-width="10" opacity=".45"/>' +
+        /* Koşu bandı */
+        '<g data-item="treadmill" class="ds-hs"><rect x="112" y="388" width="234" height="24" rx="10" fill="#0f172a"/><line x1="146" y1="388" x2="128" y2="236" stroke="#475569" stroke-width="12" stroke-linecap="round"/>' +
+        '<rect x="92" y="210" width="96" height="44" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/></g>' +
+        /* Kondisyon bisikleti */
+        '<g data-item="bike" class="ds-hs"><ellipse cx="476" cy="398" rx="68" ry="12" fill="#0f172a"/><circle cx="436" cy="356" r="34" fill="#64748b" stroke="#1e293b" stroke-width="6"/>' +
+        '<path d="M436 356 L478 286 L520 356 M478 286 L464 246 M514 270 L534 396" fill="none" stroke="#10b981" stroke-width="9" stroke-linecap="round"/>' +
+        '<rect x="444" y="242" width="44" height="12" rx="6" fill="#0f172a"/></g>' +
+        /* Yoga matı */
+        '<g data-item="mat" class="ds-hs"><polygon points="184,484 484,484 522,542 146,542" fill="#8b5cf6" stroke="#5b21b6" stroke-width="3"/></g>' +
+        /* Dambıllar */
+        '<g data-item="dumbbells" class="ds-hs"><rect x="614" y="458" width="124" height="14" rx="5" fill="#94a3b8"/>' +
+        '<rect x="606" y="438" width="22" height="54" rx="6" fill="#0f172a"/><rect x="724" y="438" width="22" height="54" rx="6" fill="#0f172a"/></g>' +
+        /* Matara & Havlu */
+        '<g data-item="bottle" class="ds-hs"><rect x="626" y="310" width="32" height="66" rx="10" fill="#0ea5e9" stroke="#0369a1" stroke-width="2.5"/><rect x="634" y="298" width="16" height="14" rx="4" fill="#1e293b"/></g>' +
+        '<g data-item="towel" class="ds-hs"><rect x="692" y="346" width="84" height="30" rx="10" fill="#f43f5e" stroke="#9f1239" stroke-width="2.5"/></g>' +
+        /* Soyunma dolapları */
+        '<g data-item="locker" class="ds-hs"><rect x="794" y="102" width="174" height="332" rx="10" fill="#0f766e" stroke="#115e59" stroke-width="3"/>' +
+        '<line x1="881" y1="106" x2="881" y2="430" stroke="#115e59" stroke-width="3"/>' +
+        '<rect x="814" y="128" width="46" height="8" rx="3" fill="#99f6e4"/><rect x="902" y="128" width="46" height="8" rx="3" fill="#99f6e4"/></g>'
+    },
+
+    /* ===================== 11) ECZANE (PHARMACY) ===================== */
+    {
+      id: "eczane",
+      ad: "Eczane",
+      en: "Neighborhood Pharmacy",
+      sv: "A2–B2",
+      ipucu: "Reçete, ilaç kullanımı ve alerji soruları için eczanedeki nesnelere dokun.",
+      betimleIpucu: "Eczacı hastaya ne açıklıyor olabilir? · Raflarda hangi ürünler var?",
+      nesneler: [
+        { id: "cross", en: "pharmacy cross", ipa: "/ˈfɑːr.mə.si/", tr: "eczane işareti", cumle: "Look for the glowing green cross on the corner.", ipucu: "Green symbol showing a pharmacy.", x: 16, y: 24 },
+        { id: "vitamins", en: "vitamins & supplements", ipa: "/ˈvaɪ.tə.mɪnz/", tr: "vitaminler", cumle: "Do you recommend any vitamin D supplements?", ipucu: "Bottles arranged on the back wall.", x: 48, y: 30 },
+        { id: "prescription", en: "prescription", ipa: "/prɪˈskrɪp.ʃən/", tr: "reçete", cumle: "I'd like to fill this prescription, please.", ipucu: "Doctor's note resting on the counter.", x: 34, y: 58 },
+        { id: "pills", en: "medicine box / pills", ipa: "/ˈmɛd.ɪ.sən bɑːks/", tr: "ilaç kutusu / haplar", cumle: "Take one tablet twice a day after meals.", ipucu: "Box of painkillers or antibiotics.", x: 48, y: 58 },
+        { id: "syrup", en: "cough syrup", ipa: "/kɔːf ˈsɪr.əp/", tr: "öksürük şurubu", cumle: "Could I get a sugar-free cough syrup?", ipucu: "Dark bottle with measuring spoon.", x: 60, y: 56 },
+        { id: "bandages", en: "bandages / plasters", ipa: "/ˈbæn.dɪdʒ.ɪz/", tr: "yara bandı / sargı", cumle: "I need waterproof bandages for a small cut.", ipucu: "Box with small adhesive strips.", x: 74, y: 58 },
+        { id: "counter", en: "pharmacy counter", ipa: "/ˈkaʊn.tər/", tr: "eczane tezgâhı", cumle: "Ask the pharmacist at the counter about side effects.", ipucu: "Clean white desk where orders are handed over.", x: 52, y: 74 }
+      ],
+      svg:
+        '<rect width="1000" height="440" fill="#f0fdf4"/><rect y="440" width="1000" height="160" fill="#dcfce7"/>' +
+        /* Yeşil haç */
+        '<g data-item="cross" class="ds-hs"><circle cx="160" cy="144" r="66" fill="#fff" stroke="#10b981" stroke-width="6"/>' +
+        '<rect x="142" y="102" width="36" height="84" rx="6" fill="#10b981"/><rect x="118" y="126" width="84" height="36" rx="6" fill="#10b981"/></g>' +
+        /* Vitamin rafları */
+        '<g data-item="vitamins" class="ds-hs"><rect x="290" y="74" width="440" height="196" rx="10" fill="#fff" stroke="#86efac" stroke-width="4"/>' +
+        '<rect x="306" y="164" width="408" height="10" fill="#cbd5e1"/><rect x="326" y="114" width="34" height="50" rx="8" fill="#f59e0b"/><rect x="378" y="114" width="34" height="50" rx="8" fill="#10b981"/>' +
+        '<rect x="430" y="114" width="34" height="50" rx="8" fill="#3b82f6"/><rect x="482" y="114" width="34" height="50" rx="8" fill="#ec4899"/><rect x="534" y="114" width="34" height="50" rx="8" fill="#8b5cf6"/>' +
+        '<rect x="340" y="196" width="54" height="52" rx="6" fill="#06b6d4"/><rect x="412" y="196" width="54" height="52" rx="6" fill="#22c55e"/><rect x="484" y="196" width="54" height="52" rx="6" fill="#f97316"/></g>' +
+        /* Tezgâh */
+        '<g data-item="counter" class="ds-hs"><rect x="160" y="346" width="700" height="154" rx="12" fill="#fff" stroke="#10b981" stroke-width="4"/>' +
+        '<rect x="148" y="332" width="724" height="24" rx="8" fill="#059669"/></g>' +
+        /* Reçete */
+        '<g data-item="prescription" class="ds-hs"><rect x="304" y="304" width="74" height="44" rx="4" fill="#fff" stroke="#475569" stroke-width="2"/>' +
+        '<line x1="316" y1="318" x2="366" y2="318" stroke="#0284c7" stroke-width="3"/><line x1="316" y1="330" x2="354" y2="330" stroke="#94a3b8" stroke-width="3"/></g>' +
+        /* İlaç kutusu */
+        '<g data-item="pills" class="ds-hs"><rect x="436" y="294" width="84" height="46" rx="6" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2.5"/>' +
+        '<rect x="448" y="306" width="36" height="18" rx="9" fill="#fff"/></g>' +
+        /* Şurup */
+        '<g data-item="syrup" class="ds-hs"><rect x="576" y="274" width="42" height="66" rx="8" fill="#92400e" stroke="#451a03" stroke-width="2.5"/>' +
+        '<rect x="586" y="260" width="22" height="16" rx="3" fill="#fff"/><rect x="582" y="296" width="30" height="24" rx="3" fill="#fef3c7"/></g>' +
+        /* Yara bandı */
+        '<g data-item="bandages" class="ds-hs"><rect x="694" y="298" width="90" height="42" rx="6" fill="#f43f5e" stroke="#9f1239" stroke-width="2.5"/>' +
+        '<rect x="712" y="310" width="54" height="18" rx="9" fill="#fed7aa" stroke="#fff" stroke-width="2"/></g>'
+    },
+
+    /* ===================== 12) TOPLANTI ODASI (MEETING ROOM) ===================== */
+    {
+      id: "toplanti",
+      ad: "Toplantı Odası",
+      en: "Conference & Meeting Room",
+      sv: "B1–C1",
+      ipucu: "İş İngilizcesi, sunum ve müzakere ortamındaki tüm kurumsal terimleri görerek öğren.",
+      betimleIpucu: "Sunumda grafik yükseliyor mu? · Masada kimler oturuyor olabilir?",
+      nesneler: [
+        { id: "screen", en: "projector screen", ipa: "/prəˈdʒɛk.tər skriːn/", tr: "projeksiyon perdesi", cumle: "Let's look at the Q3 sales chart on the screen.", ipucu: "Displays slides and bar charts.", x: 50, y: 26 },
+        { id: "table", en: "conference table", ipa: "/ˈkɑːn.fər.əns ˈteɪ.bəl/", tr: "toplantı masası", cumle: "Everyone gathered around the conference table.", ipucu: "Large oval desk in the center.", x: 50, y: 68 },
+        { id: "speaker", en: "speakerphone", ipa: "/ˈspiː.kər.foʊn/", tr: "konferans hoparlörü", cumle: "Can the remote team hear us on the speakerphone?", ipucu: "Device in the middle of the table for calls.", x: 50, y: 64 },
+        { id: "laptop", en: "presentation laptop", ipa: "/ˈlæp.tɑːp/", tr: "sunum bilgisayarı", cumle: "Connect your laptop to the HDMI cable.", ipucu: "Open computer on the left of the table.", x: 30, y: 62 },
+        { id: "agenda", en: "meeting agenda", ipa: "/əˈdʒɛn.də/", tr: "toplantı gündemi", cumle: "Let's stick to the agenda so we finish on time.", ipucu: "Printed checklist document on the desk.", x: 68, y: 62 },
+        { id: "carafe", en: "coffee carafe", ipa: "/kəˈræf/", tr: "kahve termosu", cumle: "Help yourself to coffee from the carafe.", ipucu: "Keeps coffee hot during long meetings.", x: 84, y: 54 },
+        { id: "camera", en: "video camera", ipa: "/ˈkæm.rə/", tr: "toplantı kamerası", cumle: "You're on mute—and your camera is off!", ipucu: "Small lens mounted above the screen.", x: 50, y: 10 }
+      ],
+      svg:
+        '<rect width="1000" height="420" fill="#eef2ff"/><rect y="420" width="1000" height="180" fill="#cbd5e1"/>' +
+        /* Kamera */
+        '<g data-item="camera" class="ds-hs"><rect x="464" y="42" width="72" height="26" rx="8" fill="#1e293b"/><circle cx="500" cy="55" r="7" fill="#38bdf8"/></g>' +
+        /* Projeksiyon perdesi */
+        '<g data-item="screen" class="ds-hs"><rect x="240" y="76" width="520" height="224" rx="10" fill="#fff" stroke="#334155" stroke-width="6"/>' +
+        '<rect x="304" y="216" width="44" height="58" rx="4" fill="#6366f1"/><rect x="378" y="180" width="44" height="94" rx="4" fill="#4f46e5"/>' +
+        '<rect x="452" y="148" width="44" height="126" rx="4" fill="#0ea5e9"/><rect x="526" y="114" width="44" height="160" rx="4" fill="#10b981"/>' +
+        '<path d="M326 202 L400 166 L474 134 L548 102" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>' +
+        '<rect x="610" y="128" width="114" height="14" rx="4" fill="#cbd5e1"/><rect x="610" y="156" width="90" height="12" rx="4" fill="#e2e8f0"/></g>' +
+        /* Toplantı masası */
+        '<g data-item="table" class="ds-hs"><ellipse cx="500" cy="436" rx="344" ry="86" fill="#78350f" stroke="#451a03" stroke-width="4"/>' +
+        '<ellipse cx="500" cy="428" rx="328" ry="74" fill="#92400e"/></g>' +
+        /* Hoparlör */
+        '<g data-item="speaker" class="ds-hs"><polygon points="500,394 534,424 500,454 466,424" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/><circle cx="500" cy="424" r="9" fill="#22c55e"/></g>' +
+        /* Laptop */
+        '<g data-item="laptop" class="ds-hs"><rect x="260" y="366" width="94" height="56" rx="6" fill="#1e293b"/><rect x="268" y="374" width="78" height="40" rx="2" fill="#38bdf8"/>' +
+        '<polygon points="248,422 366,422 356,434 258,434" fill="#64748b"/></g>' +
+        /* Gündem */
+        '<g data-item="agenda" class="ds-hs"><rect x="642" y="390" width="72" height="52" rx="4" fill="#fff" stroke="#94a3b8" stroke-width="2"/>' +
+        '<line x1="654" y1="404" x2="702" y2="404" stroke="#4f46e5" stroke-width="3"/><line x1="654" y1="416" x2="696" y2="416" stroke="#94a3b8" stroke-width="3"/><line x1="654" y1="428" x2="688" y2="428" stroke="#94a3b8" stroke-width="3"/></g>' +
+        /* Kahve termosu */
+        '<g data-item="carafe" class="ds-hs"><rect x="814" y="308" width="52" height="84" rx="12" fill="#475569" stroke="#1e293b" stroke-width="3"/>' +
+        '<path d="M866 326 Q886 330 886 354 Q886 374 866 374" fill="none" stroke="#1e293b" stroke-width="6"/></g>'
+    }
+  ];
+
+  /* ===================== HAREKETLİ FİİLLER & PHRASAL VERBS (ANIMASYONLU SVG) ===================== */
+  var EYLEMLER = [
+    {
+      id: "boil-over", en: "boil over", ipa: "/bɔɪl ˈoʊ.vər/", tr: "taşmak (kaynayarak)",
+      cumle: "Watch the milk—it's about to boil over!",
+      svg: '<rect x="34" y="54" width="72" height="40" rx="8" fill="#475569"/><rect x="28" y="48" width="84" height="10" rx="4" fill="#94a3b8"/>' +
+        '<circle cx="56" cy="42" r="7" fill="#38bdf8"><animate attributeName="cy" values="48;16;48" dur="1.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0.1;1" dur="1.6s" repeatCount="indefinite"/></circle>' +
+        '<circle cx="74" cy="36" r="9" fill="#bae6fd"><animate attributeName="cy" values="46;10;46" dur="1.3s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0.1;1" dur="1.3s" repeatCount="indefinite"/></circle>' +
+        '<circle cx="88" cy="44" r="6" fill="#38bdf8"><animate attributeName="cy" values="48;20;48" dur="1.9s" repeatCount="indefinite"/></circle>'
+    },
+    {
+      id: "take-off", en: "take off", ipa: "/teɪk ɔːf/", tr: "havalanmak (uçak)",
+      cumle: "Our flight is scheduled to take off at 8:15.",
+      svg: '<line x1="12" y1="88" x2="128" y2="88" stroke="#94a3b8" stroke-width="3"/>' +
+        '<g><path d="M20 76 L54 70 L66 76 L32 82 Z" fill="#2563eb"/><path d="M32 72 L24 62 L38 66 Z" fill="#60a5fa"/>' +
+        '<animateTransform attributeName="transform" type="translate" values="0,0; 64,-44; 0,0" dur="2.4s" repeatCount="indefinite"/></g>'
+    },
+    {
+      id: "pull-over", en: "pull over", ipa: "/pʊl ˈoʊ.vər/", tr: "kenara çekmek (araç)",
+      cumle: "Please pull over at the next gas station.",
+      svg: '<rect x="10" y="24" width="120" height="62" rx="8" fill="#334155"/><line x1="14" y1="55" x2="126" y2="55" stroke="#facc15" stroke-width="3" stroke-dasharray="10 8"/>' +
+        '<g><rect x="20" y="34" width="36" height="18" rx="6" fill="#ef4444"/><animateTransform attributeName="transform" type="translate" values="0,0; 48,30; 48,30; 0,0" dur="2.8s" repeatCount="indefinite"/></g>'
+    },
+    {
+      id: "turn-on", en: "turn on / turn off", ipa: "/tɜːrn ɑːn/", tr: "açmak / kapatmak (ışık, cihaz)",
+      cumle: "Could you turn on the desk lamp? It's getting dark.",
+      svg: '<circle cx="70" cy="44" r="24" fill="#fde047"><animate attributeName="opacity" values="0.2;1;1;0.2" dur="2.2s" repeatCount="indefinite"/></circle>' +
+        '<circle cx="70" cy="44" r="14" fill="#facc15" stroke="#ca8a04" stroke-width="2.5"/><rect x="61" y="60" width="18" height="14" rx="4" fill="#475569"/>'
+    },
+    {
+      id: "work-out", en: "work out", ipa: "/wɜːrk aʊt/", tr: "antrenman / spor yapmak",
+      cumle: "I try to work out three times a week.",
+      svg: '<g><rect x="34" y="48" width="72" height="8" rx="4" fill="#64748b"/><rect x="26" y="34" width="14" height="36" rx="4" fill="#1e293b"/><rect x="100" y="34" width="14" height="36" rx="4" fill="#1e293b"/>' +
+        '<animateTransform attributeName="transform" type="translate" values="0,12; 0,-18; 0,12" dur="1.5s" repeatCount="indefinite"/></g>'
+    },
+    {
+      id: "look-up", en: "look up", ipa: "/lʊk ʌp/", tr: "sözlükte / internette aramak",
+      cumle: "If you don't know the word, look it up!",
+      svg: '<rect x="22" y="22" width="96" height="60" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="2.5"/><line x1="34" y1="38" x2="96" y2="38" stroke="#94a3b8" stroke-width="4"/><line x1="34" y1="54" x2="82" y2="54" stroke="#94a3b8" stroke-width="4"/>' +
+        '<g><circle cx="52" cy="48" r="14" fill="rgba(99,102,241,.2)" stroke="#4f46e5" stroke-width="4"/><line x1="62" y1="58" x2="74" y2="70" stroke="#4f46e5" stroke-width="5" stroke-linecap="round"/>' +
+        '<animateTransform attributeName="transform" type="translate" values="0,0; 34,0; 0,0" dur="2.2s" repeatCount="indefinite"/></g>'
+    },
+    {
+      id: "check-in", en: "check in", ipa: "/tʃɛk ɪn/", tr: "giriş / bilet kaydı yaptırmak",
+      cumle: "We checked in online two hours before our flight.",
+      svg: '<rect x="20" y="56" width="100" height="32" rx="6" fill="#0f766e"/>' +
+        '<g><rect x="28" y="32" width="38" height="22" rx="4" fill="#fff" stroke="#ef4444" stroke-width="2.5"/>' +
+        '<animateTransform attributeName="transform" type="translate" values="0,0; 44,0; 44,0; 0,0" dur="2.4s" repeatCount="indefinite"/></g>'
+    },
+    {
+      id: "pick-up", en: "pick up", ipa: "/pɪk ʌp/", tr: "yerden almak / uğrayıp almak",
+      cumle: "I'll pick up the package on my way home.",
+      svg: '<line x1="14" y1="84" x2="126" y2="84" stroke="#94a3b8" stroke-width="3"/>' +
+        '<g><rect x="52" y="54" width="36" height="28" rx="6" fill="#d97706" stroke="#92400e" stroke-width="2.5"/>' +
+        '<animateTransform attributeName="transform" type="translate" values="0,0; 0,-30; 0,0" dur="2s" repeatCount="indefinite"/></g>'
     }
   ];
 
@@ -507,8 +852,9 @@
   }
 
   global.DHSahneler = {
-    SURUM: "1",
+    SURUM: "2",
     SAHNELER: SAHNELER,
+    EYLEMLER: EYLEMLER,
     bul: bul,
     svgCiz: svgCiz
   };

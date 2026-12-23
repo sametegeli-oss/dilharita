@@ -237,7 +237,8 @@
   var SEKMELER = [
     { id: "gorev", ad: "🎯 Gerçek Görev" },
     { id: "gorsel", ad: "🗺️ Görsel Gramer" },
-    { id: "sahneler", ad: "🏠 Sahne Keşfi" },
+    { id: "sahneler", ad: "🏠 12 Sahne & Fiil" },
+    { id: "roman", ad: "💬 Çizgi Roman" },
     { id: "betimle", ad: "📸 Resim Betimle" },
     { id: "klinik", ad: "🩺 L1 & Leech" },
     { id: "yazma", ad: "✍️ Native Upgrade" },
@@ -266,6 +267,7 @@
     if (s === "gorev") gorevEkrani(root);
     else if (s === "gorsel") gorselGramerEkrani(root);
     else if (s === "sahneler") sahneKesfiEkrani(root);
+    else if (s === "roman") { if (global.DHGorsel && DHGorsel.cizgiRomanKur) DHGorsel.cizgiRomanKur(root, konus); else root.innerHTML = '<div class="pl-card">Çizgi roman yüklenemedi.</div>'; }
     else if (s === "betimle") resimBetimleEkrani(root);
     else if (s === "klinik") klinikEkrani(root);
     else if (s === "yazma") yazmaEkrani(root);
@@ -805,18 +807,38 @@
   function gorselGramerEkrani(root) {
     var G = global.DHGorsel;
     if (!G) { root.innerHTML = '<div class="pl-card">Görsel kütüphane yüklenemedi.</div>'; return; }
-    var alt = "zaman";
+    var alt = "surukle";
     function ciz() {
-      root.innerHTML = '<div class="pl-card"><h2>Görsel Gramer Laboratuvarı</h2>' +
-        '<p class="pl-sub">Soyut kuralları metin ezberlemek yerine zaman çizelgesi, mekân şeması ve renkli sözdizimi bloklarıyla tek bakışta kavra.</p>' +
+      root.innerHTML = '<div class="pl-card"><h2>Görsel Gramer &amp; Tonlama Laboratuvarı</h2>' +
+        '<p class="pl-sub">Soyut kuralları dokunarak, sürükleyerek, zaman çizelgesi ve cümle melodisiyle tek bakışta kavra.</p>' +
         '<div class="pl-row" style="margin:12px 0">' +
+          '<button type="button" class="pl-btn ' + (alt === "surukle" ? "" : "ghost") + '" data-gv="surukle">🎯 Sürükle-Bırak Edat</button>' +
           '<button type="button" class="pl-btn ' + (alt === "zaman" ? "" : "ghost") + '" data-gv="zaman">🕒 Zaman Çizelgeleri</button>' +
-          '<button type="button" class="pl-btn ' + (alt === "edat" ? "" : "ghost") + '" data-gv="edat">📍 Edat Mekân Şeması</button>' +
-          '<button type="button" class="pl-btn ' + (alt === "sozdizimi" ? "" : "ghost") + '" data-gv="sozdizimi">🧱 Sözdizimi Blokları</button>' +
+          '<button type="button" class="pl-btn ' + (alt === "edat" ? "" : "ghost") + '" data-gv="edat">📍 Edat Şemaları</button>' +
+          '<button type="button" class="pl-btn ' + (alt === "tonlama" ? "" : "ghost") + '" data-gv="tonlama">🎵 Cümle Melodisi</button>' +
+          '<button type="button" class="pl-btn ' + (alt === "sozdizimi" ? "" : "ghost") + '" data-gv="sozdizimi">🧱 Sözdizimi</button>' +
         '</div><div id="plGvAlan"></div></div>';
       $$("[data-gv]", root).forEach(function (b) { b.onclick = function () { alt = b.getAttribute("data-gv"); ciz(); }; });
       var alan = $("#plGvAlan", root);
-      if (alt === "zaman") {
+      if (alt === "surukle") {
+        if (G.edatSurukleKur) G.edatSurukleKur(alan, konus);
+      } else if (alt === "tonlama") {
+        alan.innerHTML = '<p class="pl-sub" style="margin-bottom:8px">İngilizce bir cümle veya soru yaz; vurgulu kelimeleri ve sonda yükselme (↗) / düşme (↘) melodisini gör:</p>' +
+          '<input id="plTonInp" type="text" value="Are you coming to the meeting tomorrow?" style="width:100%;padding:11px 13px;border:2px solid #cbd5e1;border-radius:12px;font:600 15px/1.3 inherit;margin-bottom:8px">' +
+          '<div class="pl-row" style="margin-bottom:10px">' +
+            ["Are you coming to the meeting tomorrow?", "Where are you going this weekend?", "Could you pass me the salt, please?", "She has lived in Istanbul for five years."].map(function (ex) {
+              return '<button type="button" class="pl-btn ghost" style="padding:6px 10px;font-size:12.5px" data-tonex="' + esc(ex) + '">' + esc(ex) + '</button>';
+            }).join("") +
+          '</div><div id="plTonOut"></div><div style="margin-top:8px"><button type="button" class="pl-btn ok" id="plTonSes">🔊 Melodiyi Dinle</button></div>';
+        function tonCiz() {
+          var v = ($("#plTonInp", alan).value || "").trim();
+          $("#plTonOut", alan).innerHTML = (G.tonlamaEgrisi && G.tonlamaEgrisi(v)) || '<span class="pl-sub">En az 2 kelimelik bir İngilizce cümle gir.</span>';
+        }
+        tonCiz();
+        $("#plTonInp", alan).oninput = tonCiz;
+        $("#plTonSes", alan).onclick = function () { konus($("#plTonInp", alan).value, 0.92); };
+        $$("[data-tonex]", alan).forEach(function (b) { b.onclick = function () { $("#plTonInp", alan).value = b.getAttribute("data-tonex"); tonCiz(); konus(b.getAttribute("data-tonex"), 0.92); }; });
+      } else if (alt === "zaman") {
         alan.innerHTML = '<div style="display:grid;gap:12px">' + G.ZAMANLAR.map(function (z) {
           return '<div>' + G.zamanHtml(z) +
             '<div class="pl-row" style="margin-top:6px;padding:0 4px"><span class="pl-sub"><b>Örnek:</b> ' + esc(z.ornek) + '</span>' +
@@ -885,16 +907,28 @@
         }).join("") + '</div>' +
         '<div class="pl-row" style="margin-bottom:10px">' +
           '<button type="button" class="pl-btn ' + (mod === "kesfet" ? "ok" : "sec") + '" id="shModK">🔍 Nesneye Dokun &amp; Öğren</button>' +
-          '<button type="button" class="pl-btn ' + (mod === "bul" ? "ok" : "sec") + '" id="shModB">🎯 Sahnede Bul! Oyunu</button>' +
+          '<button type="button" class="pl-btn ' + (mod === "bul" ? "ok" : "sec") + '" id="shModB">🎯 Sahnede Bul!</button>' +
+          '<button type="button" class="pl-btn ' + (mod === "fiil" ? "ok" : "sec") + '" id="shModF">🎬 Hareketli Fiiller</button>' +
         '</div>' +
-        (mod === "bul" ? '<div id="shSoruBar" style="margin-bottom:10px;padding:12px 14px;border-radius:12px;background:#fef3c7;border:1px solid #fcd34d;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"></div>' : '') +
-        '<div class="pl-scene-wrap" id="shSvgKap">' + S.svgCiz(sh, { pinler: mod === "kesfet" }) + '</div>' +
-        '<div id="shBilgi"></div>' +
+        (mod === "fiil"
+          ? '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px">' +
+              (S.EYLEMLER || []).map(function (e) {
+                return '<div style="padding:12px;border-radius:14px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;cursor:pointer" data-esay="' + esc(e.cumle) + '">' +
+                  '<svg viewBox="0 0 140 100" width="100%" style="max-height:110px;background:#fff;border-radius:10px;border:1px solid #e2e8f0;display:block;margin-bottom:8px">' + e.svg + '</svg>' +
+                  '<b style="font-size:16px;color:#312e81">' + esc(e.en) + '</b> <small style="color:#64748b">' + esc(e.ipa) + '</small>' +
+                  '<div style="font-size:13px;font-weight:700;color:#0f766e;margin:2px 0">' + esc(e.tr) + '</div>' +
+                  '<div style="font-size:12.5px;color:#334155">' + esc(e.cumle) + '</div></div>';
+              }).join("") + '</div>'
+          : (mod === "bul" ? '<div id="shSoruBar" style="margin-bottom:10px;padding:12px 14px;border-radius:12px;background:#fef3c7;border:1px solid #fcd34d;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"></div>' : '') +
+            '<div class="pl-scene-wrap" id="shSvgKap">' + S.svgCiz(sh, { pinler: mod === "kesfet" }) + '</div>' +
+            '<div id="shBilgi"></div>') +
       '</div>';
 
-      $$("[data-shid]", root).forEach(function (b) { b.onclick = function () { secId = b.getAttribute("data-shid"); hedef = null; ciz(); }; });
+      $$("[data-shid]", root).forEach(function (b) { b.onclick = function () { secId = b.getAttribute("data-shid"); if (mod === "fiil") mod = "kesfet"; hedef = null; ciz(); }; });
       $("#shModK", root).onclick = function () { mod = "kesfet"; hedef = null; ciz(); };
       $("#shModB", root).onclick = function () { mod = "bul"; skor = 0; toplam = 0; ciz(); yeniSoru(sh); };
+      $("#shModF", root).onclick = function () { mod = "fiil"; hedef = null; ciz(); };
+      $$("[data-esay]", root).forEach(function (el) { el.onclick = function () { konus(el.getAttribute("data-esay"), 0.94); }; });
 
       function yeniSoru(sah) {
         var bar = $("#shSoruBar", root); if (!bar) return;
@@ -1122,10 +1156,16 @@
             else if (global.DHProfile && DHProfile.setLevel) DHProfile.setLevel(sonraki);
           } catch (e) {}
         }
-        kap.innerHTML = '<div style="padding:18px;border-radius:16px;background:' + (gecti ? "#dcfce7" : "#fef3c7") + ';border:1px solid ' + (gecti ? "#86efac" : "#fcd34d") + '">' +
+        if (gecti && global.DHTema) { global.DHTema.ses("zafer"); global.DHTema.konfeti(); }
+        kap.innerHTML = '<div style="padding:18px;border-radius:16px;background:' + (gecti ? "#dcfce7" : "#fef3c7") + ';border:1px solid ' + (gecti ? "#86efac" : "#fcd34d") + ';color:#0f172a">' +
           '<h3>' + (gecti ? (sonraki ? '🎉 Tebrikler! ' + esc(sonraki) + ' Seviyesine Yükseldin!' : '🎉 C1 Ustalığını Doğruladın!') : '📊 Sonuç: %' + skor + ' (Geçiş için %75 gerekir)') + '</h3>' +
           '<p>' + dogru + '/' + sorular.length + ' doğru. ' + (gecti ? 'Tüm dersler, Deniz koç planı ve Konuşkan artık yeni seviyene göre uyarlandı.' : 'Eksik kalan konuları L1 Kliniği ve Kelime Derinliği ile pekiştirip tekrar dene.') + '</p>' +
-          '<a class="pl-btn" href="./dilsahne.html">Öğrenme yoluna git →</a></div>';
+          '<div class="pl-row"><a class="pl-btn" href="./dilsahne.html">Öğrenme yoluna git →</a>' +
+          (gecti ? '<button type="button" class="pl-btn ok" id="plMezKart">🏅 Başarı Kartı İndir (PNG)</button>' : '') + '</div></div>';
+        var mk = $("#plMezKart", kap);
+        if (mk) mk.onclick = function () {
+          if (global.DHTema) global.DHTema.basariKarti({ baslik: (sonraki ? (sonraki + " Seviyesine Geçiş") : "C1 Ustalık Sertifikası"), alt: "4 Becerili CEFR Mezuniyet Sınavı", seviye: sonraki || "C1", skor: "%" + skor });
+        };
         return;
       }
       var q = sorular[i];
