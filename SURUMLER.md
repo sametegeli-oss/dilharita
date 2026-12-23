@@ -4,6 +4,12 @@ Bu dosya **her oturumda okunmaz**; yalnız bir özelliğin nasıl çalıştığ�
 ölçüldüğünü öğrenmek gerektiğinde açılır. CLAUDE.md'de yalnız kısa özet var.
 Yeni bir sürüm çıkınca notunu **en üste** ekle (en yeni üstte).
 
+## v765 (23 Aralık) — `tekrar.html` Profesyonel Tasarım & Arayüz Yükseltmesi
+- **Modern Marka Tipografisi & Çift Tema:** `Figtree` fontu, `dh-tokens.css` ve `dh-tema.js` entegre edildi; üst çubuğa **☀️ / 🌙 Tema** düğmesi eklendi (hem Koyu hem Açık temada WCAG yüksek kontrast).
+- **Yeni Üst Çubuk & FSRS İlerleme Paneli:** Cam efektli geri düğmesi, `FSRS` rozeti, yüzdeli pürüzsüz ilerleme çubuğu + modern kapsül tuğla şeridi ve segmente çalışma modu çubuğu.
+- **2 Kademeli Çalışma Kartı & Notlandırma:** Üst vurgu şeritli yüzen kart, belirgin zümrüt cevap kutusu, 1. sırada büyük **🔴 Zor · Tekrarla** / **🟢 Bildim ✓** düğmeleri ve 2. sırada sade yardımcı düğmeler (`🔄 Tekrar dene`, `✨ Gemini Hakem`, `🌐 Çeviri`, `🚫 Bir daha sorma`).
+- **Zengin Pedagojik Katmanlar:** Cevap açıldığında **🧱 Cümle yapısı (renkli sözdizimi blokları)** ve görsel ipucu kartında **✨ Cümleye GIF Üret** doğrudan erişilebilir.
+
 ## v764 (23 Aralık) — AI Kelime Açıklaması Kalıcı Hafıza & Bulut Senkron (`word-popup.js` v-tm10, `cloud-sync.js`)
 - `word-popup.js` ve `word-popup-eski.js` içindeki `findEntry()` artık yerel sözlükten sonra **`dh-word-ai-cache-v2`** ve **`dh-word-package-v3`** AI hafızasını da (çekim varyantlarıyla birlikte) kontrol ediyor.
 - Sözlükte bulunmayan bir kelime bir kez **"Yapay zekâ ile açıkla"** ile öğrenildiğinde kalıcı hafızaya (1000 kelime, süre sınırı yok) ve `cloud-sync.js` bulut senkronuna kaydedilir; aynı kelimeye bir daha tıklandığında tekrar AI düğmesi çıkmaz, **✨ Hafızadan** etiketiyle anında açılır.

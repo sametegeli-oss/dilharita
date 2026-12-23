@@ -2,123 +2,332 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <script src="./idb-uyum.js?v=1"></script><script src="./ai-metin.js?v=4"></script>
 <meta charset="utf-8">
-<script src="./dh-ses.js?v=3"></script><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>🔁 Tekrar — Dil Harita</title>
+<script src="./dh-ses.js?v=3"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./dh-tokens.css">
+<title>🔁 Akıllı Tekrar — Dil Harita</title>
 <style>
-:root{--bg:#0a1628;--card:#0f1f3a;--line:#1e3a5f;--tx:#e8eef7;--mut:#9fb3d9}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,sans-serif;padding:14px}
-.top{display:flex;align-items:center;gap:10px;max-width:720px;margin:0 auto 12px}
-.top a{color:var(--mut);text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:7px 12px}
-h1{font-size:17px;margin:0;flex:1}.cnt{color:var(--mut);font-size:12px;text-align:right}
-.mode{max-width:720px;margin:0 auto 10px;display:flex;gap:8px;font-size:12px;color:var(--mut);flex-wrap:wrap}
-.mode button{background:#13294d;color:#9fb3d9;border:1px solid var(--line);border-radius:99px;padding:5px 12px;font:700 12px system-ui;cursor:pointer}
-.mode button.on{background:#2563eb;color:#fff;border-color:#2563eb}
-.mode button.err-on{background:#dc2626;color:#fff;border-color:#dc2626}
-.card{max-width:720px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
-.kind{font-size:11px;font-weight:800;letter-spacing:.5px;color:#38bdf8;text-transform:uppercase}
-.kind .err{color:#fbbf24}.kind .leech{color:#f87171}
-.q{font-size:23px;font-weight:800;margin:10px 0 4px;line-height:1.4}
-.q span, .a span {cursor:pointer;margin-right:4px;display:inline-block;}
-.q span:hover, .a span:hover {color:#38bdf8;}
-.a{font-size:17px;color:#a7f3d0;min-height:26px;margin:8px 0;line-height:1.4}
-.a.hid{visibility:hidden}
-.inrow{display:flex;flex-direction:column;gap:8px;margin:10px 0 2px}
-.inrow textarea{width:100%;box-sizing:border-box;background:#0a1628;border:1px solid var(--line);border-radius:11px;color:#fff;font:600 16px system-ui;padding:11px 13px;resize:vertical;min-height:70px;line-height:1.4;white-space:pre-wrap;word-break:break-word;overflow-wrap:break-word}
-.inrow-btns{display:flex;gap:8px;justify-content:flex-end}
-.inrow-btns button{padding:11px 15px}
-.inrow textarea:focus{outline:none;border-color:#2563eb}
-.score{font-size:13px;font-weight:800;min-height:20px;margin:4px 0;line-height:1.7}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-button{border:0;border-radius:12px;padding:12px 15px;font:800 14px system-ui;cursor:pointer;color:#fff}
-.b-show{background:#334155;flex:1}.b-say{background:#0e7490}.b-mic{background:#7c3aed;min-width:50px}.b-chk{background:#2563eb;flex:1}
-.b-never{background:#334155;flex:1;border:1px solid #64748b}
-.never-note{margin-top:10px;font-size:13px;color:#94a3b8;display:none}
-.b-hard{background:#dc2626;flex:1}.b-easy{background:#16a34a;flex:1}.b-gemini{background:#4f46e5;flex:1}.b-retry{background:#64748b;flex:1}.b-trans{background:#0284c7;flex:1}
-.exp{margin-top:12px;background:#101c33;border:1px solid #274468;border-radius:12px;padding:12px;font-size:13.5px;display:none}
-.exp b{color:#93c5fd}.exp .cm{color:#fbbf24;display:block;margin-top:6px}.exp .co{color:#86efac;display:block;margin-top:6px}
-.exp .askrow{margin-top:10px}
-.done{max-width:720px;margin:40px auto;text-align:center;color:var(--mut)}
-.done b{color:#a7f3d0;font-size:20px;display:block;margin-bottom:8px}
-.b-more{background:#2563eb;margin-top:12px}.b-next{background:#0e7490;margin:6px 4px 0}
+:root{
+  --tk-bg:#0b1220; --tk-bg2:#0f172a; --tk-card:#131e33; --tk-soft:#182640;
+  --tk-line:rgba(148,163,184,.2); --tk-line2:rgba(148,163,184,.34);
+  --tk-tx:#f8fafc; --tk-mut:#94a3b8; --tk-pri:#6366f1; --tk-pri2:#4f46e5;
+  --tk-ok:#10b981; --tk-ok-bg:rgba(16,185,129,.14); --tk-ok-tx:#6ee7b7;
+  --tk-bad:#ef4444; --tk-warn:#f59e0b; --tk-shadow:0 20px 50px rgba(2,6,23,.48);
+  --bg:var(--tk-bg); --card:var(--tk-card); --line:var(--tk-line); --tx:var(--tk-tx); --mut:var(--tk-mut);
+}
+html[data-dh-tema="acik"],html[data-atlas-theme="light"],html.kk-acik{
+  --tk-bg:#f4f6fb; --tk-bg2:#eef2f7; --tk-card:#ffffff; --tk-soft:#f8fafc;
+  --tk-line:#e2e8f0; --tk-line2:#cbd5e1;
+  --tk-tx:#0f172a; --tk-mut:#475569; --tk-pri:#4f46e5; --tk-pri2:#4338ca;
+  --tk-ok:#059669; --tk-ok-bg:#ecfdf5; --tk-ok-tx:#065f46;
+  --tk-bad:#dc2626; --tk-warn:#d97706; --tk-shadow:0 14px 36px rgba(15,23,42,.08);
+}
+*{box-sizing:border-box}
+body{
+  margin:0; min-height:100vh;
+  background:radial-gradient(900px 420px at 50% -10%, rgba(99,102,241,.16), transparent 65%), var(--tk-bg);
+  color:var(--tk-tx); font:500 15px/1.55 "Figtree",system-ui,-apple-system,sans-serif;
+  padding:16px 14px 80px; -webkit-font-smoothing:antialiased;
+}
+.top{
+  display:flex; align-items:center; gap:12px; max-width:740px; margin:0 auto 14px;
+  padding:10px 14px; border-radius:16px; background:var(--tk-card);
+  border:1px solid var(--tk-line); box-shadow:0 4px 16px rgba(2,6,23,.12);
+}
+.top a{
+  display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  color:var(--tk-tx); text-decoration:none; background:var(--tk-soft);
+  border:1px solid var(--tk-line); border-radius:11px; padding:7px 12px;
+  font:700 13.5px/1 inherit; transition:border-color .15s,transform .12s;
+}
+.top a:hover{border-color:var(--tk-pri); transform:translateY(-1px)}
+.tk-title-wrap{flex:1; display:flex; align-items:center; gap:8px; min-width:0}
+h1{font-size:18px; font-weight:800; letter-spacing:-.02em; margin:0; white-space:nowrap}
+.tk-fsrs-tag{
+  font-size:10.5px; font-weight:800; letter-spacing:.04em; text-transform:uppercase;
+  padding:3px 8px; border-radius:999px; background:rgba(99,102,241,.16); color:#818cf8;
+  border:1px solid rgba(99,102,241,.28);
+}
+html[data-dh-tema="acik"] .tk-fsrs-tag,html[data-atlas-theme="light"] .tk-fsrs-tag{background:#eef2ff;color:#4338ca;border-color:#c7d2fe}
+.cnt{
+  color:var(--tk-mut); font-size:12.5px; font-weight:600; text-align:right;
+  padding:5px 10px; border-radius:999px; background:var(--tk-soft); border:1px solid var(--tk-line);
+}
+.cnt b{color:var(--tk-tx)!important; font-weight:800}
+.tk-tema-btn{
+  width:36px; height:36px; padding:0; border-radius:11px; background:var(--tk-soft);
+  border:1px solid var(--tk-line); color:var(--tk-tx); font-size:16px;
+  display:inline-flex; align-items:center; justify-content:center; flex:none;
+}
+.tk-tema-btn:hover{border-color:var(--tk-pri)}
 
-.b-sem-chk{background:#1e1b4b; color:#a5b4fc; border:1px solid #4338ca; padding:8px 12px; font-size:12.5px; font-weight:700; border-radius:10px; margin-top:8px; display:inline-flex; align-items:center; gap:6px; transition:all 0.2s; cursor:pointer;}
-.b-sem-chk:hover{background:#312e81; color:#fff;}
-.ai-settings-toggle{color:var(--mut); font-size:11.5px; text-decoration:underline; cursor:pointer; display:block; margin-top:10px; text-align:right;}
-.ai-settings-panel{background:#071120; border:1px solid var(--line); border-radius:10px; padding:10px; margin-top:8px; display:none;}
-.ai-settings-panel textarea{width:100%; height:90px; background:#0a1628; color:#fff; border:1px solid var(--line); border-radius:6px; padding:8px; font-size:12px; resize:vertical; font-family:system-ui;}
+.mode{
+  max-width:740px; margin:0 auto 12px; display:flex; gap:6px; align-items:center;
+  font-size:12px; color:var(--tk-mut); flex-wrap:wrap;
+  padding:6px; border-radius:15px; background:var(--tk-card); border:1px solid var(--tk-line);
+}
+.mode-lbl{font-size:11.5px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; padding:0 6px; color:var(--tk-mut)}
+.mode button{
+  background:transparent; color:var(--tk-mut); border:1px solid transparent;
+  border-radius:10px; padding:7px 12px; font:700 12.5px/1.2 inherit; cursor:pointer;
+  transition:all .16s ease;
+}
+.mode button:hover{background:var(--tk-soft); color:var(--tk-tx)}
+.mode button.on{
+  background:linear-gradient(135deg,#4f46e5,#6366f1); color:#fff; border-color:transparent;
+  box-shadow:0 4px 12px rgba(79,70,229,.35);
+}
+.mode button.err-on{
+  background:linear-gradient(135deg,#dc2626,#ef4444); color:#fff; border-color:transparent;
+  box-shadow:0 4px 12px rgba(220,38,38,.32);
+}
+
+/* İlerleme & Tuğla Şeridi */
+#brickMeter{
+  max-width:740px; margin:0 auto 14px; padding:10px 14px; border-radius:15px;
+  background:var(--tk-card); border:1px solid var(--tk-line);
+  display:flex; flex-direction:column; gap:7px; align-items:stretch;
+}
+.tk-prog-track{height:8px; border-radius:999px; background:var(--tk-soft); overflow:hidden; border:1px solid var(--tk-line)}
+.tk-prog-fill{height:100%; border-radius:999px; background:linear-gradient(90deg,#10b981,#0ea5e9,#6366f1); transition:width .35s cubic-bezier(.4,0,.2,1)}
+.tk-bricks-row{display:flex; flex-wrap:wrap; gap:4px; align-items:center; justify-content:center}
+.tk-brick{height:9px; flex:1 1 16px; max-width:28px; min-width:10px; border-radius:999px; transition:all .25s ease}
+.tk-brick.kalan{background:linear-gradient(90deg,#f59e0b,#fbbf24); box-shadow:0 0 8px rgba(245,158,11,.28)}
+.tk-brick.bitti{background:#10b981; opacity:.85}
+.tk-prog-meta{display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:12px; font-weight:700; color:var(--tk-mut)}
+.tk-prog-meta b{color:var(--tk-tx)}
+
+/* Ana Çalışma Kartı */
+.card{
+  position:relative; overflow:hidden; max-width:740px; margin:0 auto;
+  background:var(--tk-card); border:1px solid var(--tk-line); border-radius:22px;
+  padding:26px 24px 22px; box-shadow:var(--tk-shadow);
+}
+.card::before{
+  content:""; position:absolute; left:0; right:0; top:0; height:4px;
+  background:linear-gradient(90deg,#6366f1,#0ea5e9,#10b981);
+}
+.kind{
+  display:flex; align-items:center; gap:7px; flex-wrap:wrap;
+  font-size:11.5px; font-weight:800; letter-spacing:.05em; color:#38bdf8; text-transform:uppercase;
+}
+html[data-dh-tema="acik"] .kind,html[data-atlas-theme="light"] .kind{color:#4f46e5}
+.kind .err{
+  background:rgba(245,158,11,.15); color:#fbbf24; border:1px solid rgba(245,158,11,.35);
+  padding:2px 8px; border-radius:999px; font-size:10.5px;
+}
+html[data-dh-tema="acik"] .kind .err,html[data-atlas-theme="light"] .kind .err{background:#fef3c7;color:#92400e;border-color:#fcd34d}
+.kind .leech{
+  background:rgba(239,68,68,.15); color:#f87171; border:1px solid rgba(239,68,68,.35);
+  padding:2px 8px; border-radius:999px; font-size:10.5px;
+}
+html[data-dh-tema="acik"] .kind .leech,html[data-atlas-theme="light"] .kind .leech{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+
+.q{
+  font-size:clamp(21px, 3.6vw, 26px); font-weight:800; letter-spacing:-.02em;
+  margin:14px 0 8px; line-height:1.38; color:var(--tk-tx);
+}
+.q span,.a span{cursor:pointer; margin-right:4px; display:inline-block; border-radius:6px; transition:color .12s,background .12s}
+.q span:hover,.a span:hover{color:#38bdf8; background:rgba(56,189,248,.12)}
+html[data-dh-tema="acik"] .q span:hover,html[data-dh-tema="acik"] .a span:hover{color:#4f46e5; background:#eef2ff}
+
+.a{
+  font-size:18px; font-weight:700; color:var(--tk-ok-tx); background:var(--tk-ok-bg);
+  border:1px solid rgba(16,185,129,.28); border-radius:14px;
+  padding:12px 15px; min-height:26px; margin:10px 0 12px; line-height:1.45;
+  transition:opacity .2s ease;
+}
+.a.hid{display:none!important}
+.tk-syntax-wrap{margin:0 0 12px}
+.tk-syntax-wrap summary{cursor:pointer; font-size:12.5px; font-weight:700; color:#818cf8; list-style:none; display:inline-flex; align-items:center; gap:6px; padding:4px 0}
+html[data-dh-tema="acik"] .tk-syntax-wrap summary,html[data-atlas-theme="light"] .tk-syntax-wrap summary{color:#4f46e5}
+
+.inrow{display:flex; flex-direction:column; gap:8px; margin:12px 0 4px}
+.inrow textarea{
+  width:100%; background:var(--tk-bg2); border:1.5px solid var(--tk-line2);
+  border-radius:14px; color:var(--tk-tx); font:600 16px/1.45 inherit;
+  padding:13px 15px; resize:vertical; min-height:78px;
+  white-space:pre-wrap; word-break:break-word; overflow-wrap:break-word;
+  transition:border-color .15s,box-shadow .15s;
+}
+.inrow textarea::placeholder{color:var(--tk-mut); font-weight:500}
+.inrow textarea:focus{outline:none; border-color:var(--tk-pri); box-shadow:0 0 0 3px rgba(99,102,241,.22)}
+.inrow-btns{display:flex; gap:8px; justify-content:flex-end; align-items:center}
+.inrow-btns button{padding:9px 14px; font-size:13.5px}
+
+.score{font-size:13.5px; font-weight:800; min-height:20px; margin:6px 0; line-height:1.65}
+.row{display:flex; gap:9px; flex-wrap:wrap; margin-top:14px; align-items:center}
+button{
+  border:0; border-radius:13px; padding:12px 16px; font:800 14px/1.15 inherit;
+  cursor:pointer; color:#fff; transition:transform .12s,filter .15s,box-shadow .15s;
+}
+button:hover:not(:disabled){filter:brightness(1.06); transform:translateY(-1px)}
+button:active:not(:disabled){transform:translateY(0)}
+button:disabled{opacity:.5; cursor:default}
+
+.b-show{background:linear-gradient(135deg,#334155,#475569); flex:1; min-height:46px}
+.b-chk{background:linear-gradient(135deg,#4f46e5,#2563eb); flex:1; min-height:46px; box-shadow:0 6px 18px rgba(79,70,229,.32)}
+.b-say{background:var(--tk-soft); color:var(--tk-tx); border:1px solid var(--tk-line2); min-height:46px; min-width:48px; padding:10px 14px}
+.b-say:hover{border-color:var(--tk-pri)}
+.b-mic{background:linear-gradient(135deg,#7c3aed,#6366f1); min-width:48px; box-shadow:0 4px 12px rgba(124,58,237,.28)}
+
+/* İki kademeli profesyonel notlandırma ızgarası */
+#grade{gap:8px; margin-top:14px; padding-top:14px; border-top:1px solid var(--tk-line)}
+.b-hard{
+  order:1; flex:1 1 44%; min-height:48px; font-size:15px;
+  background:linear-gradient(135deg,#dc2626,#e11d48);
+  box-shadow:0 6px 16px rgba(220,38,38,.28);
+}
+.b-easy{
+  order:2; flex:1 1 44%; min-height:48px; font-size:15px;
+  background:linear-gradient(135deg,#059669,#16a34a);
+  box-shadow:0 6px 16px rgba(16,185,129,.28);
+}
+.b-retry,.b-trans,.b-gemini,.b-never{
+  min-height:38px; padding:8px 12px; font-size:12.5px; font-weight:700;
+  background:var(--tk-soft); color:var(--tk-tx); border:1px solid var(--tk-line2);
+}
+.b-retry{order:10; flex:1 1 auto}
+.b-gemini{order:11; flex:1 1 auto; border-color:rgba(99,102,241,.45); color:#818cf8}
+html[data-dh-tema="acik"] .b-gemini,html[data-atlas-theme="light"] .b-gemini{color:#4338ca; background:#eef2ff; border-color:#c7d2fe}
+.b-trans{order:12; flex:1 1 auto; border-color:rgba(14,165,233,.4); color:#38bdf8}
+html[data-dh-tema="acik"] .b-trans,html[data-atlas-theme="light"] .b-trans{color:#0369a1; background:#e0f2fe; border-color:#bae6fd}
+.b-never{order:13; flex:1 1 auto; color:var(--tk-mut)}
+#bNever{order:13; margin-left:0}
+.b-never:hover{border-color:#ef4444; color:#f87171}
+
+.never-note{margin-top:10px; font-size:13px; color:var(--tk-mut); display:none; padding:9px 12px; border-radius:10px; background:var(--tk-soft); border:1px solid var(--tk-line)}
+.exp{
+  margin-top:14px; background:var(--tk-soft); border:1px solid var(--tk-line2);
+  border-radius:14px; padding:14px 16px; font-size:13.5px; line-height:1.55; display:none; color:var(--tk-tx);
+}
+.exp b{color:#60a5fa}
+html[data-dh-tema="acik"] .exp b,html[data-atlas-theme="light"] .exp b{color:#4338ca}
+.exp .cm{color:#fbbf24; display:block; margin-top:6px}
+html[data-dh-tema="acik"] .exp .cm,html[data-atlas-theme="light"] .exp .cm{color:#b45309}
+.exp .co{color:#34d399; display:block; margin-top:6px}
+html[data-dh-tema="acik"] .exp .co,html[data-atlas-theme="light"] .exp .co{color:#047857}
+.exp .askrow{margin-top:10px}
+
+.done{
+  max-width:600px; margin:34px auto; text-align:center; color:var(--tk-mut);
+  background:var(--tk-card); border:1px solid var(--tk-line); border-radius:22px;
+  padding:32px 24px; box-shadow:var(--tk-shadow);
+}
+.done b{color:var(--tk-ok-tx); font-size:24px; font-weight:800; display:block; margin-bottom:8px}
+.b-more{background:linear-gradient(135deg,#4f46e5,#2563eb); margin-top:14px}
+.b-next{background:linear-gradient(135deg,#0f766e,#0e7490); margin:8px 4px 0}
+
+.b-sem-chk{
+  background:rgba(99,102,241,.14); color:#a5b4fc; border:1px solid rgba(99,102,241,.4);
+  padding:8px 13px; font-size:12.5px; font-weight:700; border-radius:10px;
+  margin-top:8px; display:inline-flex; align-items:center; gap:6px; cursor:pointer;
+}
+html[data-dh-tema="acik"] .b-sem-chk,html[data-atlas-theme="light"] .b-sem-chk{background:#eef2ff;color:#4338ca;border-color:#c7d2fe}
+.ai-settings-toggle{color:var(--tk-mut); font-size:12px; font-weight:600; cursor:pointer; display:inline-block; margin-top:8px; opacity:.85}
+.ai-settings-toggle:hover{opacity:1; text-decoration:underline}
+.ai-settings-panel{background:var(--tk-bg2); border:1px solid var(--tk-line2); border-radius:12px; padding:12px; margin-top:8px; display:none}
+.ai-settings-panel textarea{width:100%; height:90px; background:var(--tk-card); color:var(--tk-tx); border:1px solid var(--tk-line2); border-radius:8px; padding:9px; font-size:12.5px; resize:vertical; font-family:inherit}
 
 /* Görsel Alanı Kuralları */
-.img-box{margin-top:4px; margin-bottom:12px; text-align:center; width:100%; display:none; min-height:150px;}
-.img-box img{max-width:100%; max-height:240px; border-radius:12px; border:1px solid var(--line); object-fit:cover; box-shadow:0 4px 12px rgba(0,0,0,0.3); background:#071120;}
+.img-box{margin:8px 0 12px; text-align:center; width:100%; display:none}
+.img-box img{max-width:100%; max-height:220px; border-radius:12px; border:1px solid var(--tk-line); object-fit:cover; background:var(--tk-soft)}
 
 /* Diff stilleri */
-.diff-box{margin-top:6px; background:#071120; padding:8px; border-radius:8px; font-weight:normal; display:inline-block; width:100%; word-break:break-word; white-space:normal;}
-.diff-box span{cursor:pointer; margin-right:4px; display:inline-block;}
-.diff-box span:hover{opacity:0.8;}
-.diff-match{color:#4ade80;font-weight:bold;}
-.diff-typo{color:#f59e0b;font-weight:bold;border-bottom:2px dashed #f59e0b;}
-.diff-wrong{color:#f87171;text-decoration:line-through;}
-/* Fark iki satır: üstte senin cevabın (yanlış kelimeler kırmızı), altta doğrusu (eksik kelimeler sarı) */
-.fark-satir{display:block;margin:2px 0;line-height:1.7}
-.fark-satir+.fark-satir{border-top:1px dashed #1e3a5f;padding-top:4px;margin-top:4px}
-.fark-etiket{display:inline-block;min-width:92px;color:#9fb3d9;font-size:11.5px;font-weight:800;margin-right:6px}
-@media(max-width:600px){.fark-etiket{display:block;min-width:0;margin-bottom:2px}}
-.diff-yanlis{color:#f87171;font-weight:bold;text-decoration:underline wavy #f87171;text-underline-offset:3px}
-.diff-eksik{color:#fbbf24;font-weight:bold;border-bottom:2px solid #fbbf24}
-.birikme{width:100%;text-align:center;color:#9fb3d9;font-size:12px;margin-top:4px}
-.birikme button{margin-left:6px;background:#1e3a5f;color:#e8eef7;border:1px solid #24487a;border-radius:999px;padding:3px 10px;font-weight:800;cursor:pointer}
-.never-geri{margin-left:8px;background:#f59e0b;color:#111;border:0;border-radius:999px;padding:3px 10px;font-weight:800;cursor:pointer}
-#bNever{order:99;margin-left:18px}
-.diff-missing{color:#6b7280;border-bottom:1px dashed #6b7280;}
+.diff-box{
+  margin-top:8px; background:var(--tk-bg2); border:1px solid var(--tk-line);
+  padding:10px 12px; border-radius:12px; font-weight:600; display:inline-block;
+  width:100%; word-break:break-word; white-space:normal;
+}
+.diff-box span{cursor:pointer; margin-right:4px; display:inline-block}
+.diff-box span:hover{opacity:.8}
+.diff-match{color:#10b981; font-weight:800}
+.diff-typo{color:#f59e0b; font-weight:800; border-bottom:2px dashed #f59e0b}
+.diff-wrong{color:#ef4444; text-decoration:line-through}
+.fark-satir{display:block; margin:3px 0; line-height:1.7}
+.fark-satir+.fark-satir{border-top:1px dashed var(--tk-line2); padding-top:6px; margin-top:6px}
+.fark-etiket{display:inline-block; min-width:96px; color:var(--tk-mut); font-size:11.5px; font-weight:800; margin-right:6px}
+@media(max-width:600px){
+  body{padding:10px 10px 76px}
+  .top{padding:8px 10px; gap:8px}
+  .tk-fsrs-tag{display:none}
+  .card{padding:18px 15px 16px; border-radius:18px}
+  .fark-etiket{display:block; min-width:0; margin-bottom:2px}
+  .tk-kbd-hint{display:none!important}
+}
+.diff-yanlis{color:#ef4444; font-weight:800; text-decoration:underline wavy #ef4444; text-underline-offset:3px}
+.diff-eksik{color:#d97706; font-weight:800; border-bottom:2px solid #f59e0b}
+.birikme{width:100%; text-align:center; color:var(--tk-mut); font-size:12px; margin-top:2px}
+.birikme button{margin-left:8px; background:var(--tk-soft); color:var(--tk-tx); border:1px solid var(--tk-line2); border-radius:999px; padding:4px 11px; font-size:11.5px; font-weight:800; cursor:pointer}
+.never-geri{margin-left:8px; background:#f59e0b; color:#0f172a; border:0; border-radius:999px; padding:4px 11px; font-size:12px; font-weight:800; cursor:pointer}
+.diff-missing{color:#6b7280; border-bottom:1px dashed #6b7280}
+.tk-kbd-hint{
+  max-width:740px; margin:12px auto 0; text-align:center; font-size:11.5px; color:var(--tk-mut); opacity:.8;
+}
+.tk-kbd-hint kbd{
+  display:inline-block; padding:1px 6px; border-radius:5px; border:1px solid var(--tk-line2);
+  background:var(--tk-card); color:var(--tk-tx); font:700 10.5px/1.4 ui-monospace,monospace; margin:0 2px;
+}
 </style><script src="./sentences-loader.js?v=1"></script><script src="./profile.js?v=3"></script>
 <link rel="stylesheet" href="./atlas-theme.css?v=1">
   <link rel="stylesheet" href="product-improvements.css">
 <link rel="stylesheet" href="./kolay-kullanim.css?v=15">
 <script src="./kolay-kullanim.js?v=35"></script>
 </head><body>
-<div class="top"><a href="./index.html" id="btnHome">←</a><h1>🔁 Tekrar</h1><div class="cnt" id="cnt"></div></div>
-<div class="mode">Çalışma şekli:
-  <button id="mProd">✍️ Türkçesini gör, İngilizcesini yaz</button>
-  <button id="mClas">👁 İngilizcesini gör, anlamını hatırla</button>
+<header class="top">
+  <a href="./index.html" id="btnHome" aria-label="Ana sayfaya dön">← Ana Sayfa</a>
+  <div class="tk-title-wrap"><h1>🔁 Akıllı Tekrar</h1><span class="tk-fsrs-tag">FSRS</span></div>
+  <div class="cnt" id="cnt"></div>
+  <button type="button" class="tk-tema-btn" id="tkTemaBtn" title="Açık / Koyu tema değiştir" aria-label="Tema değiştir">🌓</button>
+</header>
+<div class="mode" role="toolbar" aria-label="Çalışma modu"><span class="mode-lbl">Mod</span>
+  <button id="mProd">✍️ Yazarak üret</button>
+  <button id="mClas">👁 Anlamı hatırla</button>
   <button id="mOnlyErrs">🚨 Sadece hatalarım</button>
-  <button id="mSesli" type="button" onclick="location.href='./sesli-calis.html'" title="Ekrana bakmadan: soru sesli okunur, siz sesle cevaplarsınız">🎧 Tam sesli mod</button>
+  <button id="mSesli" type="button" onclick="location.href='./sesli-calis.html'" title="Ekrana bakmadan: soru sesli okunur, siz sesle cevaplarsınız">🎧 Tam sesli</button>
 </div>
-<div id="brickMeter" style="max-width:720px;margin:8px auto 2px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center"></div>
+<div id="brickMeter"></div>
 <div class="card" id="card" style="display:none">
   <div class="kind" id="kind"></div>
   <div class="q no-wordpop" id="q"></div>
   <div class="a hid no-wordpop" id="a"></div>
+  <div class="tk-syntax-wrap" id="tkSyntaxWrap" style="display:none"></div>
   
   <!-- Resim Eklentisi Yuvası -->
   <div class="img-box" id="imgContainer"></div>
 
   <div id="prodBox" style="display:none">
-    <div class="inrow"><textarea id="inp" placeholder="İngilizcesini yaz…"></textarea><div class="inrow-btns"><button class="b-retry" id="bListenRetry" style="display:none" title="Kendi sesini tekrar dinle">👂</button><button class="b-mic" id="bMicRestart" style="display:none" title="Kaydı yeniden başlat">🔄</button><button class="b-mic" id="bMic" title="Mikrofonla söyle">🎤</button></div></div>
+    <div class="inrow"><textarea id="inp" placeholder="İngilizcesini buraya yaz veya mikrofonla söyle…"></textarea><div class="inrow-btns"><button class="b-retry" id="bListenRetry" style="display:none" title="Kendi sesini tekrar dinle">👂 Dinle</button><button class="b-mic" id="bMicRestart" style="display:none" title="Kaydı yeniden başlat">🔄</button><button class="b-mic" id="bMic" title="Mikrofonla söyle">🎤 Söyle</button></div></div>
     <div class="score" id="score"></div>
     
     <span class="ai-settings-toggle" id="toggleAiSettings">⚙️ Cevap kontrol ayarları</span>
     <div class="ai-settings-panel" id="aiSettingsPanel">
-      <div style="font-size:11px; color:var(--mut); margin-bottom:4px; font-weight:bold;">Yapay zekâya verilen kontrol talimatı (istersen düzenle):</div>
+      <div style="font-size:11.5px; color:var(--tk-mut); margin-bottom:6px; font-weight:700;">Yapay zekâya verilen kontrol talimatı (istersen düzenle):</div>
       <textarea id="aiPromptInput"></textarea>
     </div>
   </div>
   <div class="row">
-    <button class="b-show" id="bShow" style="display:none">👁 Göster</button>
-    <button class="b-chk" id="bChk" style="display:none">Kontrol et</button>
-    <button class="b-say" id="bSay">🔊</button>
+    <button class="b-show" id="bShow" style="display:none">👁 Cevabı Göster</button>
+    <button class="b-chk" id="bChk" style="display:none">Kontrol et →</button>
+    <button class="b-say" id="bSay" title="Sesli dinle">🔊</button>
     <button class="b-say" id="bStudio" title="Telaffuz Stüdyosu">🎙️</button>
   </div>
   <div class="row" id="grade" style="display:none">
-    <button class="b-hard" id="bHard">Zor</button>
-    <button class="b-retry" id="bRetry">🔄 Tekrar</button>
-    <button class="b-never" id="bNever" title="Bu kaydı tamamen çıkar — bir daha sorulmaz">🚫 Bunu tekrar sorma</button>
+    <button class="b-hard" id="bHard">🔴 Zor · Tekrarla</button>
+    <button class="b-retry" id="bRetry">🔄 Tekrar dene</button>
+    <button class="b-never" id="bNever" title="Bu kaydı tamamen çıkar — bir daha sorulmaz">🚫 Bir daha sorma</button>
     <button class="b-trans" id="bTrans">🌐 Çeviri</button>
-    <button class="b-gemini" id="bGemini">✨ Gemini</button>
-    <button class="b-easy" id="bEasy">Bildim ✓</button>
+    <button class="b-gemini" id="bGemini">✨ Gemini Hakem</button>
+    <button class="b-easy" id="bEasy">🟢 Bildim ✓</button>
   </div>
   <div class="never-note" id="neverNote" aria-live="polite"></div>
   <div class="exp" id="exp"></div>
 </div>
+<div class="tk-kbd-hint">İpucu: <kbd>Enter</kbd> Kontrol et · Herhangi bir İngilizce kelimeye tıklayarak sözlüğü açabilirsin</div>
 <div class="done" id="done" style="display:none">
   <b id="doneTitle">🎉</b><span id="doneSub"></span><br>
   <button class="b-more" id="bMore" style="display:none">Sonraki 25'i getir →</button>
@@ -146,8 +355,10 @@ try{
 }catch(e){}
 </script>
 
-<script src="./auth-guard.js?v=40"></script>
+<script src="./auth-guard.js?v=46"></script>
 <script src="./progress-engine.js?v=2"></script>
+<script src="./dh-tema.js?v=2"></script>
+<script src="./dh-gorsel.js?v=3"></script>
 <script src="./coach-bubble.js?v=t46"></script>
 <!-- Karma gün sonu pratiği: o gün çalışılan cümle + kalıp + kelimeleri
      harmanlayıp öğretmen sohbetine devreder (Günü Kapat paneline eklenir). -->
@@ -158,7 +369,7 @@ try{
 <script src="./ai-providers.js?v=t41"></script>
 <script src="./gemini-bridge.js?v=t24"></script>
 <script src="./gemini-quality-tools.js?v=4"></script>
-<script src="./word-popup.js?v=tm7"></script>
+<script src="./word-popup.js?v=tm10"></script>
 <script src="./image-addon.js?v=4"></script>
 <script src="./dh-resim-ara.js?v=3"></script>
 <script src="./dh-medya.js?v=6"></script>
@@ -189,21 +400,36 @@ try{
     }catch(e){}
   }
   var __gun=loadGun();
+  /* Tema düğmesi (DHTema uyumlu) */
+  (function(){
+    var tb=document.getElementById("tkTemaBtn"); if(!tb) return;
+    function tGuncelle(){
+      var acik=document.documentElement.getAttribute("data-dh-tema")==="acik"||document.documentElement.getAttribute("data-atlas-theme")==="light";
+      tb.textContent=acik?"🌙":"☀️";
+    }
+    tb.onclick=function(){
+      var acik=document.documentElement.getAttribute("data-dh-tema")==="acik"||document.documentElement.getAttribute("data-atlas-theme")==="light";
+      var yeni=acik?"koyu":"acik";
+      if(window.DHTema&&DHTema.uygula) DHTema.uygula(yeni);
+      else { document.documentElement.setAttribute("data-dh-tema",yeni); document.documentElement.setAttribute("data-atlas-theme",yeni==="acik"?"light":"dark"); }
+      tGuncelle();
+    };
+    setTimeout(tGuncelle, 50);
+  })();
+
   function paintBricks(){
     try{
       var box=document.getElementById("brickMeter"); if(!box||!__gun) return;
-      /* TUGLALAR AZALIR. Eskiden yapilan tekrar sayisi kadar tugla YANIYORDU
-         (on = b<y), yani calistikca tugla ARTIYORDU. Oysa tugla sayaci
-         "daha ne kadar var" sorusunun cevabi: her tamamlanan tekrarda bir
-         tugla SONMELI. Artik yanan tugla sayisi = KALAN. */
-      var h=__gun.hedef|0, y=Math.min(__gun.yapilan|0, h), kalan=Math.max(0,h-y), html="";
+      var h=__gun.hedef|0, y=Math.min(__gun.yapilan|0, h), kalan=Math.max(0,h-y);
+      var pct = h > 0 ? Math.round((y / h) * 100) : 0;
+      var bricks="";
       for(var b=0;b<h;b++){
         var on=b<kalan;
-        /* yanan (turuncu) = kalan; biten tuğla artık koyu değil soluk yeşil: "yapıldı" olduğu görünsün */
-        html+='<span style="width:32px;height:20px;border-radius:5px;display:inline-block;transition:background .25s,border-color .25s;background:'+(on?"#f59e0b":"#14532d")+';border:1px solid '+(on?"#f59e0b":"#166534")+'"></span>';
+        bricks+='<span class="tk-brick '+(on?'kalan':'bitti')+'"></span>';
       }
-      html+='<div style="width:100%;text-align:center;color:#9fb3d9;font-size:12.5px;font-weight:800;margin-top:5px">'+y+'/'+h+' yapıldı · '+kalan+' kaldı</div>';
-      /* BİRİKME: bugünün dışında bekleyen çoksa ne kadar sürede biteceği + istersen bugüne ekle */
+      var html = '<div class="tk-prog-meta"><span>🎯 Günlük hedef: <b>'+y+' / '+h+'</b> (%'+pct+')</span><span>'+(kalan?'⏳ '+kalan+' kart kaldı':'🎉 Hedef tamam!')+'</span></div>'
+        + '<div class="tk-prog-track"><div class="tk-prog-fill" style="width:'+pct+'%"></div></div>'
+        + '<div class="tk-bricks-row">'+bricks+'</div>';
       var bek = (typeof remaining==="number") ? remaining : 0;
       if (bek > 100 && h > 0) {
         var gun = Math.ceil(bek / Math.max(1, h));
@@ -787,6 +1013,8 @@ try{
     $("a").innerHTML = makeTextClickable(rawAnswer);
     
     $("a").classList.add("hid");
+    var swWrap = $("tkSyntaxWrap");
+    if (swWrap) { swWrap.style.display = "none"; swWrap.innerHTML = ""; }
     
     // 📸 Resim: yalnız gerçek eşleşen kaynak varsa göster; alakasız rastgele resim ARTIK ÇEKİLMİYOR
     $("imgContainer").style.display = "none"; 
@@ -797,13 +1025,17 @@ try{
     } else if (window.DHFiilMotoru && DHFiilMotoru.cumledeFiilBul && DHFiilMotoru.cumledeFiilBul(curT.en)) {
       var __fv = DHFiilMotoru.cumledeFiilBul(curT.en);
       var __fq = (__fv.sorgu || __fv.en || "").replace(/"/g, "");
-      $("imgContainer").innerHTML = '<div style="display:flex;align-items:center;justify-content:center;gap:12px;padding:10px;background:#ffffff;border-radius:12px;border:1px solid #cbd5e1;color:#0f172a">' +
-        '<div data-mterm="' + __fv.en.replace(/"/g,"") + '" data-msorgu="' + __fq + '" style="position:relative;width:140px;height:96px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;overflow:hidden;display:grid;place-items:center">' +
-          '<svg viewBox="0 0 140 100" width="118" height="84">' + DHFiilMotoru.animSvg(__fv) + '</svg>' +
+      $("imgContainer").innerHTML = '<div style="display:flex;align-items:center;gap:14px;padding:11px 14px;background:var(--tk-soft);border-radius:14px;border:1px solid var(--tk-line);color:var(--tk-tx);text-align:left">' +
+        '<div data-mterm="' + __fv.en.replace(/"/g,"") + '" data-msorgu="' + __fq + '" style="position:relative;width:136px;height:92px;flex:none;background:#f8fafc;border-radius:10px;border:1px solid var(--tk-line2);overflow:hidden;display:grid;place-items:center">' +
+          '<svg viewBox="0 0 140 100" width="114" height="80">' + DHFiilMotoru.animSvg(__fv) + '</svg>' +
         '</div>' +
-        '<div style="text-align:left;font-size:13px"><b>🎬 Görsel Hareket İpucu</b><div style="color:#475569;margin-top:2px">' + (prod ? 'Görselden İngilizce eylemi hatırla!' : (__fq + (__fv.tr ? ' · ' + __fv.tr : ''))) + '</div></div></div>';
+        '<div style="flex:1;min-width:0;font-size:13px"><b style="color:var(--tk-tx)">🎬 Görsel Hareket İpucu</b><div style="color:var(--tk-mut);margin-top:3px">' + (prod ? 'Görselden İngilizce eylemi hatırla!' : (__fq + (__fv.tr ? ' · ' + __fv.tr : ''))) + '</div>' +
+        (window.DHGifUretici && DHGifUretici.modalAc ? '<button type="button" id="tkGifBtn" style="margin-top:7px;padding:5px 10px;font-size:11.5px;border-radius:8px;background:rgba(99,102,241,.16);color:#818cf8;border:1px solid rgba(99,102,241,.35)">✨ Cümleye GIF Üret</button>' : '') +
+        '</div></div>';
       $("imgContainer").style.display = "block";
       if (window.DHMedya && DHMedya.bagla) DHMedya.bagla($("imgContainer"));
+      var gBtn = document.getElementById("tkGifBtn");
+      if (gBtn) gBtn.onclick = function(){ DHGifUretici.modalAc(curT.en, curT.tr||"", curT.en, function(u){ var bx=$("imgContainer").querySelector("[data-mterm]"); if(bx) bx.innerHTML='<img src="'+u+'" style="width:100%;height:100%;object-fit:cover;display:block">'; }); };
     } else if (window.DHImageAddon && window.DHImageAddon.renderFor) {
       window.DHImageAddon.renderFor(cur.id, $("imgContainer"));
     }
@@ -1087,6 +1319,17 @@ try{
     try{ $("bChk").textContent="Kontrol et"; }catch(e){}
     revealed=true;
     $("a").classList.remove("hid");
+    /* v765: Cevap açılınca renkli sözdizimi analizi (v761 çok-tümceli & devrik destekli) */
+    try{
+      var swWrap = $("tkSyntaxWrap");
+      if(swWrap && cur.kind==="s" && window.DHGorsel && DHGorsel.sozdizimiBloklari){
+        var szHtml = DHGorsel.sozdizimiBloklari(curT.en);
+        if(szHtml){
+          swWrap.innerHTML = '<details><summary>🧱 Cümle yapısı (renkli sözdizimi blokları)</summary><div style="margin-top:6px">'+szHtml+'</div></details>';
+          swWrap.style.display = "block";
+        }
+      }
+    }catch(_){}
     $("grade").style.display="flex";
     $("bShow").style.display="none"; $("bChk").style.display="none";
 
