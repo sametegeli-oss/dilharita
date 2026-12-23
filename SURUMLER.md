@@ -4,6 +4,10 @@ Bu dosya **her oturumda okunmaz**; yalnız bir özelliğin nasıl çalıştığ�
 ölçüldüğünü öğrenmek gerektiğinde açılır. CLAUDE.md'de yalnız kısa özet var.
 Yeni bir sürüm çıkınca notunu **en üste** ekle (en yeni üstte).
 
+## v764 (23 Aralık) — AI Kelime Açıklaması Kalıcı Hafıza & Bulut Senkron (`word-popup.js` v-tm10, `cloud-sync.js`)
+- `word-popup.js` ve `word-popup-eski.js` içindeki `findEntry()` artık yerel sözlükten sonra **`dh-word-ai-cache-v2`** ve **`dh-word-package-v3`** AI hafızasını da (çekim varyantlarıyla birlikte) kontrol ediyor.
+- Sözlükte bulunmayan bir kelime bir kez **"Yapay zekâ ile açıkla"** ile öğrenildiğinde kalıcı hafızaya (1000 kelime, süre sınırı yok) ve `cloud-sync.js` bulut senkronuna kaydedilir; aynı kelimeye bir daha tıklandığında tekrar AI düğmesi çıkmaz, **✨ Hafızadan** etiketiyle anında açılır.
+
 ## v763 (23 Aralık) — Kelime Açıklama Penceresi Katman Sırası (`z-index`) Düzeltmesi (`word-popup.js` v-tm9, `dilsahne/sahne.css` v2)
 - Dil Sahne tam ekran ders katmanı (`.ds-oyn`, `z-index: 2147482000`) kelime açıklama penceresinin (`.dh-wp-ov`, `z-index: 10050`) önünde kaldığı için kelime penceresi ekranın arkasında açılıyordu.
 - `.dh-wp-ov` (`2147483600`) ve `.dh-wp-gk` (`2147483620`) hem `word-popup.js` / `word-popup-eski.js` hem de `dilsahne/sahne.css` içinde en üst katmana alındı.

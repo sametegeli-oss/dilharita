@@ -205,14 +205,38 @@
     }
     return v;
   }
+  function aiHafizaBul(term){
+    var k=String(term||"").toLowerCase().trim();
+    if(!k) return null;
+    try{
+      var aiCache=JSON.parse(localStorage.getItem("dh-word-ai-cache-v2")||"{}")||{};
+      var hit=aiCache[k];
+      if(hit && Array.isArray(hit.v) && hit.v.length){
+        return { word:k, data:{ anlamlar:hit.v, oku:"", frekans:"", seviye:"", aiHafiza:true } };
+      }
+    }catch(e){}
+    return null;
+  }
   function findEntry(raw){
-    if(!dict) return null;
     var term=cleanTerm(raw); if(!term) return null;
-    /* Yerel sözlükte kalıp doğrudan kayıtlıysa önce onu kullan. */
-    if(term.indexOf(" ")>=0){ return dict[term]?{word:term,data:dict[term]}:null; }
-    var w=cleanWord(term); if(!w) return null;
-    var vs=variants(w);
-    for(var i=0;i<vs.length;i++){ if(dict[vs[i]]) return { word:vs[i], data:dict[vs[i]] }; }
+    if(dict){
+      if(term.indexOf(" ")>=0){ if(dict[term]) return {word:term,data:dict[term]}; }
+      else{
+        var w0=cleanWord(term);
+        if(w0){
+          var vs0=variants(w0);
+          for(var i=0;i<vs0.length;i++){ if(dict[vs0[i]]) return { word:vs0[i], data:dict[vs0[i]] }; }
+        }
+      }
+    }
+    var ah=aiHafizaBul(term); if(ah) return ah;
+    if(term.indexOf(" ")<0){
+      var w1=cleanWord(term);
+      if(w1){
+        var vs1=variants(w1);
+        for(var j=0;j<vs1.length;j++){ var ah2=aiHafizaBul(vs1[j]); if(ah2) return ah2; }
+      }
+    }
     return null;
   }
 
@@ -1482,7 +1506,7 @@
     try{
       if(_sorChip) _sorChip.remove();
       var c=document.createElement("div"); c.className="dhwp-sor no-wordpop";
-      c.style.cssText="position:fixed;z-index:2147483000;left:"+Math.max(8,Math.min(e.clientX-120,innerWidth-268))+"px;top:"+Math.max(8,Math.min(e.clientY+14,innerHeight-110))+"px;width:260px;padding:12px 14px;border-radius:14px;background:#0f172a;color:#fff;font:15px/1.35 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35)";
+      c.style.cssText="position:fixed;z-index:2147483610;left:"+Math.max(8,Math.min(e.clientX-120,innerWidth-268))+"px;top:"+Math.max(8,Math.min(e.clientY+14,innerHeight-110))+"px;width:260px;padding:12px 14px;border-radius:14px;background:#0f172a;color:#fff;font:15px/1.35 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35)";
       c.innerHTML='<div style="margin-bottom:8px">“<b></b>” sözlükte yok.</div><button type="button" style="all:unset;cursor:pointer;display:inline-block;padding:9px 14px;border-radius:999px;background:#fff;color:#0f172a;font-weight:700">Yapay zekâ ile açıkla</button>';
       c.querySelector("b").textContent=kelime;
       c.querySelector("button").onclick=function(ev){ ev.stopPropagation(); c.remove(); _sorChip=null; defineWithAI(kelime); };

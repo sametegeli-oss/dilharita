@@ -13,7 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v763";  /* v763: Kelime aciklama penceresi (.dh-wp-ov / .dh-wp-gk) z-index 10050 -> 2147483600 yukseltildi — Dil Sahne tam ekran ders katmaninin (.ds-oyn: 2147482000) arkasinda kalma sorunu giderildi */
+var SW_VERSION = "dh-sw-v764";  /* v764: AI ile ogrenilen kelimeler artik kalici hafizadan aninda acilir (word-popup.js findEntry artik dh-word-ai-cache-v2 + dh-word-package-v3 depolarini kontrol eder; 30 gunluk silinme kaldirildi; bulut senkrona eklendi) */
+/* onceki v763: Kelime aciklama penceresi (.dh-wp-ov / .dh-wp-gk) z-index 10050 -> 2147483600 yukseltildi — Dil Sahne tam ekran ders katmaninin (.ds-oyn: 2147482000) arkasinda kalma sorunu giderildi */
 /* onceki v762: Dil Sahne ders cumlesinde kelimeye tiklayinca otomatik "Ogretmene sor" acilma cakismasi giderildi (ders.js <p class="ds-en"> uzerinden data-ogretmen-en kaldirildi, dh-ogretmene-sor.js yalniz button/.dh-ogr-btn dugmelerinde tetiklenir) */
 /* onceki v761: Cok-Tumceli & Devrik Yapi Destekli Sozdizimi Renklendirme Motoru (dh-gorsel.js v3) — "Hardly had the boats left the harbour when the storm started." gibi C1 devrik, soru, baglacli ve mastarli cumlelerde 7 ayri renkle %100 dogru oge etiketleme */
 /* onceki v760: Akilli Cumle Fiil-Nesne (VP) GIF Sorgusu — soyut cerceve fiilleri (learn/try/decide/forget/start...) yerine somut eylem fiili + nesne obegini ("We have been learning to cook Italian food for two weeks." -> "cook italian food") cikartir ve GIPHY/Tenor/Pexels aramalarini buna gore onbellekler */

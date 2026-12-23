@@ -207,14 +207,48 @@
     }
     return v;
   }
+  function aiHafizaBul(term){
+    var k=String(term||"").toLowerCase().trim();
+    if(!k) return null;
+    try{
+      var aiCache=JSON.parse(localStorage.getItem("dh-word-ai-cache-v2")||"{}")||{};
+      var hit=aiCache[k];
+      if(hit && Array.isArray(hit.v) && hit.v.length){
+        return { word:k, data:{ anlamlar:hit.v, oku:"", frekans:"", seviye:"", aiHafiza:true } };
+      }
+      var pkgCache=JSON.parse(localStorage.getItem("dh-word-package-v3")||"{}")||{};
+      var ph=pkgCache[k];
+      if(ph && ph.data){
+        var anl=Array.isArray(ph.data.anlamlar)&&ph.data.anlamlar.length ? ph.data.anlamlar : (ph.data.tanim ? [String(ph.data.tanim)] : []);
+        if(anl.length){
+          return { word:k, data:{ anlamlar:anl, oku:ph.data.telaffuz||"", frekans:"", seviye:"", aiHafiza:true } };
+        }
+      }
+    }catch(e){}
+    return null;
+  }
   function findEntry(raw){
-    if(!dict) return null;
     var term=cleanTerm(raw); if(!term) return null;
-    /* Yerel sözlükte kalıp doğrudan kayıtlıysa önce onu kullan. */
-    if(term.indexOf(" ")>=0){ return dict[term]?{word:term,data:dict[term]}:null; }
-    var w=cleanWord(term); if(!w) return null;
-    var vs=variants(w);
-    for(var i=0;i<vs.length;i++){ if(dict[vs[i]]) return { word:vs[i], data:dict[vs[i]] }; }
+    /* 1) Yerel sözlükte (kalıp veya çekim) doğrudan kayıtlıysa önce onu kullan. */
+    if(dict){
+      if(term.indexOf(" ")>=0){ if(dict[term]) return {word:term,data:dict[term]}; }
+      else{
+        var w0=cleanWord(term);
+        if(w0){
+          var vs0=variants(w0);
+          for(var i=0;i<vs0.length;i++){ if(dict[vs0[i]]) return { word:vs0[i], data:dict[vs0[i]] }; }
+        }
+      }
+    }
+    /* 2) Daha önce AI ile öğrenilip hafızaya kaydedilmişse anında hafızadan getir! */
+    var ah=aiHafizaBul(term); if(ah) return ah;
+    if(term.indexOf(" ")<0){
+      var w1=cleanWord(term);
+      if(w1){
+        var vs1=variants(w1);
+        for(var j=0;j<vs1.length;j++){ var ah2=aiHafizaBul(vs1[j]); if(ah2) return ah2; }
+      }
+    }
     return null;
   }
 
@@ -481,6 +515,7 @@
          +'<div class="dh-wp-alt">'
            +(d.oku?'<span class="dh-wp-read" title="Türkçe harflerle okunuşu">okunuşu: '+esc(String(d.oku).toLocaleLowerCase("tr"))+'</span>':'')
            +(d.seviye?'<span class="dh-wp-cip seviye">'+esc(d.seviye)+'</span>':'')
+           +(d.aiHafiza?'<span class="dh-wp-cip seviye" title="Daha önce yapay zekâ ile öğrenilip hafızaya kaydedildi">✨ Hafızadan</span>':'')
            +(kok?'<span class="dh-wp-cip kok" id="dhWpKok" tabindex="0" title="Kök kelimeyi aç">'+esc(kok)+' kelimesinden ›</span>':'')
          +'</div>'
        +'</div>'
@@ -1242,7 +1277,7 @@
       if(p.ipucu) lines.push("💡 "+p.ipucu);
       out.innerHTML='<div class="dh-wp-ai-out" style="white-space:pre-line">'+esc(lines.join("\n"))+'</div>';
     }
-    if(old&&old.at>Date.now()-30*86400000&&old.data){ draw(old.data); return; }
+    if(old&&old.data){ draw(old.data); return; }
     var lbl=document.getElementById("dhWpAILbl")||btn; lbl.textContent="Kelime paketi hazırlanıyor…"; btn.disabled=true;
     var sys="Sen Türk öğrenciye İngilizce öğreten bir öğretmensin. Kelimeyi tek pakette analiz et. Yalnız geçerli JSON döndür: {\"anlamlar\":[\"en uygun kısa Türkçe karşılık\",\"varsa ikinci anlam\"],\"tanim\":\"kısa Türkçe tanım\",\"kullanim\":\"ne zaman/nasıl kullanılır\",\"telaffuz\":\"Türkçe telaffuz ipucu\",\"esAnlamlilar\":[\"English word\"],\"kaliplar\":[\"English collocation\"],\"ornekler\":[{\"en\":\"English sentence\",\"tr\":\"Türkçesi\"}],\"ipucu\":\"akılda tutma ipucu\"}. anlamlar alanını ASLA boş bırakma. En fazla 6 eş anlamlı, 5 kalıp ve A1/B1/B2 düzeylerinde 3 örnek ver. Eş anlamlılar yalnız İngilizce temel biçimde olsun.";
     var usr="Kelime: \""+word+"\"\nYerel sözlük anlamları: "+anlamlar.join(", ");
@@ -1253,7 +1288,7 @@
         if(!p||!p.tanim) throw new Error("Kelime paketi okunamadı");
         var meanings=Array.isArray(p.anlamlar)?p.anlamlar.map(function(x){return String(x||"").trim();}).filter(Boolean).slice(0,4):[];
         if(!meanings.length&&p.tanim)meanings=[String(p.tanim).trim()];
-        if(meanings.length){updateMeanings(meanings);try{var mc=JSON.parse(localStorage.getItem("dh-word-ai-cache-v2")||"{}")||{};mc[ck]={t:Date.now(),v:meanings};localStorage.setItem("dh-word-ai-cache-v2",JSON.stringify(mc));}catch(e){}}
+        if(meanings.length){updateMeanings(meanings);if(dict)dict[ck]={anlamlar:meanings,oku:p.telaffuz||"",frekans:"",seviye:"",aiHafiza:true};try{var mc=JSON.parse(localStorage.getItem("dh-word-ai-cache-v2")||"{}")||{};mc[ck]={t:Date.now(),v:meanings};localStorage.setItem("dh-word-ai-cache-v2",JSON.stringify(mc));}catch(e){}}
         cache[ck]={at:Date.now(),data:p};
         try{ localStorage.setItem(cacheKey,JSON.stringify(cache)); }catch(e){}
         if(Array.isArray(p.esAnlamlilar)){
@@ -1354,7 +1389,7 @@
     var aiCacheKey="dh-word-ai-cache-v2", aiCache={};
     try{ aiCache=JSON.parse(localStorage.getItem(aiCacheKey)||"{}")||{}; }catch(e){}
     var cached=aiCache[String(word||"").toLowerCase()];
-    if(cached && cached.t>Date.now()-30*86400000 && Array.isArray(cached.v)){
+    if(cached && Array.isArray(cached.v) && cached.v.length){
       updateMeanings(cached.v); return;
     }
     /* İKİ AYRI DURUM — eskiden ikisi de "anahtar ekle" diyordu ve
@@ -1378,9 +1413,11 @@
         var text=String(txt||"").replace(/```(?:json)?|```/gi,"").trim(),match=text.match(/\{[\s\S]*\}/),obj=match?JSON.parse(match[0]):{},list=Array.isArray(obj.anlamlar)?obj.anlamlar.map(function(s){return String(s||"").trim();}).filter(Boolean).slice(0,3):[];
         if(!list.length)throw new Error("meaning-format");
         updateMeanings(list);
+        var ck2=String(word||"").toLowerCase().trim();
+        if(dict) dict[ck2]={ anlamlar:list, oku:"", frekans:"", seviye:"", aiHafiza:true };
         try{
-          aiCache[String(word||"").toLowerCase()]={t:Date.now(),v:list};
-          var keys=Object.keys(aiCache); if(keys.length>500) keys.sort(function(a,b){return aiCache[b].t-aiCache[a].t;}).slice(500).forEach(function(k){delete aiCache[k];});
+          aiCache[ck2]={t:Date.now(),v:list};
+          var keys=Object.keys(aiCache); if(keys.length>1000) keys.sort(function(a,b){return aiCache[b].t-aiCache[a].t;}).slice(1000).forEach(function(k){delete aiCache[k];});
           localStorage.setItem(aiCacheKey,JSON.stringify(aiCache));
         }catch(e){}
       })
@@ -1737,7 +1774,7 @@
     try{
       if(_sorChip) _sorChip.remove();
       var c=document.createElement("div"); c.className="dhwp-sor no-wordpop";
-      c.style.cssText="position:fixed;z-index:2147483000;left:"+Math.max(8,Math.min(e.clientX-120,innerWidth-268))+"px;top:"+Math.max(8,Math.min(e.clientY+14,innerHeight-110))+"px;width:260px;padding:12px 14px;border-radius:14px;background:#0f172a;color:#fff;font:15px/1.35 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35)";
+      c.style.cssText="position:fixed;z-index:2147483610;left:"+Math.max(8,Math.min(e.clientX-120,innerWidth-268))+"px;top:"+Math.max(8,Math.min(e.clientY+14,innerHeight-110))+"px;width:260px;padding:12px 14px;border-radius:14px;background:#0f172a;color:#fff;font:15px/1.35 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35)";
       c.innerHTML='<div style="margin-bottom:8px">“<b></b>” sözlükte yok.</div><button type="button" style="all:unset;cursor:pointer;display:inline-block;padding:9px 14px;border-radius:999px;background:#fff;color:#0f172a;font-weight:700">Yapay zekâ ile açıkla</button>';
       c.querySelector("b").textContent=kelime;
       c.querySelector("button").onclick=function(ev){ ev.stopPropagation(); c.remove(); _sorChip=null; defineWithAI(kelime); };
