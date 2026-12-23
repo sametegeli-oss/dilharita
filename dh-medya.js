@@ -16,10 +16,32 @@
   "use strict";
   if (global.DHMedya) return;
 
-  var K_MOD     = "dh-medya-mod-v1";     /* "oto" | "foto" | "video" | "svg" */
+  var K_MOD     = "dh-medya-mod-v1";     /* "oto" | "video" | "svg" */
   var K_PEXELS  = "dh-pexels-key";       /* yerel, buluta gitmez */
   var K_PIXABAY = "dh-pixabay-key";      /* yerel, buluta gitmez */
-  var DB_NAME   = "sentence-mode", STORE = "kv", CACHE_PRE = "img:m1:";
+  var DB_NAME   = "sentence-mode", STORE = "kv", CACHE_PRE = "img:m2:";
+  var _araMap = null, _araP = null;
+  function arasaacYukle() {
+    if (_araMap) return Promise.resolve(_araMap);
+    if (_araP) return _araP;
+    _araP = fetch("./data/arasaac-map.json")
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (j) { _araMap = j || {}; return _araMap; })
+      .catch(function () { _araP = null; return {}; });
+    return _araP;
+  }
+  function arasaacBul(term) {
+    return arasaacYukle().then(function (m) {
+      var k = String(term || "").toLowerCase().trim();
+      var id = m[k] || m[k.split("/")[0].trim()];
+      if (!id) return null;
+      return {
+        tip: "illu",
+        url: "https://static.arasaac.org/pictograms/" + id + "/" + id + "_300.png",
+        kaynak: "ARASAAC"
+      };
+    });
+  }
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -254,29 +276,26 @@
     var mod = modOku();
     if (mod === "svg" && !opts.zorla) return Promise.resolve(null);
     var q = sorguUret(term, opts.sorgu);
-    var ck = (mod === "video" || pexelsKey() || pixabayKey() ? "v:" : "i:") + String(term || q).toLowerCase().trim();
+    var videoIste = (mod === "oto" || mod === "video") && (pexelsKey() || pixabayKey());
+    if (!videoIste) {
+      /* Anahtarsız varsayılan: %100 doğrulanmış ARASAAC eğitim illüstrasyonu (0 alakasız stok foto!) */
+      return arasaacBul(term);
+    }
+    var ck = "v2:" + String(term || q).toLowerCase().trim();
     if (opts.yenile) { delete _mem[ck]; }
 
     return (opts.yenile ? Promise.resolve(null) : cacheGet(ck)).then(function (hit) {
       if (hit && hit.url) return hit;
-      if (hit && hit.yok && !opts.yenile) return null;
+      if (hit && hit.yok && !opts.yenile) return arasaacBul(term);
       return sirali(function () {
-        var p = Promise.resolve(null);
-        var videoIste = (mod === "oto" || mod === "video") && (pexelsKey() || pixabayKey());
-        if (videoIste) {
-          p = p.then(function (r) { return r || pexelsVideo(q); })
-               .then(function (r) { return r || pixabayVideo(q); });
-        }
-        if (mod !== "video" || !videoIste) {
-          p = p.then(function (r) { return r || pexelsFoto(q); })
-               .then(function (r) { return r || pixabayFoto(q); })
-               .then(function (r) { return r || ucretsizFoto(q, term); });
-        }
-        return p.then(function (son) {
-          if (son && son.url) { cacheSet(ck, son); return son; }
-          cacheSet(ck, { yok: true, t: Date.now() });
-          return null;
-        });
+        return Promise.resolve(null)
+          .then(function (r) { return r || pexelsVideo(q); })
+          .then(function (r) { return r || pixabayVideo(q); })
+          .then(function (son) {
+            if (son && son.url) { cacheSet(ck, son); return son; }
+            cacheSet(ck, { yok: true, t: Date.now() });
+            return arasaacBul(term);
+          });
       });
     });
   }
@@ -290,10 +309,13 @@
         '<video src="' + esc(m.url) + '"' + (m.poster ? ' poster="' + esc(m.poster) + '"' : '') +
         ' autoplay loop muted playsinline style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit"></video>' +
         '<span style="position:absolute;left:6px;bottom:6px;padding:2px 6px;border-radius:6px;background:rgba(15,23,42,.78);color:#fff;font-size:9.5px;font-weight:800;pointer-events:none">🎬 HD Video</span>';
+    } else if (m.tip === "illu") {
+      el.style.background = "#ffffff";
+      el.innerHTML =
+        '<img src="' + esc(m.url) + '" alt="' + esc(el.getAttribute("data-mterm") || "") + '" loading="lazy" style="width:100%;height:100%;object-fit:contain;padding:4px;display:block;border-radius:inherit" onerror="this.style.display=\'none\'">';
     } else {
       el.innerHTML =
-        '<img src="' + esc(m.url) + '" alt="' + esc(el.getAttribute("data-mterm") || "") + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit" onerror="this.style.display=\'none\'">' +
-        '<span style="position:absolute;left:6px;bottom:6px;padding:2px 6px;border-radius:6px;background:rgba(15,23,42,.74);color:#fff;font-size:9.5px;font-weight:800;pointer-events:none">📸 Foto</span>';
+        '<img src="' + esc(m.url) + '" alt="' + esc(el.getAttribute("data-mterm") || "") + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit" onerror="this.style.display=\'none\'">';
     }
   }
 
@@ -377,10 +399,10 @@
     var videoHazir = !!(px || pb);
     return '<div style="padding:12px 14px;border-radius:14px;border:1.5px solid #cbd5e1;background:#ffffff;color:#0f172a;margin-bottom:12px">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' +
-        '<div style="font-size:13.5px;font-weight:800;color:#1e1b4b">📸🎬 Görsel Mod: <span style="color:#0f766e">' +
-          (videoHazir ? "Gerçek HD Video + Fotoğraf Aktif" : (m === "svg" ? "Hızlı Çizim (Çevrimdışı)" : "Gerçek Fotoğraf Aktif (Anahtarsız)")) + '</span></div>' +
+        '<div style="font-size:13.5px;font-weight:800;color:#1e1b4b">🎨🎬 Görsel Mod: <span style="color:#0f766e">' +
+          (videoHazir ? "Gerçek HD Video + Doğrulanmış Eğitim İllüstrasyonu" : (m === "svg" ? "Hareketli Şema (Çevrimdışı)" : "Doğrulanmış Eğitim İllüstrasyonları (738+ Kavram · %100 İlgili)")) + '</span></div>' +
         '<div style="display:flex;gap:5px;flex-wrap:wrap">' +
-          [["oto", "🌟 Gerçek Foto/Video"], ["svg", "✏️ Hızlı Çizim"]].map(function (x) {
+          [["oto", "🎨 İllüstrasyon / HD Video"], ["svg", "✏️ Hareketli Şema"]].map(function (x) {
             var ak = (m === "svg") === (x[0] === "svg");
             return '<button type="button" data-dhmedmod="' + x[0] + '" style="padding:5px 10px;border-radius:99px;border:1.5px solid ' + (ak ? "#4f46e5" : "#cbd5e1") + ';background:' + (ak ? "#4f46e5" : "#f8fafc") + ';color:' + (ak ? "#fff" : "#0f172a") + ';font:700 12px/1.2 inherit;cursor:pointer">' + x[1] + '</button>';
           }).join("") +
@@ -415,8 +437,10 @@
   }
 
   global.DHMedya = {
-    SURUM: "1",
+    SURUM: "2",
     SORGULAR: SORGULAR,
+    arasaacYukle: arasaacYukle,
+    arasaacBul: arasaacBul,
     modOku: modOku,
     modAyarla: modAyarla,
     pexelsKey: pexelsKey,

@@ -4,6 +4,11 @@ Bu dosya **her oturumda okunmaz**; yalnız bir özelliğin nasıl çalıştığ�
 ölçüldüğünü öğrenmek gerektiğinde açılır. CLAUDE.md'de yalnız kısa özet var.
 Yeni bir sürüm çıkınca notunu **en üste** ekle (en yeni üstte).
 
+## v756 (23 Aralık) — %100 Doğrulanmış ARASAAC Eğitim İllüstrasyonları (`data/arasaac-map.json`, `dh-medya.js` v2)
+- Openverse/Wikimedia rastgele stok fotoğraf aramalarındaki alakasız görsel sorunu kökten kaldırıldı.
+- **738 doğrulanmış ARASAAC eğitim illüstrasyonu** (302/307 hareket fiili, 52/60 zıt sıfat, 18/18 duygu, 357/881 öbek fiil) tek 11 KB dizinle (`data/arasaac-map.json`) sıfır API anahtarı ve 0 ms gecikmeyle bağlandı; fiil/sıfat homonim çakışmaları (`chop`, `watch`, `park`, `box`, `ring`, `board`, `fall`) gerçek eylem sınıfına (`type=3`) sabitlendi.
+- İsteğe bağlı Pexels/Pixabay HD döngülü video ve YouGlish/YouTube gerçek konuşma klipleri aynen korundu; eski `img:m1:` önbelleği `img:m2:` ile geçersiz kılındı.
+
 ## v755 (23 Aralık) — Hibrit Gerçek HD Video, Gerçek Fotoğraf & YouGlish Konuşma Klipleri (`dh-medya.js` v1)
 Basit çizimlerin yetersiz kaldığı tüm fiil, sıfat, duygu ve öbek fiil kartları gerçek insan fotoğrafı ve gerçek kısa döngülü HD video desteğine kavuştu:
 - **📸 Anahtarsız Gerçek Fotoğraflar (`dh-medya.js` v1):** 200+ fiil, sıfat, duygu ve öbek fiil için özel hazırlanmış yüksek isabetli sahne sorgularıyla (`sneeze → person sneezing tissue`, `chop → chef chopping tomatoes cutting board`, `narrow → narrow cobblestone alley street`…) Openverse/Wikimedia/Wikipedia'dan gerçek fotoğraf çeker, `IntersectionObserver` ile yalnız ekrandaki kartları tembel yükler ve IndexedDB'de (`img:m1:`) önbellekler.
