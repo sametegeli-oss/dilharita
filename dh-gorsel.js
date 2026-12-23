@@ -239,39 +239,272 @@
       '<div style="font-size:13px;color:#0f172a;margin-top:2px">' + esc(e.ornek) + '</div></div></div>';
   }
 
-  /* ==================== 3) SÖZDİZİMİ RENK BLOKLARI ==================== */
-  var AUX = new Set("am is are was were be been being do does did have has had will would can could should must might may shall don't doesn't didn't isn't aren't wasn't weren't haven't hasn't hadn't won't wouldn't can't couldn't shouldn't".split(" "));
-  var SUBJ = new Set("i you he she it we they this that these those there here".split(" "));
-  var PREP = new Set("in on at to for with from by about of into onto through over under between behind beside since during before after".split(" "));
-  var TIME = new Set("today yesterday tomorrow tonight now always usually often sometimes never rarely already yet still just ago last next every morning afternoon evening night weekend week month year".split(" "));
+  /* ==================== 3) SÖZDİZİMİ RENK BLOKLARI (v3 — ÇOK-TÜMCELİ + DEVRİK + GERÇEK FİİL TANIYICI) ==================== */
+  var AUX = new Set("am is are was were be been being do does did have has had will would can could should must might may shall not n't don't doesn't didn't isn't aren't wasn't weren't haven't hasn't hadn't won't wouldn't can't couldn't shouldn't mustn't mightn't".split(" "));
+  var BE_SET = new Set("am is are was were".split(" "));
+  var SUBJ = new Set("i you he she it we they this that these those there everyone everybody someone somebody anyone anybody noone nobody everything something anything nothing".split(" "));
+  var SUBJ_CONTR = new Set("i'm you're we're they're he's she's it's there's that's i've you've we've they've i'll you'll he'll she'll we'll they'll it'll i'd you'd he'd she'd we'd they'd".split(" "));
+  var DET = new Set("the a an my your his her its our their this that these those some any every each many much several few both all no another other two three four five".split(" "));
+  var PREP = new Set("in on at to for with from by about of into onto through over under between behind beside across along around near toward towards against without within during".split(" "));
+  var CONJ = new Set("when while whereas because although though since until till unless if before after than that which who whom whose where but yet so".split(" "));
+  var WH = new Set("what where when why who whom whose which how".split(" "));
+  var INV_ADV = new Set("hardly scarcely barely rarely seldom never little only nowhere neither nor".split(" "));
+  var ADV = new Set("not only hardly scarcely barely rarely seldom never always usually often sometimes already yet still just ever also even really very quite too almost nearly quickly slowly carefully loudly quietly happily easily suddenly finally immediately probably certainly actually however therefore meanwhile fortunately unfortunately".split(" "));
+  var TIME = new Set("today yesterday tomorrow tonight now soon early late ago last next morning afternoon evening night weekend week month year days weeks months years hours minutes".split(" "));
+  var NON_VERB = new Set("the a an my your his her its our their this that these those in on at to for with from by of into onto and or but if when while because although though before after since until than as bed red shed sled speed seed thing king wing spring morning evening building meeting nothing everything something anything during according harbour harbor storm boat boats weather water food italian english turkish french german spanish".split(" "));
+  var COMMON_VERBS = new Set((
+    "be have do say go get make know think take see come want use find give tell work call try ask need feel become leave left put mean meant keep kept let begin began begun seem help talk turn start started show shown hear heard play run ran move live believe bring brought happen write wrote written sit sat stand stood lose lost pay paid meet met include continue set learn learnt learned change lead led understand understood watch follow stop create speak spoke spoken read spend spent grow grew grown open walk win won offer remember love consider appear buy bought wait serve die send sent expect build built stay fall fell fallen cut reach kill remain suggest raise pass sell sold require report decide pull break broke broken drive drove driven eat ate eaten drink drank drunk sleep slept wake woke woken wear wore worn choose chose chosen fly flew flown swim swam swum sing sang sung throw threw thrown catch caught teach taught fight fought hold held ride rode ridden draw drew drawn rise rose risen shake shook shaken steal stole stolen tear tore torn forget forgot forgotten forgive forgave forgiven freeze froze frozen hide hid hidden bite bit bitten blow blew blown ring rang rung sink sank sunk arrive finish visit cook clean study travel rain snow enjoy prefer promise manage hope plan agree refuse afford avoid miss check lock paint fix pour chop push lift climb jump dance smile laugh cry sneeze cough shout whisper wave clap hug type sign deliver borrow lend share exchange weigh measure present negotiate vote protect count connect separate search"
+  ).split(" "));
+
+  function temiz(raw) {
+    return String(raw || "").toLowerCase().replace(/^[^a-z']+|[^a-z']+$/g, "");
+  }
+
+  function fiilMi(low) {
+    if (!low || low.length < 2) return false;
+    if (DET.has(low) || SUBJ.has(low) || PREP.has(low) || CONJ.has(low) || AUX.has(low) || NON_VERB.has(low)) return false;
+    if (COMMON_VERBS.has(low)) return true;
+    /* DHFiilMotoru yüklüyse 307 fiilin tüm V1/V2/V3/-ing/-s çekimlerini tanı */
+    if (global.DHFiilMotoru && DHFiilMotoru.TEMEL_FIILLER) {
+      if (!fiilMi._idx) {
+        var idx = new Set();
+        DHFiilMotoru.TEMEL_FIILLER.forEach(function (f) {
+          idx.add(f.v1); if (f.v2) idx.add(f.v2); if (f.v3) idx.add(f.v3);
+          idx.add(f.v1 + "s"); idx.add(f.v1 + "es"); idx.add(f.v1 + "ing");
+          if (f.v1.slice(-1) === "e") idx.add(f.v1.slice(0, -1) + "ing");
+          if (/[^aeiou][aeiou][bcdfghlmnprstvwz]$/.test(f.v1)) idx.add(f.v1 + f.v1.slice(-1) + "ing");
+        });
+        fiilMi._idx = idx;
+      }
+      if (fiilMi._idx.has(low)) return true;
+    }
+    /* Düzenli fiil ekleri: -ed, -ing, -s/-es (kök tanınıyorsa veya tipik fiil eki) */
+    if (low.length >= 4 && /ed$/.test(low) && !/(red|bed|shed|seed|speed|hundred|tired|bored|excited|interested|surprised|worried|confused|crowded|married|wicked)$/.test(low)) return true;
+    if (low.length >= 5 && /ing$/.test(low) && !/(thing|morning|evening|building|meeting|wedding|ceiling|feeling|meaning|nothing|something|anything|everything|interesting|boring|exciting|amazing)$/.test(low)) return true;
+    if (low.length >= 4 && /s$/.test(low) && COMMON_VERBS.has(low.slice(0, -1))) return true;
+    if (low.length >= 5 && /es$/.test(low) && COMMON_VERBS.has(low.slice(0, -2))) return true;
+    if (low.length >= 5 && /ies$/.test(low) && COMMON_VERBS.has(low.slice(0, -3) + "y")) return true;
+    return false;
+  }
+
+  function tumceEtiketle(parca) {
+    var n = parca.length;
+    var lows = parca.map(temiz);
+    var roller = new Array(n).fill("nesne");
+
+    /* Yardımcı kontrolü: cümlede devrik yapı (Inversion) veya Soru var mı? */
+    var ilkAux = -1;
+    for (var a = 0; a < Math.min(n, 4); a++) {
+      if (AUX.has(lows[a]) && lows[a] !== "not" && lows[a] !== "n't") { ilkAux = a; break; }
+    }
+    var devrikMi = (ilkAux === 0) ||
+      (ilkAux === 1 && (INV_ADV.has(lows[0]) || WH.has(lows[0]))) ||
+      (ilkAux === 2 && ((lows[0] === "not" && lows[1] === "only") || (lows[0] === "no" && lows[1] === "sooner") || (lows[0] === "only" && (TIME.has(lows[1]) || ADV.has(lows[1]) || CONJ.has(lows[1])))));
+
+    /* Bu tümcede yardımcıdan sonra gerçek bir ana fiil var mı? (linking "is happy" vs "is running") */
+    function ilerideAnaFiilVar(bas) {
+      for (var k = bas; k < n; k++) {
+        if (fiilMi(lows[k])) return true;
+      }
+      return false;
+    }
+
+    var fiilBulundu = false;
+    var ozneBulundu = false;
+    var yerModu = false;
+    var i = 0;
+
+    if (devrikMi) {
+      /* 1) Devrik zarf / soru kelimesi (Hardly / No sooner / Not only / Where / Have...) */
+      while (i < ilkAux) {
+        roller[i] = "zarf";
+        i++;
+      }
+      /* 2) Yardımcı fiil(ler) */
+      var auxLinking = BE_SET.has(lows[i]) && !ilerideAnaFiilVar(i + 1);
+      roller[i] = auxLinking ? "fiil" : "yard";
+      if (auxLinking) fiilBulundu = true;
+      i++;
+      /* 3) Devrik ÖZNE öbeği (ör. "the boats", "I", "she", "my brother") — ana fiile kadar! */
+      while (i < n && !fiilBulundu) {
+        var lw = lows[i];
+        if (AUX.has(lw)) { roller[i] = "yard"; i++; continue; }
+        if (ADV.has(lw) && ozneBulundu) { roller[i] = "zarf"; i++; continue; }
+        if (fiilMi(lw) && ozneBulundu) {
+          roller[i] = "fiil";
+          fiilBulundu = true;
+          i++;
+          break;
+        }
+        roller[i] = "ozne";
+        if (!DET.has(lw)) ozneBulundu = true;
+        i++;
+      }
+    } else {
+      /* Başta zaman/cümle zarfı varsa (Yesterday, / Actually, / Usually,) */
+      while (i < n - 1 && (TIME.has(lows[i]) || ADV.has(lows[i])) && /,$/.test(parca[i])) {
+        roller[i] = TIME.has(lows[i]) ? "yer" : "zarf";
+        i++;
+      }
+      /* Emir kipi kontrolü: doğrudan fiille başlıyorsa (Open the door / Don't touch...) */
+      if (i < n && fiilMi(lows[i]) && !DET.has(lows[i]) && !SUBJ.has(lows[i]) && !SUBJ_CONTR.has(lows[i])) {
+        roller[i] = "fiil";
+        fiilBulundu = true;
+        i++;
+      }
+      /* Standart SVO: ÖZNE öbeğini topla → Yardımcı → Ana Fiil */
+      while (i < n && !fiilBulundu) {
+        var w = lows[i];
+        if (SUBJ_CONTR.has(w)) {
+          roller[i] = "ozne";
+          ozneBulundu = true;
+          i++;
+          continue;
+        }
+        if (AUX.has(w)) {
+          if (BE_SET.has(w) && !ilerideAnaFiilVar(i + 1)) {
+            roller[i] = "fiil";
+            fiilBulundu = true;
+          } else {
+            roller[i] = "yard";
+          }
+          i++;
+          continue;
+        }
+        if (ADV.has(w) && ozneBulundu) {
+          roller[i] = "zarf";
+          i++;
+          continue;
+        }
+        if (fiilMi(w) && ozneBulundu) {
+          roller[i] = "fiil";
+          fiilBulundu = true;
+          i++;
+          break;
+        }
+        roller[i] = "ozne";
+        if (!DET.has(w)) ozneBulundu = true;
+        i++;
+      }
+    }
+
+    /* Ana fiilden sonrası: mastar ("to cook"), fiil edatı ("sat down"), nesne, yer/zaman, zarf */
+    while (i < n) {
+      var wl = lows[i];
+      /* "learning to cook" / "going to study" / "decided to swim" -> "to + fiil" = Fiil zinciri */
+      if (wl === "to" && i + 1 < n && fiilMi(lows[i + 1]) && !yerModu) {
+        roller[i] = "fiil";
+        roller[i + 1] = "fiil";
+        i += 2;
+        continue;
+      }
+      /* Öbek fiil parçacığı: fiilden hemen sonra up/down/out/off/away/back/over/in/on */
+      if (i > 0 && roller[i - 1] === "fiil" && /^(up|down|out|off|away|back|over|in|on)$/.test(wl) && (i + 1 >= n || DET.has(lows[i + 1]) || PREP.has(lows[i + 1]) || TIME.has(lows[i + 1]))) {
+        roller[i] = "fiil";
+        i++;
+        continue;
+      }
+      if (PREP.has(wl)) {
+        yerModu = true;
+        roller[i] = "yer";
+        i++;
+        continue;
+      }
+      if (TIME.has(wl)) {
+        roller[i] = "yer";
+        i++;
+        continue;
+      }
+      if (ADV.has(wl) && !yerModu) {
+        roller[i] = "zarf";
+        i++;
+        continue;
+      }
+      roller[i] = yerModu ? "yer" : "nesne";
+      i++;
+    }
+
+    return parca.map(function (raw, idx) { return { raw: raw, rol: roller[idx] }; });
+  }
+
+  function sozdizimiAnaliz(en) {
+    var ws = String(en || "").trim().split(/\s+/).filter(Boolean);
+    if (ws.length < 3 || ws.length > 28) return [];
+    var out = [];
+    var buf = [];
+
+    function bosalt() {
+      if (!buf.length) return;
+      out = out.concat(tumceEtiketle(buf));
+      buf = [];
+    }
+
+    function ilerideFiilVar(bas) {
+      for (var k = bas; k < ws.length; k++) {
+        var lk = temiz(ws[k]);
+        if (fiilMi(lk) || AUX.has(lk)) return true;
+      }
+      return false;
+    }
+
+    for (var i = 0; i < ws.length; i++) {
+      var raw = ws[i], low = temiz(raw);
+      /* Başta veya virgülden hemen sonra gelen bağlaç (If / Although / but / so...) */
+      if (buf.length === 0 && CONJ.has(low) && !WH.has(low) && low !== "that") {
+        out.push({ raw: raw, rol: "baglac" });
+        continue;
+      }
+      /* Tümce ortasında bağlaç: when, while, because, although, if, before, after, than, but, so... */
+      var baglacBol = false;
+      if (buf.length >= 2 && CONJ.has(low)) {
+        if (low === "that") {
+          /* "buy that blue jacket" (işaret sıfatı) vs "know that she left" (bağlaç): ileride fiil varsa bağlaç! */
+          baglacBol = ilerideFiilVar(i + 1);
+        } else if (low === "before" || low === "after" || low === "since" || low === "until") {
+          baglacBol = (i + 2 < ws.length) && (SUBJ.has(temiz(ws[i + 1])) || SUBJ_CONTR.has(temiz(ws[i + 1])) || DET.has(temiz(ws[i + 1])));
+        } else {
+          baglacBol = true;
+        }
+      }
+      /* "and" / "or" sadece arkasından yeni özne geliyorsa tümce böler */
+      if (buf.length >= 2 && (low === "and" || low === "or") && i + 2 < ws.length && (SUBJ.has(temiz(ws[i + 1])) || SUBJ_CONTR.has(temiz(ws[i + 1])))) {
+        baglacBol = true;
+      }
+      if (baglacBol) {
+        bosalt();
+        out.push({ raw: raw, rol: "baglac" });
+        continue;
+      }
+      buf.push(raw);
+      /* Virgül sonrası yeni tümce başlıyorsa (ör. "If it rains tomorrow, we will stay...") böl */
+      if (/,$/.test(raw) && buf.length >= 2 && i + 2 < ws.length) {
+        var nx = temiz(ws[i + 1]);
+        if (SUBJ.has(nx) || SUBJ_CONTR.has(nx) || DET.has(nx) || CONJ.has(nx)) {
+          bosalt();
+        }
+      }
+    }
+    bosalt();
+    return out;
+  }
 
   function sozdizimiBloklari(en) {
-    var ws = String(en || "").trim().split(/\s+/).filter(Boolean);
-    if (ws.length < 3 || ws.length > 16) return "";
+    var sonuc = sozdizimiAnaliz(en);
+    if (!sonuc.length) return "";
     var rolRenk = {
-      ozne: { ad: "Özne", bg: "#dbeafe", fg: "#1e40af", bd: "#93c5fd" },
-      yard: { ad: "Yardımcı", bg: "#ede9fe", fg: "#5b21b6", bd: "#c4b5fd" },
-      fiil: { ad: "Fiil", bg: "#e0e7ff", fg: "#3730a3", bd: "#a5b4fc" },
-      nesne: { ad: "Nesne/Öbek", bg: "#dcfce7", fg: "#166534", bd: "#86efac" },
-      yer: { ad: "Yer/Zaman", bg: "#ffedd5", fg: "#9a3412", bd: "#fdba74" }
+      ozne:   { ad: "Özne",      bg: "#dbeafe", fg: "#1e40af", bd: "#93c5fd" },
+      yard:   { ad: "Yardımcı",  bg: "#ede9fe", fg: "#5b21b6", bd: "#c4b5fd" },
+      fiil:   { ad: "Fiil",      bg: "#ffe4e6", fg: "#9f1239", bd: "#fda4af" },
+      nesne:  { ad: "Nesne",     bg: "#dcfce7", fg: "#166534", bd: "#86efac" },
+      yer:    { ad: "Yer/Zaman", bg: "#ffedd5", fg: "#9a3412", bd: "#fdba74" },
+      baglac: { ad: "Bağlaç",    bg: "#fef3c7", fg: "#92400e", bd: "#fcd34d" },
+      zarf:   { ad: "Zarf/Soru", bg: "#cffafe", fg: "#155e75", bd: "#67e8f9" }
     };
-    var fiilBulundu = false, zamanBasladi = false;
-    var chips = ws.map(function (raw, i) {
-      var low = raw.toLowerCase().replace(/^[^a-z']+|[^a-z']+$/g, "");
-      var rol = "nesne";
-      if (PREP.has(low) || TIME.has(low) || zamanBasladi) {
-        if (i >= 2) { rol = "yer"; if (PREP.has(low)) zamanBasladi = true; }
-      }
-      if (rol !== "yer") {
-        if (AUX.has(low)) { rol = "yard"; }
-        else if (!fiilBulundu && (i === 0 || i === 1) && (SUBJ.has(low) || /^(the|a|an|my|your|his|her|our|their)$/i.test(low))) { rol = "ozne"; }
-        else if (!fiilBulundu && i >= 1 && i <= 4) { rol = "fiil"; fiilBulundu = true; }
-        else if (!fiilBulundu && i === 0) { rol = "ozne"; }
-      }
-      var r = rolRenk[rol];
+    var chips = sonuc.map(function (it) {
+      var r = rolRenk[it.rol] || rolRenk.nesne;
       return '<span style="display:inline-flex;flex-direction:column;align-items:center;padding:4px 8px;border-radius:9px;background:' + r.bg + ';border:1px solid ' + r.bd + ';color:' + r.fg + '">' +
-        '<b style="font-size:13.5px;line-height:1.2">' + esc(raw) + '</b>' +
-        '<small style="font-size:9.5px;font-weight:700;opacity:.85">' + r.ad + '</small></span>';
+        '<b style="font-size:13.5px;line-height:1.2">' + esc(it.raw) + '</b>' +
+        '<small style="font-size:9.5px;font-weight:700;opacity:.9">' + r.ad + '</small></span>';
     }).join("");
     return '<div style="display:flex;flex-wrap:wrap;gap:5px;margin:6px 0">' + chips + '</div>';
   }
@@ -889,6 +1122,7 @@
     CIZGI_ROMANLAR: CIZGI_ROMANLAR,
     zamanHtml: zamanHtml,
     edatKarti: edatKarti,
+    sozdizimiAnaliz: sozdizimiAnaliz,
     sozdizimiBloklari: sozdizimiBloklari,
     agizHtml: agizHtml,
     fonetikCiftDiyagram: fonetikCiftDiyagram,

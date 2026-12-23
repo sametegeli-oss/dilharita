@@ -4,6 +4,12 @@ Bu dosya **her oturumda okunmaz**; yalnız bir özelliğin nasıl çalıştığ�
 ölçüldüğünü öğrenmek gerektiğinde açılır. CLAUDE.md'de yalnız kısa özet var.
 Yeni bir sürüm çıkınca notunu **en üste** ekle (en yeni üstte).
 
+## v761 (23 Aralık) — Çok-Tümceli & Devrik Yapı Destekli Sözdizimi Renklendirme Motoru (`dh-gorsel.js` v3)
+Eski basit kelime-sırası tabanlı renklendirme, devrik ve çok tümceli cümlelerde *"the"* gibi tanımlıkları fiil, bağlaç sonrası fiilleri ise nesne olarak işaretliyordu. Motor baştan yazıldı:
+- **Devrik Yapı (Inversion) & Soru Desteği:** *"Hardly had the boats left the harbour when the storm started."* → `Hardly` (**Zarf/Soru**) · `had` (**Yardımcı**) · `the boats` (**Özne**) · `left` (**Fiil**) · `the harbour` (**Nesne**) · `when` (**Bağlaç**) · `the storm` (**Özne**) · `started.` (**Fiil**).
+- **Çok-Tümceli Ayrıştırma & Mastar Zinciri:** `when / while / because / although / if / before / after / than / but / and` bağlaçlarında ve virgül sınırlarında tümceleri ayırır; *"learning to cook"* gibi mastar zincirlerini **Fiil** olarak korur; bağ fiil `be` (*"She is happy"*) tek başına geldiğinde **Fiil** olarak işaretlenir.
+- **7 Ayırt Edici Renk:** Özne (Mavi) · Yardımcı (Mor) · Fiil (Kırmızı/Bordo) · Nesne (Yeşil) · Yer/Zaman (Turuncu) · Bağlaç (Sarı) · Zarf/Soru (Camgöbeği).
+
 ## v760 (23 Aralık) — Akıllı Cümle Fiil+Nesne (VP) GIF Sorgu Motoru (`dh-fiil-motoru.js` v5, `dh-medya.js` v6, `dilsahne/ders.js` v11)
 Cümlelerdeki soyut çerçeve fiilleri (*learn, try, decide, start, forget, want…*) yerine asıl **somut görsel eylem fiili + nesne öbeği** otomatik seçilip GIF/video aramasına verilir:
 - Örnek: *"We have been learning to cook Italian food for two weeks."* cümlesi artık `learn` yerine **`cook italian food`** olarak eşleşir ve GIPHY/Tenor/Pexels'te doğrudan İtalyan yemeği pişirme GIF'ini arar.
