@@ -276,7 +276,7 @@
             '<div style="padding:14px;border-radius:14px;border:2px solid #4f46e5;background:#ffffff;color:#0f172a">' +
               '<div style="font-size:22px;font-weight:900;color:#312e81">' + esc(sec.en) + '</div>' +
               '<div style="font-size:15px;font-weight:700;color:#0f766e;margin:2px 0 8px">🇹🇷 ' + esc(sec.tr) + '</div>' +
-              '<div style="padding:10px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1;font-size:14.5px"><b>🩺 Doktor cümlesi:</b> ' + esc(sec.cumle) + '</div>' +
+              '<div style="padding:10px;border-radius:10px;background:#f8fafc;color:#0f172a;border:1px solid #cbd5e1;font-size:14.5px"><b>🩺 Doktor cümlesi:</b> ' + esc(sec.cumle) + '</div>' +
               '<div class="pl-row" style="margin-top:8px"><button type="button" class="pl-btn ok" id="vcSes" style="padding:7px 12px;font-size:13px">🔊 Sesli Dinle</button></div>' +
             '</div>' +
             '<div style="display:flex;flex-wrap:wrap;gap:5px">' +
@@ -402,7 +402,7 @@
             '</div>' +
             '<b style="font-size:15.5px;color:#1e1b4b;display:block">' + esc(d[0]) + '</b>' +
             '<span style="font-size:12.5px;font-weight:700;color:#0f766e;display:block;margin:2px 0">' + esc(d[1]) + '</span>' +
-            '<small style="font-size:11.5px;color:#475569;line-height:1.35;display:block">' + esc(d[4]) + '</small>' +
+            '<small style="font-size:12px;color:#334155;line-height:1.35;display:block">' + esc(d[4]) + '</small>' +
           '</button>';
         }).join("") +
       '</div>';
@@ -462,7 +462,7 @@
             '<svg viewBox="0 0 140 100" width="100%" style="height:82px;display:block;margin-bottom:6px">' + d.svg + '</svg>' +
             '<b style="font-size:15px;color:#1e1b4b;display:block">' + esc(d.en) + '</b>' +
             '<span style="font-size:12.5px;font-weight:700;color:#0f766e;display:block">' + esc(d.tr) + '</span>' +
-            '<small style="font-size:11.5px;color:#475569">' + esc(d.ex) + '</small>' +
+            '<small style="font-size:12px;color:#334155">' + esc(d.ex) + '</small>' +
           '</button>';
         }).join("") +
       '</div>';

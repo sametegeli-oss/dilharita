@@ -1004,7 +1004,7 @@
             '<h2 style="margin:0;color:#1e1b4b">🎬 Cümleden Özel GIF Üretici</h2>' +
             '<span class="pl-badge ok">' + (aiVar() ? "✨ AI Sahne Yönetmeni Aktif" : "⚡ Çevrimdışı Anlık Motor") + '</span>' +
           '</div>' +
-          '<p class="pl-sub" style="margin:0 0 10px">Herhangi bir İngilizce cümle yaz → program sahneyi kurup tarayıcında <b>gerçek 14 kareli .gif</b> dosyası üretsin. İster indir, ister o cümleye/fiile kalıcı bağla!</p>' +
+          '<p class="pl-sub" style="margin:0 0 10px;color:#334155">Herhangi bir İngilizce cümle yaz → program sahneyi kurup tarayıcında <b>gerçek 14 kareli .gif</b> dosyası üretsin. İster indir, ister o cümleye/fiile kalıcı bağla!</p>' +
 
           '<div style="display:grid;gap:8px;margin-bottom:10px">' +
             '<input id="guEn" type="text" value="' + esc(sahne.captionEn) + '" placeholder="İngilizce cümle yaz (ör. She is pouring hot tea while it is raining)" style="width:100%;padding:11px 13px;border:2px solid #6366f1;border-radius:12px;font:700 15px/1.3 inherit;background:#fff;color:#0f172a">' +
@@ -1022,7 +1022,7 @@
 
           '<div style="display:grid;grid-template-columns:minmax(260px,340px) 1fr;gap:14px;align-items:start" id="guGrid">' +
             '<div>' +
-              '<div style="position:relative;border-radius:14px;overflow:hidden;border:2px solid #cbd5e1;background:#f8fafc">' +
+              '<div style="position:relative;border-radius:14px;overflow:hidden;border:2px solid #cbd5e1;background:#f8fafc;color:#0f172a">' +
                 '<canvas id="guCanvas" width="320" height="216" style="width:100%;height:auto;display:block"></canvas>' +
               '</div>' +
               '<div id="guDurum" style="margin-top:6px;font-size:12.5px;font-weight:700;color:#0f766e">Canlı önizleme oynuyor — istediğin detayı sağdan değiştirebilirsin.</div>' +
@@ -1127,7 +1127,7 @@
           var cik = kap.querySelector("#guCikti");
           if (cik) {
             cik.innerHTML =
-              '<div style="padding:12px;border-radius:12px;background:#ecfdf5;border:1.5px solid #86efac;display:flex;gap:12px;align-items:center;flex-wrap:wrap">' +
+              '<div style="padding:12px;border-radius:12px;background:#ecfdf5;color:#0f172a;border:1.5px solid #86efac;display:flex;gap:12px;align-items:center;flex-wrap:wrap">' +
                 '<img src="' + sonGif.dataUrl + '" alt="Üretilen GIF" style="width:150px;height:auto;border-radius:10px;border:1px solid #cbd5e1">' +
                 '<div style="flex:1;min-width:180px">' +
                   '<b style="color:#14532d">🎉 Gerçek .gif Hazır (' + kb + ' KB)</b>' +

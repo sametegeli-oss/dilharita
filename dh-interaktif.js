@@ -294,12 +294,12 @@
             '</div>' +
             '<div style="font-size:18px;font-weight:800;color:#1e1b4b;margin-bottom:4px">🇹🇷 ' + esc(q.tr) + '</div>' +
             '<div style="font-size:12.5px;color:#475569;margin-bottom:10px">💡 ' + esc(q.ipucu) + '</div>' +
-            '<div id="mkRay" style="min-height:56px;padding:10px;border-radius:12px;border:2px dashed #6366f1;background:#f8fafc;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px">' +
+            '<div id="mkRay" style="min-height:56px;padding:10px;border-radius:12px;border:2px dashed #6366f1;background:#f8fafc;color:#0f172a;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px">' +
               (secilen.length
                 ? secilen.map(function (x, i) {
                     return '<button type="button" data-rm="' + i + '" style="padding:7px 11px;border-radius:10px;border:1.5px solid #4f46e5;background:#eef2ff;color:#1e1b4b;font:800 14.5px/1.2 inherit;cursor:pointer">' + esc(x.w) + ' ×</button>';
                   }).join("")
-                : '<span style="color:#64748b;font-size:13.5px">Aşağıdaki kelime mıknatıslarına sırayla dokun…</span>') +
+                : '<span style="color:#334155;font-size:13.5px;font-weight:600">Aşağıdaki kelime mıknatıslarına sırayla dokun…</span>') +
             '</div>' +
             (renkli ? '<div style="margin-bottom:10px"><div style="font-size:11px;font-weight:800;color:#475569">CANLI SÖZDİZİMİ ANALİZİ</div>' + renkli + '</div>' : '') +
             '<div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px">' +
@@ -407,14 +407,14 @@
             }).join("") +
           '</div>' +
           (!oyun
-            ? '<div style="padding:14px;border-radius:14px;background:#f8fafc;border:2px solid ' + z.renk + '">' +
+            ? '<div style="padding:14px;border-radius:14px;background:#f8fafc;color:#0f172a;border:2px solid ' + z.renk + '">' +
                 '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' +
                   '<b style="font-size:15px;color:' + z.renk + '">' + esc(z.ad) + ' · <code style="background:#e2e8f0;color:#0f172a;padding:2px 6px;border-radius:6px">' + esc(z.formul) + '</code></b>' +
                   '<button type="button" class="pl-btn ok" id="zmSes" style="padding:6px 10px;font-size:12.5px">🔊 Dinle</button>' +
                 '</div>' +
                 '<div style="font-size:20px;font-weight:800;color:#0f172a;margin:8px 0 4px">' + c.en + '</div>' +
                 '<div style="font-size:14.5px;font-weight:700;color:#0f766e">' + esc(c.tr) + '</div>' +
-                '<div style="font-size:12.5px;color:#475569;margin-top:6px">💡 ' + esc(z.ipucu) + '</div>' +
+                '<div style="font-size:12.5px;color:#334155;margin-top:6px">💡 ' + esc(z.ipucu) + '</div>' +
               '</div>'
             : '<div class="pl-row"><button type="button" class="pl-btn ok" id="zmKilitle">🔒 Seçimimi Kilitle (' + esc(z.ad) + ')</button></div><div id="zmOyunNot" style="margin-top:10px"></div>') +
         '</div>';
@@ -559,7 +559,7 @@
               return '<button type="button" data-hi="' + i + '" style="padding:10px 6px;border-radius:12px;border:2px solid ' + (ak ? "#4f46e5" : "#cbd5e1") + ';background:' + (ak ? "#4f46e5" : "#f8fafc") + ';color:' + (ak ? "#ffffff" : "#0f172a") + ';font:800 13px/1.2 inherit;cursor:pointer">' + esc(x.k) + '</button>';
             }).join("") +
           '</div>' +
-          '<div style="padding:16px;border-radius:14px;background:#f8fafc;border:1.5px solid #c7d2fe">' +
+          '<div style="padding:16px;border-radius:14px;background:#f8fafc;color:#0f172a;border:1.5px solid #c7d2fe">' +
             '<div style="font-size:21px;font-weight:700;color:#0f172a;line-height:1.4">' + h.en + '</div>' +
             '<div style="font-size:14.5px;font-weight:700;color:#0f766e;margin-top:6px">🇹🇷 ' + esc(h.tr) + '</div>' +
             '<div style="font-size:13px;color:#334155;margin-top:8px;padding-top:8px;border-top:1px solid #cbd5e1">💡 <b>Kural:</b> ' + esc(d.kural) + '</div>' +

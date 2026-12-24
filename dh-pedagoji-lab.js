@@ -446,11 +446,11 @@
     function bar(ad, val) {
       return '<div class="pl-rub-item"><div class="pl-row" style="justify-content:space-between"><b>' + ad + '</b><span>%' + Math.round(val) + '</span></div><div class="pl-rub-bar"><i style="width:' + Math.round(val) + '%"></i></div></div>';
     }
-    kap.innerHTML = '<div style="margin-top:12px;padding:14px;border-radius:14px;background:#f8fafc;border:1px solid #cbd5e1">' +
+    kap.innerHTML = '<div style="margin-top:12px;padding:14px;border-radius:14px;background:#f8fafc;color:#0f172a;border:1px solid #cbd5e1">' +
       '<div class="pl-row" style="justify-content:space-between"><span class="pl-badge ' + (ort >= 70 ? "ok" : "warn") + '">Görev Skoru: %' + ort + '</span><b>' + (ort >= 80 ? "Mükemmel İletişim!" : ort >= 65 ? "Görev Tamamlandı!" : "Bir Tur Daha Deneyelim") + '</b></div>' +
       '<div class="pl-rubric">' + bar("Görev Başarısı", r.gorev) + bar("Hedef Yapı", r.yapi) + bar("Akıcılık", r.akicilik) + bar("Doğallık", r.dogallik) + '</div>' +
-      '<p style="margin:8px 0">' + esc(r.yorum) + '</p>' +
-      (r.yukseltme ? '<div style="padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;font-size:14px"><b>✨ Native Upgrade:</b><br>' + esc(r.yukseltme).replace(/\n/g, "<br>") + '</div>' : '') +
+      '<p style="margin:8px 0;color:#0f172a">' + esc(r.yorum) + '</p>' +
+      (r.yukseltme ? '<div style="padding:10px 12px;border-radius:10px;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;font-size:14px"><b>✨ Native Upgrade:</b><br>' + esc(r.yukseltme).replace(/\n/g, "<br>") + '</div>' : '') +
       '<div class="pl-row" style="margin-top:12px"><button type="button" class="pl-btn" id="plTekrarG">Tekrar dene</button><a class="pl-btn sec" href="./dilsahne.html">Öğrenme yoluna dön</a></div></div>';
     $("#plTekrarG", kap).onclick = function () { gorevOynat(document.getElementById("plRoot"), g); };
   }
@@ -467,7 +467,7 @@
     }
     root.innerHTML = '<div class="pl-card"><h2>Türkçe L1 Girişim Mini-Klinikleri &amp; Sülük Kart Kurtarma</h2>' +
       '<p class="pl-sub">Türkçe düşünen öğrencilerin en sık takıldığı 6 kalıp için 2 dakikalık hedefli klinikler. Aynı cümleyi ezberlemek yerine altındaki kuralı yepyeni örneklerle kalıcılaştır.</p>' +
-      (leechCumle ? '<div style="margin:10px 0;padding:12px;border-radius:12px;background:#fef3c7;border:1px solid #fcd34d"><b>🧲 Zorlanan Kart:</b> “' + esc(leechCumle) + '” — İlgili kliniği seçip kuralı yeni örneklerle pekiştir.</div>' : '') +
+      (leechCumle ? '<div style="margin:10px 0;padding:12px;border-radius:12px;background:#fef3c7;color:#78350f;border:1px solid #fcd34d"><b>🧲 Zorlanan Kart:</b> “' + esc(leechCumle) + '” — İlgili kliniği seçip kuralı yeni örneklerle pekiştir.</div>' : '') +
       '<div class="pl-grid" style="margin-top:14px">' +
       KLINIKLER.map(function (k) {
         return '<button type="button" class="pl-tile" data-kid="' + k.id + '"><span class="pl-badge warn">' + k.sorular.length + ' soru · 2 dk</span><b>' + esc(k.ad) + '</b><small>' + esc(k.ozet) + '</small></button>';
@@ -509,7 +509,7 @@
           var tam = q.s.replace("______", q.dogru === "— (boş)" ? "" : q.dogru).replace(/\s{2,}/g, " ");
           konus(tam, 0.96);
           cevapYay(ok, "dilbilgisi", tam, v);
-          $("#plKlGeri", root).innerHTML = '<div style="margin-top:10px;padding:12px;border-radius:12px;background:' + (ok ? "#dcfce7" : "#fee2e2") + '"><b>' + (ok ? "✓ Doğru!" : "✗ Doğrusu: " + esc(q.dogru)) + '</b><p style="margin:6px 0 10px;font-size:14px">' + esc(q.acik) + '</p><button type="button" class="pl-btn" id="plKlIleri">Devam →</button></div>';
+          $("#plKlGeri", root).innerHTML = '<div style="margin-top:10px;padding:12px;border-radius:12px;background:' + (ok ? "#dcfce7;color:#14532d" : "#fee2e2;color:#7f1d1d") + '"><b>' + (ok ? "✓ Doğru!" : "✗ Doğrusu: " + esc(q.dogru)) + '</b><p style="margin:6px 0 10px;font-size:14px;color:inherit">' + esc(q.acik) + '</p><button type="button" class="pl-btn" id="plKlIleri">Devam →</button></div>';
           $("#plKlIleri", root).onclick = function () { idx++; ciz(); };
         };
       });
@@ -544,7 +544,7 @@
       };
     });
     $("#plYazOrnek", root).onclick = function () {
-      $("#plYazSonuc", root).innerHTML = '<div style="padding:14px;border-radius:14px;background:#ecfdf5;border:1px solid #a7f3d0"><b>🌟 Örnek Native Yanıt (' + esc(g.sv) + '):</b><p style="white-space:pre-line;margin:8px 0">' + esc(g.model) + '</p><button type="button" class="pl-btn sec" id="plModDinle">🔊 Dinle</button></div>';
+      $("#plYazSonuc", root).innerHTML = '<div style="padding:14px;border-radius:14px;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0"><b>🌟 Örnek Native Yanıt (' + esc(g.sv) + '):</b><p style="white-space:pre-line;margin:8px 0;color:#0f172a">' + esc(g.model) + '</p><button type="button" class="pl-btn sec" id="plModDinle">🔊 Dinle</button></div>';
       $("#plModDinle", root).onclick = function () { konus(g.model, 0.94); };
     };
     $("#plYazKontrol", root).onclick = async function () {
@@ -585,12 +585,12 @@
       btn.disabled = false; btn.textContent = "✨ Değerlendir & Native Upgrade";
       cevapYay(sonuc.puan >= 70, "yazma", g.baslik, metin.slice(0, 240));
       $("#plYazSonuc", root).innerHTML =
-        '<div style="padding:14px;border-radius:14px;background:#f8fafc;border:1px solid #cbd5e1">' +
+        '<div style="padding:14px;border-radius:14px;background:#f8fafc;color:#0f172a;border:1px solid #cbd5e1">' +
         '<span class="pl-badge ' + (sonuc.puan >= 75 ? "ok" : "warn") + '">Yazma Puanı: %' + sonuc.puan + '</span>' +
-        '<div class="pl-compare"><div class="sen-box"><b>Senin Metnin</b><p style="white-space:pre-line;margin:6px 0 0">' + esc(metin) + '</p></div>' +
-        '<div class="nat-box"><b>✨ Native Upgrade (Daha Doğal)</b><p style="white-space:pre-line;margin:6px 0 0">' + esc(sonuc.native) + '</p><button type="button" class="pl-btn sec" id="plNatSes" style="margin-top:8px">🔊 Doğal hâlini dinle</button></div></div>' +
-        '<p style="white-space:pre-line;margin:8px 0"><b>Hata &amp; İnce Ayar:</b>\n' + esc(sonuc.duzeltme) + '</p>' +
-        '<p class="pl-sub"><b>Koç Notu:</b> ' + esc(sonuc.not) + '</p></div>';
+        '<div class="pl-compare"><div class="sen-box"><b>Senin Metnin</b><p style="white-space:pre-line;margin:6px 0 0;color:inherit">' + esc(metin) + '</p></div>' +
+        '<div class="nat-box"><b>✨ Native Upgrade (Daha Doğal)</b><p style="white-space:pre-line;margin:6px 0 0;color:inherit">' + esc(sonuc.native) + '</p><button type="button" class="pl-btn sec" id="plNatSes" style="margin-top:8px">🔊 Doğal hâlini dinle</button></div></div>' +
+        '<p style="white-space:pre-line;margin:8px 0;color:#0f172a"><b>Hata &amp; İnce Ayar:</b>\n' + esc(sonuc.duzeltme) + '</p>' +
+        '<p class="pl-sub" style="color:#334155"><b>Koç Notu:</b> ' + esc(sonuc.not) + '</p></div>';
       $("#plNatSes", root).onclick = function () { konus(sonuc.native, 0.94); };
     };
   }
@@ -617,16 +617,16 @@
     var liste = karistir(MINIMAL_CIFTLER).slice(0, 6), idx = 0, dogru = 0;
     function soru() {
       if (idx >= liste.length) {
-        kap.innerHTML = '<div style="padding:14px;border-radius:14px;background:#dcfce7"><b>🎉 Kulak Eğitimi Tamamlandı: ' + dogru + '/' + liste.length + '</b><p style="margin:6px 0 10px">Ses farklarını düzenli dinlemek telaffuzu doğrudan iyileştirir.</p><button type="button" class="pl-btn" id="plMinTek">Yeni 6 çift</button></div>';
+        kap.innerHTML = '<div style="padding:14px;border-radius:14px;background:#dcfce7;color:#14532d"><b>🎉 Kulak Eğitimi Tamamlandı: ' + dogru + '/' + liste.length + '</b><p style="margin:6px 0 10px;color:#14532d">Ses farklarını düzenli dinlemek telaffuzu doğrudan iyileştirir.</p><button type="button" class="pl-btn" id="plMinTek">Yeni 6 çift</button></div>';
         $("#plMinTek", kap).onclick = function () { minimalOynat(kap); };
         return;
       }
       var c = liste[idx], hedefA = Math.random() < 0.5, hedef = hedefA ? c.a : c.b;
       var agizDiy = (global.DHGorsel && DHGorsel.fonetikCiftDiyagram) ? DHGorsel.fonetikCiftDiyagram(c.grup) : "";
-      kap.innerHTML = '<div style="padding:14px;border-radius:14px;border:1px solid #e2e8f0;background:#f8fafc">' +
+      kap.innerHTML = '<div style="padding:14px;border-radius:14px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a">' +
         '<span class="pl-badge">' + esc(c.grup) + ' · ' + (idx + 1) + '/' + liste.length + '</span>' +
         '<div class="pl-row" style="margin:14px 0"><button type="button" class="pl-btn ok" id="plMinCal">🔊 Kelimeyi Dinle</button><button type="button" class="pl-btn sec" id="plMinYavas">🐢 Yavaş (0.65×)</button></div>' +
-        '<p class="pl-sub" style="margin-bottom:10px">Hangisini duydun?</p>' +
+        '<p class="pl-sub" style="margin-bottom:10px;color:#334155">Hangisini duydun?</p>' +
         '<div class="pl-compare"><button type="button" class="pl-op" data-sec="a"><b>' + esc(c.a) + '</b> <small>' + esc(c.ipaA) + ' · ' + esc(c.trA) + '</small></button>' +
         '<button type="button" class="pl-op" data-sec="b"><b>' + esc(c.b) + '</b> <small>' + esc(c.ipaB) + ' · ' + esc(c.trB) + '</small></button></div>' +
         (agizDiy ? '<details style="margin-top:8px"><summary style="cursor:pointer;font-size:13px;font-weight:700;color:#5b3fd6">👄 Ağız &amp; dil konumu şemasını gör</summary>' + agizDiy + '</details>' : '') +
@@ -644,9 +644,9 @@
             if (isDogru) x.classList.add("dogru"); else if (x === b) x.classList.add("yanlis");
           });
           cevapYay(ok, "dinleme", hedef, s === "a" ? c.a : c.b);
-          $("#plMinGeri", kap).innerHTML = '<div style="margin-top:10px;padding:12px;border-radius:12px;background:' + (ok ? "#dcfce7" : "#fee2e2") + '">' +
+          $("#plMinGeri", kap).innerHTML = '<div style="margin-top:10px;padding:12px;border-radius:12px;background:' + (ok ? "#dcfce7;color:#14532d" : "#fee2e2;color:#7f1d1d") + '">' +
             '<b>' + (ok ? "✓ Doğru duydun: " : "✗ Okunan: ") + esc(hedef) + '</b>' +
-            '<p style="margin:6px 0">' + esc(c.ipucu) + '</p>' +
+            '<p style="margin:6px 0;color:inherit">' + esc(c.ipucu) + '</p>' +
             '<div class="pl-row"><button type="button" class="pl-btn sec" id="plMinKars">🔊 İkisini art arda dinle &amp; tekrarla</button><button type="button" class="pl-btn" id="plMinSon">Sonraki →</button></div></div>';
           $("#plMinKars", kap).onclick = function () { konus(c.a.toLowerCase() + ". ... " + c.b.toLowerCase(), 0.85); };
           $("#plMinSon", kap).onclick = function () { idx++; soru(); };
@@ -660,18 +660,18 @@
     var liste = karistir(BAGLANTILI_KONUSMA), idx = 0, dogru = 0;
     function soru() {
       if (idx >= liste.length) {
-        kap.innerHTML = '<div style="padding:14px;border-radius:14px;background:#dcfce7"><b>🎉 Bağlantılı Konuşma Tamam: ' + dogru + '/' + liste.length + '</b><p style="margin:6px 0 10px">Artık doğal hızdaki filmlerde ve toplantılarda bu birleşmeleri çok daha rahat yakalarsın.</p><button type="button" class="pl-btn" id="plBgTek">Tekrar çalış</button></div>';
+        kap.innerHTML = '<div style="padding:14px;border-radius:14px;background:#dcfce7;color:#14532d"><b>🎉 Bağlantılı Konuşma Tamam: ' + dogru + '/' + liste.length + '</b><p style="margin:6px 0 10px;color:#14532d">Artık doğal hızdaki filmlerde ve toplantılarda bu birleşmeleri çok daha rahat yakalarsın.</p><button type="button" class="pl-btn" id="plBgTek">Tekrar çalış</button></div>';
         $("#plBgTek", kap).onclick = function () { baglantiliOynat(kap); };
         return;
       }
       var q = liste[idx];
       var diger = karistir(BAGLANTILI_KONUSMA.filter(function (x) { return x !== q; })).slice(0, 2).map(function (x) { return x.resmi; });
       var ops = karistir([q.resmi].concat(diger));
-      kap.innerHTML = '<div style="padding:14px;border-radius:14px;border:1px solid #e2e8f0;background:#f8fafc">' +
+      kap.innerHTML = '<div style="padding:14px;border-radius:14px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a">' +
         '<span class="pl-badge">' + (idx + 1) + '/' + liste.length + ' · Doğal Konuşma Akışı</span>' +
-        '<p style="font-size:19px;font-weight:800;margin:10px 0 6px">“' + esc(q.dogal) + '”</p>' +
+        '<p style="font-size:19px;font-weight:800;margin:10px 0 6px;color:#0f172a">“' + esc(q.dogal) + '”</p>' +
         '<div class="pl-row" style="margin-bottom:12px"><button type="button" class="pl-btn ok" id="plBgCal">🔊 Doğal hızda dinle</button><span class="pl-badge warn">' + esc(q.kisa) + '</span></div>' +
-        '<p class="pl-sub" style="margin-bottom:8px">Bu ifadenin açık/standart yazılı hâli hangisi?</p>' +
+        '<p class="pl-sub" style="margin-bottom:8px;color:#334155">Bu ifadenin açık/standart yazılı hâli hangisi?</p>' +
         ops.map(function (o, i) { return '<button type="button" class="pl-op" data-i="' + i + '">' + esc(o) + '</button>'; }).join("") +
         '<div id="plBgGeri"></div></div>';
       $("#plBgCal", kap).onclick = function () { konus(q.resmi, 1.12); };
@@ -682,7 +682,7 @@
           if (ok) dogru++;
           $$(".pl-op", kap).forEach(function (x, j) { x.disabled = true; if (ops[j] === q.resmi) x.classList.add("dogru"); else if (x === b) x.classList.add("yanlis"); });
           cevapYay(ok, "dinleme", q.resmi, v);
-          $("#plBgGeri", kap).innerHTML = '<div style="margin-top:10px;padding:12px;border-radius:12px;background:' + (ok ? "#dcfce7" : "#fee2e2") + '"><b>' + (ok ? "✓ Harika!" : "✗ Standart hâli: " + esc(q.resmi)) + '</b><p style="margin:6px 0 10px">' + esc(q.tr) + '</p><button type="button" class="pl-btn" id="plBgSon">Devam →</button></div>';
+          $("#plBgGeri", kap).innerHTML = '<div style="margin-top:10px;padding:12px;border-radius:12px;background:' + (ok ? "#dcfce7;color:#14532d" : "#fee2e2;color:#7f1d1d") + '"><b>' + (ok ? "✓ Harika!" : "✗ Standart hâli: " + esc(q.resmi)) + '</b><p style="margin:6px 0 10px;color:inherit">' + esc(q.tr) + '</p><button type="button" class="pl-btn" id="plBgSon">Devam →</button></div>';
           $("#plBgSon", kap).onclick = function () { idx++; soru(); };
         };
       });
@@ -723,10 +723,10 @@
       kap.innerHTML = '<div class="pl-row" style="margin-bottom:10px">' + KD.AILELER.map(function (x, i) {
         return '<button type="button" class="pl-btn ' + (i === sec ? "" : "ghost") + '" data-zh="' + i + '" style="padding:6px 11px;font-size:13px">' + esc(x.kok) + '</button>';
       }).join("") + '</div>' +
-      '<div style="padding:14px;border-radius:14px;background:#f8fafc;border:1px solid #cbd5e1">' +
+      '<div style="padding:14px;border-radius:14px;background:#f8fafc;color:#0f172a;border:1px solid #cbd5e1">' +
       svg +
-      '<p class="pl-sub" style="text-align:center;margin:4px 0 0">Dallardaki herhangi bir kelimeye dokunarak sesli telaffuzunu dinle.</p>' +
-      '<p style="text-align:center;margin:8px 0 0;font-size:14px"><b>Örnek:</b> ' + esc(String(a.ornek || "").replace("______", a.cevap)) + '</p>' +
+      '<p class="pl-sub" style="text-align:center;margin:4px 0 0;color:#334155">Dallardaki herhangi bir kelimeye dokunarak sesli telaffuzunu dinle.</p>' +
+      '<p style="text-align:center;margin:8px 0 0;font-size:14px;color:#0f172a"><b>Örnek:</b> ' + esc(String(a.ornek || "").replace("______", a.cevap)) + '</p>' +
       '<div style="text-align:center;margin-top:8px"><button type="button" class="pl-btn sec" id="plZhSes">🔊 Örnek cümleyi dinle</button></div></div>';
       $$("[data-zh]", kap).forEach(function (b) { b.onclick = function () { sec = +b.getAttribute("data-zh"); ciz(); }; });
       $$("[data-say-node]", kap).forEach(function (n) { n.onclick = function () { var w = n.getAttribute("data-say-node"); if (w) konus(w, 0.92); }; });
@@ -739,14 +739,14 @@
     var l = karistir(KD.AILELER).slice(0, 6), idx = 0, dogru = 0;
     function soru() {
       if (idx >= l.length) {
-        kap.innerHTML = '<div style="padding:14px;border-radius:14px;background:#dcfce7"><b>🎉 Kelime Ailesi Tamam: ' + dogru + '/' + l.length + '</b><p style="margin:6px 0 10px">Kökten türetme becerisi okuma ve yazma hızını katlar.</p><button type="button" class="pl-btn" id="plAiTek">Yeni 6 aile</button></div>';
+        kap.innerHTML = '<div style="padding:14px;border-radius:14px;background:#dcfce7;color:#14532d"><b>🎉 Kelime Ailesi Tamam: ' + dogru + '/' + l.length + '</b><p style="margin:6px 0 10px;color:#14532d">Kökten türetme becerisi okuma ve yazma hızını katlar.</p><button type="button" class="pl-btn" id="plAiTek">Yeni 6 aile</button></div>';
         $("#plAiTek", kap).onclick = function () { aileOynat(kap, KD); };
         return;
       }
       var q = l[idx], ops = karistir(q.sec);
-      kap.innerHTML = '<div style="padding:14px;border-radius:14px;border:1px solid #e2e8f0;background:#f8fafc">' +
+      kap.innerHTML = '<div style="padding:14px;border-radius:14px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a">' +
         '<span class="pl-badge">Kök: ' + esc(q.kok) + ' (' + esc(q.tr) + ') · ' + (idx + 1) + '/' + l.length + '</span>' +
-        '<p style="font-size:19px;font-weight:700;margin:12px 0">' + esc(q.ornek) + '</p>' +
+        '<p style="font-size:19px;font-weight:700;margin:12px 0;color:#0f172a">' + esc(q.ornek) + '</p>' +
         ops.map(function (o, i) { return '<button type="button" class="pl-op" data-i="' + i + '">' + esc(o) + '</button>'; }).join("") +
         '<div id="plAiGeri"></div></div>';
       $$(".pl-op", kap).forEach(function (b) {
@@ -754,7 +754,7 @@
           var v = ops[+b.getAttribute("data-i")], ok = v === q.cevap; if (ok) dogru++;
           $$(".pl-op", kap).forEach(function (x, j) { x.disabled = true; if (ops[j] === q.cevap) x.classList.add("dogru"); else if (x === b) x.classList.add("yanlis"); });
           var tam = q.ornek.replace("______", q.cevap); konus(tam, 0.96); cevapYay(ok, "kelime", tam, v);
-          $("#plAiGeri", kap).innerHTML = '<div style="margin-top:10px;padding:12px;border-radius:12px;background:' + (ok ? "#dcfce7" : "#fee2e2") + '">' +
+          $("#plAiGeri", kap).innerHTML = '<div style="margin-top:10px;padding:12px;border-radius:12px;background:' + (ok ? "#dcfce7;color:#14532d" : "#fee2e2;color:#7f1d1d") + '">' +
             '<b>' + (ok ? "✓ Doğru!" : "✗ Doğrusu: " + esc(q.cevap)) + '</b>' +
             ((global.DHGorsel && DHGorsel.zihinHaritasi) ? DHGorsel.zihinHaritasi(q) : '') +
             '<button type="button" class="pl-btn" id="plAiSon">Devam →</button></div>';
@@ -769,15 +769,15 @@
     var l = karistir(KD.ESDIZIMLER).slice(0, 6), idx = 0, dogru = 0;
     function soru() {
       if (idx >= l.length) {
-        kap.innerHTML = '<div style="padding:14px;border-radius:14px;background:#dcfce7"><b>🎉 Eşdizim Turu Tamam: ' + dogru + '/' + l.length + '</b><p style="margin:6px 0 10px">Doğal eşdizimler İngilizceni anında daha akıcı gösterir.</p><button type="button" class="pl-btn" id="plEsTek">Yeni 6 eşdizim</button></div>';
+        kap.innerHTML = '<div style="padding:14px;border-radius:14px;background:#dcfce7;color:#14532d"><b>🎉 Eşdizim Turu Tamam: ' + dogru + '/' + l.length + '</b><p style="margin:6px 0 10px;color:#14532d">Doğal eşdizimler İngilizceni anında daha akıcı gösterir.</p><button type="button" class="pl-btn" id="plEsTek">Yeni 6 eşdizim</button></div>';
         $("#plEsTek", kap).onclick = function () { esdizimOynat(kap, KD); };
         return;
       }
       var q = l[idx], ops = karistir([q.bos].concat(q.cel));
-      kap.innerHTML = '<div style="padding:14px;border-radius:14px;border:1px solid #e2e8f0;background:#f8fafc">' +
+      kap.innerHTML = '<div style="padding:14px;border-radius:14px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a">' +
         '<span class="pl-badge ok">Eşdizim · ' + (idx + 1) + '/' + l.length + '</span>' +
-        '<p style="font-size:19px;font-weight:700;margin:10px 0 4px">' + esc(q.cumle) + '</p>' +
-        '<p class="pl-sub" style="margin-bottom:12px">' + esc(q.tr) + '</p>' +
+        '<p style="font-size:19px;font-weight:700;margin:10px 0 4px;color:#0f172a">' + esc(q.cumle) + '</p>' +
+        '<p class="pl-sub" style="margin-bottom:12px;color:#334155">' + esc(q.tr) + '</p>' +
         ops.map(function (o, i) { return '<button type="button" class="pl-op" data-i="' + i + '">' + esc(o) + '</button>'; }).join("") +
         '<div id="plEsGeri"></div></div>';
       $$(".pl-op", kap).forEach(function (b) {
@@ -785,9 +785,9 @@
           var v = ops[+b.getAttribute("data-i")], ok = v === q.bos; if (ok) dogru++;
           $$(".pl-op", kap).forEach(function (x, j) { x.disabled = true; if (ops[j] === q.bos) x.classList.add("dogru"); else if (x === b) x.classList.add("yanlis"); });
           var tam = q.cumle.replace("______", q.bos); konus(tam, 0.96); cevapYay(ok, "kelime", tam, v);
-          $("#plEsGeri", kap).innerHTML = '<div style="margin-top:10px;padding:12px;border-radius:12px;background:' + (ok ? "#dcfce7" : "#fee2e2") + '">' +
-            '<b>' + (ok ? "✓ " : "✗ ") + esc(q.dogru) + '</b> <span style="opacity:.8">(<s>' + esc(q.yanlis) + '</s> ❌)</span>' +
-            '<p style="margin:6px 0 10px;font-size:14px">' + esc(q.not) + '</p>' +
+          $("#plEsGeri", kap).innerHTML = '<div style="margin-top:10px;padding:12px;border-radius:12px;background:' + (ok ? "#dcfce7;color:#14532d" : "#fee2e2;color:#7f1d1d") + '">' +
+            '<b>' + (ok ? "✓ " : "✗ ") + esc(q.dogru) + '</b> <span style="opacity:.85">(<s>' + esc(q.yanlis) + '</s> ❌)</span>' +
+            '<p style="margin:6px 0 10px;font-size:14px;color:inherit">' + esc(q.not) + '</p>' +
             '<button type="button" class="pl-btn" id="plEsSon">Devam →</button></div>';
           $("#plEsSon", kap).onclick = function () { idx++; soru(); };
         };
@@ -800,7 +800,7 @@
     kap.innerHTML = '<p class="pl-sub" style="margin-bottom:10px">Aynı fikri arkadaşına söylerken başka, iş e-postasında başka söylersin. Renkli ton termometresindeki ifadelere tıklayıp sesini dinle:</p>' +
       '<div style="display:flex;flex-direction:column;gap:10px">' + KD.RESMIYET.map(function (r) {
         var term = (global.DHGorsel && DHGorsel.resmiyetOlcegi) ? DHGorsel.resmiyetOlcegi(r) : "";
-        return '<div style="padding:14px;border-radius:14px;border:1px solid #cbd5e1;background:#f8fafc">' +
+        return '<div style="padding:14px;border-radius:14px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a">' +
           '<div style="font-size:13.5px;color:#0f172a;font-weight:800;margin-bottom:4px">' + esc(r.tr) + '</div>' +
           term +
           '<div class="pl-row" style="margin-top:8px">' +
@@ -869,7 +869,7 @@
               return '<button type="button" class="pl-btn ghost" style="padding:6px 10px;font-size:12.5px" data-szex="' + esc(ex) + '">' + esc(ex) + '</button>';
             }).join("") +
           '</div>' +
-          '<div id="plSzOut" style="padding:14px;border-radius:14px;background:#f8fafc;border:1px solid #cbd5e1"></div>' +
+          '<div id="plSzOut" style="padding:14px;border-radius:14px;background:#f8fafc;color:#0f172a;border:1px solid #cbd5e1"></div>' +
           '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:12px;font-weight:700">' +
             '<span style="color:#1e40af">■ Özne</span><span style="color:#5b21b6">■ Yardımcı</span><span style="color:#3730a3">■ Fiil</span><span style="color:#166534">■ Nesne</span><span style="color:#9a3412">■ Yer / Zaman</span></div>';
         function guncelle() {
@@ -924,7 +924,7 @@
         '</div>' +
         (mod === "fiil"
           ? '<div id="shFiilAtlas"></div>'
-          : (mod === "bul" ? '<div id="shSoruBar" style="margin-bottom:10px;padding:12px 14px;border-radius:12px;background:#fef3c7;border:1px solid #fcd34d;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"></div>' : '') +
+          : (mod === "bul" ? '<div id="shSoruBar" style="margin-bottom:10px;padding:12px 14px;border-radius:12px;background:#fef3c7;color:#0f172a;border:1px solid #fcd34d;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"></div>' : '') +
             '<div class="pl-scene-wrap" id="shSvgKap">' + S.svgCiz(sh, { pinler: mod === "kesfet" }) + '</div>' +
             '<div id="shBilgi"></div>') +
       '</div>';
@@ -954,13 +954,13 @@
         $$(".ds-hs", root).forEach(function (el) { el.classList.toggle("secili", el.getAttribute("data-item") === n.id); });
         bl.innerHTML = '<div class="pl-info-card">' +
           '<div class="pl-row" style="justify-content:space-between;align-items:flex-start">' +
-            '<div><b style="font-size:19px;color:#1e293b">' + esc(n.en) + '</b> <span style="color:#475569;font-size:13.5px">' + esc(n.ipa) + '</span>' +
-            '<div style="font-size:14.5px;font-weight:700;color:#0f766e;margin-top:2px">' + esc(n.tr) + '</div></div>' +
+            '<div><b style="font-size:19px;color:var(--ink,#0f172a)">' + esc(n.en) + '</b> <span style="color:var(--muted,#334155);font-size:13.5px">' + esc(n.ipa) + '</span>' +
+            '<div style="font-size:14.5px;font-weight:700;color:var(--pri2,#0f766e);margin-top:2px">' + esc(n.tr) + '</div></div>' +
             '<div class="pl-row"><button type="button" class="pl-btn ok" id="shNSes" style="padding:7px 11px;font-size:13px">🔊</button>' +
             '<button type="button" class="pl-btn sec" id="shNYav" style="padding:7px 11px;font-size:13px">0.6×</button>' +
             '<button type="button" class="pl-btn ghost" id="shNEkle" style="padding:7px 11px;font-size:13px">+ Kelimelerim</button></div>' +
           '</div>' +
-          '<p style="margin:8px 0 0;font-size:14.5px;color:#0f172a"><b>Örnek:</b> ' + esc(n.cumle) + '</p>' +
+          '<p style="margin:8px 0 0;font-size:14.5px;color:var(--ink,#0f172a)"><b>Örnek:</b> ' + esc(n.cumle) + '</p>' +
         '</div>';
         konus(n.en.split("/")[0].trim(), 0.95);
         $("#shNSes", bl).onclick = function () { konus(n.cumle, 0.95); };
@@ -1103,11 +1103,11 @@
         }
         btn.disabled = false; btn.textContent = "✨ Betimlememi Değerlendir";
         cevapYay(sonuc.puan >= 65, "yazma", "Resim Betimleme: " + (canliFoto ? canliFoto.etiket : k.ad), metin.slice(0, 200));
-        $("#btSonuc", root).innerHTML = '<div style="padding:14px;border-radius:14px;background:#f8fafc;border:1px solid #cbd5e1">' +
+        $("#btSonuc", root).innerHTML = '<div style="padding:14px;border-radius:14px;background:#f8fafc;color:#0f172a;border:1px solid #cbd5e1">' +
           '<span class="pl-badge ' + (sonuc.puan >= 70 ? "ok" : "warn") + '">Betimleme Puanı: %' + sonuc.puan + '</span>' +
-          '<div class="pl-compare"><div class="sen-box"><b>Senin Betimlemen</b><p style="margin:6px 0 0">' + esc(metin) + '</p></div>' +
-          '<div class="nat-box"><b>✨ Daha Doğal (Native Upgrade)</b><p style="margin:6px 0 0">' + esc(sonuc.native) + '</p><button type="button" class="pl-btn sec" id="btNatSes" style="margin-top:6px">🔊 Dinle</button></div></div>' +
-          '<p class="pl-sub" style="margin:0"><b>Koç Notu:</b> ' + esc(sonuc.not) + '</p></div>';
+          '<div class="pl-compare"><div class="sen-box"><b>Senin Betimlemen</b><p style="margin:6px 0 0;color:inherit">' + esc(metin) + '</p></div>' +
+          '<div class="nat-box"><b>✨ Daha Doğal (Native Upgrade)</b><p style="margin:6px 0 0;color:inherit">' + esc(sonuc.native) + '</p><button type="button" class="pl-btn sec" id="btNatSes" style="margin-top:6px">🔊 Dinle</button></div></div>' +
+          '<p class="pl-sub" style="margin:0;color:#334155"><b>Koç Notu:</b> ' + esc(sonuc.not) + '</p></div>';
         $("#btNatSes", root).onclick = function () { konus(sonuc.native, 0.94); };
       };
     }
@@ -1178,11 +1178,11 @@
         return;
       }
       var q = sorular[i];
-      kap.innerHTML = '<div style="padding:14px;border-radius:14px;border:1px solid #e2e8f0;background:#f8fafc">' +
+      kap.innerHTML = '<div style="padding:14px;border-radius:14px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a">' +
         '<span class="pl-badge">' + esc(q.tur) + ' · ' + (i + 1) + '/' + sorular.length + '</span>' +
         (q.tur.indexOf("Dinleme") === 0 ? '<div style="margin:12px 0"><button type="button" class="pl-btn ok" id="plMzSes">🔊 Dinle</button></div>' : '') +
-        '<p style="font-size:18px;font-weight:700;margin:10px 0 4px">' + esc(q.metin) + '</p>' +
-        (q.alt ? '<p class="pl-sub" style="margin-bottom:10px">' + esc(q.alt) + '</p>' : '') +
+        '<p style="font-size:18px;font-weight:700;margin:10px 0 4px;color:#0f172a">' + esc(q.metin) + '</p>' +
+        (q.alt ? '<p class="pl-sub" style="margin-bottom:10px;color:#334155">' + esc(q.alt) + '</p>' : '') +
         q.ops.map(function (o, k) { return '<button type="button" class="pl-op" data-k="' + k + '">' + esc(o) + '</button>'; }).join("") + '</div>';
       var sb = $("#plMzSes", kap);
       if (sb) { sb.onclick = function () { konus(q.ses, 0.94); }; setTimeout(function () { konus(q.ses, 0.94); }, 200); }
@@ -1213,7 +1213,7 @@
     kap.innerHTML = '<span class="pl-badge">🧠 Haftalık 30 Sn Refleksiyon</span>' +
       '<h3 style="margin-top:8px">Bu hafta İngilizcede en çok hangi durumda zorlandın?</h3>' +
       '<p class="pl-sub" style="margin-bottom:10px">Seçimin doğrudan Deniz’in koç beynine kaydedilir ve gelecek haftanın planına yön verir.</p>' +
-      (buHafta ? '<p style="padding:10px 12px;border-radius:10px;background:#dcfce7;font-size:14px"><b>✓ Bu haftaki yanıtın kaydedildi:</b> ' + esc(kay.metin) + '</p>' : '') +
+      (buHafta ? '<p style="padding:10px 12px;border-radius:10px;background:#dcfce7;color:#14532d;font-size:14px"><b>✓ Bu haftaki yanıtın kaydedildi:</b> ' + esc(kay.metin) + '</p>' : '') +
       '<div class="pl-row" style="margin-bottom:10px">' + REF_SECENEKLER.map(function (t) {
         return '<button type="button" class="pl-btn ghost" data-ref="' + esc(t) + '" style="font-size:13px;padding:8px 12px">' + esc(t) + '</button>';
       }).join("") + '</div>' +

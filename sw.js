@@ -13,7 +13,8 @@
       indirilip bir sonraki açılışta devreye girer.
    4) Bildirim tıklama / push davranışı v3 ile aynı.
 */
-var SW_VERSION = "dh-sw-v767";  /* v767: tekrar.html otomatik Seviye Siniri (<= DHProfile.level(), ust seviye B2/C1 kartlar silinmeden gizlenir + mod cubugunda tek tikla ac/kapa) + Edebi/Devrik Pasif Tanima Modu (Scarcely/Hardly/No sooner... otomatik tanima + gunluk esdeger kabul) */
+var SW_VERSION = "dh-sw-v768";  /* v768: GIF/medya anahtarlari (dh-giphy-key, dh-tenor-key, dh-pexels-key, dh-pixabay-key) ve ozel GIF'ler (img:custom:*) bulutta otomatik yedeklenir ve diger cihazda senkron sonrasi aninda tazelenir + interaktif sayfalarda (pedagoji-studyo, dilsahne B1, modul-testi, practice/ogren) beyaz/acik zemin uzerindeki soluk gri yazi kontrast hatalari giderildi */
+/* onceki v767: tekrar.html otomatik Seviye Siniri (<= DHProfile.level(), ust seviye B2/C1 kartlar silinmeden gizlenir + mod cubugunda tek tikla ac/kapa) + Edebi/Devrik Pasif Tanima Modu (Scarcely/Hardly/No sooner... otomatik tanima + gunluk esdeger kabul) */
 /* onceki v766: tekrar.html 5 mantik iyilestirmesi + dairesel FSRS ilerleme halkasi & akis seridi (wsrs kelime tekrarlari kuyruga alindi, Sadece Hatalarim filtresi kalici duzeltildi, 4 kademeli FSRS + canli gun onizlemesi, yanlis kart 3-4 kart sonra aktif geri cagirma, +10 eklemede metin indirme) */
 /* onceki v765: tekrar.html profesyonel tasarim yukseltmesi — Figtree tipografi, Acik/Koyu yuksek kontrast tema dugmesi, FSRS ilerleme cubugu + modern tugla seridi, 2 kademeli Zor/Bildim + yardimci arac duzeni, cevap sonrasi renkli sozdizimi bloklari ve cumleye ozel GIF uretici bagi */
 /* onceki v764: AI ile ogrenilen kelimeler artik kalici hafizadan aninda acilir (word-popup.js findEntry artik dh-word-ai-cache-v2 + dh-word-package-v3 depolarini kontrol eder; 30 gunluk silinme kaldirildi; bulut senkrona eklendi) */

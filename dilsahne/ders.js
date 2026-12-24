@@ -203,9 +203,9 @@
     _b1P = _b1P || fetch("./data/b1-senaryolar.json").then(function (r) { return r.json(); }).catch(function () { return null; });
     _b1P.then(function (d) {
       if (!d || !Array.isArray(d.units) || !kap.isConnected) return;
-      kap.innerHTML = '<section class="ds-unite" style="padding:14px 16px;border:1px solid #a7f3d0;background:linear-gradient(180deg,#ecfdf5,#ffffff)">' +
+      kap.innerHTML = '<section class="ds-unite" style="padding:14px 16px;border:1px solid #a7f3d0;background:linear-gradient(180deg,#ecfdf5,#ffffff);color:#0f172a">' +
         '<div style="margin-bottom:10px"><b style="font-size:16px;color:#065f46">🌍 B1 İletişimsel Senaryo Köprüleri (6 Gerçek Hayat Ünitesi)</b>' +
-        '<p class="ds-ipucu" style="margin:3px 0 0">B1 gramer ünitelerini gerçek hayat diyaloglarıyla birleştiren iletişimsel senaryolar:</p></div>' +
+        '<p class="ds-ipucu" style="margin:3px 0 0;color:#334155">B1 gramer ünitelerini gerçek hayat diyaloglarıyla birleştiren iletişimsel senaryolar:</p></div>' +
         '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px">' +
         d.units.map(function (u, idx) {
           return '<button type="button" data-b1s="' + idx + '" style="text-align:left;padding:11px 12px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;font:inherit">' +
@@ -216,14 +216,14 @@
         bt.onclick = function () {
           var u = d.units[+bt.getAttribute("data-b1s")], dt = $("#dsB1Detay", kap);
           if (!u || !dt) return;
-          dt.innerHTML = '<div style="padding:12px;border-radius:12px;background:#f8fafc;border:1px solid #cbd5e1">' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><b>' + esc(u.tr) + ' (' + esc(u.en) + ')</b>' +
+          dt.innerHTML = '<div style="padding:12px;border-radius:12px;background:#f8fafc;color:#0f172a;border:1px solid #cbd5e1">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><b style="color:#0f172a">' + esc(u.tr) + ' (' + esc(u.en) + ')</b>' +
             '<button type="button" class="ds-btn kucuk" id="dsB1Calis">Ders olarak çalış →</button></div>' +
-            '<p class="ds-ipucu" style="margin:0 0 10px"><b>Hedef:</b> ' + esc(u.canDo) + '</p>' +
+            '<p class="ds-ipucu" style="margin:0 0 10px;color:#334155"><b>Hedef:</b> ' + esc(u.canDo) + '</p>' +
             u.sentences.map(function (s, j) {
-              return '<div style="padding:8px 0;border-top:1px solid #e2e8f0"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="font-size:14.5px">' + esc(s.en) + '</b>' +
+              return '<div style="padding:8px 0;border-top:1px solid #e2e8f0"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="font-size:14.5px;color:#0f172a">' + esc(s.en) + '</b>' +
                 '<button type="button" class="ds-btn kucuk ikincil" data-b1ses="' + j + '">🔊</button></div>' +
-                '<div style="font-size:13px;color:#475569">' + esc(s.tr) + '</div>' +
+                '<div style="font-size:13px;color:#334155">' + esc(s.tr) + '</div>' +
                 '<div style="font-size:12px;color:#b91c1c;margin-top:2px">Sık hata: ' + esc(s.commonMistake) + '</div>' +
                 '<div style="font-size:12.5px;color:#0f766e;margin-top:2px">' + esc(s.aiExplain) + '</div></div>';
             }).join("") + '</div>';

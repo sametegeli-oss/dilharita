@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./dh-tokens.css">
 <style>
-  :root{--bg:#f6f7fb;--card:#ffffff;--ink:#0f172a;--muted:#475569;--bd:#e2e8f0;--pri:#5b3fd6;--pri2:#0f7a5a;--ok:#15803d;--okbg:#dcfce7;--bad:#b91c1c;--badbg:#fee2e2;--warn:#b45309;--warnbg:#fef3c7}
+  :root{--bg:#f6f7fb;--card:#ffffff;--ink:#0f172a;--muted:#334155;--bd:#cbd5e1;--pri:#5b3fd6;--pri2:#0f7a5a;--ok:#15803d;--okbg:#dcfce7;--bad:#b91c1c;--badbg:#fee2e2;--warn:#b45309;--warnbg:#fef3c7}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.5 "Figtree",system-ui,-apple-system,sans-serif;padding-bottom:64px}
   .pl-wrap{width:min(820px,calc(100% - 24px));margin:14px auto}
@@ -61,8 +61,8 @@
   .pl-msg.sen{align-self:flex-end;background:var(--pri);color:#fff}
   .pl-compare{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
   .pl-compare>div{padding:12px;border-radius:12px;border:1px solid var(--bd)}
-  .pl-compare .sen-box{background:#fff7ed;border-color:#fed7aa}
-  .pl-compare .nat-box{background:#ecfdf5;border-color:#a7f3d0}
+  .pl-compare .sen-box{background:#fff7ed;border-color:#fed7aa;color:#0f172a}
+  .pl-compare .nat-box{background:#ecfdf5;border-color:#a7f3d0;color:#0f172a}
   /* v750: İnteraktif SVG Sahne & Çizgi Roman & Isı Haritası stilleri */
   .ds-hs{cursor:pointer;transition:filter .16s,transform .16s;transform-box:fill-box;transform-origin:center}
   .ds-hs:hover{filter:drop-shadow(0 0 10px rgba(91,63,214,.65)) brightness(1.06)}
@@ -79,12 +79,17 @@
   .pl-av{width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid #c7d2fe;background:#eef2ff;flex:none}
   .pl-msg-row .pl-msg{max-width:100%}
   .pl-scene-wrap{position:relative}
-  .pl-info-card{margin-top:12px;padding:14px;border-radius:14px;background:linear-gradient(135deg,#eef2ff,#ecfdf5);border:1px solid #c7d2fe}
+  .pl-info-card{margin-top:12px;padding:14px;border-radius:14px;background:linear-gradient(135deg,#eef2ff,#ecfdf5);border:1px solid #c7d2fe;color:#0f172a}
+  /* Yüksek kontrast garantisi: açık/beyaz zeminli interaktif kutular koyu temada bile soluk gri metin almaz */
+  [style*="background:#fff"],[style*="background:#ffffff"],[style*="background:#f8fafc"],[style*="background:#f1f5f9"],[style*="background:#eef2ff"],[style*="background:#ecfdf5"],[style*="background:#dcfce7"],[style*="background:#fef3c7"],[style*="background:#fee2e2"],[style*="background:#f0f9ff"],[style*="background:#fff7ed"]{--ink:#0f172a;--muted:#334155;color:#0f172a}
+  [style*="background:#fff"] .pl-sub,[style*="background:#ffffff"] .pl-sub,[style*="background:#f8fafc"] .pl-sub,[style*="background:#f1f5f9"] .pl-sub,[style*="background:#ecfdf5"] .pl-sub,[style*="background:#dcfce7"] .pl-sub,[style*="background:#fef3c7"] .pl-sub,[style*="background:#fee2e2"] .pl-sub{color:#334155!important}
+  [style*="background:#fff"] .pl-op:not(.dogru):not(.yanlis),[style*="background:#ffffff"] .pl-op:not(.dogru):not(.yanlis),[style*="background:#f8fafc"] .pl-op:not(.dogru):not(.yanlis){background:#ffffff!important;color:#0f172a!important;border-color:#cbd5e1!important}
+  [style*="background:#fff"] .pl-op:not(.dogru):not(.yanlis) small,[style*="background:#ffffff"] .pl-op:not(.dogru):not(.yanlis) small,[style*="background:#f8fafc"] .pl-op:not(.dogru):not(.yanlis) small{color:#334155!important}
   @media (max-width:560px){.pl-rubric,.pl-compare{grid-template-columns:1fr}.pl-comic-head img,.pl-comic-head svg{height:150px}}
 </style>
 <script src="./storage-bridge.js?v=4"></script>
 <script src="./ai-providers.js?v=t41"></script>
-<script src="./cloud-sync.js?v=60"></script>
+<script src="./cloud-sync.js?v=61"></script>
 <script src="./sentences-loader.js?v=20"></script>
 <script src="./profile.js?v=3"></script>
 <script src="./dh-fsrs.js?v=2"></script>
@@ -94,16 +99,16 @@
 <script src="./dh-koc-beyin.js?v=10"></script>
 <script src="./dh-kelime-derinlik.js?v=1"></script>
 <script src="./dh-resim-ara.js?v=3"></script>
-<script src="./dh-medya.js?v=6"></script>
-<script src="./dh-gif-uretici.js?v=2"></script>
-<script src="./dh-tema.js?v=2"></script>
+<script src="./dh-medya.js?v=7"></script>
+<script src="./dh-gif-uretici.js?v=3"></script>
+<script src="./dh-tema.js?v=3"></script>
 <script src="./dh-gorsel.js?v=3"></script>
 <script src="./dh-sahneler.js?v=2"></script>
 <script src="./dh-fiil-motoru.js?v=5"></script>
-<script src="./dh-kavram-atlas.js?v=2"></script>
+<script src="./dh-kavram-atlas.js?v=3"></script>
 <script src="./dh-oyun-lab.js?v=1"></script>
-<script src="./dh-interaktif.js?v=1"></script>
-<script src="./dh-pedagoji-lab.js?v=6"></script>
+<script src="./dh-interaktif.js?v=2"></script>
+<script src="./dh-pedagoji-lab.js?v=7"></script>
 </head>
 <body data-kk-yazili-kalsin>
 <main class="pl-wrap" id="ana-icerik">

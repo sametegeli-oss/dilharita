@@ -16,12 +16,12 @@
   "use strict";
   if (global.DHMedya) return;
 
-  var K_MOD       = "dh-medya-mod-v1";     /* "oto" | "video" | "svg" */
-  var K_GIF_EFEKT = "dh-gif-efekt-v1";     /* "1" | "0" */
-  var K_GIPHY     = "dh-giphy-key";        /* yerel, buluta gitmez */
-  var K_TENOR     = "dh-tenor-key";        /* yerel, buluta gitmez */
-  var K_PEXELS    = "dh-pexels-key";       /* yerel, buluta gitmez */
-  var K_PIXABAY   = "dh-pixabay-key";      /* yerel, buluta gitmez */
+  var K_MOD       = "dh-medya-mod-v1";     /* "oto" | "video" | "svg" (buluta eşitlenir) */
+  var K_GIF_EFEKT = "dh-gif-efekt-v1";     /* "1" | "0" (buluta eşitlenir) */
+  var K_GIPHY     = "dh-giphy-key";        /* buluta yedeklenir, tüm cihazlarda otomatik eşitlenir */
+  var K_TENOR     = "dh-tenor-key";        /* buluta yedeklenir, tüm cihazlarda otomatik eşitlenir */
+  var K_PEXELS    = "dh-pexels-key";       /* buluta yedeklenir, tüm cihazlarda otomatik eşitlenir */
+  var K_PIXABAY   = "dh-pixabay-key";      /* buluta yedeklenir, tüm cihazlarda otomatik eşitlenir */
   var DB_NAME     = "sentence-mode", STORE = "kv", CACHE_PRE = "img:m3:", CUSTOM_PRE = "img:custom:";
   var MAX_UPLOAD_BYTES = Math.round(2.5 * 1024 * 1024);
 
@@ -329,13 +329,19 @@
     if (!/^(https?:\/\/|data:image\/)/i.test(u)) return Promise.resolve(false);
     var rec = { tip: "custom", url: u, kaynak: "Özel GIF", t: Date.now() };
     _customMem[k] = rec;
-    return dbSet(CUSTOM_PRE + k, rec);
+    return dbSet(CUSTOM_PRE + k, rec).then(function (ok) {
+      try { if (ok && global.DHCloudSync && DHCloudSync.pushSoon) DHCloudSync.pushSoon(); } catch (e) {}
+      return ok;
+    });
   }
   function ozelGifSil(term) {
     var k = norm(term);
     if (!k) return Promise.resolve(false);
     _customMem[k] = null;
-    return dbDel(CUSTOM_PRE + k);
+    return dbDel(CUSTOM_PRE + k).then(function (ok) {
+      try { if (ok && global.DHCloudSync && DHCloudSync.pushSoon) DHCloudSync.pushSoon(); } catch (e) {}
+      return ok;
+    });
   }
 
   /* ==================== GERÇEK GIF & VİDEO ARAMA (GIPHY / TENOR / PEXELS / PIXABAY) ==================== */
@@ -507,9 +513,32 @@
     if (typeof document === "undefined") return;
     var k = norm(term);
     document.querySelectorAll("[data-mterm]").forEach(function (el) {
-      if (norm(el.getAttribute("data-mterm")) === k) {
+      if (!k || norm(el.getAttribute("data-mterm")) === k) {
         el.removeAttribute("data-myuk");
         yukleKutu(el, false);
+      }
+    });
+  }
+
+  function bulutSenkronSonrasiTazele() {
+    _mem = {};
+    _customMem = {};
+    try {
+      var gp = document.getElementById("dhGpInp"); if (gp && !gp.value && giphyKey()) gp.value = giphyKey();
+      var tn = document.getElementById("dhTnInp"); if (tn && !tn.value && tenorKey()) tn.value = tenorKey();
+      var px = document.getElementById("dhPxInp"); if (px && !px.value && pexelsKey()) px.value = pexelsKey();
+      var pb = document.getElementById("dhPbInp"); if (pb && !pb.value && pixabayKey()) pb.value = pixabayKey();
+    } catch (e) {}
+    sayfaKutulariniTazele("");
+  }
+
+  if (typeof global.addEventListener === "function") {
+    global.addEventListener("dh-medya-synced", bulutSenkronSonrasiTazele);
+    global.addEventListener("dh-api-keys-changed", bulutSenkronSonrasiTazele);
+    global.addEventListener("storage", function (ev) {
+      if (!ev || !ev.key) return;
+      if ([K_GIPHY, K_TENOR, K_PEXELS, K_PIXABAY, K_MOD, K_GIF_EFEKT].indexOf(ev.key) >= 0) {
+        bulutSenkronSonrasiTazele();
       }
     });
   }
@@ -580,7 +609,7 @@
           '<a href="' + youtubeUrl(term) + '" target="_blank" rel="noopener" style="flex:1;display:flex;align-items:center;justify-content:center;padding:8px;border-radius:10px;background:#fee2e2;color:#991b1b;text-decoration:none;font-weight:800;font-size:12.5px">▶ YouTube Klipleri ↗</a>' +
           '<a href="https://giphy.com/search/' + encodeURIComponent(q) + '" target="_blank" rel="noopener" style="flex:1;display:flex;align-items:center;justify-content:center;padding:8px;border-radius:10px;background:#ede9fe;color:#4c1d95;text-decoration:none;font-weight:800;font-size:12.5px">🎞️ GIPHY\'de Ara ↗</a>' +
         '</div>' +
-        '<div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1.5px solid #cbd5e1">' +
+        '<div style="padding:11px 12px;border-radius:12px;background:#f8fafc;color:#0f172a;border:1.5px solid #cbd5e1">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px">' +
             '<span style="font-size:13px;font-weight:800;color:#1e1b4b">📎 Bu Fiile Kendi GIF / WebP Görselini Ekle</span>' +
             (global.DHGifUretici && DHGifUretici.modalAc ? '<button type="button" id="dhKmGifUret" style="padding:6px 10px;border:0;border-radius:8px;background:#0f766e;color:#fff;font:800 12px/1.2 inherit;cursor:pointer">✨ Özel GIF Üret</button>' : '') +
@@ -714,7 +743,7 @@
         '<div style="margin:8px 0;padding:9px 11px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;font-size:12.5px;color:#334155;line-height:1.5">' +
           '<b style="color:#1e1b4b">⚡ 1 Dakikada Ücretsiz GIF Anahtarı Nasıl Alınır?</b><br>' +
           '1. <a href="https://developers.giphy.com/dashboard/" target="_blank" rel="noopener" style="color:#4f46e5;font-weight:700">developers.giphy.com ↗</a> adresinde ücretsiz hesap aç → <b>Create an API Key → API</b> seç ve anahtarı kopyala.<br>' +
-          '2. Aşağıdaki <b>GIPHY</b> kutusuna yapıştırıp <b>Kaydet</b>\'e bas <i>(yalnız bu cihazda saklanır, buluta asla gönderilmez)</i>.<br>' +
+          '2. Aşağıdaki <b>GIPHY</b> kutusuna yapıştırıp <b>Kaydet</b>\'e bas <i>(hesabınla buluta otomatik yedeklenir; başka cihazda oturum açtığında GIF\'ler kendiliğinden görünür)</i>.<br>' +
           '3. Artık her fiil gerçek hareketli GIF olarak açılır; karttaki <b>🔄 Başka GIF</b> ile alternatife geçebilir veya <b>🎞️ → 📎</b> ile kendi GIF\'ini yükleyebilirsin!' +
         '</div>' +
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:6px;margin-bottom:8px">' +
@@ -749,20 +778,22 @@
       var pb = (kap.querySelector("#dhPbInp") || {}).value || "";
       giphyKey(gp); tenorKey(tn); pexelsKey(px); pixabayKey(pb);
       _mem = {};
+      try { if (global.DHCloudSync && DHCloudSync.pushSoon) DHCloudSync.pushSoon(); } catch (e) {}
       var dm = kap.querySelector("#dhMedDurum");
       if (dm) {
         dm.textContent = (gp || tn)
-          ? "✓ GIF anahtarı kaydedildi! Kartlar artık gerçek hareketli GIF'leri çekecek."
+          ? "✓ GIF anahtarı kaydedildi ve buluta yedekleniyor! Diğer cihazlarında oturum açtığında GIF'ler otomatik görünecek."
           : ((px || pb)
-              ? "✓ HD Video anahtarı kaydedildi! Kartlar artık gerçek videoları çekecek."
-              : "✓ Anahtarlar temizlendi; anahtarsız canlı GIF fizikli illüstrasyon modu aktif.");
+              ? "✓ HD Video anahtarı kaydedildi ve buluta yedekleniyor! Diğer cihazlarında otomatik görünecek."
+              : "✓ Anahtarlar temizlendi; yerleşik 328 gerçek GIF modu aktif.");
       }
       if (yenidenCiz) setTimeout(yenidenCiz, 450);
     };
   }
 
   global.DHMedya = {
-    SURUM: "6",
+    SURUM: "7",
+    bulutSenkronSonrasiTazele: bulutSenkronSonrasiTazele,
     SORGULAR: SORGULAR,
     hareketSinifi: hareketSinifi,
     gifEfektAcik: gifEfektAcik,

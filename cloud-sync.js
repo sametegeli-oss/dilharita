@@ -33,7 +33,8 @@
     "dh-model-nvidia", "dh-model-groq", "dh-model-cerebras", "dh-model-gemini",
     "selectedTeacherAvatar", "dh-teacher-mem", "dh-activity-log-v1", "dh-gun-ozet-v1",
     "dh-gemini-report-v1", "dh-gemini-daily-archive-v1", "dh-word-study-list-v1", "dh-word-ai-cache-v2",
-    "dh-error-tombstones-v1", "dh-konuskan-v1", "dh-dilyolu-v1", "dh-ilerleme-v1", "dh-dilsahne-v1"
+    "dh-error-tombstones-v1", "dh-konuskan-v1", "dh-dilyolu-v1", "dh-ilerleme-v1", "dh-dilsahne-v1",
+    "dh-giphy-key", "dh-tenor-key", "dh-pexels-key", "dh-pixabay-key", "dh-medya-mod-v1", "dh-gif-efekt-v1"
   ];
   /* "dh-koc-" → günlük koç planı, tamamlanan adımlar, gün epoch'u ve hedef.
      Bunlar cihaza özeldi; telefonda yapılan çalışma bilgisayarda görünmüyordu.
@@ -46,9 +47,12 @@
   var MIRROR  = "dh-progress-mirror-v1";
   var ACTLOG  = "dh-activity-log-v1";
   var GUNOZET = "dh-gun-ozet-v1";   // tek aktivite kaydının günlük özeti (dh-olay.js)
-  /* API anahtarlari cihaz sirridir. Yerelde kalir; Firestore'a asla
-     gonderilmez ve eski surumlerin yukledigi kopyalar ilk senkronda silinir. */
-  var SECRET_KEYS = ["nvidiaApiKeys", "groqApiKeys", "cerebrasApiKeys", "geminiApiKeys", "mistralApiKeys", "openrouterApiKeys", "youtubeApiKeys", "dh-disabled-keys", "apiKeys", "dh-pexels-key", "dh-pixabay-key", "dh-giphy-key", "dh-tenor-key"];
+  /* Ücretli/kotalı yapay zekâ API anahtarları cihaz sırrıdır; düz metin olarak
+     Firestore'a asla gönderilmez (yalnız şifreli __keyVault kasasında eşitlenir).
+     Ücretsiz istemci medya/GIF anahtarları (dh-giphy-key vb.) ise kullanıcı
+     hesabının kendi oturum-korumalı ayarlarında cihazlar arasında otomatik eşitlenir. */
+  var MEDIA_SYNC_KEYS = ["dh-giphy-key", "dh-tenor-key", "dh-pexels-key", "dh-pixabay-key"];
+  var SECRET_KEYS = ["nvidiaApiKeys", "groqApiKeys", "cerebrasApiKeys", "geminiApiKeys", "mistralApiKeys", "openrouterApiKeys", "youtubeApiKeys", "dh-disabled-keys", "apiKeys"];
   function isSecretKey(key){ return SECRET_KEYS.indexOf(key)>=0; }
 
   var firebaseConfig = {
@@ -573,7 +577,7 @@
           var c=e.target.result;
           if(c){
             var k=String(c.key);
-            if(k && k.indexOf("img:")!==0){          // resim önbelleği HARİÇ
+            if(k && (k.indexOf("img:")!==0 || k.indexOf("img:custom:")===0)){ // otomatik resim önbelleği hariç; kullanıcı özel GIF'leri dahil
               var v; try{ v=JSON.stringify(c.value); }catch(_){ v=String(c.value); }
               if(v && v.length<=MAX_VAL) out["smv:"+k]=v;
             }
@@ -990,7 +994,7 @@
       // MODÜL ÇAKIŞMA YÖNÜ: bulut, bu cihazın son yazmasından YENİYSE bulut kazanır;
       // değilse (bu cihaz daha taze) yalnız yerelde OLMAYAN modül kayıtları alınır.
       var cloudNewer = ((remote&&remote.updated_at)||0) > (+localStorage.getItem("dh-last-push-ts")||0);
-      var pulled=0, kvIncoming={};
+      var pulled=0, kvIncoming={}, mediaKeyPulled=false;
 
       tick(5,"Yerel veriler uygulanıyor…");
       for(var rk in rd.ls){
@@ -1018,6 +1022,14 @@
           else if(rk===GUNOZET){ localStorage.setItem(rk, mergeGunOzet(localStorage.getItem(rk), rv)); pulled++; }
           else if(rk.indexOf("dh-koc-")===0){ localStorage.setItem(rk, mergeKoc(rk, localStorage.getItem(rk), rv)); pulled++; }
           else if(rk==="dh-immersive-state-v1"){ localStorage.setItem(rk, mergeImmersive(localStorage.getItem(rk),rv)); pulled++; }
+          else if(MEDIA_SYNC_KEYS.indexOf(rk)>=0){
+            var curMk = localStorage.getItem(rk);
+            if(!curMk || (cloudNewer && rv !== curMk)){
+              localStorage.setItem(rk, rv);
+              mediaKeyPulled = true;
+            }
+            pulled++;
+          }
           else if(rk.indexOf("dh-modul-")===0){ localStorage.setItem(rk, mergeModul(rk, localStorage.getItem(rk), rv, rd.ls["dh-modul-silinen"])); pulled++; }
           else {
             /* Misafir → hesap geçişinde bu cihazdaki profil ve tercihler
@@ -1066,6 +1078,10 @@
       }
       tick(6,"Kelime ve ilerleme aynaları uygulanıyor…");
       await kvWriteAll(kvIncoming);                 // modül ilerlemesi → IndexedDB (React okur)
+      var customGifPulled = Object.keys(kvIncoming).some(function(k){ return k.indexOf("smv:img:custom:")===0; });
+      if(mediaKeyPulled || customGifPulled){
+        try{ window.dispatchEvent(new CustomEvent("dh-medya-synced", { detail: { keys: mediaKeyPulled, customGifs: customGifPulled } })); }catch(e){}
+      }
       var addedAI=await aiMergeRemote(remoteAI);    // AI açıklaması: en yeni kayıt/silme kazanır
       var addedErr=await errMerge(rd.errors||[]);   // hata defteri birleşir
       var addedProg=await applyMirror();            // kelime + YouTube aynaları → ilgili IDB'ler
@@ -1951,6 +1967,7 @@
       oku: function(ad,id){ if(!(ready&&user&&fb&&fb.loadBelge)||["koc","koc_haftalik","cumle_bankasi"].indexOf(ad)<0) return Promise.resolve(undefined); return fb.loadBelge(user.uid,ad,id); },
       yaz: function(ad,id,data,merge){ if(!(ready&&user&&fb&&fb.saveBelge)||["koc","koc_haftalik","cumle_bankasi"].indexOf(ad)<0) return Promise.resolve(false); return fb.saveBelge(user.uid,ad,id,data,merge).then(function(){return true;}); }
     },
+    pushSoon: pushSoon,
     snapList: snapList, restoreSnap: restoreSnap,
     /* Yedekleme ekranı kendi kopya listesini tutmasın diye TEK KAYNAK burada.
        (Eskiden index sayfası listeyi elle kopyalıyordu ve yeni anahtarlar
