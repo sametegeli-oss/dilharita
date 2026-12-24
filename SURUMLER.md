@@ -4,6 +4,12 @@ Bu dosya **her oturumda okunmaz**; yalnız bir özelliğin nasıl çalıştığ�
 ölçüldüğünü öğrenmek gerektiğinde açılır. CLAUDE.md'de yalnız kısa özet var.
 Yeni bir sürüm çıkınca notunu **en üste** ekle (en yeni üstte).
 
+## v769 (24 Aralık) — 🌙 Gece Pekiştirme & Uyku Modu (`gece.html`)
+- **🛏️ Uyku Öncesi Sakin Tekrar & 🎧 TMR Pasif Dinleme:** Bilimsel *Pre-Sleep Consolidation* ve *Targeted Memory Reactivation (TMR)* ilkeleriyle çalışır; kullanıcının **Hata Defteri**, **FSRS Tekrar Kuyruğu** ve **Kelimelerim** verilerinden seviyesine uygun (`≤ DHProfile.level()`, isteğe bağlı tüm seviyeler) 10–25 kartlık kişisel gece akışı kurar.
+- **🌧️ 0 KB Çevrimdışı Ortam Sesi & Yumuşak Fade-Out Zamanlayıcı:** Web Audio API ile sıfır dosya boyutlu **Pembe Gürültü**, **Hafif Yağmur** ve **Sıcak Uğultu** seçenekleri; `10 / 15 / 20 / 30 dk` uyku zamanlayıcısı son 45 saniyede sesi yumuşakça kısarak otomatik durur.
+- **🌑 AMOLED Saf Siyah Uyku Perdesi & Wake Lock:** Mobil tarayıcılarda ekran kapanınca sesin kesilmemesi için tam siyah ekran karartma katmanı ve Screen Wake Lock (süre bitince otomatik serbest bırakılır).
+- **☀️ Sabah 2 Dakikalık Sabitleme:** Gece dinlenen kartlar `dh-gece-son-v1` anahtarıyla buluta eşitlenir; ertesi sabah [index.html](file:///C:/Users/fiyatlama/dilharita/index.html) üzerinde *"Gece dinlediğin N cümleyi 2 dakikada sabitle"* kısayolu görünür ve FSRS tekrar kayıtlarını günceller.
+
 ## v768 (24 Aralık) — GIF Anahtarlarının Bulut Senkronu & İnteraktif Sayfa Yüksek Kontrast Düzeltmesi
 - **☁️ GIF Anahtarları ve Özel GIF’ler Bulutta Otomatik Eşitlenir (`cloud-sync.js` v61, `dh-medya.js` v7, `menu.html`):**
   - `dh-giphy-key`, `dh-tenor-key`, `dh-pexels-key`, `dh-pixabay-key` ile `dh-medya-mod-v1` / `dh-gif-efekt-v1` ayarları ve kullanıcının ürettiği/bağladığı özel GIF’ler (`img:custom:*`) artık oturum-korumalı bulut hesabına otomatik yedeklenir ve tam JSON yedekleme kapsamına alınır (ücretli/kotalı yapay zekâ anahtarları yine `SECRET_KEYS` + şifreli kasada korunmaya devam eder).

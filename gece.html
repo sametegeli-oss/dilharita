@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="tr" data-gece="1">
+<head>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05060a">
+<meta name="description" content="Dil Harita Gece Pekiştirme & Uyku Modu — Yatmadan önce sakin tekrar, TMR pasif dinleme, pembe gürültü, uyku zamanlayıcısı ve sabah 2 dakikalık hatırlama.">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<title>Gece Pekiştirme & Uyku Modu · Dil Harita</title>
+<script src="./dh-ses.js?v=3"></script>
+<script src="./idb-uyum.js?v=1"></script>
+<script src="./auth-guard.js?v=45"></script>
+<script src="./storage-bridge.js?v=4"></script>
+<script src="./sentences-loader.js?v=20"></script>
+<script src="./profile.js?v=3"></script>
+<script src="./dh-fsrs.js?v=2"></script>
+<script src="./learning-error-system.js?v=13"></script>
+<script src="./cloud-sync.js?v=62"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --g-bg:#05060a;
+    --g-card:#0c0f17;
+    --g-card2:#121622;
+    --g-bd:#222838;
+    --g-ink:#efe6d5;
+    --g-amber:#f6c76e;
+    --g-amber-soft:rgba(246,199,110,.14);
+    --g-mut:#9c9689;
+    --g-ind:#8b7cf6;
+    --g-ok:#4ade80;
+    --g-bad:#f87171;
+  }
+  *{box-sizing:border-box}
+  html[data-gece],html[data-gece] body{margin:0;min-height:100vh;background:#05060a!important;color:#efe6d5!important;font:500 15px/1.55 "Figtree",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+  html[data-gece] body{padding:max(12px,env(safe-area-inset-top)) 14px max(78px,env(safe-area-inset-bottom));background:radial-gradient(circle at 50% -10%,rgba(91,63,214,.16),transparent 48%),#05060a!important}
+  html[data-gece] h1{color:#f6c76e!important}
+  html[data-gece] h2{color:#f6c76e!important}
+  html[data-gece] p{color:#9c9689!important}
+  html[data-gece] .g-sci p{color:#bfb8aa!important}
+  html[data-gece] details.g-sci{background:#0c0f17!important;border-color:#222838!important;color:#9c9689!important}
+  html[data-gece] details.g-sci summary{color:#efe6d5!important}
+  html[data-gece] header.g-top{background:transparent!important;border:0!important}
+  .g-wrap{max-width:680px;margin:0 auto}
+
+  /* Üst çubuk */
+  .g-top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .g-back{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:12px;border:1px solid var(--g-bd);background:var(--g-card);color:var(--g-ink);text-decoration:none;font:700 13.5px/1 inherit}
+  .g-back:hover{border-color:var(--g-amber);color:var(--g-amber)}
+  .g-head{flex:1;min-width:0}
+  .g-head h1{margin:0;font-size:19px;font-weight:800;color:var(--g-amber);letter-spacing:-.02em}
+  .g-head p{margin:2px 0 0;font-size:12.5px;color:var(--g-mut)}
+  .g-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:800;background:var(--g-amber-soft);color:var(--g-amber);border:1px solid rgba(246,199,110,.28);white-space:nowrap}
+
+  /* Bilimsel kısa bilgi */
+  .g-sci{background:var(--g-card);border:1px solid var(--g-bd);border-radius:16px;padding:12px 14px;margin-bottom:14px;font-size:13px;color:var(--g-mut)}
+  .g-sci summary{cursor:pointer;font-weight:700;color:var(--g-ink);list-style:none;display:flex;justify-content:space-between;align-items:center}
+  .g-sci p{margin:8px 0 0;line-height:1.55;color:#bfb8aa}
+
+  /* Mod sekmeleri */
+  .g-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+  .g-tab{padding:11px 8px;border-radius:14px;border:1.5px solid var(--g-bd);background:var(--g-card);color:var(--g-mut);font:700 13px/1.25 inherit;cursor:pointer;text-align:center;transition:.15s}
+  .g-tab small{display:block;font-size:11px;font-weight:500;margin-top:3px;opacity:.85}
+  .g-tab.on{background:linear-gradient(160deg,rgba(246,199,110,.16),rgba(139,124,246,.14));border-color:var(--g-amber);color:var(--g-amber)}
+
+  /* Ana sahne kartı */
+  .g-stage{background:linear-gradient(180deg,var(--g-card),#080a10);border:1.5px solid var(--g-bd);border-radius:22px;padding:22px 18px;margin-bottom:14px;position:relative;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+  .g-stage::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;background:linear-gradient(90deg,transparent,var(--g-amber),var(--g-ind),transparent);opacity:.6}
+  .g-stage-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px;font-size:12px;color:var(--g-mut)}
+  .g-phase{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(139,124,246,.14);color:#c4b5fd;font-weight:700;font-size:12px}
+  .g-phase.wait{background:rgba(246,199,110,.16);color:var(--g-amber)}
+  .g-phase.speak{background:rgba(74,222,128,.14);color:#86efac}
+
+  .g-card-body{min-height:175px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:8px 4px}
+  .g-tr{font-size:19px;font-weight:700;color:var(--g-amber);line-height:1.45;margin-bottom:10px}
+  .g-en{font-size:23px;font-weight:800;color:var(--g-ink);line-height:1.38;letter-spacing:-.01em;transition:opacity .35s,filter .35s}
+  .g-en.gizli{opacity:.14;filter:blur(7px);user-select:none}
+  .g-meta{margin-top:10px;font-size:12px;color:var(--g-mut)}
+
+  /* İlerleme çubuğu */
+  .g-prog{height:5px;border-radius:99px;background:#171c29;overflow:hidden;margin:14px 0 16px}
+  .g-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--g-ind),var(--g-amber));border-radius:99px;transition:width .35s}
+
+  /* Oynatma kontrolleri */
+  .g-ctrls{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+  .g-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:12px 18px;border-radius:14px;border:1px solid var(--g-bd);background:var(--g-card2);color:var(--g-ink);font:700 14.5px/1 inherit;cursor:pointer;transition:.15s}
+  .g-btn:hover{border-color:var(--g-amber)}
+  .g-btn:disabled{opacity:.42;cursor:default}
+  .g-btn.pri{background:linear-gradient(135deg,#d99a2b,#b87918);border-color:transparent;color:#05060a;font-weight:800;min-width:155px}
+  .g-btn.pri.cal{background:linear-gradient(135deg,#6d5ce7,#4c3cc4);color:#fff}
+  .g-btn.ok{background:rgba(74,222,128,.16);border-color:rgba(74,222,128,.45);color:#bbf7d0}
+  .g-btn.bad{background:rgba(248,113,113,.16);border-color:rgba(248,113,113,.45);color:#fecaca}
+  .g-btn.dim{background:#090b12;border-color:#2a3246;color:#d6ceb9}
+
+  /* Ayar paneli */
+  .g-panel{background:var(--g-card);border:1px solid var(--g-bd);border-radius:18px;padding:16px;margin-bottom:14px}
+  .g-panel h2{margin:0 0 12px;font-size:14px;font-weight:800;color:var(--g-amber);letter-spacing:.02em;text-transform:uppercase}
+  .g-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+  .g-row:last-child{border-bottom:0;padding-bottom:0}
+  .g-row label{font-size:13.5px;font-weight:700;color:var(--g-ink)}
+  .g-row small{display:block;font-size:11.5px;color:var(--g-mut);font-weight:500}
+  .g-chips{display:flex;gap:6px;flex-wrap:wrap}
+  .g-chip{padding:6px 11px;border-radius:999px;border:1px solid var(--g-bd);background:var(--g-card2);color:var(--g-mut);font:700 12px/1.2 inherit;cursor:pointer}
+  .g-chip.on{background:var(--g-amber-soft);border-color:var(--g-amber);color:var(--g-amber)}
+  .g-range{width:140px;accent-color:var(--g-amber);cursor:pointer}
+
+  /* Liste önizleme */
+  .g-list{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto;margin-top:8px}
+  .g-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border-radius:12px;background:var(--g-card2);border:1px solid transparent;cursor:pointer;text-align:left;color:var(--g-ink);font:inherit}
+  .g-item.cur{border-color:var(--g-amber);background:rgba(246,199,110,.09)}
+  .g-item b{display:block;font-size:13.5px;color:var(--g-ink)}
+  .g-item small{display:block;font-size:12px;color:var(--g-mut)}
+  .g-tag{flex:none;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:99px;background:rgba(139,124,246,.16);color:#c4b5fd}
+
+  /* Saf siyah uyku perdesi */
+  .g-veil{position:fixed;inset:0;z-index:2147483500;background:#000000;color:#786a4e;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;user-select:none;cursor:pointer}
+  .g-veil.acik{display:flex}
+  .g-veil-time{font-size:44px;font-weight:800;letter-spacing:.04em;color:#8c7447}
+  .g-veil-sub{font-size:14px;color:#5e5443;max-width:340px;line-height:1.5}
+  .g-veil-en{font-size:16px;color:#6e6048;max-width:440px;margin-top:8px}
+
+  /* Sabah testi sonuç kutusu */
+  .g-sabah-box{padding:16px;border-radius:16px;background:rgba(74,222,128,.09);border:1px solid rgba(74,222,128,.32);text-align:center;color:var(--g-ink)}
+  @media (max-width:520px){
+    .g-tabs{grid-template-columns:1fr}
+    .g-en{font-size:20px}
+    .g-tr{font-size:17px}
+  }
+</style>
+</head>
+<body>
+<div class="g-wrap">
+  <header class="g-top">
+    <a class="g-back" href="./index.html" aria-label="Ana sayfaya dön">← Ana Sayfa</a>
+    <div class="g-head">
+      <h1>🌙 Gece Pekiştirme &amp; Uyku Modu</h1>
+      <p id="gSub">Seviyene uygun, gün içinde gördüğün cümlelerle uyku öncesi sakin bellek pekiştirme</p>
+    </div>
+    <span class="g-badge" id="gTimerBadge">⏱ 15:00</span>
+  </header>
+
+  <details class="g-sci">
+    <summary>🧠 Nasıl ve neden işe yarar? <span style="font-size:12px;color:var(--g-amber)">Bilimsel özet ▾</span></summary>
+    <p><b>1. Uyku Öncesi Tekrar:</b> Yatmadan son 10–15 dakikada <i>zaten gördüğün / zorlandığın</i> cümleleri sakin tempoda tekrar etmek, uyku sırasında hipokampusun bunları uzun süreli belleğe aktarma oranını belirgin biçimde artırır.<br>
+    <b>2. Uykuya Geçiş (TMR):</b> Uykuya dalışta aynı cümlelerin çok kısık ve aralıklı sesi mevcut bellek izlerini güçlendirir. Süre bitiminde ses yumuşakça kısılıp otomatik kapanır.<br>
+    <b>3. Sabah 2 Dakikalık Sabitleme:</b> Ertesi sabah dün gece dinlediğin kartları hızlıca hatırlamak kalıcılığı en üst seviyeye çıkarır.</p>
+  </details>
+
+  <div class="g-tabs" role="tablist" aria-label="Gece çalışma modu">
+    <button type="button" class="g-tab on" data-gmod="uyku-oncesi">🛏️ Uyku Öncesi<small>Türkçe → 3 sn düşün → İngilizce</small></button>
+    <button type="button" class="g-tab" data-gmod="tmr">🎧 Uykuya Geçiş (TMR)<small>Göz kapalı pasif dinleme + döngü</small></button>
+    <button type="button" class="g-tab" data-gmod="sabah">☀️ Sabah Sabitleme<small id="gSabahTabSub">Dün geceyi 2 dk test et</small></button>
+  </div>
+
+  <!-- ANA SAHNE -->
+  <section class="g-stage" aria-live="polite">
+    <div class="g-stage-top">
+      <span class="g-phase" id="gPhase">Hazır</span>
+      <span id="gCounter">Kart 0 / 0</span>
+    </div>
+
+    <div class="g-card-body" id="gCardBody">
+      <div class="g-tr" id="gTr">Gece listen hazırlanıyor…</div>
+      <div class="g-en" id="gEn"></div>
+      <div class="g-meta" id="gMeta"></div>
+    </div>
+
+    <div class="g-prog"><i id="gProgBar"></i></div>
+
+    <!-- Gece oynatma kontrolleri -->
+    <div class="g-ctrls" id="gPlayCtrls">
+      <button type="button" class="g-btn" id="gPrev" title="Önceki kart">⏮</button>
+      <button type="button" class="g-btn pri" id="gPlayBtn">▶ Başlat</button>
+      <button type="button" class="g-btn" id="gNext" title="Sonraki kart">⏭</button>
+      <button type="button" class="g-btn dim" id="gVeilBtn" title="Ekranı saf siyaha karart, ses kesilmeden devam etsin">🌑 Ekranı Karart</button>
+    </div>
+
+    <!-- Sabah 2 dk hızlı hatırlama kontrolleri -->
+    <div class="g-ctrls" id="gSabahCtrls" style="display:none">
+      <button type="button" class="g-btn pri" id="gSabahGoster">👁 İngilizcesini Göster</button>
+      <button type="button" class="g-btn" id="gSabahSes">🔊 Dinle</button>
+      <button type="button" class="g-btn bad" id="gSabahUnut" style="display:none">🔴 Tekrar Et</button>
+      <button type="button" class="g-btn ok" id="gSabahHatirla" style="display:none">🟢 Hatırladım ✓</button>
+    </div>
+  </section>
+
+  <!-- AYARLAR -->
+  <section class="g-panel" id="gAyarPanel">
+    <h2>⚙️ Gece Akışı &amp; Uyku Zamanlayıcısı</h2>
+
+    <div class="g-row">
+      <div><label>Kart Kaynağı</label><small id="gLevelNote">Seviyene uygun kartlar</small></div>
+      <div class="g-chips" id="gSrcChips">
+        <button type="button" class="g-chip on" data-src="karma">✨ Akıllı Karma</button>
+        <button type="button" class="g-chip" data-src="hata">🚨 Hatalarım</button>
+        <button type="button" class="g-chip" data-src="fsrs">🔁 FSRS Tekrar</button>
+        <button type="button" class="g-chip" data-src="kelime">🔤 Kelimelerim</button>
+      </div>
+    </div>
+
+    <div class="g-row">
+      <div><label>Uyku Zamanlayıcısı</label><small>Son 45 sn ses yumuşakça kısılıp otomatik durur</small></div>
+      <div class="g-chips" id="gMinChips">
+        <button type="button" class="g-chip" data-min="10">10 dk</button>
+        <button type="button" class="g-chip on" data-min="15">15 dk</button>
+        <button type="button" class="g-chip" data-min="20">20 dk</button>
+        <button type="button" class="g-chip" data-min="30">30 dk</button>
+        <button type="button" class="g-chip" data-min="0">Liste bitince</button>
+      </div>
+    </div>
+
+    <div class="g-row">
+      <div><label>Arka Plan Sesi (0 KB Çevrimdışı)</label><small>Uykuya geçişi kolaylaştıran hafif ortam sesi</small></div>
+      <div class="g-chips" id="gAmbChips">
+        <button type="button" class="g-chip on" data-amb="yok">🔇 Sessiz</button>
+        <button type="button" class="g-chip" data-amb="pembe">🌊 Pembe Gürültü</button>
+        <button type="button" class="g-chip" data-amb="yagmur">🌧️ Hafif Yağmur</button>
+        <button type="button" class="g-chip" data-amb="drone">🌌 Sıcak Uğultu</button>
+      </div>
+    </div>
+
+    <div class="g-row">
+      <div><label>Kart Sayısı &amp; Seviye Sınırı</label><small>Çok yeni kart yerine az ama derin tekrar önerilir</small></div>
+      <div class="g-chips" id="gCntChips">
+        <button type="button" class="g-chip" data-cnt="10">10 kart</button>
+        <button type="button" class="g-chip on" data-cnt="15">15 kart</button>
+        <button type="button" class="g-chip" data-cnt="20">20 kart</button>
+        <button type="button" class="g-chip" data-cnt="25">25 kart</button>
+        <button type="button" class="g-chip on" id="gSevCapBtn">🎯 Seviyem</button>
+      </div>
+    </div>
+
+    <div class="g-row">
+      <div><label>Konuşma Sesi &amp; Hızı</label><small id="gVolLbl">Ses %75 · Hız 0.80×</small></div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <input type="range" class="g-range" id="gVol" min="20" max="100" step="5" value="75" aria-label="Konuşma ses düzeyi">
+        <input type="range" class="g-range" id="gRate" min="65" max="100" step="5" value="80" aria-label="Konuşma hızı">
+      </div>
+    </div>
+
+    <div class="g-row">
+      <div><label>Arka Plan Ses Düzeyi</label><small id="gAmbVolLbl">Ortam sesi %12</small></div>
+      <input type="range" class="g-range" id="gAmbVol" min="2" max="35" step="1" value="12" aria-label="Ortam ses düzeyi">
+    </div>
+  </section>
+
+  <!-- GECE LİSTESİ -->
+  <section class="g-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
+      <h2 style="margin:0">📋 Bu Geceki Pekiştirme Listen</h2>
+      <button type="button" class="g-chip" id="gYenileBtn">↻ Listeyi Yenile</button>
+    </div>
+    <div class="g-list" id="gList"></div>
+  </section>
+</div>
+
+<!-- SAF SİYAH UYKU PERDESİ -->
+<div class="g-veil" id="gVeil" role="dialog" aria-label="Ekran karartma perdesi">
+  <div style="font-size:28px;opacity:.75">🌙</div>
+  <div class="g-veil-time" id="gVeilTime">15:00</div>
+  <div class="g-veil-en" id="gVeilEn">Sesli pekiştirme sürüyor…</div>
+  <div class="g-veil-sub">Ekran uykuya geçiş boyunca sesin kesilmemesi için karartıldı. Zamanlayıcı bitince otomatik durur.<br><b>Aydınlatmak için herhangi bir yere dokun.</b></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var K_SON = "dh-gece-son-v1";
+  var K_AYAR = "dh-gece-ayar-v1";
+  var SV_SIRA = { A1:1, A2:2, B1:3, B2:4, C1:5, C2:6 };
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function isoDay(){ var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+
+  var userLevel = "";
+  try { userLevel = (window.DHProfile && DHProfile.level && DHProfile.level()) || ""; } catch(e) {}
+
+  var ayar = { mod:"uyku-oncesi", src:"karma", min:15, amb:"yok", cnt:15, sevCap:true, vol:75, rate:80, ambVol:12 };
+  try {
+    var kay = JSON.parse(localStorage.getItem(K_AYAR) || "null");
+    if (kay && typeof kay === "object") Object.assign(ayar, kay);
+  } catch(e) {}
+  if (new URLSearchParams(location.search).get("sabah") === "1") ayar.mod = "sabah";
+
+  function ayarKaydet(){ try { localStorage.setItem(K_AYAR, JSON.stringify(ayar)); } catch(e) {} }
+
+  function kartSeviyesi(id, fallback){
+    var m = String(id || "").match(/^(A1|A2|B1|B2|C1|C2)(?:[-_:\s]|$)/i);
+    if (m) return m[1].toUpperCase();
+    return fallback ? String(fallback).toUpperCase() : "";
+  }
+  function seviyeUygunMu(sv){
+    if (!ayar.sevCap || !userLevel || !SV_SIRA[userLevel]) return true;
+    if (!sv || !SV_SIRA[sv]) return true;
+    return SV_SIRA[sv] <= SV_SIRA[userLevel];
+  }
+
+  /* ==================== WEB AUDIO 0 KB ORTAM SESİ ==================== */
+  var ambCtx = null, ambGain = null, ambNodes = [];
+  function ambDurdur(){
+    ambNodes.forEach(function(n){ try { if (n.stop) n.stop(); if (n.disconnect) n.disconnect(); } catch(e) {} });
+    ambNodes = [];
+    if (ambGain) { try { ambGain.disconnect(); } catch(e) {} ambGain = null; }
+  }
+  function ambBaslat(tip, seviyeOran){
+    ambDurdur();
+    if (!tip || tip === "yok") return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      ambCtx = ambCtx || new AC();
+      if (ambCtx.state === "suspended") ambCtx.resume();
+      ambGain = ambCtx.createGain();
+      var hedef = Math.max(0.001, (seviyeOran != null ? seviyeOran : (ayar.ambVol / 100)) * 0.45);
+      ambGain.gain.setValueAtTime(0.001, ambCtx.currentTime);
+      ambGain.gain.linearRampToValueAtTime(hedef, ambCtx.currentTime + 1.5);
+      ambGain.connect(ambCtx.destination);
+
+      if (tip === "drone") {
+        /* 432Hz + 216Hz sıcak uyku uğultusu */
+        [108, 216, 324].forEach(function(freq, idx){
+          var osc = ambCtx.createOscillator();
+          var g = ambCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = freq;
+          g.gain.value = idx === 0 ? 0.55 : idx === 1 ? 0.30 : 0.12;
+          osc.connect(g); g.connect(ambGain); osc.start();
+          ambNodes.push(osc, g);
+        });
+      } else {
+        /* Paul Kellet Pembe Gürültü + opsiyonel Yağmur alçak geçiren filtresi */
+        var bufSize = ambCtx.sampleRate * 4;
+        var buf = ambCtx.createBuffer(1, bufSize, ambCtx.sampleRate);
+        var data = buf.getChannelData(0);
+        var b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+        for (var i = 0; i < bufSize; i++) {
+          var w = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + w * 0.0555179;
+          b1 = 0.99332 * b1 + w * 0.0750759;
+          b2 = 0.96900 * b2 + w * 0.1538520;
+          b3 = 0.86650 * b3 + w * 0.3104856;
+          b4 = 0.55000 * b4 + w * 0.5329522;
+          b5 = -0.7616 * b5 - w * 0.0168980;
+          data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.06;
+          b6 = w * 0.115926;
+        }
+        var src = ambCtx.createBufferSource();
+        src.buffer = buf; src.loop = true;
+        var flt = ambCtx.createBiquadFilter();
+        flt.type = tip === "yagmur" ? "bandpass" : "lowpass";
+        flt.frequency.value = tip === "yagmur" ? 820 : 480;
+        flt.Q.value = tip === "yagmur" ? 0.55 : 0.7;
+        src.connect(flt); flt.connect(ambGain); src.start();
+        ambNodes.push(src, flt);
+      }
+    } catch(e) {}
+  }
+  function ambSesAyarla(carpan){
+    if (!ambGain || !ambCtx) return;
+    try {
+      var hedef = Math.max(0.0005, (ayar.ambVol / 100) * 0.45 * (carpan == null ? 1 : carpan));
+      ambGain.gain.setTargetAtTime(hedef, ambCtx.currentTime, 0.25);
+    } catch(e) {}
+  }
+
+  /* ==================== WAKE LOCK (EKRAN KİLİDİ KORUMASI) ==================== */
+  var wakeLock = null;
+  async function wakeAl(){
+    try { if (navigator.wakeLock && navigator.wakeLock.request && !wakeLock) wakeLock = await navigator.wakeLock.request("screen"); } catch(e) {}
+  }
+  function wakeBirak(){
+    try { if (wakeLock) { wakeLock.release(); wakeLock = null; } } catch(e) {}
+  }
+
+  /* ==================== SESLENDİRME ==================== */
+  var playToken = 0;
+  function konus(metin, lang, rate, vol){
+    return new Promise(function(res){
+      try {
+        if (!window.speechSynthesis || !metin) return res();
+        speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(String(metin));
+        u.lang = lang || "en-US";
+        u.rate = rate || 0.85;
+        u.volume = Math.max(0.05, Math.min(1, vol != null ? vol : (ayar.vol / 100)));
+        var done = false;
+        function bit(){ if (!done) { done = true; res(); } }
+        u.onend = bit; u.onerror = bit;
+        speechSynthesis.speak(u);
+        setTimeout(bit, Math.max(4500, Math.min(14000, String(metin).length * 140)));
+      } catch(e) { res(); }
+    });
+  }
+  function bekle(ms, tok){
+    return new Promise(function(res){
+      var t = setTimeout(function(){ res(tok === playToken); }, ms);
+      bekle._t = t;
+    });
+  }
+
+  /* ==================== KİŞİSEL GECE KART HAVUZU ==================== */
+  var deck = [], idx = 0, caliyor = false, kalanSn = 0, timerId = null, dinlenenSet = {};
+  var sabahDeck = [], sabahIdx = 0, sabahDogru = 0, sabahAcik = false;
+
+  async function listeOlustur(){
+    $("gTr").textContent = "Kişisel gece listen hazırlanıyor…";
+    $("gEn").textContent = ""; $("gEn").classList.remove("gizli");
+    $("gMeta").textContent = "";
+
+    var adaylar = [], seen = {};
+    function ekle(it){
+      if (!it || !it.en || !it.tr) return;
+      var k = String(it.en).toLowerCase().trim();
+      if (!k || k.length < 2 || seen[k]) return;
+      if (!seviyeUygunMu(it.sv)) return;
+      seen[k] = 1;
+      adaylar.push(it);
+    }
+
+    var srsIds = [], idMeta = {};
+    /* 1) Hata Defteri (en güncel zorlandığın cümleler) */
+    if (ayar.src === "karma" || ayar.src === "hata") {
+      try {
+        if (window.LearningErrorDB && LearningErrorDB.all) {
+          var errs = await LearningErrorDB.all();
+          (errs || []).sort(function(a,b){ return (+b.createdAt||+b.t||0) - (+a.createdAt||+a.t||0); });
+          errs.forEach(function(e){
+            if (!e) return;
+            var sv = kartSeviyesi(e.sentenceId || e.id, e.level);
+            if (e.en && e.tr) ekle({ id: e.sentenceId || e.id || ("err:"+e.en.slice(0,18)), kind:"s", en:e.en, tr:e.tr, sv:sv, tag:"Hata" });
+            else if (e.sentenceId) { srsIds.push(e.sentenceId); idMeta[e.sentenceId] = "Hata"; }
+          });
+        }
+      } catch(e) {}
+    }
+
+    /* 2) FSRS Tekrar Kuyruğu (srs: & mirror) */
+    if (ayar.src === "karma" || ayar.src === "fsrs") {
+      try {
+        var recs = [];
+        if (window.DHStorage && DHStorage.keys) {
+          var ks = await DHStorage.keys("srs:");
+          for (var i = 0; i < ks.length; i++) {
+            var v = await DHStorage.get(ks[i]);
+            var sid = ks[i].slice(4);
+            if (v && !v.never && seviyeUygunMu(kartSeviyesi(sid))) recs.push({ id:sid, due:+(v.due||0), stab:+(v.stability||99) });
+          }
+        }
+        try {
+          var mir = JSON.parse(localStorage.getItem("dh-progress-mirror-v1") || "{}") || {};
+          Object.keys(mir).forEach(function(mk){
+            if (mk.indexOf("srs:") === 0 && mir[mk] && !mir[mk].never) {
+              var sid = mk.slice(4);
+              if (seviyeUygunMu(kartSeviyesi(sid)) && !recs.some(function(r){ return r.id === sid; })) {
+                recs.push({ id:sid, due:+(mir[mk].due||0), stab:+(mir[mk].stability||99) });
+              }
+            }
+          });
+        } catch(e) {}
+        recs.sort(function(a,b){ return (a.due - b.due) || (a.stab - b.stab); });
+        recs.slice(0, 60).forEach(function(r){
+          if (!idMeta[r.id]) { srsIds.push(r.id); idMeta[r.id] = "FSRS"; }
+        });
+      } catch(e) {}
+    }
+
+    /* 3) Kelimelerim & AI Kelime Hafızası */
+    if (ayar.src === "karma" || ayar.src === "kelime") {
+      try {
+        var wl = JSON.parse(localStorage.getItem("dh-word-study-list-v1") || "[]") || [];
+        wl.slice().reverse().forEach(function(w){
+          if (!w || !w.word) return;
+          var en = w.sentence ? (w.word + " — " + w.sentence) : w.word;
+          var tr = w.meaning || w.tr || "";
+          if (tr) ekle({ id:"w:"+w.word, kind:"w", en:w.sentence || w.word, tr:w.word + ": " + tr, sv:"", tag:"Kelime" });
+        });
+      } catch(e) {}
+      try {
+        var aiW = JSON.parse(localStorage.getItem("dh-word-ai-cache-v2") || "{}") || {};
+        Object.keys(aiW).slice(0, 20).forEach(function(k){
+          var v = aiW[k];
+          if (v && v.meaning) ekle({ id:"wai:"+k, kind:"w", en:v.example || k, tr:k + ": " + v.meaning, sv:"", tag:"Kelime" });
+        });
+      } catch(e) {}
+    }
+
+    /* 4) SRS cümle kimliklerini DHSent.byIds ile metne çevir */
+    if (srsIds.length && window.DHSent && DHSent.byIds) {
+      try {
+        var arr = await DHSent.byIds(srsIds.slice(0, 50));
+        (arr || []).forEach(function(s){
+          if (s && s.en && s.tr) ekle({ id:s.id, kind:"s", en:s.en, tr:s.tr, sv:kartSeviyesi(s.id, s.level), tag:idMeta[s.id] || "FSRS" });
+        });
+      } catch(e) {}
+    }
+
+    /* 5) Havuz hâlâ azsa kullanıcının seviyesinden günlük cümlelerle tamamla */
+    if (adaylar.length < ayar.cnt && window.DHSent && DHSent.testPool) {
+      try {
+        var pool = await DHSent.testPool();
+        var hedefSv = userLevel || "B1";
+        var uygun = (pool || []).filter(function(s){
+          var sv = kartSeviyesi(s.id, s.level);
+          return s && s.en && s.tr && (sv === hedefSv || seviyeUygunMu(sv));
+        });
+        uygun.sort(function(){ return Math.random() - 0.5; });
+        uygun.slice(0, ayar.cnt * 2).forEach(function(s){
+          ekle({ id:s.id, kind:"s", en:s.en, tr:s.tr, sv:kartSeviyesi(s.id, s.level), tag:kartSeviyesi(s.id, s.level) || "Havuz" });
+        });
+      } catch(e) {}
+    }
+
+    deck = adaylar.slice(0, ayar.cnt);
+    idx = 0;
+    dinlenenSet = {};
+    kalanSn = ayar.min * 60;
+    zamanYaz();
+    listeCiz();
+    kartCiz();
+  }
+
+  function sonGeceOku(){
+    try { return JSON.parse(localStorage.getItem(K_SON) || "null"); } catch(e) { return null; }
+  }
+  function sonGeceKaydet(bitis){
+    var dinlenen = Object.keys(dinlenenSet).map(function(i){ return deck[+i]; }).filter(Boolean);
+    if (!dinlenen.length && deck.length) dinlenen = deck.slice(0, Math.min(10, deck.length));
+    if (!dinlenen.length) return;
+    var kay = {
+      ts: Date.now(),
+      date: isoDay(),
+      mode: ayar.mod,
+      minutes: ayar.min,
+      done: !!bitis,
+      morningDone: false,
+      items: dinlenen.slice(0, 20).map(function(x){ return { id:x.id, kind:x.kind, en:x.en, tr:x.tr, sv:x.sv||"" }; })
+    };
+    try { localStorage.setItem(K_SON, JSON.stringify(kay)); } catch(e) {}
+    sabahSekmeEtiket();
+  }
+
+  function sabahSekmeEtiket(){
+    var s = sonGeceOku();
+    var el = $("gSabahTabSub");
+    if (!el) return;
+    if (s && s.items && s.items.length) {
+      el.textContent = s.morningDone ? ("✓ Tamamlandı (" + s.items.length + " kart)") : (s.items.length + " gece kartı hazır!");
+    } else {
+      el.textContent = "Önce gece oturumu dinle";
+    }
+  }
+
+  function listeCiz(){
+    var box = $("gList");
+    if (!deck.length) {
+      box.innerHTML = '<div style="padding:14px;text-align:center;color:var(--g-mut);font-size:13px">Bu kaynakta henüz kart yok. “✨ Akıllı Karma” kaynağını seçebilirsin.</div>';
+      return;
+    }
+    box.innerHTML = deck.map(function(it, i){
+      return '<button type="button" class="g-item ' + (i === idx ? "cur" : "") + '" data-gi="' + i + '">' +
+        '<div style="min-width:0"><b>' + esc(it.en) + '</b><small>' + esc(it.tr) + '</small></div>' +
+        '<span class="g-tag">' + esc(it.sv ? (it.sv + " · " + it.tag) : it.tag) + '</span>' +
+      '</button>';
+    }).join("");
+    box.querySelectorAll("[data-gi]").forEach(function(b){
+      b.onclick = function(){
+        idx = +b.getAttribute("data-gi");
+        kartCiz();
+        if (caliyor) { playToken++; akisAdimi(playToken); }
+      };
+    });
+  }
+
+  function kartCiz(gizleEn){
+    if (ayar.mod === "sabah") return sabahKartCiz();
+    $("gPlayCtrls").style.display = "flex";
+    $("gSabahCtrls").style.display = "none";
+    $("gAyarPanel").style.display = "";
+    var it = deck[idx];
+    if (!it) {
+      $("gCounter").textContent = "0 / 0";
+      $("gTr").textContent = "Liste boş";
+      $("gEn").textContent = "";
+      return;
+    }
+    $("gCounter").textContent = "Kart " + (idx + 1) + " / " + deck.length;
+    $("gTr").textContent = it.tr;
+    $("gEn").textContent = it.en;
+    $("gEn").classList.toggle("gizli", !!gizleEn);
+    $("gMeta").textContent = (it.sv ? ("Seviye " + it.sv + " · ") : "") + "Kaynak: " + it.tag;
+    $("gProgBar").style.width = Math.round(((idx + 1) / deck.length) * 100) + "%";
+    $("gVeilEn").textContent = it.en;
+    var items = $("gList").querySelectorAll(".g-item");
+    items.forEach(function(el, i){ el.classList.toggle("cur", i === idx); });
+  }
+
+  /* ==================== ZAMANLAYICI & YUMUŞAK FADE-OUT ==================== */
+  function zamanYaz(){
+    var txt = ayar.min > 0
+      ? String(Math.floor(kalanSn / 60)).padStart(2, "0") + ":" + String(kalanSn % 60).padStart(2, "0")
+      : "Liste sonu";
+    $("gTimerBadge").textContent = "⏱ " + txt;
+    $("gVeilTime").textContent = txt;
+  }
+  function fadeCarpani(){
+    if (ayar.min <= 0 || kalanSn > 45) return 1;
+    return Math.max(0.08, kalanSn / 45);
+  }
+  function zamanlayiciBaslat(){
+    clearInterval(timerId);
+    if (ayar.min <= 0) { zamanYaz(); return; }
+    if (kalanSn <= 0) kalanSn = ayar.min * 60;
+    zamanYaz();
+    timerId = setInterval(function(){
+      if (!caliyor) return;
+      kalanSn--;
+      zamanYaz();
+      ambSesAyarla(fadeCarpani());
+      if (kalanSn <= 0) {
+        durdur(true);
+        $("gPhase").textContent = "🌙 İyi geceler — zamanlayıcı tamamlandı";
+        $("gPhase").className = "g-phase";
+      }
+    }, 1000);
+  }
+
+  /* ==================== ANA GECE SESLİ AKIŞ DÖNGÜSÜ ==================== */
+  async function akisAdimi(tok){
+    if (tok !== playToken || !caliyor || !deck.length) return;
+    var it = deck[idx];
+    dinlenenSet[idx] = 1;
+    sonGeceKaydet(false);
+
+    var carpan = fadeCarpani();
+    var vol = (ayar.vol / 100) * carpan;
+    var rateYavas = Math.max(0.60, (ayar.rate / 100));
+    var rateDogal = Math.min(1.0, rateYavas + 0.12);
+
+    if (ayar.mod === "uyku-oncesi") {
+      /* 1. Türkçe ipucu + 3 sn düşünme payı */
+      kartCiz(true);
+      $("gPhase").textContent = "🇹🇷 Türkçe anlam · Hatırlamaya çalış";
+      $("gPhase").className = "g-phase wait";
+      await konus(it.tr, "tr-TR", 0.90, vol);
+      if (tok !== playToken || !caliyor) return;
+
+      for (var s = 3; s >= 1; s--) {
+        $("gPhase").textContent = "💭 Zihninde kur… (" + s + " sn)";
+        if (!(await bekle(1000, tok))) return;
+      }
+
+      /* 2. Yavaş İngilizce */
+      kartCiz(false);
+      $("gPhase").textContent = "🔊 Yavaş İngilizce (" + rateYavas.toFixed(2) + "×)";
+      $("gPhase").className = "g-phase speak";
+      await konus(it.en, "en-US", rateYavas, vol);
+      if (tok !== playToken || !caliyor) return;
+      if (!(await bekle(1500, tok))) return;
+
+      /* 3. Doğal İngilizce */
+      $("gPhase").textContent = "🔊 Doğal İngilizce (" + rateDogal.toFixed(2) + "×)";
+      await konus(it.en, "en-US", rateDogal, vol);
+      if (tok !== playToken || !caliyor) return;
+      if (!(await bekle(2200, tok))) return;
+    } else {
+      /* TMR Pasif Dinleme: Yavaş EN → 2 sn → TR → 2 sn → Doğal EN → 3 sn */
+      kartCiz(false);
+      $("gPhase").textContent = "🎧 Sakin İngilizce";
+      $("gPhase").className = "g-phase speak";
+      await konus(it.en, "en-US", rateYavas, vol);
+      if (tok !== playToken || !caliyor) return;
+      if (!(await bekle(1800, tok))) return;
+
+      $("gPhase").textContent = "🇹🇷 Anlam";
+      $("gPhase").className = "g-phase wait";
+      await konus(it.tr, "tr-TR", 0.88, vol);
+      if (tok !== playToken || !caliyor) return;
+      if (!(await bekle(1800, tok))) return;
+
+      $("gPhase").textContent = "🎧 Tekrar İngilizce";
+      $("gPhase").className = "g-phase speak";
+      await konus(it.en, "en-US", rateDogal, vol);
+      if (tok !== playToken || !caliyor) return;
+      if (!(await bekle(3000, tok))) return;
+    }
+
+    /* Sonraki kart */
+    if (idx + 1 < deck.length) {
+      idx++;
+      akisAdimi(tok);
+    } else if (ayar.min > 0 && kalanSn > 0) {
+      /* Zamanlayıcı dolmadıysa yumuşakça başa dön */
+      idx = 0;
+      akisAdimi(tok);
+    } else {
+      durdur(true);
+      $("gPhase").textContent = "✨ Gece pekiştirme tamamlandı — iyi geceler";
+      $("gPhase").className = "g-phase";
+    }
+  }
+
+  function baslat(){
+    if (!deck.length) return;
+    caliyor = true;
+    playToken++;
+    $("gPlayBtn").textContent = "⏸ Duraklat";
+    $("gPlayBtn").classList.add("cal");
+    wakeAl();
+    ambBaslat(ayar.amb, ayar.ambVol / 100);
+    zamanlayiciBaslat();
+    akisAdimi(playToken);
+  }
+
+  function durdur(tamamlandi){
+    caliyor = false;
+    playToken++;
+    clearInterval(timerId);
+    clearTimeout(bekle._t);
+    try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch(e) {}
+    ambDurdur();
+    wakeBirak();
+    $("gVeil").classList.remove("acik");
+    $("gPlayBtn").textContent = "▶ Başlat";
+    $("gPlayBtn").classList.remove("cal");
+    if (tamamlandi) sonGeceKaydet(true);
+  }
+
+  /* ==================== SABAH 2 DAKİKALIK SABİTLEME ==================== */
+  function sabahBaslat(){
+    durdur(false);
+    $("gPlayCtrls").style.display = "none";
+    $("gSabahCtrls").style.display = "flex";
+    $("gAyarPanel").style.display = "none";
+    var kay = sonGeceOku();
+    if (!kay || !kay.items || !kay.items.length) {
+      $("gPhase").textContent = "☀️ Sabah Sabitleme";
+      $("gCounter").textContent = "0 / 0";
+      $("gTr").textContent = "Henüz kayıtlı bir gece oturumu yok.";
+      $("gEn").textContent = "Bu gece birkaç dakika dinlediğinde sabah burada 2 dakikalık hatırlama testin hazır olur.";
+      $("gEn").classList.remove("gizli");
+      $("gMeta").textContent = "";
+      $("gSabahCtrls").style.display = "none";
+      return;
+    }
+    sabahDeck = kay.items.slice(0, 12);
+    sabahIdx = 0; sabahDogru = 0; sabahAcik = false;
+    sabahKartCiz();
+  }
+
+  function sabahKartCiz(){
+    if (sabahIdx >= sabahDeck.length) {
+      var yuzde = Math.round((sabahDogru / Math.max(1, sabahDeck.length)) * 100);
+      var kay = sonGeceOku();
+      if (kay) { kay.morningDone = true; try { localStorage.setItem(K_SON, JSON.stringify(kay)); } catch(e) {} }
+      sabahSekmeEtiket();
+      $("gPhase").textContent = "☀️ Sabah Sabitleme Tamamlandı";
+      $("gPhase").className = "g-phase speak";
+      $("gCounter").textContent = sabahDeck.length + " / " + sabahDeck.length;
+      $("gProgBar").style.width = "100%";
+      $("gCardBody").innerHTML =
+        '<div class="g-sabah-box">' +
+          '<div style="font-size:28px;margin-bottom:6px">☀️🎉</div>' +
+          '<b style="font-size:19px;color:var(--g-amber)">%' + yuzde + ' Hatırlama (' + sabahDogru + '/' + sabahDeck.length + ')</b>' +
+          '<p style="margin:8px 0 14px;font-size:14px;color:#cbd5e1">Gece dinleme + sabah hızlı geri çağırma döngüsünü tamamladın! Hatırlanan kartlar uzun süreli bellekte güçlendi.</p>' +
+          '<div class="g-ctrls"><a href="./index.html" class="g-btn pri" style="text-decoration:none">Ana Sayfaya Dön</a><a href="./tekrar.html" class="g-btn" style="text-decoration:none">Akıllı Tekrar →</a></div>' +
+        '</div>';
+      $("gSabahCtrls").style.display = "none";
+      return;
+    }
+    /* Eğer daha önce sonuç ekranı çizildiyse kart gövdesini geri kur */
+    if (!$("gTr")) {
+      $("gCardBody").innerHTML = '<div class="g-tr" id="gTr"></div><div class="g-en" id="gEn"></div><div class="g-meta" id="gMeta"></div>';
+    }
+    var it = sabahDeck[sabahIdx];
+    sabahAcik = false;
+    $("gPhase").textContent = "☀️ Dün geceden hatırla (" + (sabahIdx + 1) + "/" + sabahDeck.length + ")";
+    $("gPhase").className = "g-phase wait";
+    $("gCounter").textContent = "Kart " + (sabahIdx + 1) + " / " + sabahDeck.length;
+    $("gTr").textContent = it.tr;
+    $("gEn").textContent = it.en;
+    $("gEn").classList.add("gizli");
+    $("gMeta").textContent = "Zihninde kur veya sesli söyle, sonra kontrol et";
+    $("gProgBar").style.width = Math.round((sabahIdx / sabahDeck.length) * 100) + "%";
+    $("gSabahGoster").style.display = "";
+    $("gSabahUnut").style.display = "none";
+    $("gSabahHatirla").style.display = "none";
+  }
+
+  function sabahNotla(ok){
+    var it = sabahDeck[sabahIdx];
+    if (ok) sabahDogru++;
+    try {
+      if (window.dhCevapYay) window.dhCevapYay(!!ok, "dinleme", it.en, ok ? it.en : "");
+    } catch(e) {}
+    try {
+      if (it.kind === "s" && window.DHStorage && window.DHFSRS && DHFSRS.notla) {
+        var key = "srs:" + it.id;
+        DHStorage.get(key).then(function(rec){
+          var yeni = DHFSRS.notla(rec || {}, ok ? 3 : 1, { simdi: Date.now() });
+          DHStorage.set(key, yeni).catch(function(){});
+        }).catch(function(){});
+      }
+    } catch(e) {}
+    sabahIdx++;
+    sabahKartCiz();
+  }
+
+  /* ==================== OLAY BAĞLANTILARI ==================== */
+  function uiEsitle(){
+    document.querySelectorAll("[data-gmod]").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-gmod") === ayar.mod); });
+    document.querySelectorAll("[data-src]").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-src") === ayar.src); });
+    document.querySelectorAll("[data-min]").forEach(function(b){ b.classList.toggle("on", +b.getAttribute("data-min") === ayar.min); });
+    document.querySelectorAll("[data-amb]").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-amb") === ayar.amb); });
+    document.querySelectorAll("[data-cnt]").forEach(function(b){ b.classList.toggle("on", +b.getAttribute("data-cnt") === ayar.cnt); });
+    $("gSevCapBtn").classList.toggle("on", !!ayar.sevCap);
+    $("gSevCapBtn").textContent = ayar.sevCap ? ("🎯 Seviyem" + (userLevel ? (" (≤ " + userLevel + ")") : "")) : "🌐 Tüm seviyeler";
+    $("gLevelNote").textContent = ayar.sevCap && userLevel ? ("Yalnız ≤ " + userLevel + " seviyesindeki kartlar") : "Tüm seviyelerden kartlar";
+    $("gVol").value = ayar.vol;
+    $("gRate").value = ayar.rate;
+    $("gAmbVol").value = ayar.ambVol;
+    $("gVolLbl").textContent = "Ses %" + ayar.vol + " · Hız " + (ayar.rate / 100).toFixed(2) + "×";
+    $("gAmbVolLbl").textContent = "Ortam sesi %" + ayar.ambVol;
+    sabahSekmeEtiket();
+  }
+
+  document.querySelectorAll("[data-gmod]").forEach(function(b){
+    b.onclick = function(){
+      durdur(false);
+      ayar.mod = b.getAttribute("data-gmod");
+      ayarKaydet(); uiEsitle();
+      if (ayar.mod === "sabah") sabahBaslat();
+      else {
+        if (!$("gTr")) $("gCardBody").innerHTML = '<div class="g-tr" id="gTr"></div><div class="g-en" id="gEn"></div><div class="g-meta" id="gMeta"></div>';
+        kartCiz(false);
+      }
+    };
+  });
+  document.querySelectorAll("[data-src]").forEach(function(b){
+    b.onclick = function(){ durdur(false); ayar.src = b.getAttribute("data-src"); ayarKaydet(); uiEsitle(); listeOlustur(); };
+  });
+  document.querySelectorAll("[data-min]").forEach(function(b){
+    b.onclick = function(){
+      ayar.min = +b.getAttribute("data-min"); ayarKaydet(); uiEsitle();
+      kalanSn = ayar.min * 60; zamanYaz();
+      if (caliyor) zamanlayiciBaslat();
+    };
+  });
+  document.querySelectorAll("[data-amb]").forEach(function(b){
+    b.onclick = function(){
+      ayar.amb = b.getAttribute("data-amb"); ayarKaydet(); uiEsitle();
+      if (caliyor) ambBaslat(ayar.amb, ayar.ambVol / 100);
+    };
+  });
+  document.querySelectorAll("[data-cnt]").forEach(function(b){
+    b.onclick = function(){ durdur(false); ayar.cnt = +b.getAttribute("data-cnt"); ayarKaydet(); uiEsitle(); listeOlustur(); };
+  });
+  $("gSevCapBtn").onclick = function(){ durdur(false); ayar.sevCap = !ayar.sevCap; ayarKaydet(); uiEsitle(); listeOlustur(); };
+  $("gVol").oninput = function(){ ayar.vol = +this.value; ayarKaydet(); uiEsitle(); };
+  $("gRate").oninput = function(){ ayar.rate = +this.value; ayarKaydet(); uiEsitle(); };
+  $("gAmbVol").oninput = function(){ ayar.ambVol = +this.value; ayarKaydet(); uiEsitle(); ambSesAyarla(fadeCarpani()); };
+
+  $("gPlayBtn").onclick = function(){ if (caliyor) durdur(false); else baslat(); };
+  $("gPrev").onclick = function(){ if (!deck.length) return; idx = (idx - 1 + deck.length) % deck.length; kartCiz(false); if (caliyor) { playToken++; akisAdimi(playToken); } };
+  $("gNext").onclick = function(){ if (!deck.length) return; idx = (idx + 1) % deck.length; kartCiz(false); if (caliyor) { playToken++; akisAdimi(playToken); } };
+  $("gVeilBtn").onclick = function(){ $("gVeil").classList.add("acik"); wakeAl(); if (!caliyor && deck.length) baslat(); };
+  $("gVeil").onclick = function(){ $("gVeil").classList.remove("acik"); };
+  $("gYenileBtn").onclick = function(){ durdur(false); listeOlustur(); };
+
+  $("gSabahGoster").onclick = function(){
+    if (!sabahDeck[sabahIdx]) return;
+    sabahAcik = true;
+    $("gEn").classList.remove("gizli");
+    $("gSabahGoster").style.display = "none";
+    $("gSabahUnut").style.display = "";
+    $("gSabahHatirla").style.display = "";
+    konus(sabahDeck[sabahIdx].en, "en-US", 0.92, ayar.vol / 100);
+  };
+  $("gSabahSes").onclick = function(){ if (sabahDeck[sabahIdx]) konus(sabahDeck[sabahIdx].en, "en-US", 0.90, ayar.vol / 100); };
+  $("gSabahUnut").onclick = function(){ sabahNotla(false); };
+  $("gSabahHatirla").onclick = function(){ sabahNotla(true); };
+
+  window.addEventListener("pagehide", function(){ durdur(false); });
+  document.addEventListener("visibilitychange", function(){ if (document.visibilityState === "visible" && caliyor) wakeAl(); });
+
+  uiEsitle();
+  listeOlustur().then(function(){
+    if (ayar.mod === "sabah") sabahBaslat();
+  });
+})();
+</script>
+</body>
+</html>
