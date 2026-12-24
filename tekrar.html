@@ -326,6 +326,7 @@ html[data-dh-tema="acik"] .b-sem-chk,html[data-atlas-theme="light"] .b-sem-chk{b
   <div class="q no-wordpop" id="q"></div>
   <div class="a hid no-wordpop" id="a"></div>
   <div class="tk-syntax-wrap" id="tkSyntaxWrap" style="display:none"></div>
+  <div id="tkGunlukWrap" style="display:none"></div>
   
   <!-- Resim Eklentisi Yuvası -->
   <div class="img-box" id="imgContainer"></div>
@@ -352,6 +353,7 @@ html[data-dh-tema="acik"] .b-sem-chk,html[data-atlas-theme="light"] .b-sem-chk{b
     <button class="b-rate b-easy" id="bEasy"><span>🟢 Bildim ✓</span><small id="gInt3">4 gün</small></button>
     <button class="b-rate b-super" id="bSuperEasy"><span>⚡ Kolay</span><small id="gInt4">10+ gün</small></button>
     <button class="b-retry" id="bRetry">🔄 Tekrar dene</button>
+    <button class="b-retry" id="bLeech" style="display:none" title="Bu cümle için Türkçe L1 kök neden, hafıza hikâyesi ve özel GIF oluştur">🧩 Kalıcılaştır</button>
     <button class="b-never" id="bNever" title="Bu kaydı tamamen çıkar — bir daha sorulmaz">🚫 Bir daha sorma</button>
     <button class="b-trans" id="bTrans">🌐 Çeviri</button>
     <button class="b-gemini" id="bGemini">✨ Gemini Hakem</button>
@@ -397,7 +399,8 @@ try{
 <script src="./dh-gun-sonu.js?v=2"></script>
 <script src="./dh-fsrs.js?v=2"></script><script src="./learning-error-system.js?v=13"></script>
 <script src="./sentence-analyzer.js?v=1"></script>
-<script src="./cloud-sync.js?v=62"></script>
+<script src="./cloud-sync.js?v=63"></script>
+<script src="./dh-gunluk-motor.js?v=1"></script>
 <script src="./ai-providers.js?v=t41"></script>
 <script src="./gemini-bridge.js?v=t24"></script>
 <script src="./gemini-quality-tools.js?v=4"></script>
@@ -1209,6 +1212,9 @@ try{
     $("a").classList.add("hid");
     var swWrap = $("tkSyntaxWrap");
     if (swWrap) { swWrap.style.display = "none"; swWrap.innerHTML = ""; }
+    var gkWrap = $("tkGunlukWrap");
+    if (gkWrap) { gkWrap.style.display = "none"; gkWrap.innerHTML = ""; }
+    if ($("bLeech")) $("bLeech").style.display = "none";
     
     // 📸 Resim: yalnız gerçek eşleşen kaynak varsa göster; alakasız rastgele resim ARTIK ÇEKİLMİYOR
     $("imgContainer").style.display = "none"; 
@@ -1524,6 +1530,31 @@ try{
           swWrap.innerHTML = '<details><summary>🧱 Cümle yapısı (renkli sözdizimi blokları)</summary><div style="margin-top:6px">'+szHtml+'</div></details>';
           swWrap.style.display = "block";
         }
+      }
+      /* v770: Resmi/edebî cümlede "Günlük Hayatta Nasıl Denir?" kutusu + İnatçı Kart (Leech) Kurtarma */
+      var gkWrap = $("tkGunlukWrap");
+      if(gkWrap && cur.kind==="s" && window.DHGunluk && DHGunluk.gunlukKutuEl){
+        gkWrap.innerHTML = "";
+        var gkEl = DHGunluk.gunlukKutuEl(curT.en, curT.tr);
+        if(gkEl){ gkWrap.appendChild(gkEl); gkWrap.style.display = "block"; }
+      }
+      var lb = $("bLeech");
+      if(lb && cur.kind==="s" && window.DHGunluk && DHGunluk.leechKurtarAc){
+        var recL = srs[cur.id] || {};
+        var inatci = (+recL.lapses || 0) >= 2 || cur.tag === "hata";
+        lb.style.display = "";
+        lb.textContent = inatci ? "🧩 İnatçı Kartı Kurtar" : "🧩 Hafıza İpucu";
+        lb.style.borderColor = inatci ? "#f59e0b" : "";
+        lb.onclick = function(){
+          DHGunluk.leechKurtarAc(curT.en, curT.tr, {
+            onReset: function(){
+              if(srs[cur.id] && srs[cur.id].lapses > 1){
+                srs[cur.id].lapses = 1;
+                try{ DHStorage.set("srs:"+cur.id, srs[cur.id]); }catch(e){}
+              }
+            }
+          });
+        };
       }
     }catch(_){}
     $("grade").style.display="flex";

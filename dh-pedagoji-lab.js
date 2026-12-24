@@ -235,6 +235,9 @@
      EKRAN YÖNETİCİSİ
      ========================================================================= */
   var SEKMELER = [
+    { id: "karne", ad: "📊 CEFR Karnem" },
+    { id: "golgeleme", ad: "🎙️ Gölgeleme & Hız" },
+    { id: "gunun-metni", ad: "📰 Günün Metni" },
     { id: "fiiller", ad: "🎬 1180+ Hareketli Fiil" },
     { id: "gif-uret", ad: "✨ GIF Üretici" },
     { id: "atlas", ad: "🎨 6 Kavram Atlası" },
@@ -270,7 +273,10 @@
     var root = document.getElementById("plRoot"); if (!root) return;
     sekmeCiz();
     var s = aktifSekme();
-    if (s === "fiiller") { if (global.DHFiilMotoru && DHFiilMotoru.kur) DHFiilMotoru.kur(root, { konus: konus }); else root.innerHTML = '<div class="pl-card">Fiil motoru yüklenemedi.</div>'; }
+    if (s === "karne") cefrKarneEkrani(root);
+    else if (s === "golgeleme") golgelemeEkrani(root);
+    else if (s === "gunun-metni") gununMetniEkrani(root);
+    else if (s === "fiiller") { if (global.DHFiilMotoru && DHFiilMotoru.kur) DHFiilMotoru.kur(root, { konus: konus }); else root.innerHTML = '<div class="pl-card">Fiil motoru yüklenemedi.</div>'; }
     else if (s === "gif-uret") { if (global.DHGifUretici && DHGifUretici.kur) DHGifUretici.kur(root); else root.innerHTML = '<div class="pl-card">GIF üretici yüklenemedi.</div>'; }
     else if (s === "atlas") { if (global.DHKavramAtlas && DHKavramAtlas.atlasKur) DHKavramAtlas.atlasKur(root, { konus: konus }); else root.innerHTML = '<div class="pl-card">Kavram atlası yüklenemedi.</div>'; }
     else if (s === "sahne-canli") { if (global.DHKavramAtlas && DHKavramAtlas.sandboxKur) DHKavramAtlas.sandboxKur(root, { konus: konus }); else root.innerHTML = '<div class="pl-card">Canlı eylem odası yüklenemedi.</div>'; }
@@ -1233,13 +1239,561 @@
     $("#plRefKaydet", kap).onclick = function () { var i = $("#plRefOzel", kap); if (i && i.value.trim()) { kaydet(i.value); i.value = ""; } };
   }
 
+  /* =========================================================================
+     7) 🎙️ AKICILIK & GÖLGELEME (SHADOWING) HIZ ÖLÇERİ (#golgeleme)
+     ========================================================================= */
+  var GOLGE_CUML = [
+    { sv: "A2", en: "Could you send me the updated price list before noon?", tr: "Öğleden önce güncel fiyat listesini bana gönderebilir misin?" },
+    { sv: "B1", en: "As soon as we finish this order, I will call you back.", tr: "Bu siparişi bitirir bitirmez seni geri arayacağım." },
+    { sv: "B1", en: "We have been working with this supplier for over three years.", tr: "Bu tedarikçiyle üç yılı aşkın süredir çalışıyoruz." },
+    { sv: "B1", en: "Could you tell me where the nearest metro station is?", tr: "En yakın metro istasyonunun nerede olduğunu söyler misin?" },
+    { sv: "B1", en: "If the fabric arrives tomorrow, we can start production right away.", tr: "Kumaş yarın ulaşırsa üretime hemen başlayabiliriz." },
+    { sv: "B1", en: "I would really appreciate it if you could double-check the numbers.", tr: "Rakamları bir kez daha kontrol edersen gerçekten çok sevinirim." },
+    { sv: "B2", en: "Although the shipping cost went up, we managed to keep the price stable.", tr: "Nakliye maliyeti artsa da fiyatı sabit tutmayı başardık." },
+    { sv: "B2", en: "Let's schedule a quick call tomorrow morning to finalize the details.", tr: "Detayları netleştirmek için yarın sabah kısa bir görüşme planlayalım." },
+    { sv: "B2", en: "Even though I felt nervous at first, speaking every day built my confidence.", tr: "Başta gergin hissetsem de her gün konuşmak özgüvenimi artırdı." },
+    { sv: "B1", en: "I'm gonna grab a quick coffee and get back to my desk in five.", tr: "Hızlıca bir kahve alıp beş dakika içinde masama döneceğim." }
+  ];
+
+  function golgelemeEkrani(root) {
+    var hiz = 0.96, idx = 0, liste = GOLGE_CUML.slice(), dinliyor = false;
+    var svSira = { A1:1, A2:2, B1:3, B2:4, C1:5 };
+    var usrSv = seviye();
+    var gunKey = "dh-golge-gun-" + new Date().toISOString().slice(0, 10);
+
+    function tekraraKelimeEkle(w, cumle) {
+      try {
+        if (global.DHFiilMotoru && DHFiilMotoru.tekraraEkle) return DHFiilMotoru.tekraraEkle(w, "", cumle);
+        var K = "dh-word-study-list-v1", arr = JSON.parse(localStorage.getItem(K) || "[]") || [];
+        var wl = String(w || "").toLowerCase().replace(/[^a-z']/g, "");
+        if (!wl) return false;
+        if (!arr.some(function (x) { return String(x.word || "").toLowerCase() === wl; })) {
+          arr.push({ word: wl, meaning: "", sentence: cumle || "", createdAt: Date.now(), updatedAt: Date.now() });
+          localStorage.setItem(K, JSON.stringify(arr));
+        }
+        return true;
+      } catch (e) { return false; }
+    }
+
+    function temizKelimeler(s) {
+      return String(s || "").toLowerCase().replace(/[^a-z'\s]/g, " ").split(/\s+/).filter(Boolean);
+    }
+
+    function ciz() {
+      var q = liste[idx % liste.length];
+      var bugunSay = +(localStorage.getItem(gunKey) || 0);
+      root.innerHTML =
+        '<div class="pl-card">' +
+          '<div class="pl-row" style="justify-content:space-between;margin-bottom:6px">' +
+            '<h2>🎙️ Akıcılık &amp; Gölgeleme (Shadowing) Hız Ölçeri</h2>' +
+            '<span class="pl-badge ok">Bugün: ' + bugunSay + ' cümle · Hedef 110+ WPM</span>' +
+          '</div>' +
+          '<p class="pl-sub" style="margin-bottom:12px">B1→B2 geçişinin anahtarı duraksamadan üretimdir. Cümleyi dinle, hemen arkasından aynı ritimde söyle — hızını (WPM) ve takıldığın kelimeleri anında gör!</p>' +
+          '<div class="pl-row" style="margin-bottom:12px">' +
+            [[0.84, "🐢 0.84× Isınma"], [0.96, "⚡ 0.96× Doğal"], [1.10, "🚀 1.10× Akıcı"]].map(function (r) {
+              return '<button type="button" class="pl-btn ' + (Math.abs(hiz - r[0]) < 0.02 ? "" : "ghost") + '" data-ghiz="' + r[0] + '" style="padding:6px 11px;font-size:12.5px">' + r[1] + '</button>';
+            }).join("") +
+          '</div>' +
+          '<div style="padding:16px;border-radius:16px;background:#f8fafc;color:#0f172a;border:1.5px solid #cbd5e1;margin-bottom:12px">' +
+            '<div class="pl-row" style="justify-content:space-between;margin-bottom:6px">' +
+              '<span class="pl-badge">' + esc(q.sv || usrSv) + ' · Cümle ' + ((idx % liste.length) + 1) + '/' + liste.length + '</span>' +
+              '<span style="font-size:12px;font-weight:700;color:#334155">' + temizKelimeler(q.en).length + ' kelime</span>' +
+            '</div>' +
+            '<div style="font-size:21px;font-weight:800;color:#1e1b4b;line-height:1.4;margin:6px 0">' + esc(q.en) + '</div>' +
+            '<div style="font-size:14px;font-weight:600;color:#0f766e">🇹🇷 ' + esc(q.tr) + '</div>' +
+            ((global.DHGorsel && DHGorsel.tonlamaEgrisi) ? '<div style="margin-top:10px">' + DHGorsel.tonlamaEgrisi(q.en) + '</div>' : '') +
+          '</div>' +
+          '<div class="pl-row" style="margin-bottom:10px">' +
+            '<button type="button" class="pl-btn ok" id="glDinleVeBasla">🔊 Dinle → 🎙️ Hemen Gölgele</button>' +
+            '<button type="button" class="pl-btn" id="glSadeceMik">🎙️ Doğrudan Söyle</button>' +
+            '<button type="button" class="pl-btn sec" id="glDinle">🔊 Sadece Dinle</button>' +
+            '<button type="button" class="pl-btn ghost" id="glSonraki">Sonraki →</button>' +
+          '</div>' +
+          '<div id="glSonuc"></div>' +
+        '</div>';
+
+      $$("[data-ghiz]", root).forEach(function (b) { b.onclick = function () { hiz = parseFloat(b.getAttribute("data-ghiz")); ciz(); }; });
+      $("#glDinle", root).onclick = function () { konus(q.en, hiz); };
+      $("#glSonraki", root).onclick = function () { idx++; ciz(); };
+
+      function kayitBaslat() {
+        var SR = global.SpeechRecognition || global.webkitSpeechRecognition;
+        var out = $("#glSonuc", root);
+        if (!SR) {
+          out.innerHTML = '<div style="padding:12px;border-radius:12px;background:#fef3c7;color:#78350f;font-size:13.5px">Bu tarayıcıda canlı konuşma tanıma desteklenmiyor (Chrome/Edge önerilir). Yine de yukarıdan <b>🔊 Sadece Dinle</b> ile sesli gölgeleme yapabilirsin.</div>';
+          return;
+        }
+        if (dinliyor) return;
+        dinliyor = true;
+        var t0 = performance.now();
+        out.innerHTML = '<div style="padding:12px 14px;border-radius:12px;background:#eef2ff;color:#312e81;font-weight:700">🔴 Dinliyorum — şimdi cümleyi aynı akışta söyle…</div>';
+        try {
+          var rec = new SR();
+          rec.lang = "en-US";
+          rec.interimResults = false;
+          rec.maxAlternatives = 1;
+          rec.onresult = function (ev) {
+            var dtSn = Math.max(0.8, (performance.now() - t0) / 1000);
+            var duyulan = (ev.results && ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) || "";
+            var refW = temizKelimeler(q.en);
+            var usrW = temizKelimeler(duyulan);
+            var usrSet = {};
+            usrW.forEach(function (w) { usrSet[w] = (usrSet[w] || 0) + 1; });
+            var dogru = 0, eksik = [];
+            var renkHtml = q.en.split(/\s+/).map(function (raw) {
+              var cl = raw.toLowerCase().replace(/[^a-z']/g, "");
+              if (!cl) return esc(raw);
+              if (usrSet[cl] > 0) {
+                usrSet[cl]--; dogru++;
+                return '<span style="display:inline-block;padding:2px 6px;margin:2px;border-radius:7px;background:#dcfce7;color:#14532d;font-weight:800">' + esc(raw) + '</span>';
+              }
+              eksik.push(cl);
+              return '<span style="display:inline-block;padding:2px 6px;margin:2px;border-radius:7px;background:#fee2e2;color:#991b1b;font-weight:800;text-decoration:underline">' + esc(raw) + '</span>';
+            }).join(" ");
+
+            var acc = Math.round((dogru / Math.max(1, refW.length)) * 100);
+            var wpm = Math.round((Math.max(1, usrW.length) / dtSn) * 60);
+            var ok = acc >= 75;
+            if (ok) {
+              try { localStorage.setItem(gunKey, String((+(localStorage.getItem(gunKey) || 0)) + 1)); } catch (e) {}
+              if (global.DHGunluk && DHGunluk.akisIsaretle) DHGunluk.akisIsaretle("adim3");
+            }
+            if (global.DHTema) global.DHTema.ses(ok ? "dogru" : "yanlis");
+            cevapYay(ok, "konusma", q.en, duyulan);
+
+            var hizYorum = wpm >= 110 ? "🚀 Akıcı doğal tempo!" : (wpm >= 80 ? "👍 İyi tempo, biraz daha hızlanabilirsin." : "🐢 Kelime aralarını kısaltıp tekrar dene.");
+            out.innerHTML =
+              '<div style="padding:14px;border-radius:14px;background:#f8fafc;color:#0f172a;border:1.5px solid ' + (ok ? "#34d399" : "#f59e0b") + '">' +
+                '<div class="pl-row" style="justify-content:space-between;margin-bottom:8px">' +
+                  '<span class="pl-badge ' + (ok ? "ok" : "warn") + '">Doğruluk: %' + acc + '</span>' +
+                  '<span class="pl-badge">⚡ Hız: ' + wpm + ' WPM (' + dtSn.toFixed(1) + ' sn)</span>' +
+                '</div>' +
+                '<div style="margin:6px 0;line-height:1.9">' + renkHtml + '</div>' +
+                '<div style="font-size:12.5px;color:#334155;margin:6px 0"><b>Duyulan:</b> “' + esc(duyulan) + '” · ' + hizYorum + '</div>' +
+                (eksik.length
+                  ? '<div class="pl-row" style="margin-top:8px">' +
+                      '<button type="button" class="pl-btn sec" id="glEksikEkle" style="padding:6px 11px;font-size:12.5px">+ Takılan kelimeleri (' + esc(eksik.slice(0, 3).join(", ")) + ') Tekrar\'a Ekle</button>' +
+                      '<a class="pl-btn ghost" href="#fonetik" style="padding:6px 11px;font-size:12.5px">👂 Minimal Çiftlerde Çalış</a>' +
+                    '</div>'
+                  : '<div style="margin-top:6px"><button type="button" class="pl-btn ok" id="glIleri" style="padding:7px 13px;font-size:13px">Harika! Sonraki Cümle →</button></div>') +
+              '</div>';
+            var ekBtn = $("#glEksikEkle", out);
+            if (ekBtn) ekBtn.onclick = function () {
+              eksik.slice(0, 4).forEach(function (w) { tekraraKelimeEkle(w, q.en); });
+              ekBtn.textContent = "✓ FSRS Tekrar kuyruğuna eklendi"; ekBtn.disabled = true;
+            };
+            var ilBtn = $("#glIleri", out);
+            if (ilBtn) ilBtn.onclick = function () { idx++; ciz(); };
+          };
+          rec.onerror = function () {
+            dinliyor = false;
+            out.innerHTML = '<div style="padding:10px 12px;border-radius:10px;background:#fee2e2;color:#7f1d1d;font-size:13px">Mikrofon erişilemedi veya ses algılanmadı — tekrar dene.</div>';
+          };
+          rec.onend = function () { dinliyor = false; };
+          rec.start();
+        } catch (e) { dinliyor = false; }
+      }
+
+      $("#glSadeceMik", root).onclick = kayitBaslat;
+      $("#glDinleVeBasla", root).onclick = function () {
+        konus(q.en, hiz).then(function () { setTimeout(kayitBaslat, 180); });
+      };
+    }
+
+    ciz();
+    /* Kullanıcının seviyesine uygun canlı cümleleri havuzdan ekle */
+    if (global.DHSent && DHSent.testPool) {
+      DHSent.testPool().then(function (pool) {
+        var maks = svSira[usrSv] || 3;
+        var ek = (pool || []).filter(function (s) {
+          var w = s && s.en ? s.en.split(/\s+/).length : 0;
+          var sv = String(s.level || "").toUpperCase();
+          return s && s.en && s.tr && w >= 6 && w <= 13 && (!svSira[sv] || svSira[sv] <= maks);
+        }).sort(function () { return Math.random() - 0.5; }).slice(0, 8);
+        if (ek.length) liste = GOLGE_CUML.concat(ek.map(function (s) { return { sv: s.level || usrSv, en: s.en, tr: s.tr }; }));
+      }).catch(function () {});
+    }
+  }
+
+  /* =========================================================================
+     8) 📰 İLGİ ALANINA GÖRE GÜNÜN 1 DAKİKALIK B1 METNİ (#gunun-metni)
+     ========================================================================= */
+  var K_GUN_METIN = "dh-gunun-metni-v1";
+  var HAZIR_METINLER = {
+    is: {
+      konu: "İş, Fiyatlama & Toplantı", sv: "B1",
+      baslik: "Keeping Prices Fair When Costs Rise",
+      metin: "Over the past few months, raw material and shipping costs have increased across many industries. Instead of raising prices immediately, smart teams review their entire cost breakdown first. They negotiate longer contracts with reliable suppliers and look for ways to reduce waste in production. When a price adjustment is truly necessary, explaining the reason clearly helps keep customer trust. In the long run, transparent communication is just as valuable as a competitive quote.",
+      tr: "Son birkaç ayda ham madde ve nakliye maliyetleri birçok sektörde arttı. Akıllı ekipler fiyatları hemen yükseltmek yerine önce tüm maliyet dağılımını gözden geçirir. Güvenilir tedarikçilerle daha uzun vadeli sözleşmeler müzakere eder ve üretimde israfı azaltmanın yollarını ararlar. Fiyat güncellemesi gerçekten gerektiğinde nedeni açıkça anlatmak müşteri güvenini korumaya yardımcı olur. Uzun vadede şeffaf iletişim, rekabetçi bir fiyat teklifi kadar değerlidir.",
+      kelimeler: [
+        { w: "cost breakdown", tr: "maliyet dağılımı / kırılımı" },
+        { w: "reliable supplier", tr: "güvenilir tedarikçi" },
+        { w: "price adjustment", tr: "fiyat güncellemesi" },
+        { w: "competitive quote", tr: "rekabetçi fiyat teklifi" }
+      ],
+      sorular: [
+        { s: "What do smart teams do before raising prices?", ops: ["Review their cost breakdown", "Stop production", "Change all customers"], dogru: 0 },
+        { s: "What helps protect customer trust during a price change?", ops: ["Hiding the change", "Explaining the reason clearly", "Sending shorter emails"], dogru: 1 },
+        { s: "Which phrase means 'maliyet kırılımı'?", ops: ["long run", "cost breakdown", "reliable supplier"], dogru: 1 }
+      ]
+    },
+    teknoloji: {
+      konu: "Teknoloji & Dünya Haberleri", sv: "B1",
+      baslik: "How Everyday AI Tools Save Time at Work",
+      metin: "More professionals are using lightweight AI assistants to handle repetitive daily tasks. Rather than spending an hour sorting notes or drafting routine emails, people now summarize meetings in seconds. However, technology experts remind users that human judgment still matters most. A quick review always catches subtle tone mistakes before a message goes out. Used wisely, these tools give teams more time for creative problem solving.",
+      tr: "Giderek daha fazla profesyonel, tekrarlayan günlük işleri halletmek için hafif yapay zekâ asistanları kullanıyor. İnsanlar notları ayıklamak veya rutin e-postalar taslaklamak için bir saat harcamak yerine artık toplantıları saniyeler içinde özetliyor. Ancak teknoloji uzmanları, insan muhakemesinin hâlâ en önemli unsur olduğunu hatırlatıyor. Kısa bir gözden geçirme, mesaj gitmeden önceki ince ton hatalarını daima yakalar. Akıllıca kullanıldığında bu araçlar ekiplere yaratıcı problem çözme için daha fazla zaman kazandırır.",
+      kelimeler: [
+        { w: "repetitive tasks", tr: "tekrarlayan işler" },
+        { w: "draft an email", tr: "e-posta taslağı hazırlamak" },
+        { w: "human judgment", tr: "insan muhakemesi" },
+        { w: "subtle mistake", tr: "ince / zor fark edilen hata" }
+      ],
+      sorular: [
+        { s: "What do professionals save time on?", ops: ["Repetitive daily tasks", "Building hardware", "Traveling abroad"], dogru: 0 },
+        { s: "Why is a quick human review still important?", ops: ["To make emails longer", "To catch subtle tone mistakes", "To turn off the computer"], dogru: 1 },
+        { s: "What does 'draft' mean here?", ops: ["delete", "write a first version", "print"], dogru: 1 }
+      ]
+    },
+    seyahat: {
+      konu: "Seyahat & Günlük Hayat", sv: "B1",
+      baslik: "Traveling Light Makes Every Trip Easier",
+      metin: "Packing only a carry-on suitcase can completely change how you experience a short trip. As soon as your plane lands, you can walk straight out of the airport without waiting at baggage claim. You also avoid extra luggage fees and move much faster between trains and hotels. Experienced travelers choose versatile clothes that match easily in different weather. Once you try traveling light, it is hard to go back to heavy bags.",
+      tr: "Yalnızca kabin valizi hazırlamak kısa bir seyahati yaşama biçiminizi tamamen değiştirebilir. Uçağınız iner inmez bagaj bandında beklemeden doğrudan havalimanından çıkabilirsiniz. Ayrıca ekstra bagaj ücretlerinden kurtulur, trenler ve oteller arasında çok daha hızlı hareket edersiniz. Deneyimli gezginler farklı hava koşullarına kolayca uyan çok yönlü kıyafetler seçer. Hafif seyahat etmeyi bir kez denediğinizde ağır çantalara dönmek zorlaşır.",
+      kelimeler: [
+        { w: "carry-on suitcase", tr: "kabin valizi" },
+        { w: "baggage claim", tr: "bagaj teslim bandı" },
+        { w: "versatile clothes", tr: "çok yönlü / kolay kombinlenen kıyafetler" },
+        { w: "travel light", tr: "az eşyayla seyahat etmek" }
+      ],
+      sorular: [
+        { s: "What do you skip when you only bring a carry-on?", ops: ["Security check", "Waiting at baggage claim", "Boarding pass"], dogru: 1 },
+        { s: "What kind of clothes do experienced travelers pick?", ops: ["Heavy winter coats", "Versatile clothes", "Brand new shoes"], dogru: 1 },
+        { s: "Which phrase means 'iner inmez'?", ops: ["In the long run", "As soon as your plane lands", "Once you try"], dogru: 1 }
+      ]
+    },
+    saglik: {
+      konu: "Sağlık & Yaşam", sv: "B1",
+      baslik: "Why a Ten-Minute Walk After Dinner Works",
+      metin: "You do not need an intense two-hour workout every day to protect your energy and sleep. Recent health studies show that even a calm ten-minute walk after dinner steadies blood sugar and improves digestion. Stepping outside away from bright screens also signals your brain that the workday is officially over. Many people notice they fall asleep faster and wake up feeling more refreshed. Small daily habits often beat ambitious plans that only last a week.",
+      tr: "Enerjinizi ve uykunuzu korumak için her gün yoğun iki saatlik antrenmanlara ihtiyacınız yok. Güncel sağlık araştırmaları, akşam yemeğinden sonra 10 dakikalık sakin bir yürüyüşün bile kan şekerini dengelediğini ve sindirimi iyileştirdiğini gösteriyor. Parlak ekranlardan uzaklaşıp dışarı çıkmak beyninize iş gününün resmen bittiği sinyalini de verir. Pek çok kişi daha hızlı uykuya daldığını ve daha dinç uyandığını fark ediyor. Küçük günlük alışkanlıklar çoğu zaman yalnızca bir hafta süren iddialı planları yener.",
+      kelimeler: [
+        { w: "steady blood sugar", tr: "kan şekerini dengelemek" },
+        { w: "improve digestion", tr: "sindirimi iyileştirmek" },
+        { w: "wake up refreshed", tr: "dinç uyanmak" },
+        { w: "ambitious plan", tr: "iddialı plan" }
+      ],
+      sorular: [
+        { s: "How long does the recommended after-dinner walk take?", ops: ["Ten minutes", "Two hours", "Forty-five minutes"], dogru: 0 },
+        { s: "What extra benefit does stepping away from screens bring?", ops: ["Signals the workday is over", "Makes dinner faster", "Replaces breakfast"], dogru: 0 },
+        { s: "What does 'refreshed' mean?", ops: ["exhausted", "rested and energetic", "hungry"], dogru: 1 }
+      ]
+    }
+  };
+
+  function gununMetniEkrani(root) {
+    var sv = seviye();
+    var bugun = new Date().toISOString().slice(0, 10);
+    var kay = null;
+    try { kay = JSON.parse(localStorage.getItem(K_GUN_METIN) || "null"); } catch (e) {}
+    var aktif = (kay && kay.metin) ? kay : Object.assign({ date: bugun, id: "is" }, HAZIR_METINLER.is);
+    var trAcik = false, uretiliyor = false;
+
+    function kaydet(obj) {
+      obj.date = bugun;
+      obj.okundu = true;
+      try { localStorage.setItem(K_GUN_METIN, JSON.stringify(obj)); } catch (e) {}
+      if (global.DHGunluk && DHGunluk.akisIsaretle) DHGunluk.akisIsaretle("adim4");
+    }
+
+    function ciz() {
+      root.innerHTML =
+        '<div class="pl-card">' +
+          '<div class="pl-row" style="justify-content:space-between;margin-bottom:6px">' +
+            '<h2>📰 Günün 1 Dakikalık ' + esc(aktif.sv || sv) + ' Metni</h2>' +
+            '<span class="pl-badge ok">' + esc(aktif.konu || "Kişisel Okuma") + '</span>' +
+          '</div>' +
+          '<p class="pl-sub" style="margin-bottom:10px">İlgi alanını seç veya kendi konunu yaz — tam seviyene uygun 1 dakikalık doğal okuma &amp; dinleme parçası hazır olsun. Herhangi bir kelimeye dokunup anlamını görebilirsin.</p>' +
+          '<div class="pl-row" style="margin-bottom:8px">' +
+            [["is", "💼 İş & Fiyatlama"], ["teknoloji", "🌍 Teknoloji"], ["seyahat", "✈️ Seyahat"], ["saglik", "🏥 Sağlık"]].map(function (t) {
+              return '<button type="button" class="pl-btn ' + (aktif.id === t[0] ? "" : "ghost") + '" data-gmk="' + t[0] + '" style="padding:6px 10px;font-size:12.5px">' + t[1] + '</button>';
+            }).join("") +
+          '</div>' +
+          '<div class="pl-row" style="margin-bottom:12px">' +
+            '<input id="gmOzelKonu" type="text" placeholder="Kendi konunu yaz (ör. Tekstil ihracatı, futbol, kahve kültürü…)" style="flex:1;min-width:200px;padding:9px 12px;border:1.5px solid #94a3b8;border-radius:10px;font:600 13.5px/1.3 inherit;background:#fff;color:#0f172a">' +
+            '<button type="button" class="pl-btn" id="gmUretBtn"' + (uretiliyor ? " disabled" : "") + '>' + (uretiliyor ? "⏳ Hazırlanıyor…" : (aiVar() ? "✨ AI ile Bugüne Özel Üret" : "✨ Konuyu Değiştir")) + '</button>' +
+          '</div>' +
+
+          '<div style="padding:16px;border-radius:16px;background:#f8fafc;color:#0f172a;border:1.5px solid #cbd5e1;margin-bottom:12px">' +
+            '<h3 style="margin:0 0 8px;font-size:18px;color:#1e1b4b">' + esc(aktif.baslik) + '</h3>' +
+            '<p style="font-size:16px;line-height:1.7;color:#0f172a;margin:0 0 10px">' + esc(aktif.metin) + '</p>' +
+            '<div class="pl-row" style="margin-bottom:8px">' +
+              '<button type="button" class="pl-btn ok" id="gmDinleY" style="padding:7px 11px;font-size:13px">🐢 Dinle (0.85×)</button>' +
+              '<button type="button" class="pl-btn sec" id="gmDinleN" style="padding:7px 11px;font-size:13px">🔊 Doğal Dinle</button>' +
+              '<button type="button" class="pl-btn ghost" id="gmTrBtn" style="padding:7px 11px;font-size:13px">' + (trAcik ? "Türkçeyi Gizle" : "🇹🇷 Türkçesini Göster") + '</button>' +
+            '</div>' +
+            (trAcik ? '<div style="padding:10px 12px;border-radius:10px;background:#ecfdf5;color:#065f46;border:1px solid #86efac;font-size:14px;line-height:1.55">' + esc(aktif.tr) + '</div>' : '') +
+          '</div>' +
+
+          '<div style="margin-bottom:12px">' +
+            '<div style="font-size:12px;font-weight:800;color:var(--muted,#334155);margin-bottom:6px">🔑 ANAHTAR İFADELER (TEK TIKLA FSRS TEKRAR\'A EKLE)</div>' +
+            '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px">' +
+              (aktif.kelimeler || []).map(function (k, i) {
+                return '<div style="padding:10px 12px;border-radius:12px;background:#ffffff;color:#0f172a;border:1px solid #cbd5e1;display:flex;justify-content:space-between;align-items:center;gap:6px">' +
+                  '<div><b style="color:#1e1b4b;font-size:14px">' + esc(k.w) + '</b><div style="font-size:12px;color:#0f766e">' + esc(k.tr) + '</div></div>' +
+                  '<button type="button" data-gmekle="' + i + '" style="padding:5px 8px;border-radius:8px;border:1px solid #cbd5e1;background:#eef2ff;color:#312e81;font:700 11.5px inherit;cursor:pointer">+ Tekrar</button>' +
+                '</div>';
+              }).join("") +
+            '</div>' +
+          '</div>' +
+
+          '<div style="padding:14px;border-radius:14px;background:#f8fafc;color:#0f172a;border:1px solid #cbd5e1">' +
+            '<b style="display:block;font-size:14px;color:#1e1b4b;margin-bottom:8px">✅ 3 Hızlı Anlama Sorusu</b>' +
+            (aktif.sorular || []).map(function (q, qi) {
+              return '<div style="margin-bottom:10px" data-gmq="' + qi + '">' +
+                '<div style="font-weight:700;font-size:14px;color:#0f172a;margin-bottom:5px">' + (qi + 1) + '. ' + esc(q.s) + '</div>' +
+                '<div class="pl-row">' + (q.ops || []).map(function (o, oi) {
+                  return '<button type="button" class="pl-op" data-gmo="' + qi + ':' + oi + '" style="flex:1;min-width:150px;margin:0;padding:9px 11px;font-size:13.5px">' + esc(o) + '</button>';
+                }).join("") + '</div></div>';
+            }).join("") +
+          '</div>' +
+        '</div>';
+
+      $$("[data-gmk]", root).forEach(function (b) {
+        b.onclick = function () {
+          var id = b.getAttribute("data-gmk");
+          aktif = Object.assign({ id: id }, HAZIR_METINLER[id]);
+          trAcik = false; kaydet(aktif); ciz();
+        };
+      });
+      $("#gmDinleY", root).onclick = function () { konus(aktif.metin, 0.84); kaydet(aktif); };
+      $("#gmDinleN", root).onclick = function () { konus(aktif.metin, 0.96); kaydet(aktif); };
+      $("#gmTrBtn", root).onclick = function () { trAcik = !trAcik; kaydet(aktif); ciz(); };
+
+      $$("[data-gmekle]", root).forEach(function (b) {
+        b.onclick = function () {
+          var k = (aktif.kelimeler || [])[+b.getAttribute("data-gmekle")];
+          if (!k) return;
+          if (global.DHFiilMotoru && DHFiilMotoru.tekraraEkle) DHFiilMotoru.tekraraEkle(k.w, k.tr, aktif.baslik);
+          b.textContent = "✓ Eklendi"; b.disabled = true;
+          if (global.DHTema) global.DHTema.ses("dogru");
+        };
+      });
+
+      $$("[data-gmo]", root).forEach(function (b) {
+        b.onclick = function () {
+          var p = b.getAttribute("data-gmo").split(":"), qi = +p[0], oi = +p[1];
+          var q = aktif.sorular[qi]; if (!q) return;
+          var ok = oi === q.dogru;
+          var wrap = $('[data-gmq="' + qi + '"]', root);
+          $$("button", wrap).forEach(function (x, j) {
+            x.disabled = true;
+            if (j === q.dogru) x.classList.add("dogru"); else if (x === b) x.classList.add("yanlis");
+          });
+          if (global.DHTema) global.DHTema.ses(ok ? "dogru" : "yanlis");
+          cevapYay(ok, "okuma", q.s, q.ops[oi]);
+          kaydet(aktif);
+        };
+      });
+
+      $("#gmUretBtn", root).onclick = async function () {
+        var ozel = ($("#gmOzelKonu", root).value || "").trim() || aktif.konu || "Daily life and work";
+        if (!aiVar()) {
+          var keys = Object.keys(HAZIR_METINLER);
+          var nextId = keys[(keys.indexOf(aktif.id) + 1) % keys.length];
+          aktif = Object.assign({ id: nextId }, HAZIR_METINLER[nextId]);
+          kaydet(aktif); ciz(); return;
+        }
+        uretiliyor = true; ciz();
+        var raw = await aiSor(
+          "You write concise, natural CEFR " + sv + " English 1-minute reading passages for Turkish adult learners. Reply with JSON ONLY.",
+          'Topic: ' + ozel + '\nLevel: ' + sv + '\nReturn JSON: {"baslik":"Short English title","metin":"5-6 natural everyday English sentences (80-110 words)","tr":"Natural Turkish translation","kelimeler":[{"w":"phrase1","tr":"Turkish"},{"w":"phrase2","tr":"Turkish"},{"w":"phrase3","tr":"Turkish"},{"w":"phrase4","tr":"Turkish"}],"sorular":[{"s":"Question 1","ops":["A","B","C"],"dogru":0},{"s":"Question 2","ops":["A","B","C"],"dogru":1},{"s":"Question 3","ops":["A","B","C"],"dogru":2}]}',
+          850
+        );
+        uretiliyor = false;
+        var j = jsonCoz(raw);
+        if (j && j.metin && j.baslik) {
+          aktif = Object.assign({ id: "ai", konu: ozel, sv: sv }, j);
+          trAcik = false; kaydet(aktif);
+        }
+        ciz();
+      };
+    }
+    kaydet(aktif);
+    ciz();
+  }
+
+  /* =========================================================================
+     9) 📊 TEK SAYFALIK GERÇEK CEFR GELİŞİM KARNESİ (#karne)
+     ========================================================================= */
+  async function cefrKarneEkrani(root) {
+    root.innerHTML = '<div class="pl-card"><h2>📊 CEFR Gelişim Karnen hesaplanıyor…</h2><p class="pl-sub">FSRS bellek kayıtları, hata defteri, kelime dağarcığı ve ders ilerlemesi birleştiriliyor.</p></div>';
+
+    var sv = seviye();
+    var idxSv = SIRA.indexOf(sv);
+    var sonrakiSv = (idxSv >= 0 && idxSv < SIRA.length - 1) ? SIRA[idxSv + 1] : "C1+";
+
+    /* 1) FSRS cümle & kelime istatistikleri + inatçı kartlar */
+    var toplamKart = 0, olgunKart = 0, toplamOlas = 0, olasSay = 0, leechList = [], simdi = Date.now();
+    try {
+      var mir = JSON.parse(localStorage.getItem("dh-progress-mirror-v1") || "{}") || {};
+      var seenSrs = {};
+      function islemSrs(id, rec) {
+        if (!rec || rec.never || seenSrs[id]) return;
+        seenSrs[id] = 1;
+        toplamKart++;
+        if ((+rec.interval || 0) >= 7 || (+rec.stability || 0) >= 7) olgunKart++;
+        if (global.DHFSRS && DHFSRS.olasilik) {
+          var r = DHFSRS.olasilik(rec, simdi);
+          if (r > 0) { toplamOlas += r; olasSay++; }
+        }
+        if ((+rec.lapses || 0) >= 2) {
+          leechList.push({ id: id, lapses: +rec.lapses || 2 });
+        }
+      }
+      Object.keys(mir).forEach(function (k) {
+        if (k.indexOf("srs:") === 0) islemSrs(k.slice(4), mir[k]);
+      });
+      if (global.DHStorage && DHStorage.keys) {
+        var ks = await DHStorage.keys("srs:");
+        for (var i = 0; i < ks.length; i++) {
+          var sid = ks[i].slice(4);
+          if (!seenSrs[sid]) islemSrs(sid, await DHStorage.get(ks[i]));
+        }
+      }
+    } catch (e) {}
+
+    /* 2) Kelime dağarcığı tahmini */
+    var wlSay = 0, aiWSay = 0;
+    try { wlSay = (JSON.parse(localStorage.getItem("dh-word-study-list-v1") || "[]") || []).length; } catch (e) {}
+    try { aiWSay = Object.keys(JSON.parse(localStorage.getItem("dh-word-ai-cache-v2") || "{}") || {}).length; } catch (e) {}
+    var tabanKel = { A1: 350, A2: 850, B1: 1650, B2: 2800, C1: 4200 }[sv] || 1200;
+    var aktifKelime = tabanKel + wlSay + aiWSay + Math.round(olgunKart * 1.4);
+
+    /* 3) Hata defteri → İlk 3 Türkçe Girişim (L1) kategorisi */
+    var l1Sayac = {
+      "prepositions": { ad: "Edatlar (in / on / at / to)", n: 0, klinik: "prepositions" },
+      "tense-contrast": { ad: "Zaman Uyumu (Present Perfect / Past)", n: 0, klinik: "tense-contrast" },
+      "articles": { ad: "Tanımlıklar (a / an / the)", n: 0, klinik: "articles" },
+      "be-traps": { ad: "Fiil & am/is/are Yapısı", n: 0, klinik: "be-traps" },
+      "word-order": { ad: "Kelime Sırası & Dolaylı Soru", n: 0, klinik: "word-order" },
+      "false-friends": { ad: "Kelime Seçimi & False Friends", n: 0, klinik: "false-friends" }
+    };
+    var toplamHata = 0;
+    try {
+      if (global.LearningErrorDB && LearningErrorDB.all) {
+        var errs = await LearningErrorDB.all();
+        toplamHata = (errs || []).length;
+        (errs || []).forEach(function (e) {
+          var t = ((e.en || "") + " " + (e.type || "") + " " + (e.reason || "") + " " + (e.userAnswer || "")).toLowerCase();
+          if (/preposition|edat|\b(in|on|at|to|for|with|depend|married|discuss|listen)\b/.test(t)) l1Sayac["prepositions"].n++;
+          else if (/tense|zaman|perfect|past|since|for|ago|yesterday|yet/.test(t)) l1Sayac["tense-contrast"].n++;
+          else if (/article|tanımlık|\b(the|an|advice|information)\b/.test(t)) l1Sayac["articles"].n++;
+          else if (/\bam\b|\bis\b|\bare\b|agree|understand|there are/.test(t)) l1Sayac["be-traps"].n++;
+          else if (/order|sıra|indirect|where|what time|hardly|scarcely/.test(t)) l1Sayac["word-order"].n++;
+          else l1Sayac["false-friends"].n++;
+          if ((+e.count || 1) >= 2 && e.en && !leechList.some(function (x) { return x.en === e.en; })) {
+            leechList.push({ id: e.sentenceId || "", en: e.en, tr: e.tr || "", lapses: +e.count || 2 });
+          }
+        });
+      }
+    } catch (e) {}
+
+    /* Leech cümle metinlerini tamamla */
+    var eksikIds = leechList.filter(function (x) { return !x.en && x.id; }).slice(0, 6).map(function (x) { return x.id; });
+    if (eksikIds.length && global.DHSent && DHSent.byIds) {
+      try {
+        var found = await DHSent.byIds(eksikIds);
+        var fm = {}; (found || []).forEach(function (s) { if (s) fm[s.id] = s; });
+        leechList.forEach(function (x) { if (!x.en && fm[x.id]) { x.en = fm[x.id].en; x.tr = fm[x.id].tr; } });
+      } catch (e) {}
+    }
+    leechList = leechList.filter(function (x) { return x.en; }).sort(function (a, b) { return b.lapses - a.lapses; }).slice(0, 5);
+
+    var top3L1 = Object.keys(l1Sayac).map(function (k) { return l1Sayac[k]; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 3);
+    var seviyeYuzde = Math.min(98, Math.max(8, Math.round((olgunKart / 120) * 65 + (toplamKart > 0 ? Math.min(35, (toplamKart / 160) * 35) : 10))));
+    var tahminiGun = Math.max(3, Math.round((100 - seviyeYuzde) * 0.45));
+    var ortHatirlama = olasSay ? Math.round((toplamOlas / olasSay) * 100) : 82;
+    var radarHtml = (global.DHGorsel && DHGorsel.beceriRadari) ? DHGorsel.beceriRadari() : "";
+    var geceSon = null; try { geceSon = JSON.parse(localStorage.getItem("dh-gece-son-v1") || "null"); } catch (e) {}
+
+    root.innerHTML =
+      '<div class="pl-card">' +
+        '<div class="pl-row" style="justify-content:space-between;margin-bottom:8px">' +
+          '<div><span class="pl-badge ok">CEFR ' + esc(sv) + ' → ' + esc(sonrakiSv) + '</span><h2 style="margin-top:6px">📊 Tek Sayfalık Gerçek Gelişim Karnen</h2></div>' +
+          '<button type="button" class="pl-btn sec" id="krPngBtn" style="padding:8px 12px;font-size:13px">🏅 PNG İndir</button>' +
+        '</div>' +
+
+        /* Üst 4 metrik kutusu */
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:12px 0">' +
+          '<div style="padding:13px;border-radius:14px;background:#eef2ff;color:#0f172a;border:1px solid #c7d2fe"><div style="font-size:11.5px;font-weight:800;color:#4338ca">TAHMİNİ AKTİF KELİME</div><div style="font-size:26px;font-weight:900;color:#1e1b4b">' + aktifKelime.toLocaleString("tr-TR") + '</div><small style="color:#334155">+' + (wlSay + aiWSay) + ' kişisel kelime</small></div>' +
+          '<div style="padding:13px;border-radius:14px;background:#ecfdf5;color:#0f172a;border:1px solid #a7f3d0"><div style="font-size:11.5px;font-weight:800;color:#047857">FSRS BELLEK GÜCÜ</div><div style="font-size:26px;font-weight:900;color:#065f46">%' + ortHatirlama + '</div><small style="color:#334155">' + olgunKart + ' olgun / ' + toplamKart + ' kart</small></div>' +
+          '<div style="padding:13px;border-radius:14px;background:#fef3c7;color:#0f172a;border:1px solid #fcd34d"><div style="font-size:11.5px;font-weight:800;color:#b45309">' + esc(sv) + ' → ' + esc(sonrakiSv) + ' İLERLEME</div><div style="font-size:26px;font-weight:900;color:#78350f">%' + seviyeYuzde + '</div><small style="color:#334155">Tahmini ~' + tahminiGun + ' gün kaldı</small></div>' +
+          '<div style="padding:13px;border-radius:14px;background:#f8fafc;color:#0f172a;border:1px solid #cbd5e1"><div style="font-size:11.5px;font-weight:800;color:#475569">GECE &amp; HATA TAKİBİ</div><div style="font-size:26px;font-weight:900;color:#0f172a">' + toplamHata + '</div><small style="color:#334155">hata · ' + (geceSon ? "🌙 Gece aktif" : "🌙 Gece hazır") + '</small></div>' +
+        '</div>' +
+
+        /* Seviye mezuniyet barı */
+        '<div style="padding:14px;border-radius:14px;background:#f8fafc;color:#0f172a;border:1px solid #cbd5e1;margin-bottom:14px">' +
+          '<div class="pl-row" style="justify-content:space-between;margin-bottom:6px"><b style="color:#1e1b4b">' + esc(sv) + ' Seviyesi Ustalık Çubuğu</b><b style="color:#4f46e5">%' + seviyeYuzde + '</b></div>' +
+          '<div style="height:10px;border-radius:99px;background:#e2e8f0;overflow:hidden"><div style="height:100%;width:' + seviyeYuzde + '%;background:linear-gradient(90deg,#5b3fd6,#10b981);border-radius:99px"></div></div>' +
+          '<div class="pl-row" style="margin-top:10px">' +
+            '<a class="pl-btn ok" href="#klinik?tur=' + encodeURIComponent(top3L1[0].klinik) + '">🎯 En Zayıf Konumu Kapat →</a>' +
+            '<a class="pl-btn sec" href="#mezuniyet">🎓 ' + esc(sonrakiSv) + ' Mezuniyet Sınavı</a>' +
+            '<a class="pl-btn ghost" href="./gece.html">🌙 Gece Pekiştir</a>' +
+          '</div>' +
+        '</div>' +
+
+        /* İlk 3 L1 Hatası + 5 Eksenli Radar */
+        '<div class="pl-compare" style="margin-bottom:14px">' +
+          '<div style="padding:14px;border-radius:14px;background:#f8fafc;color:#0f172a;border:1px solid #cbd5e1">' +
+            '<b style="display:block;font-size:14.5px;color:#1e1b4b;margin-bottom:8px">🩺 En Sık İlk 3 Türkçe Girişim (L1) Alanın</b>' +
+            top3L1.map(function (x, i) {
+              return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:' + (i ? "1px solid #e2e8f0" : "0") + '">' +
+                '<div><b style="font-size:13.5px;color:#0f172a">' + (i + 1) + '. ' + esc(x.ad) + '</b><div style="font-size:12px;color:#334155">' + (x.n ? (x.n + ' kayıt') : 'Önleyici pratik önerilir') + '</div></div>' +
+                '<a href="./pedagoji-studyo.html?tur=' + encodeURIComponent(x.klinik) + '#klinik" style="padding:5px 9px;border-radius:8px;background:#eef2ff;color:#312e81;font:700 12px inherit;text-decoration:none;white-space:nowrap">Klinik →</a>' +
+              '</div>';
+            }).join("") +
+          '</div>' +
+          '<div style="padding:14px;border-radius:14px;background:#f8fafc;color:#0f172a;border:1px solid #cbd5e1">' +
+            '<b style="display:block;font-size:14.5px;color:#1e1b4b;margin-bottom:4px;text-align:center">🎯 5 Eksenli Beceri Dengesi</b>' +
+            radarHtml +
+          '</div>' +
+        '</div>' +
+
+        /* İnatçı (Leech) Kartlar Kurtarma Listesi */
+        '<div style="padding:14px;border-radius:14px;background:#fef3c7;color:#0f172a;border:1px solid #fcd34d">' +
+          '<b style="display:block;font-size:14.5px;color:#78350f;margin-bottom:6px">🧩 İnatçı Kart Kurtarma (' + leechList.length + ' kart)</b>' +
+          (leechList.length
+            ? leechList.map(function (lc, i) {
+                return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:' + (i ? "1px solid rgba(180,83,9,.2)" : "0") + ';flex-wrap:wrap">' +
+                  '<div style="flex:1;min-width:180px"><b style="font-size:13.5px;color:#0f172a">' + esc(lc.en) + '</b>' + (lc.tr ? '<div style="font-size:12px;color:#78350f">' + esc(lc.tr) + '</div>' : '') + '</div>' +
+                  '<button type="button" data-kleech="' + i + '" style="padding:6px 10px;border-radius:9px;border:0;background:#b45309;color:#fff;font:800 12px inherit;cursor:pointer">🧩 Kalıcılaştır</button>' +
+                '</div>';
+              }).join("")
+            : '<div style="font-size:13.5px;color:#78350f">Harika! Şu an 2+ kez takıldığın inatçı kartın yok.</div>') +
+        '</div>' +
+      '</div>';
+
+    $$("[data-kleech]", root).forEach(function (b) {
+      b.onclick = function () {
+        var lc = leechList[+b.getAttribute("data-kleech")];
+        if (lc && global.DHGunluk && DHGunluk.leechKurtarAc) DHGunluk.leechKurtarAc(lc.en, lc.tr);
+      };
+    });
+    var pb = $("#krPngBtn", root);
+    if (pb) pb.onclick = function () {
+      if (global.DHTema && DHTema.basariKarti) {
+        DHTema.basariKarti({ baslik: "CEFR " + sv + " Gelişim Karnesi", alt: aktifKelime + " Aktif Kelime · %" + ortHatirlama + " FSRS Bellek", seviye: sv, skor: "%" + seviyeYuzde });
+      }
+    };
+  }
+
   function baslat() {
     global.addEventListener("hashchange", rota);
     rota();
   }
 
   global.DHPedLab = {
-    SURUM: "1",
+    SURUM: "8",
     baslat: baslat,
     rota: rota,
     refleksiyonCiz: refleksiyonCiz,

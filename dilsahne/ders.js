@@ -519,6 +519,10 @@
         kt.appendChild(DS.el('<p class="ds-tr card-tr">' + esc(tr(s)) + "</p>"));
       }
     }
+    if (global.DHGunluk && DHGunluk.gunlukKutuEl) {
+      var gk = DHGunluk.gunlukKutuEl(s.en, tr(s));
+      if (gk) kt.appendChild(gk);
+    }
     kt.appendChild(notKutu(s));
     sesBagla(g);
     alt.innerHTML = '<button type="button" class="ds-btn genis" data-ilk>Anladım</button>';

@@ -35,14 +35,16 @@
     "dh-gemini-report-v1", "dh-gemini-daily-archive-v1", "dh-word-study-list-v1", "dh-word-ai-cache-v2",
     "dh-error-tombstones-v1", "dh-konuskan-v1", "dh-dilyolu-v1", "dh-ilerleme-v1", "dh-dilsahne-v1",
     "dh-giphy-key", "dh-tenor-key", "dh-pexels-key", "dh-pixabay-key", "dh-medya-mod-v1", "dh-gif-efekt-v1",
-    "dh-gece-son-v1", "dh-gece-ayar-v1"
+    "dh-gece-son-v1", "dh-gece-ayar-v1",
+    "dh-gunluk-cache-v1", "dh-leech-cache-v1", "dh-gunun-metni-v1"
   ];
   /* "dh-koc-" → günlük koç planı, tamamlanan adımlar, gün epoch'u ve hedef.
      Bunlar cihaza özeldi; telefonda yapılan çalışma bilgisayarda görünmüyordu.
      Artık senkrona dahil (birleştirme kuralları için mergeKoc'a bak). */
   var LS_PREFIXES = ["sm:", "mas:", "ev:", "modscore:", "gramprof:", "story:", "dh-koc-", "dh-day-closed-", "dh-immersive-",
                       "dh-modul-", "dh-gemini-gunluk-", "dh-gemini-day-review-",
-                      "dh-speaking-complete-", "dh-gunsonu-pratik-complete-", "dh-gunsonu-gemini-complete-"];   /* karne, Gemini ve konuşma tamamlanması cihazlar arasi */
+                      "dh-speaking-complete-", "dh-gunsonu-pratik-complete-", "dh-gunsonu-gemini-complete-",
+                      "dh-akis-v1-", "dh-golge-gun-"];   /* karne, Gemini ve konuşma tamamlanması cihazlar arasi */
   var MAX_VAL = 200000;      // alan başına üst sınır (Firestore alan limiti 1MB)
   var TRACKER = "dh-study-tracker-v1";
   var MIRROR  = "dh-progress-mirror-v1";

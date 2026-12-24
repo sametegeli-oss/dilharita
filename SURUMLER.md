@@ -4,6 +4,14 @@ Bu dosya **her oturumda okunmaz**; yalnız bir özelliğin nasıl çalıştığ�
 ölçüldüğünü öğrenmek gerektiğinde açılır. CLAUDE.md'de yalnız kısa özet var.
 Yeni bir sürüm çıkınca notunu **en üste** ekle (en yeni üstte).
 
+## v770 (24 Aralık) — 6-in-1 Akıllı Koç & Akıcılık Paketi (`dh-gunluk-motor.js`, `dh-pedagoji-lab.js` v8)
+- **🧭 Tek Düğmelik "Bugünün 15 Dakikalık Akışı" (`index.html`):** Ana sayfada 4 adımlı canlı günlük ritim (*2 dk Sabah/FSRS Tekrar → 5 dk Ders → 4 dk Gölgeleme → 4 dk Günün Metni*; akşam 20:00+ otomatik **🌙 Gece Modu** önerisi) ve tek tıkla sıradaki adıma geçiş.
+- **💬 "Günlük Hayatta Nasıl Denir?" Katmanı (`dh-gunluk-motor.js`, `tekrar.html`, `dilsahne/ders.js`):** Resmi/edebî ve devrik cümlelerin (`Scarcely/Hardly had…`, `No sooner…`, `Had I known…`, `postpone/purchase/commence…`) altında otomatik günlük doğal konuşma karşılığı + sesli dinleme + kalıcı önbellekli AI doğal alternatif.
+- **🎙️ Akıcılık & Gölgeleme (*Shadowing*) Hız Ölçeri (`pedagoji-studyo.html#golgeleme`):** Doğal hızda dinle → hemen mikrofonla gölgele; canlı **WPM hız göstergesi**, kelime kelime yeşil/kırmızı fark analizi ve takılan kelimeleri tek tıkla FSRS Tekrar’a ekleme.
+- **📰 İlgi Alanına Göre Günün 1 Dakikalık Kişisel Metni (`pedagoji-studyo.html#gunun-metni`):** İş/Fiyatlama, Teknoloji, Seyahat, Sağlık veya kendi yazdığın konuda tam seviyene (`B1`) uygun 5–6 cümlelik metin (çevrimdışı 4 hazır parça + AI ile günlük sınırsız üretim), sesli dinleme, 3 anlama sorusu ve anahtar ifadeleri FSRS’e ekleme.
+- **🧠 İnatçı Kart (*Leech*) Kurtarma Modalı (`dh-gunluk-motor.js`, `tekrar.html`, `#karne`):** Zorlanılan kartlarda tek tıkla **🧩 Kalıcılaştır**: Türkçe girişim (L1) kök neden analizi, hafıza hikâyesi (çevrimdışı + AI kalıcı önbellekli), L1 klinik bağı ve o cümleye özel GIF üretme düğmesi.
+- **📊 Tek Sayfalık Gerçek CEFR Gelişim Karnesi (`pedagoji-studyo.html#karne`):** Tahmini aktif kelime sayısı, `B1 → B2` ilerleme yüzdesi, FSRS bellek gücü, en sık yapılan ilk 3 L1 hatası, 5 eksenli beceri radarı, inatçı kart kurtarma listesi ve PNG karne indirme.
+
 ## v769 (24 Aralık) — 🌙 Gece Pekiştirme & Uyku Modu (`gece.html`)
 - **🛏️ Uyku Öncesi Sakin Tekrar & 🎧 TMR Pasif Dinleme:** Bilimsel *Pre-Sleep Consolidation* ve *Targeted Memory Reactivation (TMR)* ilkeleriyle çalışır; kullanıcının **Hata Defteri**, **FSRS Tekrar Kuyruğu** ve **Kelimelerim** verilerinden seviyesine uygun (`≤ DHProfile.level()`, isteğe bağlı tüm seviyeler) 10–25 kartlık kişisel gece akışı kurar.
 - **🌧️ 0 KB Çevrimdışı Ortam Sesi & Yumuşak Fade-Out Zamanlayıcı:** Web Audio API ile sıfır dosya boyutlu **Pembe Gürültü**, **Hafif Yağmur** ve **Sıcak Uğultu** seçenekleri; `10 / 15 / 20 / 30 dk` uyku zamanlayıcısı son 45 saniyede sesi yumuşakça kısarak otomatik durur.
