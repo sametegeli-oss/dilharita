@@ -1257,9 +1257,39 @@
 
   function golgelemeEkrani(root) {
     var hiz = 0.96, idx = 0, liste = GOLGE_CUML.slice(), dinliyor = false;
-    var svSira = { A1:1, A2:2, B1:3, B2:4, C1:5 };
+    var svSira = { A1: 1, A2: 2, B1: 3, B2: 4, C1: 5 };
     var usrSv = seviye();
     var gunKey = "dh-golge-gun-" + new Date().toISOString().slice(0, 10);
+
+    var aktifStream = null, aktifRec = null, aktifMR = null, aktifCtx = null, aktifRaf = 0, aktifTimer = 0;
+    var sonBlobUrl = null, aktifAudio = null, playRaf = 0, karsilastirIptal = false;
+
+    function sesTemizle() {
+      karsilastirIptal = true;
+      if (playRaf) { cancelAnimationFrame(playRaf); playRaf = 0; }
+      if (aktifAudio) { try { aktifAudio.pause(); } catch (e) {} aktifAudio = null; }
+      if (sonBlobUrl) { try { URL.revokeObjectURL(sonBlobUrl); } catch (e) {} sonBlobUrl = null; }
+    }
+
+    function kayitTemizle() {
+      dinliyor = false;
+      if (aktifRaf) { cancelAnimationFrame(aktifRaf); aktifRaf = 0; }
+      if (aktifTimer) { clearTimeout(aktifTimer); aktifTimer = 0; }
+      if (aktifRec) { try { aktifRec.onend = null; aktifRec.onerror = null; aktifRec.onresult = null; aktifRec.stop(); } catch (e) {} aktifRec = null; }
+      if (aktifMR && aktifMR.state !== "inactive") { try { aktifMR.ondataavailable = null; aktifMR.onstop = null; aktifMR.stop(); } catch (e) {} }
+      aktifMR = null;
+      if (aktifStream) { try { aktifStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} aktifStream = null; }
+      if (aktifCtx) { try { aktifCtx.close(); } catch (e) {} aktifCtx = null; }
+    }
+
+    function hepsiniTemizle() { kayitTemizle(); sesTemizle(); }
+    function hashAyril() {
+      if (aktifSekme() !== "golgeleme") {
+        hepsiniTemizle();
+        global.removeEventListener("hashchange", hashAyril);
+      }
+    }
+    global.addEventListener("hashchange", hashAyril);
 
     function tekraraKelimeEkle(w, cumle) {
       try {
@@ -1279,16 +1309,26 @@
       return String(s || "").toLowerCase().replace(/[^a-z'\s]/g, " ").split(/\s+/).filter(Boolean);
     }
 
+    function desteklenenMime() {
+      if (!global.MediaRecorder || !MediaRecorder.isTypeSupported) return "";
+      var adaylar = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+      for (var i = 0; i < adaylar.length; i++) {
+        try { if (MediaRecorder.isTypeSupported(adaylar[i])) return adaylar[i]; } catch (e) {}
+      }
+      return "";
+    }
+
     function ciz() {
+      hepsiniTemizle();
       var q = liste[idx % liste.length];
       var bugunSay = +(localStorage.getItem(gunKey) || 0);
       root.innerHTML =
         '<div class="pl-card">' +
           '<div class="pl-row" style="justify-content:space-between;margin-bottom:6px">' +
-            '<h2>🎙️ Akıcılık &amp; Gölgeleme (Shadowing) Hız Ölçeri</h2>' +
+            '<h2>🎙️ Akıcılık &amp; Gölgeleme (Shadowing) Stüdyosu</h2>' +
             '<span class="pl-badge ok">Bugün: ' + bugunSay + ' cümle · Hedef 110+ WPM</span>' +
           '</div>' +
-          '<p class="pl-sub" style="margin-bottom:12px">B1→B2 geçişinin anahtarı duraksamadan üretimdir. Cümleyi dinle, hemen arkasından aynı ritimde söyle — hızını (WPM) ve takıldığın kelimeleri anında gör!</p>' +
+          '<p class="pl-sub" style="margin-bottom:12px">Cümleyi dinle, hemen arkasından aynı ritimde söyle — kendi sesini kaydedip geri dinle, <b>hedef melodiyle kendi ses haritanı</b> üst üste karşılaştır!</p>' +
           '<div class="pl-row" style="margin-bottom:12px">' +
             [[0.84, "🐢 0.84× Isınma"], [0.96, "⚡ 0.96× Doğal"], [1.10, "🚀 1.10× Akıcı"]].map(function (r) {
               return '<button type="button" class="pl-btn ' + (Math.abs(hiz - r[0]) < 0.02 ? "" : "ghost") + '" data-ghiz="' + r[0] + '" style="padding:6px 11px;font-size:12.5px">' + r[1] + '</button>';
@@ -1304,9 +1344,9 @@
             ((global.DHGorsel && DHGorsel.tonlamaEgrisi) ? '<div style="margin-top:10px">' + DHGorsel.tonlamaEgrisi(q.en) + '</div>' : '') +
           '</div>' +
           '<div class="pl-row" style="margin-bottom:10px">' +
-            '<button type="button" class="pl-btn ok" id="glDinleVeBasla">🔊 Dinle → 🎙️ Hemen Gölgele</button>' +
-            '<button type="button" class="pl-btn" id="glSadeceMik">🎙️ Doğrudan Söyle</button>' +
-            '<button type="button" class="pl-btn sec" id="glDinle">🔊 Sadece Dinle</button>' +
+            '<button type="button" class="pl-btn ok" id="glDinleVeBasla">🔊 Dinle → 🎙️ Kaydet &amp; Haritala</button>' +
+            '<button type="button" class="pl-btn" id="glSadeceMik">🎙️ Doğrudan Kaydet</button>' +
+            '<button type="button" class="pl-btn sec" id="glDinle">🔊 Örneği Dinle</button>' +
             '<button type="button" class="pl-btn ghost" id="glSonraki">Sonraki →</button>' +
           '</div>' +
           '<div id="glSonuc"></div>' +
@@ -1316,82 +1356,358 @@
       $("#glDinle", root).onclick = function () { konus(q.en, hiz); };
       $("#glSonraki", root).onclick = function () { idx++; ciz(); };
 
-      function kayitBaslat() {
-        var SR = global.SpeechRecognition || global.webkitSpeechRecognition;
+      function sonucCiz(blob, analiz, duyulan, dtSn) {
         var out = $("#glSonuc", root);
-        if (!SR) {
-          out.innerHTML = '<div style="padding:12px;border-radius:12px;background:#fef3c7;color:#78350f;font-size:13.5px">Bu tarayıcıda canlı konuşma tanıma desteklenmiyor (Chrome/Edge önerilir). Yine de yukarıdan <b>🔊 Sadece Dinle</b> ile sesli gölgeleme yapabilirsin.</div>';
+        if (!out) return;
+        sesTemizle();
+        if (blob && blob.size > 0) sonBlobUrl = URL.createObjectURL(blob);
+
+        var refHam = q.en.split(/\s+/).filter(Boolean);
+        var refW = temizKelimeler(q.en);
+        var usrW = temizKelimeler(duyulan);
+        var srVar = usrW.length > 0;
+        var dogru = 0, eksik = [], eslesme = null, renkHtml = "";
+
+        if (srVar) {
+          var usrSet = {};
+          usrW.forEach(function (w) { usrSet[w] = (usrSet[w] || 0) + 1; });
+          eslesme = [];
+          renkHtml = refHam.map(function (raw) {
+            var cl = raw.toLowerCase().replace(/[^a-z']/g, "");
+            if (!cl) { eslesme.push(true); return esc(raw); }
+            if (usrSet[cl] > 0) {
+              usrSet[cl]--; dogru++; eslesme.push(true);
+              return '<span style="display:inline-block;padding:2px 6px;margin:2px;border-radius:7px;background:#dcfce7;color:#14532d;font-weight:800">' + esc(raw) + '</span>';
+            }
+            eksik.push(cl); eslesme.push(false);
+            return '<span style="display:inline-block;padding:2px 6px;margin:2px;border-radius:7px;background:#fee2e2;color:#991b1b;font-weight:800;text-decoration:underline">' + esc(raw) + '</span>';
+          }).join(" ");
+        }
+
+        var aktifSure = Math.max(0.6, (analiz && analiz.aktifSn > 0.35 ? analiz.aktifSn : dtSn));
+        var acc = srVar ? Math.round((dogru / Math.max(1, refW.length)) * 100) : null;
+        var wpm = srVar ? Math.round((Math.max(1, usrW.length) / aktifSure) * 60) : Math.round((refW.length / aktifSure) * 60);
+        var harita = (global.DHGorsel && DHGorsel.sesKarsilastirmaHaritasi)
+          ? DHGorsel.sesKarsilastirmaHaritasi(q.en, analiz, { eslesme: eslesme })
+          : { html: "", tonlamaUyum: 0, padX: 28, W: 400 };
+
+        var ok = srVar ? (acc >= 75) : (analiz && analiz.gecerli && harita.tonlamaUyum >= 60);
+        if (ok) {
+          try { localStorage.setItem(gunKey, String((+(localStorage.getItem(gunKey) || 0)) + 1)); } catch (e) {}
+          if (global.DHGunluk && DHGunluk.akisIsaretle) DHGunluk.akisIsaretle("adim3");
+        }
+        if (global.DHTema) global.DHTema.ses(ok ? "dogru" : "yanlis");
+        cevapYay(ok, "konusma", q.en, duyulan || ("[ses kaydı · %" + harita.tonlamaUyum + " tonlama]"));
+
+        var hizYorum = wpm >= 110 ? "🚀 Akıcı doğal tempo!" : (wpm >= 80 ? "👍 İyi tempo, biraz daha akışkan söyleyebilirsin." : "🐢 Kelime aralarını kısaltıp tekrar dene.");
+
+        out.innerHTML =
+          '<div style="padding:14px;border-radius:16px;background:#f8fafc;color:#0f172a;border:1.5px solid ' + (ok ? "#34d399" : "#f59e0b") + '">' +
+            '<div class="pl-row" style="justify-content:space-between;margin-bottom:8px">' +
+              (srVar
+                ? '<span class="pl-badge ' + (ok ? "ok" : "warn") + '">Kelime Doğruluğu: %' + acc + '</span>'
+                : '<span class="pl-badge ok">🎙️ Ses Kaydı &amp; Harita Hazır</span>') +
+              '<div class="pl-row" style="gap:6px">' +
+                (harita.tonlamaUyum ? '<span class="pl-badge">🎵 Tonlama: %' + harita.tonlamaUyum + '</span>' : '') +
+                '<span class="pl-badge">⚡ Tempo: ~' + wpm + ' WPM (' + aktifSure.toFixed(1) + ' sn)</span>' +
+              '</div>' +
+            '</div>' +
+
+            /* Kendi Kaydedilen Sesini Dinleme & A/B Karşılaştırma Çubuğu */
+            (sonBlobUrl
+              ? '<div style="padding:11px 12px;border-radius:12px;background:#eef2ff;color:#1e1b4b;border:1px solid #c7d2fe;margin-bottom:10px">' +
+                  '<div class="pl-row" style="margin-bottom:8px">' +
+                    '<button type="button" class="pl-btn" id="glOynat" style="padding:8px 13px;font-size:13px">▶️ Kendi Sesimi Dinle</button>' +
+                    '<button type="button" class="pl-btn ok" id="glKarsilastir" style="padding:8px 13px;font-size:13px">🔁 Örnek → Ben (A/B)</button>' +
+                    '<button type="button" class="pl-btn sec" id="glYavasOynat" style="padding:8px 11px;font-size:12.5px">🐢 0.8× Yavaş Dinle</button>' +
+                  '</div>' +
+                  '<audio id="glAudio" controls src="' + sonBlobUrl + '" style="width:100%;height:36px;display:block"></audio>' +
+                '</div>'
+              : '') +
+
+            /* Hedef vs Kullanıcı Ses & Tonlama Haritası */
+            harita.html +
+
+            /* Kelime bazlı tanıma sonucu */
+            (srVar
+              ? '<div style="margin:8px 0 4px;line-height:1.9">' + renkHtml + '</div>' +
+                '<div style="font-size:12.5px;color:#334155;margin:4px 0"><b>Algılanan metin:</b> “' + esc(duyulan) + '” · ' + hizYorum + '</div>'
+              : '<div style="font-size:12.5px;color:#334155;margin:6px 0">' + hizYorum + ' (Kendi sesini yukarıdan dinleyip turuncu eğrini kesikli hedef melodiyle karşılaştırabilirsin.)</div>') +
+
+            '<div class="pl-row" style="margin-top:10px">' +
+              '<button type="button" class="pl-btn sec" id="glTekrarKayit" style="padding:7px 12px;font-size:13px">🎙️ Tekrar Kaydet</button>' +
+              (eksik.length
+                ? '<button type="button" class="pl-btn ghost" id="glEksikEkle" style="padding:7px 11px;font-size:12.5px">+ Takılanları (' + esc(eksik.slice(0, 3).join(", ")) + ') Tekrar\'a Ekle</button>'
+                : '') +
+              '<button type="button" class="pl-btn ok" id="glIleri" style="padding:7px 13px;font-size:13px">Sonraki Cümle →</button>' +
+            '</div>' +
+          '</div>';
+
+        /* Ses oynatma + harita üzerinde canlı imleç senkronizasyonu */
+        var audioEl = $("#glAudio", out);
+        var btnOynat = $("#glOynat", out);
+        var btnYavas = $("#glYavasOynat", out);
+        var btnKars = $("#glKarsilastir", out);
+        var ph = $("#glPlayhead", out);
+        if (audioEl) {
+          aktifAudio = audioEl;
+          var basT = (analiz && typeof analiz.basSn === "number") ? analiz.basSn : 0;
+          var bitT = (analiz && analiz.bitSn > basT + 0.1) ? analiz.bitSn : 0;
+
+          function imlecGuncelle() {
+            if (!audioEl || audioEl.paused || audioEl.ended) {
+              if (ph) ph.style.opacity = "0";
+              playRaf = 0;
+              return;
+            }
+            var dur = (bitT > basT) ? (bitT - basT) : (isFinite(audioEl.duration) && audioEl.duration > 0 ? audioEl.duration : aktifSure);
+            var rel = Math.max(0, Math.min(1, (audioEl.currentTime - basT) / Math.max(0.2, dur)));
+            if (ph) {
+              var x = harita.padX + rel * (harita.W - harita.padX * 2);
+              var ln = ph.querySelector("line"), cr = ph.querySelector("circle");
+              if (ln) { ln.setAttribute("x1", x.toFixed(1)); ln.setAttribute("x2", x.toFixed(1)); }
+              if (cr) cr.setAttribute("cx", x.toFixed(1));
+              ph.style.opacity = "1";
+            }
+            playRaf = requestAnimationFrame(imlecGuncelle);
+          }
+
+          audioEl.addEventListener("play", function () {
+            if (btnOynat) btnOynat.textContent = "⏸️ Durdur";
+            if (!playRaf) playRaf = requestAnimationFrame(imlecGuncelle);
+          });
+          audioEl.addEventListener("pause", function () {
+            if (btnOynat) btnOynat.textContent = "▶️ Kendi Sesimi Dinle";
+          });
+          audioEl.addEventListener("ended", function () {
+            if (btnOynat) btnOynat.textContent = "▶️ Kendi Sesimi Dinle";
+            if (ph) ph.style.opacity = "0";
+          });
+
+          function kendiSesCal(rate) {
+            karsilastirIptal = true;
+            try { if (global.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
+            audioEl.playbackRate = rate || 1.0;
+            audioEl.currentTime = 0;
+            audioEl.play().catch(function () {});
+          }
+
+          if (btnOynat) btnOynat.onclick = function () {
+            if (!audioEl.paused) { audioEl.pause(); return; }
+            kendiSesCal(1.0);
+          };
+          if (btnYavas) btnYavas.onclick = function () { kendiSesCal(0.8); };
+          if (btnKars) btnKars.onclick = function () {
+            audioEl.pause();
+            karsilastirIptal = false;
+            btnKars.disabled = true;
+            btnKars.textContent = "🔊 Örnek çalıyor…";
+            konus(q.en, hiz).then(function () {
+              if (karsilastirIptal) { btnKars.disabled = false; btnKars.textContent = "🔁 Örnek → Ben (A/B)"; return; }
+              btnKars.textContent = "🎙️ Senin sesin çalıyor…";
+              setTimeout(function () {
+                btnKars.disabled = false;
+                btnKars.textContent = "🔁 Örnek → Ben (A/B)";
+                if (!karsilastirIptal && audioEl) {
+                  audioEl.playbackRate = 1.0;
+                  audioEl.currentTime = 0;
+                  audioEl.play().catch(function () {});
+                }
+              }, 220);
+            });
+          };
+        }
+
+        var tkBtn = $("#glTekrarKayit", out);
+        if (tkBtn) tkBtn.onclick = kayitBaslat;
+        var ekBtn = $("#glEksikEkle", out);
+        if (ekBtn) ekBtn.onclick = function () {
+          eksik.slice(0, 4).forEach(function (w) { tekraraKelimeEkle(w, q.en); });
+          ekBtn.textContent = "✓ FSRS Tekrar kuyruğuna eklendi"; ekBtn.disabled = true;
+        };
+        var ilBtn = $("#glIleri", out);
+        if (ilBtn) ilBtn.onclick = function () { idx++; ciz(); };
+      }
+
+      async function kayitBaslat() {
+        var out = $("#glSonuc", root);
+        if (dinliyor) return;
+        kayitTemizle();
+        sesTemizle();
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          out.innerHTML = '<div style="padding:12px;border-radius:12px;background:#fef3c7;color:#78350f;font-size:13.5px">Bu tarayıcıda ses kaydı (getUserMedia) desteklenmiyor. Chrome veya Edge üzerinden mikrofon izniyle kullanabilirsin.</div>';
           return;
         }
-        if (dinliyor) return;
+
         dinliyor = true;
-        var t0 = performance.now();
-        out.innerHTML = '<div style="padding:12px 14px;border-radius:12px;background:#eef2ff;color:#312e81;font-weight:700">🔴 Dinliyorum — şimdi cümleyi aynı akışta söyle…</div>';
+        out.innerHTML = '<div style="padding:12px 14px;border-radius:12px;background:#eef2ff;color:#312e81;font-weight:700">🎙️ Mikrofon hazırlanıyor…</div>';
+
+        var stream;
         try {
-          var rec = new SR();
-          rec.lang = "en-US";
-          rec.interimResults = false;
-          rec.maxAlternatives = 1;
-          rec.onresult = function (ev) {
-            var dtSn = Math.max(0.8, (performance.now() - t0) / 1000);
-            var duyulan = (ev.results && ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) || "";
-            var refW = temizKelimeler(q.en);
-            var usrW = temizKelimeler(duyulan);
-            var usrSet = {};
-            usrW.forEach(function (w) { usrSet[w] = (usrSet[w] || 0) + 1; });
-            var dogru = 0, eksik = [];
-            var renkHtml = q.en.split(/\s+/).map(function (raw) {
-              var cl = raw.toLowerCase().replace(/[^a-z']/g, "");
-              if (!cl) return esc(raw);
-              if (usrSet[cl] > 0) {
-                usrSet[cl]--; dogru++;
-                return '<span style="display:inline-block;padding:2px 6px;margin:2px;border-radius:7px;background:#dcfce7;color:#14532d;font-weight:800">' + esc(raw) + '</span>';
+          stream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+          });
+        } catch (err) {
+          dinliyor = false;
+          out.innerHTML = '<div style="padding:12px;border-radius:12px;background:#fee2e2;color:#7f1d1d;font-size:13.5px">Mikrofon izni alınamadı — tarayıcı adres çubuğundan mikrofon iznini açıp tekrar dene.</div>';
+          return;
+        }
+
+        aktifStream = stream;
+        var t0 = performance.now();
+        var chunks = [];
+        var liveFrames = [];
+        var duyulanMetin = "";
+        var bitti = false;
+
+        /* Canlı seviye çubukları ve Durdur düğmesi */
+        var barlarHtml = "";
+        for (var bi = 0; bi < 18; bi++) {
+          barlarHtml += '<span class="gl-mbar" style="display:inline-block;width:6px;height:6px;border-radius:99px;background:#ea580c;transition:height .06s"></span>';
+        }
+        out.innerHTML =
+          '<div style="padding:14px;border-radius:14px;background:#fff7ed;color:#7c2d12;border:1.5px solid #fb923c">' +
+            '<div class="pl-row" style="justify-content:space-between;margin-bottom:8px">' +
+              '<b style="font-size:14.5px;color:#9a3412">🔴 Kaydediliyor — cümleyi doğal ritimde söyle…</b>' +
+              '<span id="glSureTxt" style="font:800 13px/1 inherit;color:#c2410c">0.0 sn</span>' +
+            '</div>' +
+            '<div id="glMeter" style="display:flex;align-items:center;justify-content:center;gap:4px;height:38px;background:#ffffff;border-radius:10px;border:1px solid #fed7aa;padding:0 10px;margin-bottom:8px">' + barlarHtml + '</div>' +
+            '<div id="glCanliYazi" style="font-size:13px;color:#431407;min-height:18px;margin-bottom:8px"></div>' +
+            '<button type="button" class="pl-btn" id="glDurdurBtn" style="background:#dc2626">⏹️ Kaydı Bitir &amp; Sesimi Haritala</button>' +
+          '</div>';
+
+        /* Web Audio canlı analizör (hem görsel metre hem yedek pitch haritası) */
+        var AudioCtx = global.AudioContext || global.webkitAudioContext;
+        if (AudioCtx) {
+          try {
+            aktifCtx = new AudioCtx();
+            var src = aktifCtx.createMediaStreamSource(stream);
+            var analyser = aktifCtx.createAnalyser();
+            analyser.fftSize = 2048;
+            src.connect(analyser);
+            var tdBuf = new Float32Array(analyser.fftSize);
+            var sonOrnekT = 0;
+            var barEls = $$(".gl-mbar", out);
+            var sureEl = $("#glSureTxt", out);
+
+            function canliDongu() {
+              if (!dinliyor || bitti) return;
+              var now = performance.now();
+              var sn = (now - t0) / 1000;
+              if (sureEl) sureEl.textContent = sn.toFixed(1) + " sn";
+              analyser.getFloatTimeDomainData(tdBuf);
+              if (now - sonOrnekT >= 32) {
+                sonOrnekT = now;
+                var olc = (global.DHGorsel && DHGorsel.tahminF0) ? DHGorsel.tahminF0(tdBuf, aktifCtx.sampleRate) : { rms: 0, f0: 0 };
+                liveFrames.push({ t: sn, rms: olc.rms, f0: olc.f0 });
+                var seviyePx = Math.min(30, Math.max(5, Math.round(olc.rms * 240)));
+                for (var k = 0; k < barEls.length; k++) {
+                  var dalga = 0.45 + 0.55 * Math.sin(now * 0.012 + k * 0.7);
+                  barEls[k].style.height = Math.max(5, Math.round(seviyePx * dalga)) + "px";
+                }
               }
-              eksik.push(cl);
-              return '<span style="display:inline-block;padding:2px 6px;margin:2px;border-radius:7px;background:#fee2e2;color:#991b1b;font-weight:800;text-decoration:underline">' + esc(raw) + '</span>';
-            }).join(" ");
-
-            var acc = Math.round((dogru / Math.max(1, refW.length)) * 100);
-            var wpm = Math.round((Math.max(1, usrW.length) / dtSn) * 60);
-            var ok = acc >= 75;
-            if (ok) {
-              try { localStorage.setItem(gunKey, String((+(localStorage.getItem(gunKey) || 0)) + 1)); } catch (e) {}
-              if (global.DHGunluk && DHGunluk.akisIsaretle) DHGunluk.akisIsaretle("adim3");
+              aktifRaf = requestAnimationFrame(canliDongu);
             }
-            if (global.DHTema) global.DHTema.ses(ok ? "dogru" : "yanlis");
-            cevapYay(ok, "konusma", q.en, duyulan);
+            aktifRaf = requestAnimationFrame(canliDongu);
+          } catch (e) {}
+        }
 
-            var hizYorum = wpm >= 110 ? "🚀 Akıcı doğal tempo!" : (wpm >= 80 ? "👍 İyi tempo, biraz daha hızlanabilirsin." : "🐢 Kelime aralarını kısaltıp tekrar dene.");
-            out.innerHTML =
-              '<div style="padding:14px;border-radius:14px;background:#f8fafc;color:#0f172a;border:1.5px solid ' + (ok ? "#34d399" : "#f59e0b") + '">' +
-                '<div class="pl-row" style="justify-content:space-between;margin-bottom:8px">' +
-                  '<span class="pl-badge ' + (ok ? "ok" : "warn") + '">Doğruluk: %' + acc + '</span>' +
-                  '<span class="pl-badge">⚡ Hız: ' + wpm + ' WPM (' + dtSn.toFixed(1) + ' sn)</span>' +
-                '</div>' +
-                '<div style="margin:6px 0;line-height:1.9">' + renkHtml + '</div>' +
-                '<div style="font-size:12.5px;color:#334155;margin:6px 0"><b>Duyulan:</b> “' + esc(duyulan) + '” · ' + hizYorum + '</div>' +
-                (eksik.length
-                  ? '<div class="pl-row" style="margin-top:8px">' +
-                      '<button type="button" class="pl-btn sec" id="glEksikEkle" style="padding:6px 11px;font-size:12.5px">+ Takılan kelimeleri (' + esc(eksik.slice(0, 3).join(", ")) + ') Tekrar\'a Ekle</button>' +
-                      '<a class="pl-btn ghost" href="#fonetik" style="padding:6px 11px;font-size:12.5px">👂 Minimal Çiftlerde Çalış</a>' +
-                    '</div>'
-                  : '<div style="margin-top:6px"><button type="button" class="pl-btn ok" id="glIleri" style="padding:7px 13px;font-size:13px">Harika! Sonraki Cümle →</button></div>') +
-              '</div>';
-            var ekBtn = $("#glEksikEkle", out);
-            if (ekBtn) ekBtn.onclick = function () {
-              eksik.slice(0, 4).forEach(function (w) { tekraraKelimeEkle(w, q.en); });
-              ekBtn.textContent = "✓ FSRS Tekrar kuyruğuna eklendi"; ekBtn.disabled = true;
+        /* MediaRecorder ile gerçek ses kaydı */
+        var mime = desteklenenMime();
+        try {
+          aktifMR = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+          aktifMR.ondataavailable = function (ev) { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+          aktifMR.start(120);
+        } catch (e) {
+          aktifMR = null;
+        }
+
+        function bitirVeAnalizEt() {
+          if (bitti) return;
+          bitti = true;
+          dinliyor = false;
+          var dtSn = Math.max(0.5, (performance.now() - t0) / 1000);
+          if (aktifRaf) { cancelAnimationFrame(aktifRaf); aktifRaf = 0; }
+          if (aktifTimer) { clearTimeout(aktifTimer); aktifTimer = 0; }
+          if (aktifRec) { try { aktifRec.onend = null; aktifRec.onerror = null; aktifRec.stop(); } catch (e) {} aktifRec = null; }
+
+          out.innerHTML = '<div style="padding:12px 14px;border-radius:12px;background:#eef2ff;color:#312e81;font-weight:700">🗺️ Sesin işleniyor ve tonlama haritan çiziliyor…</div>';
+
+          function blobuIsle(blob) {
+            if (aktifStream) { try { aktifStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} aktifStream = null; }
+            if (aktifCtx) { try { aktifCtx.close(); } catch (e) {} aktifCtx = null; }
+
+            var yedekAnaliz = function () {
+              return (global.DHGorsel && DHGorsel.sesHaritasiAnaliz)
+                ? DHGorsel.sesHaritasiAnaliz({ kareler: liveFrames, toplamSn: dtSn })
+                : null;
             };
-            var ilBtn = $("#glIleri", out);
-            if (ilBtn) ilBtn.onclick = function () { idx++; ciz(); };
-          };
-          rec.onerror = function () {
-            dinliyor = false;
-            out.innerHTML = '<div style="padding:10px 12px;border-radius:10px;background:#fee2e2;color:#7f1d1d;font-size:13px">Mikrofon erişilemedi veya ses algılanmadı — tekrar dene.</div>';
-          };
-          rec.onend = function () { dinliyor = false; };
-          rec.start();
-        } catch (e) { dinliyor = false; }
+
+            if (blob && blob.size > 0 && AudioCtx && blob.arrayBuffer) {
+              blob.arrayBuffer().then(function (ab) {
+                var decCtx = new AudioCtx();
+                return decCtx.decodeAudioData(ab).then(function (audioBuf) {
+                  try { decCtx.close(); } catch (e) {}
+                  var an = (global.DHGorsel && DHGorsel.sesHaritasiAnaliz) ? DHGorsel.sesHaritasiAnaliz(audioBuf) : yedekAnaliz();
+                  if (!an || !an.gecerli) an = yedekAnaliz();
+                  sonucCiz(blob, an, duyulanMetin, dtSn);
+                }).catch(function () {
+                  try { decCtx.close(); } catch (e) {}
+                  sonucCiz(blob, yedekAnaliz(), duyulanMetin, dtSn);
+                });
+              }).catch(function () {
+                sonucCiz(blob, yedekAnaliz(), duyulanMetin, dtSn);
+              });
+            } else {
+              sonucCiz(blob, yedekAnaliz(), duyulanMetin, dtSn);
+            }
+          }
+
+          if (aktifMR && aktifMR.state !== "inactive") {
+            var mrRef = aktifMR;
+            aktifMR = null;
+            mrRef.onstop = function () {
+              var blob = new Blob(chunks, { type: mime || (chunks[0] && chunks[0].type) || "audio/webm" });
+              blobuIsle(blob);
+            };
+            try { mrRef.stop(); } catch (e) { blobuIsle(null); }
+          } else {
+            aktifMR = null;
+            blobuIsle(chunks.length ? new Blob(chunks, { type: mime || "audio/webm" }) : null);
+          }
+        }
+
+        var durBtn = $("#glDurdurBtn", out);
+        if (durBtn) durBtn.onclick = bitirVeAnalizEt;
+
+        /* Emniyet zamanlayıcısı: 16 sn sonra otomatik bitir */
+        aktifTimer = setTimeout(bitirVeAnalizEt, 16000);
+
+        /* Eşzamanlı SpeechRecognition (destekliyorsa kelime doğruluğu ve WPM için) */
+        var SR = global.SpeechRecognition || global.webkitSpeechRecognition;
+        if (SR) {
+          try {
+            aktifRec = new SR();
+            aktifRec.lang = "en-US";
+            aktifRec.interimResults = true;
+            aktifRec.maxAlternatives = 1;
+            aktifRec.onresult = function (ev) {
+              var parcalar = [];
+              for (var r = 0; r < ev.results.length; r++) {
+                if (ev.results[r][0] && ev.results[r][0].transcript) parcalar.push(ev.results[r][0].transcript);
+              }
+              duyulanMetin = parcalar.join(" ").trim();
+              var cy = $("#glCanliYazi", out);
+              if (cy && duyulanMetin) cy.innerHTML = '<b>Algılanan:</b> “' + esc(duyulanMetin) + '”';
+            };
+            aktifRec.onend = function () {
+              if (!bitti && duyulanMetin) setTimeout(bitirVeAnalizEt, 260);
+            };
+            aktifRec.onerror = function () { /* SpeechRecognition hata verse bile ses kaydı devam eder */ };
+            aktifRec.start();
+          } catch (e) { aktifRec = null; }
+        }
       }
 
       $("#glSadeceMik", root).onclick = kayitBaslat;
@@ -1793,7 +2109,7 @@
   }
 
   global.DHPedLab = {
-    SURUM: "8",
+    SURUM: "9",
     baslat: baslat,
     rota: rota,
     refleksiyonCiz: refleksiyonCiz,

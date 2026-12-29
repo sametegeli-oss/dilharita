@@ -1113,8 +1113,396 @@
     '</div>';
   }
 
+  /* ==================== 12) KULLANICI SESİ AKUSTİK HARİTALAMA & KARŞILAŞTIRMA ==================== */
+  function tahminF0(buf, sr) {
+    var n = buf.length;
+    if (!n || !sr) return { rms: 0, f0: 0 };
+    var mean = 0, i;
+    for (i = 0; i < n; i++) mean += buf[i];
+    mean /= n;
+    var sumSq = 0;
+    for (i = 0; i < n; i++) { var d = buf[i] - mean; sumSq += d * d; }
+    var rms = Math.sqrt(sumSq / n);
+    if (rms < 0.011) return { rms: rms, f0: 0 };
+
+    var minLag = Math.max(16, Math.floor(sr / 420));
+    var maxLag = Math.min(Math.floor(n / 2) - 2, Math.floor(sr / 75));
+    if (maxLag <= minLag) return { rms: rms, f0: 0 };
+
+    var corr = new Float32Array(maxLag + 1);
+    var dipGecti = false, globalMax = 0;
+    var peaks = [];
+    for (var lag = minLag; lag <= maxLag; lag++) {
+      var num = 0, e1 = 0, e2 = 0;
+      var lim = n - lag;
+      for (i = 0; i < lim; i += 2) {
+        var a = buf[i] - mean;
+        var b = buf[i + lag] - mean;
+        num += a * b;
+        e1 += a * a;
+        e2 += b * b;
+      }
+      var denom = Math.sqrt(e1 * e2);
+      var r = denom > 1e-9 ? (num / denom) : 0;
+      corr[lag] = r;
+      if (r < 0.35) dipGecti = true;
+    }
+    /* İlk inişi (lag=0 tepesinin kuyruğunu) geç, sonra yerel tepeleri topla */
+    var bas = minLag;
+    while (bas < maxLag - 1 && corr[bas] >= 0.35 && corr[bas] >= corr[bas + 1]) bas++;
+    for (lag = Math.max(minLag + 1, bas); lag < maxLag; lag++) {
+      if (corr[lag] >= 0.46 && corr[lag] >= corr[lag - 1] && corr[lag] >= corr[lag + 1]) {
+        peaks.push({ lag: lag, val: corr[lag] });
+        if (corr[lag] > globalMax) globalMax = corr[lag];
+      }
+    }
+    if (!peaks.length) return { rms: rms, f0: 0 };
+    /* Oktav kaymasını önlemek için en yüksek tepenin %88'ine ulaşan İLK (en küçük lag) tepeyi seç */
+    var bestLag = peaks[0].lag;
+    var esik = globalMax * 0.88;
+    for (i = 0; i < peaks.length; i++) {
+      if (peaks[i].val >= esik) { bestLag = peaks[i].lag; break; }
+    }
+    /* Parabolik ince ayar */
+    var refined = bestLag;
+    if (bestLag > minLag && bestLag < maxLag) {
+      var c0 = corr[bestLag - 1], c1 = corr[bestLag], c2 = corr[bestLag + 1];
+      var dnm = (c0 - 2 * c1 + c2);
+      if (Math.abs(dnm) > 1e-6) refined = bestLag + 0.5 * (c0 - c2) / dnm;
+    }
+    var f0 = sr / Math.max(minLag, refined);
+    if (f0 < 75 || f0 > 420) f0 = 0;
+    return { rms: rms, f0: f0 };
+  }
+
+  function medyan(arr) {
+    if (!arr.length) return 0;
+    var s = arr.slice().sort(function (a, b) { return a - b; });
+    var m = Math.floor(s.length / 2);
+    return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+  }
+
+  function karelerdenHarita(kareler, toplamSn) {
+    var N = 40;
+    if (!kareler || !kareler.length) {
+      return {
+        gecerli: false, toplamSn: toplamSn || 0, aktifSn: 0, basSn: 0, bitSn: toplamSn || 0,
+        enerji: new Array(N).fill(0), pitch: new Array(N).fill(null), duraksamalar: [],
+        yarimTon: 0, ortHz: 0
+      };
+    }
+    var maxRms = 0, i;
+    for (i = 0; i < kareler.length; i++) if (kareler[i].rms > maxRms) maxRms = kareler[i].rms;
+    var thr = Math.max(0.012, maxRms * 0.13);
+    var basIdx = 0, bitIdx = kareler.length - 1;
+    while (basIdx < bitIdx && kareler[basIdx].rms < thr) basIdx++;
+    while (bitIdx > basIdx && kareler[bitIdx].rms < thr) bitIdx--;
+    if (bitIdx - basIdx < 3) { basIdx = 0; bitIdx = kareler.length - 1; }
+    basIdx = Math.max(0, basIdx - 1);
+    bitIdx = Math.min(kareler.length - 1, bitIdx + 1);
+
+    var aktif = kareler.slice(basIdx, bitIdx + 1);
+    var basSn = aktif[0].t;
+    var bitSn = Math.max(basSn + 0.25, aktif[aktif.length - 1].t);
+    var aktifSn = Math.max(0.25, bitSn - basSn);
+
+    /* Ara duraksama tespiti (>= 280 ms sessizlik) */
+    var duraksamalar = [];
+    var durThr = Math.max(0.01, maxRms * 0.11);
+    var pBas = -1;
+    for (i = 1; i < aktif.length - 1; i++) {
+      if (aktif[i].rms < durThr) {
+        if (pBas < 0) pBas = i;
+      } else if (pBas >= 0) {
+        var dt = aktif[i].t - aktif[pBas].t;
+        if (dt >= 0.28) {
+          var ortaT = (aktif[pBas].t + aktif[i].t) / 2;
+          duraksamalar.push({ oran: Math.max(0.04, Math.min(0.96, (ortaT - basSn) / aktifSn)), sn: dt });
+        }
+        pBas = -1;
+      }
+    }
+
+    /* 40 eşit parçaya (bin) özetle */
+    var enerji = [], hamF0 = [];
+    for (var b = 0; b < N; b++) {
+      var t0 = basSn + (b / N) * aktifSn;
+      var t1 = basSn + ((b + 1) / N) * aktifSn;
+      var rmsSum = 0, rmsSay = 0, f0s = [];
+      for (i = 0; i < aktif.length; i++) {
+        var kf = aktif[i];
+        if (kf.t >= t0 && (kf.t < t1 || b === N - 1)) {
+          rmsSum += kf.rms; rmsSay++;
+          if (kf.f0 > 75 && kf.f0 < 420) f0s.push(kf.f0);
+        }
+      }
+      if (!rmsSay) {
+        var yak = aktif[Math.min(aktif.length - 1, Math.floor((b / N) * aktif.length))];
+        rmsSum = yak.rms; rmsSay = 1;
+        if (yak.f0 > 75 && yak.f0 < 420) f0s.push(yak.f0);
+      }
+      enerji.push(maxRms > 1e-6 ? Math.min(1, (rmsSum / rmsSay) / maxRms) : 0);
+      hamF0.push(f0s.length ? medyan(f0s) : 0);
+    }
+
+    /* 3-nokta medyan filtresi (oktav sıçramalarını temizle) */
+    var temizF0 = hamF0.map(function (v, idx) {
+      if (!v) return 0;
+      var kom = [v];
+      if (idx > 0 && hamF0[idx - 1]) kom.push(hamF0[idx - 1]);
+      if (idx < N - 1 && hamF0[idx + 1]) kom.push(hamF0[idx + 1]);
+      return medyan(kom);
+    });
+
+    /* Semiton aralığı ve 0..1 normalizasyon */
+    var stList = [];
+    var hzTop = 0, hzSay = 0;
+    for (i = 0; i < N; i++) {
+      if (temizF0[i] > 0) {
+        stList.push(12 * Math.log(temizF0[i] / 100) / Math.LN2);
+        hzTop += temizF0[i]; hzSay++;
+      }
+    }
+    var stSira = stList.slice().sort(function (a, b) { return a - b; });
+    var p10 = stSira.length ? stSira[Math.floor(stSira.length * 0.1)] : 0;
+    var p90 = stSira.length ? stSira[Math.min(stSira.length - 1, Math.floor(stSira.length * 0.9))] : 6;
+    var yarimTon = Math.max(0, p90 - p10);
+    var span = Math.max(3.5, yarimTon);
+    var alt = p10 - Math.max(0, (3.5 - yarimTon) / 2);
+
+    var pitch = temizF0.map(function (f) {
+      if (!f) return null;
+      var st = 12 * Math.log(f / 100) / Math.LN2;
+      return Math.max(0.05, Math.min(0.95, (st - alt) / span));
+    });
+
+    /* Kısa sessiz boşlukları (<= 3 bin) yumuşak ara değerle doldur */
+    for (i = 0; i < N; i++) {
+      if (pitch[i] === null) {
+        var sol = i - 1, sag = i + 1;
+        while (sag < N && pitch[sag] === null) sag++;
+        if (sol >= 0 && sag < N && (sag - sol) <= 4) {
+          var t = (i - sol) / (sag - sol);
+          pitch[i] = pitch[sol] + (pitch[sag] - pitch[sol]) * t;
+        }
+      }
+    }
+
+    return {
+      gecerli: maxRms > 0.008,
+      toplamSn: toplamSn || bitSn,
+      aktifSn: aktifSn,
+      basSn: basSn,
+      bitSn: bitSn,
+      enerji: enerji,
+      pitch: pitch,
+      duraksamalar: duraksamalar,
+      yarimTon: Number(yarimTon.toFixed(1)),
+      ortHz: hzSay ? Math.round(hzTop / hzSay) : 0
+    };
+  }
+
+  function sesHaritasiAnaliz(kaynak) {
+    if (!kaynak) return karelerdenHarita([], 0);
+    if (kaynak.getChannelData && kaynak.sampleRate) {
+      var pcm = kaynak.getChannelData(0);
+      var sr = kaynak.sampleRate;
+      var win = Math.min(2048, Math.max(512, Math.round(sr * 0.032)));
+      var hop = Math.max(256, Math.round(sr * 0.022));
+      if (pcm.length / hop > 220) hop = Math.floor(pcm.length / 220);
+      var kareler = [];
+      for (var pos = 0; pos + win <= pcm.length; pos += hop) {
+        var r = tahminF0(pcm.subarray(pos, pos + win), sr);
+        kareler.push({ t: (pos + win / 2) / sr, rms: r.rms, f0: r.f0 });
+      }
+      return karelerdenHarita(kareler, kaynak.duration || (pcm.length / sr));
+    }
+    if (Array.isArray(kaynak.kareler)) {
+      return karelerdenHarita(kaynak.kareler, kaynak.toplamSn || 0);
+    }
+    return karelerdenHarita([], 0);
+  }
+
+  function sesKarsilastirmaHaritasi(en, analiz, opts) {
+    opts = opts || {};
+    var metin = String(en || "").trim();
+    var ws = metin.split(/\s+/).filter(Boolean);
+    if (!ws.length) return { html: "", tonlamaUyum: 0, sonYorum: "", dinamikYorum: "" };
+
+    var soru = /\?$/.test(metin);
+    var whSoru = soru && /^(what|where|when|why|who|whom|whose|which|how)\b/i.test(metin);
+    var yukselen = soru && !whSoru;
+
+    var W = Math.max(360, ws.length * 64), H = 148;
+    var padX = 28, topY = 18, botY = 104, spanY = botY - topY;
+
+    /* Hedef tonlama noktaları (0..1 yükseklik) */
+    var refPts = ws.map(function (raw, i) {
+      var low = raw.toLowerCase().replace(/[^a-z']/g, "");
+      var vurgulu = !FONK_K.has(low) && low.length >= 2;
+      var oran = ws.length > 1 ? i / (ws.length - 1) : 0.5;
+      var yuk = vurgulu ? 0.72 : 0.45;
+      if (i === ws.length - 1) yuk = yukselen ? 0.92 : 0.20;
+      else if (i === ws.length - 2 && vurgulu) yuk = yukselen ? 0.55 : 0.82;
+      return { x: Math.round(padX + oran * (W - padX * 2)), y: Math.round(botY - yuk * spanY), yuk: yuk, w: raw, vurgulu: vurgulu };
+    });
+
+    /* Hedef bezier yolu */
+    var refD = "M" + refPts[0].x + " " + refPts[0].y;
+    for (var i = 1; i < refPts.length; i++) {
+      var mx = Math.round((refPts[i - 1].x + refPts[i].x) / 2);
+      refD += " C" + mx + " " + refPts[i - 1].y + "," + mx + " " + refPts[i].y + "," + refPts[i].x + " " + refPts[i].y;
+    }
+
+    /* Kullanıcı verisini çiz + karşılaştır */
+    var N = (analiz && analiz.enerji && analiz.enerji.length) || 40;
+    var barSvg = "", userPaths = "", durSvg = "";
+    var tonlamaUyum = 0, sonYorum = "", dinamikYorum = "";
+
+    if (analiz && analiz.gecerli) {
+      /* 1) Ses enerjisi / vurgu dalga çubukları */
+      var barW = Math.max(3, ((W - padX * 2) / N) - 2);
+      for (i = 0; i < N; i++) {
+        var bx = padX + (i / Math.max(1, N - 1)) * (W - padX * 2) - barW / 2;
+        var eVal = analiz.enerji[i] || 0;
+        var bh = Math.max(2, Math.round(eVal * (spanY * 0.62)));
+        var by = botY - bh;
+        barSvg += '<rect x="' + bx.toFixed(1) + '" y="' + by + '" width="' + barW.toFixed(1) + '" height="' + bh + '" rx="2" fill="rgba(249,115,22,' + (0.14 + eVal * 0.34).toFixed(2) + ')"/>';
+      }
+
+      /* 2) Kullanıcı perde (pitch) eğrisi */
+      var segs = [], cur = [];
+      for (i = 0; i < N; i++) {
+        var pVal = analiz.pitch[i];
+        if (pVal !== null && typeof pVal === "number") {
+          var ux = padX + (i / Math.max(1, N - 1)) * (W - padX * 2);
+          var uy = botY - pVal * spanY;
+          cur.push({ x: ux, y: uy, v: pVal, idx: i });
+        } else if (cur.length) {
+          segs.push(cur); cur = [];
+        }
+      }
+      if (cur.length) segs.push(cur);
+
+      segs.forEach(function (sg) {
+        if (sg.length === 1) {
+          userPaths += '<circle cx="' + sg[0].x.toFixed(1) + '" cy="' + sg[0].y.toFixed(1) + '" r="3.5" fill="#ea580c"/>';
+          return;
+        }
+        var d = "M" + sg[0].x.toFixed(1) + " " + sg[0].y.toFixed(1);
+        for (var k = 1; k < sg.length; k++) {
+          var cxm = ((sg[k - 1].x + sg[k].x) / 2).toFixed(1);
+          d += " Q" + sg[k - 1].x.toFixed(1) + " " + sg[k - 1].y.toFixed(1) + "," + cxm + " " + ((sg[k - 1].y + sg[k].y) / 2).toFixed(1);
+        }
+        var son = sg[sg.length - 1];
+        d += " L" + son.x.toFixed(1) + " " + son.y.toFixed(1);
+        userPaths += '<path d="' + d + '" fill="none" stroke="#ea580c" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>';
+      });
+
+      /* 3) Duraksama işaretleri */
+      (analiz.duraksamalar || []).forEach(function (dr) {
+        var dx = padX + dr.oran * (W - padX * 2);
+        durSvg += '<line x1="' + dx.toFixed(1) + '" y1="' + topY + '" x2="' + dx.toFixed(1) + '" y2="' + botY + '" stroke="#d97706" stroke-width="1.6" stroke-dasharray="3 3"/>' +
+          '<rect x="' + (dx - 16).toFixed(1) + '" y="' + (topY - 2) + '" width="32" height="14" rx="7" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>' +
+          '<text x="' + dx.toFixed(1) + '" y="' + (topY + 8) + '" text-anchor="middle" font-size="8.5" font-weight="800" fill="#92400e">⏸' + dr.sn.toFixed(1) + 's</text>';
+      });
+
+      /* 4) Akustik Tonlama Uyumu & Sonda Yükselme/Düşme Analizi */
+      var farkTop = 0, farkSay = 0;
+      var ortaP = [], sonP = [];
+      for (i = 0; i < N; i++) {
+        var pv = analiz.pitch[i];
+        if (pv === null || typeof pv !== "number") continue;
+        var pos = (i / Math.max(1, N - 1)) * (refPts.length - 1);
+        var i0 = Math.floor(pos), i1 = Math.min(refPts.length - 1, i0 + 1);
+        var f = pos - i0;
+        var refYuk = refPts[i0].yuk + (refPts[i1].yuk - refPts[i0].yuk) * f;
+        farkTop += Math.abs(pv - refYuk);
+        farkSay++;
+        if (i >= Math.floor(N * 0.35) && i < Math.floor(N * 0.78)) ortaP.push(pv);
+        if (i >= Math.floor(N * 0.78)) sonP.push(pv);
+      }
+      var ortFark = farkSay ? (farkTop / farkSay) : 0.32;
+      var ortaOrt = ortaP.length ? ortaP.reduce(function (a, b) { return a + b; }, 0) / ortaP.length : 0.5;
+      var sonOrt = sonP.length ? sonP.reduce(function (a, b) { return a + b; }, 0) / sonP.length : 0.5;
+      var sonFark = sonOrt - ortaOrt;
+      var sonDogru = yukselen ? (sonFark > 0.04) : (sonFark < -0.02);
+
+      var sekilPuan = Math.max(35, Math.min(96, Math.round((1 - ortFark * 1.35) * 100)));
+      tonlamaUyum = Math.max(38, Math.min(98, sekilPuan + (sonDogru ? 8 : -7)));
+
+      if (yukselen) {
+        sonYorum = sonDogru ? "Evet/Hayır sorusu sonunda sesini güzelce yükselttin ↗" : "Soru sonunda sesin düz/düşük kaldı — son kelimede biraz yükselt ↗";
+      } else {
+        sonYorum = sonDogru ? "Cümle sonunda sesini doğal biçimde düşürdün ↘" : "Cümle sonunda sesin yüksek kaldı — son kelimeyi biraz daha sakin düşür ↘";
+      }
+      dinamikYorum = analiz.yarimTon >= 4.5
+        ? "Canlı ve doğal tonlama aralığı (" + analiz.yarimTon + " yarım ton)"
+        : (analiz.yarimTon >= 2.5
+          ? "Dengeli tonlama (" + analiz.yarimTon + " yarım ton) — vurgulu kelimeleri biraz daha belirginleştir"
+          : "Tonlama biraz düz/monoton (" + analiz.yarimTon + " yarım ton) — kalın kelimelerde sesini yükseltip alçalt");
+    }
+
+    var eslesme = opts.eslesme || null;
+    var kelimeSvg = refPts.map(function (p, idx) {
+      var renk = "#0f172a";
+      if (eslesme && typeof eslesme[idx] === "boolean") renk = eslesme[idx] ? "#15803d" : "#b91c1c";
+      else if (!p.vurgulu) renk = "#475569";
+      return '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + (p.vurgulu ? 5.5 : 3) + '" fill="' + (p.vurgulu ? "#6366f1" : "#94a3b8") + '" opacity=".85" stroke="#fff" stroke-width="1.5"/>' +
+        '<text x="' + p.x + '" y="128" text-anchor="middle" font-size="' + (p.vurgulu ? 12 : 10.5) + '" font-weight="' + (p.vurgulu ? 800 : 600) + '" fill="' + renk + '">' + esc(p.w) + '</text>';
+    }).join("");
+
+    var html =
+      '<div style="padding:12px 14px;border-radius:14px;background:#ffffff;color:#0f172a;border:1.5px solid #cbd5e1;margin:10px 0">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">' +
+          '<b style="font-size:13.5px;color:#1e1b4b">🗺️ Ses &amp; Tonlama Haritan (Hedef vs Senin Sesin)</b>' +
+          '<div style="display:flex;gap:10px;font-size:11.5px;font-weight:700;color:#334155;flex-wrap:wrap">' +
+            '<span><i style="display:inline-block;width:14px;height:0;border-top:2.5px dashed #6366f1;vertical-align:middle;margin-right:4px"></i>Hedef melodi</span>' +
+            '<span><i style="display:inline-block;width:14px;height:3px;border-radius:2px;background:#ea580c;vertical-align:middle;margin-right:4px"></i>Senin ses eğrin</span>' +
+            '<span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:rgba(249,115,22,.4);vertical-align:middle;margin-right:4px"></i>Ses şiddeti</span>' +
+          '</div>' +
+        '</div>' +
+        '<div style="overflow-x:auto">' +
+          '<svg id="glVoiceMapSvg" viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="min-width:' + Math.min(W, 320) + 'px;max-height:152px;display:block;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0" role="img" aria-label="Kullanıcı sesi ve hedef tonlama karşılaştırma haritası">' +
+            /* Yatay kılavuz çizgileri */
+            '<line x1="' + padX + '" y1="' + topY + '" x2="' + (W - padX) + '" y2="' + topY + '" stroke="#e2e8f0" stroke-width="1"/>' +
+            '<line x1="' + padX + '" y1="' + Math.round((topY + botY) / 2) + '" x2="' + (W - padX) + '" y2="' + Math.round((topY + botY) / 2) + '" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3 3"/>' +
+            '<line x1="' + padX + '" y1="' + botY + '" x2="' + (W - padX) + '" y2="' + botY + '" stroke="#cbd5e1" stroke-width="1.2"/>' +
+            '<text x="6" y="' + (topY + 4) + '" font-size="8.5" font-weight="700" fill="#64748b">Tiz</text>' +
+            '<text x="6" y="' + (botY - 2) + '" font-size="8.5" font-weight="700" fill="#64748b">Pes</text>' +
+            barSvg +
+            '<path d="' + refD + '" fill="none" stroke="' + (yukselen ? "#10b981" : "#6366f1") + '" stroke-width="2.4" stroke-dasharray="6 4" stroke-linecap="round" opacity=".9"/>' +
+            userPaths +
+            durSvg +
+            kelimeSvg +
+            /* Canlı oynatma imleci (Playhead) */
+            '<g id="glPlayhead" style="opacity:0;pointer-events:none">' +
+              '<line x1="' + padX + '" y1="' + (topY - 4) + '" x2="' + padX + '" y2="' + (botY + 4) + '" stroke="#dc2626" stroke-width="2.2"/>' +
+              '<circle cx="' + padX + '" cy="' + (topY - 4) + '" r="4" fill="#dc2626"/>' +
+            '</g>' +
+          '</svg>' +
+        '</div>' +
+        (analiz && analiz.gecerli
+          ? '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:8px;margin-top:9px;font-size:12.5px">' +
+              '<div style="padding:8px 10px;border-radius:10px;background:#eef2ff;color:#1e1b4b;border:1px solid #c7d2fe"><b>🎵 Tonlama Uyumu: %' + tonlamaUyum + '</b><div style="font-size:11.5px;color:#334155;margin-top:2px">' + esc(sonYorum) + '</div></div>' +
+              '<div style="padding:8px 10px;border-radius:10px;background:#fff7ed;color:#7c2d12;border:1px solid #fed7aa"><b>🔊 Vurgu Dinamiği: ' + analiz.yarimTon + ' yarım ton</b><div style="font-size:11.5px;color:#431407;margin-top:2px">' + esc(dinamikYorum) + '</div></div>' +
+              '<div style="padding:8px 10px;border-radius:10px;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0"><b>⏱️ Konuşma Akışı: ' + analiz.aktifSn.toFixed(1) + ' sn</b><div style="font-size:11.5px;color:#064e3b;margin-top:2px">' + (analiz.duraksamalar.length ? (analiz.duraksamalar.length + ' ara duraksama tespit edildi') : 'Kesintisiz akıcı ritim!') + (analiz.ortHz ? (' · Ort. ' + analiz.ortHz + ' Hz') : '') + '</div></div>' +
+            '</div>'
+          : '<div style="margin-top:8px;font-size:12.5px;color:#92400e">Ses seviyesi çok düşük algılandı — mikrofona biraz daha yakın konuşup tekrar dene.</div>') +
+      '</div>';
+
+    return {
+      html: html,
+      tonlamaUyum: tonlamaUyum,
+      sonYorum: sonYorum,
+      dinamikYorum: dinamikYorum,
+      padX: padX,
+      W: W
+    };
+  }
+
   global.DHGorsel = {
-    SURUM: "2",
+    SURUM: "4",
     ZAMANLAR: ZAMANLAR,
     EDATLAR: EDATLAR,
     SESLER: SESLER,
@@ -1133,6 +1521,9 @@
     sahneFor: sahneFor,
     gramerDiyagram: gramerDiyagram,
     tonlamaEgrisi: tonlamaEgrisi,
+    tahminF0: tahminF0,
+    sesHaritasiAnaliz: sesHaritasiAnaliz,
+    sesKarsilastirmaHaritasi: sesKarsilastirmaHaritasi,
     edatSurukleKur: edatSurukleKur,
     cizgiRomanKur: cizgiRomanKur,
     beceriRadari: beceriRadari,

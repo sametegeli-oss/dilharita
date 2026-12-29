@@ -4,6 +4,12 @@ Bu dosya **her oturumda okunmaz**; yalnız bir özelliğin nasıl çalıştığ�
 ölçüldüğünü öğrenmek gerektiğinde açılır. CLAUDE.md'de yalnız kısa özet var.
 Yeni bir sürüm çıkınca notunu **en üste** ekle (en yeni üstte).
 
+## v771 (29 Aralık) — Gölgeleme Stüdyosu (`#golgeleme`): Kendi Sesini Kaydetme, Geri Dinleme & Akustik Ses Haritalama (`dh-gorsel.js` v4, `dh-pedagoji-lab.js` v9)
+- **🎙️ Gerçek Ses Kaydı & Canlı Mikrofon Metresi:** `MediaRecorder` + `Web Audio AnalyserNode` ile konuşurken gerçek ses kaydı alınır, canlı 18 çubuklu seviye göstergesi + süre sayacı görünür; istenirse **⏹️ Kaydı Bitir & Sesimi Haritala** ile anında sonlandırılır (`SpeechRecognition` desteklemeyen tarayıcılarda da tam çalışır).
+- **▶️ Kendi Sesini Dinleme & A/B Karşılaştırma:** Kayıt sonrası **▶️ Kendi Sesimi Dinle**, **🔁 Örnek → Ben (A/B)** (önce hedef telaffuzu, 220 ms sonra kendi sesini çalar), **🐢 0.8× Yavaş Dinle** ve serbest sarılabilir `<audio controls>` çubuğu açılır.
+- **🗺️ Hedef vs Senin Sesin Akustik Haritası (`DHGorsel.sesHaritasiAnaliz` & `sesKarsilastirmaHaritasi`):** Kaydedilen sesin baştaki/sondaki sessizlikleri otomatik kırpılır; otokorelasyon F0 perde (*pitch*) çıkarımı, 3-nokta medyan yumuşatma, RMS ses şiddeti/vurgu dalga çubukları ve `≥ 280 ms` ara duraksama tespiti yapılır. Kesikli hedef melodi eğrisi ile turuncu kullanıcı ses eğrisi aynı SVG üzerinde üst üste çizilir; kayıt çalarken kırmızı **canlı oynatma imleci (`#glPlayhead`)** harita üzerinde gerçek zamanlı ilerler.
+- **🎵 Akustik Prozodik Geri Bildirim:** Tonlama Uyumu (`%`), cümle sonu yükselme/düşme kontrolü (`↗` / `↘`), yarım ton cinsinden vurgu dinamiği (monotonluk ölçeri) ve aktif konuşma akışı/duraksama sayısı raporlanır.
+
 ## v770 (24 Aralık) — 6-in-1 Akıllı Koç & Akıcılık Paketi (`dh-gunluk-motor.js`, `dh-pedagoji-lab.js` v8)
 - **🧭 Tek Düğmelik "Bugünün 15 Dakikalık Akışı" (`index.html`):** Ana sayfada 4 adımlı canlı günlük ritim (*2 dk Sabah/FSRS Tekrar → 5 dk Ders → 4 dk Gölgeleme → 4 dk Günün Metni*; akşam 20:00+ otomatik **🌙 Gece Modu** önerisi) ve tek tıkla sıradaki adıma geçiş.
 - **💬 "Günlük Hayatta Nasıl Denir?" Katmanı (`dh-gunluk-motor.js`, `tekrar.html`, `dilsahne/ders.js`):** Resmi/edebî ve devrik cümlelerin (`Scarcely/Hardly had…`, `No sooner…`, `Had I known…`, `postpone/purchase/commence…`) altında otomatik günlük doğal konuşma karşılığı + sesli dinleme + kalıcı önbellekli AI doğal alternatif.
