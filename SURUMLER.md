@@ -4,6 +4,12 @@ Bu dosya **her oturumda okunmaz**; yalnız bir özelliğin nasıl çalıştığ�
 ölçüldüğünü öğrenmek gerektiğinde açılır. CLAUDE.md'de yalnız kısa özet var.
 Yeni bir sürüm çıkınca notunu **en üste** ekle (en yeni üstte).
 
+## v773 (31 Aralık) — Transkript Satırına Tıklayınca Oynatmanın Başlamaması & Donma Kesin Onarımı (`youtube-egitim.js` v133, `youtube-pratik.js` v39)
+- **⏱️ Arabellek (BUFFERING) Sırasında `seekTo` Sıfırlaması & `loopOn` Fırtınası Kaldırıldı:** Uzun videolarda transkript satırına tıklanınca `seek()` içindeki 220 ms yeniden-arama ve `startTicker()` içindeki 100 ms `loopOn` kontrolü video henüz yüklenirken `seekTo`yu art arda tekrarlayıp oynatmayı kilitliyordu — artık `BUFFERING` durumundayken veya son aramadan sonraki 950 ms içinde tekrar `seekTo` atılmıyor.
+- **🔓 Takılan Ses/Bekleme Kilitleri & `onReady` Kuyruğu:** `seek()` ve `playPause()` her çağrıda `guideHoldIndex`, `turkishHoldIndex` ve `autoPausedIndex` kilitlerini temizler; oynatıcı `onReady` olmadan tıklanan satırlar `pendingSeek` kuyruğunda tutulup hazır olur olmaz çalar.
+- **🔊 Tarayıcı Autoplay Engeli Kurtarma (`ensurePlayStarted`):** Chrome/mobil tarayıcı üst sayfa tıklamasıyla sesli `playVideo()` çağrısını engellerse otomatik sessiz başlatıp sesi geri açmayı dener; tarayıcı yine de doğrudan etkileşim isterse tam ekran örtüsünü kaldırıp tek tıkla **🔊 Sesi aç** / **▶ Videonun ortasına dokun** yönlendirmesi gösterir.
+- **▶️ YouTube Pratik Transkript Tıklaması:** `youtube-pratik.js` transkript listesinden seçilen satır artık `seekQuiet` (durdurarak gitme) yerine doğrudan `playClip(false)` ile o cümleyi sesli oynatır.
+
 ## v772 (31 Aralık) — YouTube Video Oynatma Düzeltmeleri (`youtube-egitim.js` v132, `youtube-pratik.js` v38, `dilsahne/ders.js` v15, `immersive-youtube-study.js` v22, `videopractice.html`)
 - **▶️ YouTube Eğitim (`youtube-egitim.js`):**
   - Transkript yapıştırıldıktan sonra çeviri iptal edildiğinde veya hata verdiğinde `translationPlaybackHold` kilidinin kalıcı açık kalıp oynatıcının (`player = null`) yeniden kurulmaması giderildi; her durumda kilit kalkar ve oynatıcı otomatik yeniden başlatılır.
