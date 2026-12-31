@@ -4,6 +4,18 @@ Bu dosya **her oturumda okunmaz**; yalnız bir özelliğin nasıl çalıştığ�
 ölçüldüğünü öğrenmek gerektiğinde açılır. CLAUDE.md'de yalnız kısa özet var.
 Yeni bir sürüm çıkınca notunu **en üste** ekle (en yeni üstte).
 
+## v772 (31 Aralık) — YouTube Video Oynatma Düzeltmeleri (`youtube-egitim.js` v132, `youtube-pratik.js` v38, `dilsahne/ders.js` v15, `immersive-youtube-study.js` v22, `videopractice.html`)
+- **▶️ YouTube Eğitim (`youtube-egitim.js`):**
+  - Transkript yapıştırıldıktan sonra çeviri iptal edildiğinde veya hata verdiğinde `translationPlaybackHold` kilidinin kalıcı açık kalıp oynatıcının (`player = null`) yeniden kurulmaması giderildi; her durumda kilit kalkar ve oynatıcı otomatik yeniden başlatılır.
+  - Kayıtlı segmentleri olan videolar (`openSaved`) `transcriptMode` alanı eksik olsa bile doğrudan oynatıcıyla açılır; `playPause()` oynatıcı yoksa otomatik yeniden kurup başlatır.
+  - Tam ekran (pseudo-fullscreen) katmanında (`#fullscreenTapLayer`) videonun üstüne tıklamak/dokunmak artık oynat/duraklat yapar.
+  - `createPlayer` için 9,5 sn zaman aşımı koruması, `referrerPolicy="strict-origin-when-cross-origin"` + `allow="autoplay; encrypted-media; picture-in-picture; fullscreen"` ve `www.youtube.com` → `www.youtube-nocookie.com` otomatik yedek geçiş eklendi.
+- **▶️ YouTube Video Pratiği (`youtube-pratik.js`):**
+  - Başka bir videoya geçince eski `YT.Player` örneği temizlenip `#ytPracticePlayer` taze `<div>` olarak yeniden oluşturulur (eskiden `iframe.innerHTML = ""` oynatıcıyı bozuyordu).
+  - Video açıldığında oturum kuyruğu otomatik hazırlanır ve **▶ Kesiti oynat** ilk dokunuşta çalışır (oynatıcı henüz hazır değilse `onReady` anında otomatik başlar).
+- **▶️ Dil Sahne & İngilizceyi Yaşa & Videoyla Okuma (`dilsahne/ders.js`, `immersive-youtube-study.js`, `videopractice.html`):**
+  - `dilsahne/ders.js` video sahnesi iframe’inden gereksiz `credentialless` kaldırılıp `youtube.com/embed` + `referrerpolicy` eklendi; `immersive-youtube-study.js` aynı çift-host ve `referrerPolicy` korumasına geçirildi; `videopractice.html` bulut senkronlu `dh-pexels-key` anahtarını da otomatik okur.
+
 ## v771 (29 Aralık) — Gölgeleme Stüdyosu (`#golgeleme`): Kendi Sesini Kaydetme, Geri Dinleme & Akustik Ses Haritalama (`dh-gorsel.js` v4, `dh-pedagoji-lab.js` v9)
 - **🎙️ Gerçek Ses Kaydı & Canlı Mikrofon Metresi:** `MediaRecorder` + `Web Audio AnalyserNode` ile konuşurken gerçek ses kaydı alınır, canlı 18 çubuklu seviye göstergesi + süre sayacı görünür; istenirse **⏹️ Kaydı Bitir & Sesimi Haritala** ile anında sonlandırılır (`SpeechRecognition` desteklemeyen tarayıcılarda da tam çalışır).
 - **▶️ Kendi Sesini Dinleme & A/B Karşılaştırma:** Kayıt sonrası **▶️ Kendi Sesimi Dinle**, **🔁 Örnek → Ben (A/B)** (önce hedef telaffuzu, 220 ms sonra kendi sesini çalar), **🐢 0.8× Yavaş Dinle** ve serbest sarılabilir `<audio controls>` çubuğu açılır.

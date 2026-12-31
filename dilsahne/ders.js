@@ -395,7 +395,7 @@
       var bas = Math.max(0, Math.floor(+s.videoStartSeconds || 0)), son = Math.ceil(+s.videoEndSeconds || 0);
       k.innerHTML = '<button type="button" class="ds-video" aria-label="Sahneyi videoda izle"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/' + encodeURIComponent(s.videoId) + '/hqdefault.jpg"><span>▶ Sahneyi izle</span></button>';
       $(".ds-video", k).onclick = function () {
-        k.innerHTML = '<iframe allow="autoplay; encrypted-media" allowfullscreen credentialless title="Video sahnesi" src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(s.videoId) + "?autoplay=1&rel=0&playsinline=1&start=" + bas + (son > bas ? "&end=" + (son + 1) : "") + '"></iframe>';
+        k.innerHTML = '<iframe allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="Video sahnesi" src="https://www.youtube.com/embed/' + encodeURIComponent(s.videoId) + "?autoplay=1&rel=0&playsinline=1&start=" + bas + (son > bas ? "&end=" + (son + 1) : "") + '"></iframe>';
       };
       return k;
     }
